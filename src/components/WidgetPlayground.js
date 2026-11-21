@@ -104,12 +104,18 @@ export const WidgetPlayground = (name) => {
                         weight: 'bold',
                         color: colors.text
                     }),
-                    ...group.items.map(prop => PropControl({
-                        widgetName: name,
-                        prop,
-                        value: seedFor(prop, current),
-                        onEdit: edit
-                    }))
+                    Row({
+                        gap: 16,
+                        wrap: true,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        children: group.items.map(prop => PropControl({
+                            widgetName: name,
+                            prop,
+                            value: seedFor(prop, current),
+                            onEdit: edit
+                        }))
+                    })
                 ]
             })
         }));
