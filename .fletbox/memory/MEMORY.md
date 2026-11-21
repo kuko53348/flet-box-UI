@@ -6,4 +6,5 @@ Read this at the start of every session; open the files it points at.
 - [Current status](notes/current-status.md) — what is built now, what is verified, what is next: the handover between AIs
 - [Widget catalog & editor](notes/widget-catalog-editor.md) — full 42-widget catalog and editor split
 - [Editor control layout](notes/editor-control-layout.md) — why Input/Dropdown height clips labels and how the editor grid is built
+- [Widget Studio](notes/widget-studio.md) — standalone /studio route, its panels, responsive rules and accepted review finding
 - [Project baseline](notes/baseline.md) — template, flet-box version, verified commands

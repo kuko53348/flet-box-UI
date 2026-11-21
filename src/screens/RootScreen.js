@@ -61,6 +61,14 @@ export const RootScreen = () => {
                             color: colors.text,
                             fullWidth: true,
                             onPress: () => goTo('/about')
+                        }),
+                        Button({
+                            text: 'Widget studio',
+                            icon: 'dashboard',
+                            variant: 'text',
+                            color: colors.text,
+                            fullWidth: true,
+                            onPress: () => goTo('/studio')
                         })
                     ]
                 })

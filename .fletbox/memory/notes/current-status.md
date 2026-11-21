@@ -5,8 +5,8 @@ Whoever opens this next may be a different model with no memory of this
 session, so "done" has to mean "verified" and "next" has to be a sentence,
 not a mood.
 
-**Doing:** the widget editor kit (`/editors`) is implemented and verified — see
-`notes/widget-editor-kit.md`.
+**Doing:** the catalog search still needs wiring to its tiles; `/editors` and
+the new `/studio` are both implemented and verified.
 
 **Done and verified:** the app boots and all gates pass — `npm run verify`
 (syntax, api, types, lint, format, ui, structure, surface) plus a current RAG
@@ -47,6 +47,13 @@ use `variant: 'filled'` so the field fits its declared width, and props are laid
 out in pairs of 160px cells with box editors on their own 328px row. DOM check:
 0 of 28 fields clipped, no overflow. See `notes/editor-control-layout.md`.
 
+**Done and verified:** `/studio` is a new route with its own Scaffold, AppBar,
+left widget browser, tabbed inspector and bottom bar; the app shell hides its
+own zones there. Desktop uses 252/300px panels, phones get the inspector inside
+the body. Reachable from the root screen's "Widget studio" button and the mobile
+bottom nav. Page/category clicks update the panel and the status text; no console
+errors, no overflow at 738px or 320px. See `notes/widget-studio.md`.
+
 **Not done / half-done:** the search input is not wired to filter the catalog
 yet; six legacy labels in the catalog (`Box`,
 `AppBar`, `Drawer`, `BottomNav`, `Tabs`, `Sidebar`) are not real FletBox widgets
@@ -57,4 +64,5 @@ tile click to the `/editors` selection and persist it to localStorage.
 
 **Blocked:** none.
 
-**Updated:** 2026-11-21 · added the generated widget editor kit at `/editors`.
+**Updated:** 2026-11-21 · added `/studio` as a standalone route; `/editors` and
+the catalog remain unchanged.

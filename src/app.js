@@ -17,13 +17,24 @@ import { HomeScreen } from './screens/HomeScreen.js';
 import { AboutScreen } from './screens/AboutScreen.js';
 import { ProfileScreen } from './screens/ProfileScreen.js';
 import { WidgetEditorsScreen } from './screens/WidgetEditorsScreen.js';
+import { StudioScreen } from './screens/StudioScreen.js';
 
 const routes = {
     '/': { body: RootScreen, appBar: false, bottomBar: false },
     '/home': HomeScreen,
     '/about': AboutScreen,
     '/profile': ProfileScreen,
-    '/editors': WidgetEditorsScreen
+    '/editors': WidgetEditorsScreen,
+    // El Studio trae su propio AppBar, paneles y barra inferior: el shell de la
+    // app se oculta en esta ruta para no duplicar chrome.
+    '/studio': {
+        body: StudioScreen,
+        appBar: false,
+        bottomBar: false,
+        leftNavBar: false,
+        rightNavBar: false,
+        fab: false
+    }
 };
 
 // Drawers append themselves to document.body, so they are created once for the
@@ -70,6 +81,7 @@ const MyApp = () => {
         { icon: 'palette', label: 'System', route: '/home' },
         { icon: 'tune', label: 'Preferences', route: '/about' },
         { icon: 'build', label: 'Editors', route: '/editors' },
+        { icon: 'dashboard', label: 'Studio', route: '/studio' },
         { icon: 'person', label: 'Profile', route: '/profile' }
     ];
 

@@ -199,3 +199,9 @@ findings back.
 | 2026-11-21T17:45:41.139Z | flet-box-UI | ✓ | — | — |
 | 2026-11-21T17:46:25.945Z | flet-box-UI | ✓ | — | — |
 | 2026-11-21T17:47:15.054Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T17:54:20.955Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, LOW_CONTRAST, UNLABELED_FIELD, UNLABELED_TOGGLE |
+| 2026-11-21T17:55:07.708Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T17:55:24.796Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T17:57:05.675Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T17:58:55.851Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T17:59:25.166Z | flet-box-UI | ✓ | — | — |
