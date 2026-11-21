@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-11-21T15:51:11.287Z",
+  "builtAt": "2026-11-21T16:01:17.596Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "04d5a290c3f87bcbb229aa07250c94d2e0b1ae5eb4af481ce6f46b0643986759",
+  "indexHash": "8d3e3d4b0e65c209a8ac728fa977a5116fd7aa5774e04f678b0d6e71ec451822",
   "chunkCount": 140,
   "framework": {
     "version": "1.1.3",
@@ -18,7 +18,7 @@
     "src/components/layouts/Sidebar.js": "622a265b494acf5cedde14f193328943e7983cf29bb88af4fae248ebb794c5a0",
     "src/components/layouts/SideDrawer.js": "ef1cfbb7e8c435926510f28628a75f359c4c1de030e61d0aeeed9c527bba4d78",
     "src/components/layouts/SidePanel.js": "e8163a762568cc563bd31f70f28a6ec9c305f5aa5a86cb4d8a6854e3c40acbb8",
-    "src/components/layouts/WidgetCatalog.js": "5886accce85da7ec2d3d71786735141a4507ec7871b36019563f19507a741381",
+    "src/components/layouts/WidgetCatalog.js": "bc575b87f37e65af4969bff871e357e30cad7fbc0c893237a731ccd2dd358a35",
     "src/components/layouts/WidgetEditor.js": "003101cd032625b63faf3bcad67b2849418b7d53eeb4a8429a3f3d6a4afd9ebb",
     "src/database/themes.js": "864614efa2ef9ec63065b7b3c1f3a9e7e8de0918d3d3a033c8a2329b56ec4e58",
     "src/screens/AboutScreen.js": "a235d66674820be1165b502c77bd5d6b63565da450212bb08f8dfb6375066faf",
