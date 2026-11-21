@@ -5,11 +5,11 @@ import { runApp, Scaffold, colors, useState, atLeast, onBreakpointChange } from 
 // system is decoration.
 import './database/themes.js';
 import { AppBarComponent } from './components/layouts/AppBarComponent.js';
-import { DrawerMenu } from './components/layouts/DrawerMenu.js';
 import { BottomNav } from './components/layouts/BottomNav.js';
-import { Sidebar } from './components/layouts/Sidebar.js';
-import { RightPanel } from './components/layouts/RightPanel.js';
-import { RightDrawer } from './components/layouts/RightDrawer.js';
+import { SideDrawer } from './components/layouts/SideDrawer.js';
+import { SidePanel } from './components/layouts/SidePanel.js';
+import { WidgetCatalog } from './components/layouts/WidgetCatalog.js';
+import { WidgetEditor } from './components/layouts/WidgetEditor.js';
 
 // make sure to export all screens in screens/index.js for easier imports
 import { RootScreen } from './screens/RootScreen.js';
@@ -24,12 +24,34 @@ const routes = {
     '/profile': ProfileScreen
 };
 
-// One right drawer for the life of the app: it appends itself to document.body,
-// so creating it on every render would stack duplicate panels. The app bar's
-// notification icon opens it.
+// Drawers append themselves to document.body, so they are created once for the
+// life of the app: rebuilding one on every render would stack duplicate panels.
+// Left is the widget catalog, right is the editor for the selected widget.
+let leftDrawerInstance = null;
 let rightDrawerInstance = null;
+
+const getLeftDrawer = () => {
+    if (!leftDrawerInstance) {
+        leftDrawerInstance = SideDrawer({
+            side: 'left',
+            title: 'Widgets',
+            subtitle: 'Drag & drop, build',
+            footer: '16 widgets',
+            child: WidgetCatalog()
+        });
+    }
+    return leftDrawerInstance;
+};
+
 const getRightDrawer = () => {
-    if (!rightDrawerInstance) rightDrawerInstance = RightDrawer();
+    if (!rightDrawerInstance) {
+        rightDrawerInstance = SideDrawer({
+            side: 'right',
+            title: 'Properties',
+            subtitle: 'Container',
+            child: WidgetEditor()
+        });
+    }
     return rightDrawerInstance;
 };
 
@@ -45,23 +67,31 @@ const MyApp = () => {
     ];
 
     const isMobile = !isWide.valueOf();
-    // On a phone the right side is an overlay drawer opened by the app bar's
-    // edit icon. On a wide screen it becomes a second persistent panel, the
-    // mirror of the left Sidebar, so the app shows two panels side by side.
-    const rightDrawer = isMobile ? getRightDrawer() : null;
     return Scaffold({
         routes,
         appBar: AppBarComponent({
             title: 'FletBox',
             isMobile,
-            onNotifications: rightDrawer ? () => rightDrawer.open() : undefined
+            onMenu: () => getLeftDrawer().open(),
+            onEdit: () => getRightDrawer().open()
         }),
-        drawer: isMobile ? DrawerMenu({ items : menu }): null,
+        drawer: isMobile ? getLeftDrawer() : null,
         bottomBar: isMobile ? () => BottomNav({ items : menu }): null,
-        leftNavBar: !isMobile ? () => Sidebar({ items : menu }): null,
-        rightNavBar: !isMobile ? () => RightPanel({ items : menu }): null,
-        leftNavBarWidth: 240,
-        rightNavBarWidth: 240,
+        leftNavBar: !isMobile ? () => SidePanel({
+            side : 'left',
+            title: 'Widgets',
+            subtitle: 'Drag & drop, build',
+            footer: '16 widgets',
+            child: WidgetCatalog()
+        }): null,
+        rightNavBar: !isMobile ? () => SidePanel({
+            side : 'right',
+            title: 'Properties',
+            subtitle: 'Container',
+            child: WidgetEditor()
+        }): null,
+        leftNavBarWidth: 320,
+        rightNavBarWidth: 320,
         backgroundColor: colors.background
     });
 };

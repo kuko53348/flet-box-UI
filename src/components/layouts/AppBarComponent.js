@@ -8,7 +8,7 @@ import { AppBar, Icon, Tooltip, colors, openDrawer, toggleTheme, getTheme } from
 // It reads the theme instead of subscribing to it: setTheme() re-renders the app,
 // so a component that subscribed would add a listener on every render and never
 // remove it.
-export const AppBarComponent = ({ title, isMobile = false, showBack = false, onBack = () => {}, onNotifications = () => {} }) => {
+export const AppBarComponent = ({ title, isMobile = false, showBack = false, onBack = () => {}, onMenu = () => openDrawer(), onEdit = () => {} }) => {
     const isDark = getTheme() === 'dark';
 
     return AppBar({
@@ -27,7 +27,7 @@ export const AppBarComponent = ({ title, isMobile = false, showBack = false, onB
                 height: 40,
                 color: colors.text,
                 'aria-label': 'Open the menu',
-                onclick: () => openDrawer()
+                onclick: () => onMenu()
             })
         }): null,
         // An icon-only control still needs a name, and a Tooltip is a description
@@ -56,7 +56,7 @@ export const AppBarComponent = ({ title, isMobile = false, showBack = false, onB
                     height: 40,
                     color: colors.text,
                     'aria-label': 'Edit',
-                    onclick: () => onNotifications()
+                    onclick: () => onEdit()
                 })
             }): null
         ].filter(Boolean),

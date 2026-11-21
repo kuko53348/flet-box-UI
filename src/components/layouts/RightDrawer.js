@@ -1,42 +1,33 @@
 // components/layouts/RightDrawer.js
-import { Drawer, DrawerItem, Container, Column, Text, Icon, colors, closeDrawer } from 'flet-box';
+import { Drawer, Container, Column, Text, colors } from 'flet-box';
+import { WidgetCatalog } from './WidgetCatalog.js';
 
-// RightDrawer creates a slide-in panel anchored to the right edge of the screen.
-// It returns the Drawer instance, so the app can open() it from a control such
-// as the notification icon in the app bar.
-export const RightDrawer = ({ items = [] } = {}) => {
-    const defaultItems = [
-        { icon: 'home', label: 'Start', route: '/' },
-        { icon: 'palette', label: 'Design system', route: '/home' },
-        { icon: 'tune', label: 'Preferences', route: '/about' }
-    ];
-    const menuItems = items.length ? items : defaultItems;
+// The right drawer is the widget palette: a section header per family and a
+// four-column grid of widget tiles, the FlutterFlow shape. It is an overlay on
+// a phone; on a wide screen RightPanel shows the same catalog in flow.
+export const RightDrawer = () => {
     const drawer = Drawer({
+        width: 320,
+        position: 'right',
         header: Container({
-            padding: 24,
+            padding: 16,
             backgroundColor: colors.surface,
             borderBottom: `1px solid ${colors.border}`,
             child: Column({
-                alignItems: 'center',
+                gap: 4,
+                alignItems: 'stretch',
                 children: [
-                    Icon({ name: 'rocket_launch', size: 40, color: colors.primary }),
-                    Text({ text: 'FletBox', size: 18, weight: 'bold', color: colors.text, marginTop: 12 }),
-                    Text({ text: 'Right sidebar', size: 12, color: colors.textSecondary })
+                    Text({ text: 'Widgets', size: 18, weight: 'bold', color: colors.text }),
+                    Text({ text: 'Drag & drop, build', size: 12, color: colors.textSecondary })
                 ]
             })
         }),
-        body: menuItems.map(item => DrawerItem({
-            icon: item.icon,
-            label: item.label,
-            route: item.route,
-            onPress: () => closeDrawer()
-        })),
+        body: [WidgetCatalog()],
         footer: Container({
-            padding: 16,
+            padding: 12,
             borderTop: `1px solid ${colors.border}`,
-            child: Text({ text: 'Version 1.0.0', size: 12, color: colors.textSecondary, align: 'center' })
-        }),
-        position: 'right'
+            child: Text({ text: '16 widgets', size: 12, color: colors.textSecondary, align: 'center' })
+        })
     });
     return drawer;
 };

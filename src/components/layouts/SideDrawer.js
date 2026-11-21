@@ -1,0 +1,31 @@
+// components/layouts/SideDrawer.js
+import { Drawer, Container, Column, Text, colors } from 'flet-box';
+
+// Overlay drawer used on a phone: the widget catalog slides in from the left,
+// the editor from the right. Same header/footer shape as SidePanel so the two
+// surfaces never disagree.
+export const SideDrawer = ({ side = 'left', title = '', subtitle = '', footer = '', child = null, width = 320 } = {}) => {
+    return Drawer({
+        width,
+        position: side === 'right' ? 'right' : 'left',
+        header: Container({
+            padding: 16,
+            backgroundColor: colors.surface,
+            borderBottom: `1px solid ${colors.border}`,
+            child: Column({
+                gap: 4,
+                alignItems: 'stretch',
+                children: [
+                    Text({ text: title, size: 18, weight: 'bold', color: colors.text }),
+                    subtitle ? Text({ text : subtitle, size: 12, color: colors.textSecondary }): null
+                ].filter(Boolean)
+            })
+        }),
+        body: child ? [child] : [],
+        footer: footer ? Container({
+            padding : 12,
+            borderTop: `1px solid ${colors.border}`,
+            child: Text({ text: footer, size: 12, color: colors.textSecondary, align: 'center' })
+        }): undefined
+    });
+};
