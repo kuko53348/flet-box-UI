@@ -7,7 +7,7 @@ export const BottomNav = ({ items = [] } = {}) => {
     const defaultItems = [
         { icon: 'home', label: 'Start', route: '/' },
         { icon: 'palette', label: 'System', route: '/home' },
-        { icon: 'tune', label: 'Preferences', route: '/about' }
+        { icon: 'settings', label: 'Preferences', route: '/about' }
     ];
     const navItems = items.length ? items : defaultItems;
     // BottomNavigation selects a tab by index, not by route.
