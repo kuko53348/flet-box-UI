@@ -9,6 +9,7 @@ export const ValueEditor = ({ stateKey, label, kind, value, placeholder, onChang
     return Input({
         label: label,
         type: 'text',
+        variant: 'filled',
         validation: kind === 'number' ? 'numbers' : 'none',
         showValidationIcon: false,
         showValidationMessage: false,
@@ -20,7 +21,7 @@ export const ValueEditor = ({ stateKey, label, kind, value, placeholder, onChang
         placeholder: placeholder,
         width: 120,
         alignSelf: 'center',
-        height: 40,
+        boxSizing: 'border-box',
         borderRadius: 8
     });
 };

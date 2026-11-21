@@ -12,6 +12,7 @@ export const BoxEditor = ({ stateKey, label, sides, labels, values, onChange }) 
         return Input({
             label: captions[index],
             type: 'text',
+            variant: 'filled',
             validation: 'numbers',
             showValidationIcon: false,
             showValidationMessage: false,
@@ -20,15 +21,17 @@ export const BoxEditor = ({ stateKey, label, sides, labels, values, onChange }) 
                 setValue(next);
                 onChange({ [sides[index]]: Number(next) || 0 });
             },
-            height: 40,
             minWidth: 56,
             width: 64,
+            boxSizing: 'border-box',
             borderRadius: 8
         });
     });
 
     return Column({
         gap: 8,
+        width: 328,
+        maxWidth: '100%',
         alignItems: 'stretch',
         children: [
             Text({ text: label, size: 12, weight: 500, color: colors.textSecondary }),

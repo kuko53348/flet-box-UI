@@ -41,6 +41,12 @@ identity card with the prop count as 40px hero, a live-preview canvas, then
 section cards with a title + count header. Browser check confirms edits repaint
 the preview and there is no horizontal overflow.
 
+**Done and verified:** the editor controls no longer clip their labels. `height:
+40` was removed from Input/Dropdown (label lives inside those widgets), inputs
+use `variant: 'filled'` so the field fits its declared width, and props are laid
+out in pairs of 160px cells with box editors on their own 328px row. DOM check:
+0 of 28 fields clipped, no overflow. See `notes/editor-control-layout.md`.
+
 **Not done / half-done:** the search input is not wired to filter the catalog
 yet; six legacy labels in the catalog (`Box`,
 `AppBar`, `Drawer`, `BottomNav`, `Tabs`, `Sidebar`) are not real FletBox widgets

@@ -81,6 +81,47 @@ export const WidgetPlayground = (name) => {
     const current = typeof preview.getProps === 'function' ? preview.getProps() : {};
     const edit = (patch) => preview.update(patch);
 
+    const controlFor = (prop) => PropControl({
+        widgetName: name,
+        prop,
+        value: seedFor(prop, current),
+        onEdit: edit
+    });
+
+    // Box editors own a full row; the rest sit in two equal cells so a single
+    // control never leaves a 240px hole in the card.
+    const controlRows = (items) => {
+        const rows = [];
+        let pair = [];
+        const flush = () => {
+            if (pair.length === 0) return;
+            rows.push(Row({
+                gap: 32,
+                wrap: true,
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                children: pair.map(prop => Container({
+                    flex: 1,
+                    maxWidth: 160,
+                    alignItems: 'center',
+                    child: controlFor(prop)
+                }))
+            }));
+            pair = [];
+        };
+        for (const prop of items) {
+            if (prop.kind === 'box') {
+                flush();
+                rows.push(controlFor(prop));
+            } else {
+                pair.push(prop);
+                if (pair.length === 2) flush();
+            }
+        }
+        flush();
+        return rows;
+    };
+
     const sections = SECTION_ORDER
         .map(section => ({
             section,
@@ -121,17 +162,10 @@ export const WidgetPlayground = (name) => {
                             })
                         ]
                     }),
-                    Row({
-                        gap: 32,
-                        wrap: true,
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        children: group.items.map(prop => PropControl({
-                            widgetName: name,
-                            prop,
-                            value: seedFor(prop, current),
-                            onEdit: edit
-                        }))
+                    Column({
+                        gap: 24,
+                        alignItems: 'stretch',
+                        children: controlRows(group.items)
                     })
                 ]
             })

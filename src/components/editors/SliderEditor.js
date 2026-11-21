@@ -10,6 +10,7 @@ export const SliderEditor = ({ stateKey, label, min, max, step, value, onChange 
 
     return Column({
         gap: 8,
+        width: 120,
         alignItems: 'stretch',
         children: [
             Row({
