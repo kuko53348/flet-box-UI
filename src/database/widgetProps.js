@@ -6896,8 +6896,8 @@ export const WIDGET_PROPS = {
       "name": "expand",
       "type": "boolean | number",
       "section": "Layout",
-      "kind": "number",
-      "value": 0,
+      "kind": "boolean",
+      "value": false,
       "own": true
     },
     {
@@ -10282,7 +10282,7 @@ export const WIDGET_PROPS = {
       "name": "error",
       "type": "boolean | string",
       "section": "Content",
-      "kind": "string",
+      "kind": "boolean",
       "value": false,
       "own": true
     },
@@ -11054,7 +11054,7 @@ export const WIDGET_PROPS = {
       "name": "expand",
       "type": "boolean | number",
       "section": "Layout",
-      "kind": "number",
+      "kind": "boolean",
       "value": true,
       "own": true
     },

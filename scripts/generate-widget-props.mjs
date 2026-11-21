@@ -91,6 +91,12 @@ const describe = (type) => {
   if (resolved === 'boolean') return { kind: 'boolean' };
 
   const parts = resolved.split('|').map(s => s.trim());
+  // `expand: boolean | number` reads as on/off in the engine, so give it a
+  // Switch instead of a numeric field. Broad unions such as boolean | string
+  // are toggles too; unions with literal options keep their enum control.
+  if (parts.includes('boolean') && parts.every(s => ['boolean', 'number', 'string'].includes(s))) {
+    return { kind: 'boolean' };
+  }
   const literals = parts.filter(s => /^'[^']+'$/.test(s) || /^"[^"]+"$/.test(s));
   if (literals.length === parts.length && literals.length > 1) {
     return { kind: 'enum', options: literals.map(s => s.slice(1, -1)) };

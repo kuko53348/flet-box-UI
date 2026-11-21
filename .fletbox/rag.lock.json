@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-11-21T17:25:21.197Z",
+  "builtAt": "2026-11-21T17:27:10.927Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "63f8c75b19a8af0712fcdc7b433af7b72a57327cdbc3803ac4cc94e2d90c5385",
+  "indexHash": "2c55442fe6e66899a5dc56d0683b346884db6a97baee2f2bc8204649860db51c",
   "chunkCount": 202,
   "framework": {
     "version": "1.1.3",
@@ -28,7 +28,7 @@
     "src/components/PropControl.js": "72d58f14b6448901a179782ae78be14ce7cfc2be75862d7c1b85afee145a919d",
     "src/components/WidgetPlayground.js": "c6a0677d23c4085c3662d88f318e49517524ec448df56ffd95110cc2976ae788",
     "src/database/themes.js": "864614efa2ef9ec63065b7b3c1f3a9e7e8de0918d3d3a033c8a2329b56ec4e58",
-    "src/database/widgetProps.js": "d8627583e4ac92c41fa66303217ed143745acb1fe7adfd78fbee9f5b57d9993e",
+    "src/database/widgetProps.js": "e4c49b62ed1dade64c70457a6b9703cd76556ae814b3ae16cdc680c0cc4eadc3",
     "src/screens/AboutScreen.js": "a235d66674820be1165b502c77bd5d6b63565da450212bb08f8dfb6375066faf",
     "src/screens/HomeScreen.js": "e48fd443c5801219c79491d9e60179f72cebb4ac6a9d09e2005955f0bf46cc23",
     "src/screens/index.js": "caaf478813058f7c89da0a46cbebf271fb85d0e2910bb7439336b2c014a2130f",
