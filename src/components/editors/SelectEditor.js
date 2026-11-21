@@ -7,7 +7,7 @@ export const SelectEditor = ({ label, options, value, onChange }) => Dropdown({
     options: options,
     value: value,
     onChange: onChange,
-    fullWidth: true,
-    maxWidth: 200,
+    width: 200,
+    alignSelf: 'center',
     borderRadius: 8
 });

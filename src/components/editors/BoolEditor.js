@@ -6,7 +6,7 @@ export const BoolEditor = ({ label, value, onChange }) => Switch({
     label: label,
     value: !!value,
     onPress: onChange,
-    fullWidth: true,
-    maxWidth: 200,
+    width: 200,
+    alignSelf: 'center',
     height: 40
 });

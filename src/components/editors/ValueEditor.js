@@ -18,8 +18,8 @@ export const ValueEditor = ({ stateKey, label, kind, value, placeholder, onChang
             onChange(kind === 'number' ? (Number(next) || 0) : next);
         },
         placeholder: placeholder,
-        fullWidth: true,
-        maxWidth: 200,
+        width: 200,
+        alignSelf: 'center',
         height: 40,
         borderRadius: 8
     });
