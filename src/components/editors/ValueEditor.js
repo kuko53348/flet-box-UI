@@ -18,7 +18,7 @@ export const ValueEditor = ({ stateKey, label, kind, value, placeholder, onChang
             onChange(kind === 'number' ? (Number(next) || 0) : next);
         },
         placeholder: placeholder,
-        width: 200,
+        width: 120,
         alignSelf: 'center',
         height: 40,
         borderRadius: 8
