@@ -105,10 +105,10 @@ export const WidgetPlayground = (name) => {
                         color: colors.text
                     }),
                     Row({
-                        gap: 16,
+                        gap: 32,
                         wrap: true,
                         alignItems: 'center',
-                        justifyContent: 'center',
+                        justifyContent: 'space-between',
                         children: group.items.map(prop => PropControl({
                             widgetName: name,
                             prop,

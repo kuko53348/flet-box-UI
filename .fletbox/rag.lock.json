@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-11-21T17:23:35.953Z",
+  "builtAt": "2026-11-21T17:25:21.197Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "fc23c6adbec8946f9c37af1cc6605edf41c21a790a6ce84d30a37164a150202b",
+  "indexHash": "63f8c75b19a8af0712fcdc7b433af7b72a57327cdbc3803ac4cc94e2d90c5385",
   "chunkCount": 202,
   "framework": {
     "version": "1.1.3",
@@ -11,7 +11,7 @@
   "sourceHashes": {
     "src/app.js": "4f573c7401fd64305d407dae2d6e29e09c82b208e1945c4fd8b1695d65281d24",
     "src/components/editors/BoolEditor.js": "09726aed2488a7b025fdfbd6eb6b97672ba13523f4f19f387e67c1d171e70b0b",
-    "src/components/editors/BoxEditor.js": "8c50d0a96f52a6edd1df38205b2daeb9fb33766b518c0085f70affe7f5b1495e",
+    "src/components/editors/BoxEditor.js": "c88ad2241c4e6445b2467d59e6021907e8f1d14e5f20d07d1b76ce8e60085f00",
     "src/components/editors/index.js": "9f663e163a6246034f17a456106d6c58cb3f8c60b2f607086b8b0cdba1898564",
     "src/components/editors/SelectEditor.js": "f7b9add212f789583160982a0ce5504b877932ebc5f968b3fef422e8bb3da7fc",
     "src/components/editors/ValueEditor.js": "c70311422fcdfe005c0f2d96a4c76852d47ee3901a1606eb5c44ae13dc48cd11",
@@ -26,7 +26,7 @@
     "src/components/layouts/WidgetCatalog.js": "21c69a076bff5775ea5aaa580eb75c1914a8ce56c892c07d962ab281132767f6",
     "src/components/layouts/WidgetEditor.js": "9910eb81bf5b17079a837c7d377f5b12cc7ffacb79b129565df834de66ebe8cb",
     "src/components/PropControl.js": "72d58f14b6448901a179782ae78be14ce7cfc2be75862d7c1b85afee145a919d",
-    "src/components/WidgetPlayground.js": "e45c2256414bda8f168a89f8fbdd3874cc15cb51fa1ed05a512cd05d6dc34032",
+    "src/components/WidgetPlayground.js": "c6a0677d23c4085c3662d88f318e49517524ec448df56ffd95110cc2976ae788",
     "src/database/themes.js": "864614efa2ef9ec63065b7b3c1f3a9e7e8de0918d3d3a033c8a2329b56ec4e58",
     "src/database/widgetProps.js": "d8627583e4ac92c41fa66303217ed143745acb1fe7adfd78fbee9f5b57d9993e",
     "src/screens/AboutScreen.js": "a235d66674820be1165b502c77bd5d6b63565da450212bb08f8dfb6375066faf",

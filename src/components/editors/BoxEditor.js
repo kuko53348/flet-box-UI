@@ -32,7 +32,7 @@ export const BoxEditor = ({ stateKey, label, sides, labels, values, onChange }) 
         alignItems: 'stretch',
         children: [
             Text({ text: label, size: 12, weight: 500, color: colors.textSecondary }),
-            Row({ gap: 8, wrap: true, alignItems: 'flex-end', children: inputs })
+            Row({ gap: 24, wrap: true, alignItems: 'flex-end', children: inputs })
         ]
     });
 };
