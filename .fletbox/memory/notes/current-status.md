@@ -5,7 +5,8 @@ Whoever opens this next may be a different model with no memory of this
 session, so "done" has to mean "verified" and "next" has to be a sentence,
 not a mood.
 
-**Doing:** nothing. The widget catalog is complete and verified.
+**Doing:** the widget editor kit (`/editors`) is implemented and verified — see
+`notes/widget-editor-kit.md`.
 
 **Done and verified:** the app boots and all gates pass — `npm run verify`
 (syntax, api, types, lint, format, ui, structure, surface) plus a current RAG
@@ -25,14 +26,28 @@ or the "Drag & drop, build" subtitle; both were replaced by a real `Input`
 `SidePanel` now type `subtitle` as `string | HTMLElement`. Browser check: 1
 input in the DOM, no console errors, neither old text present.
 
-**Not done / half-done:** the editor fields are static and the search input is
-not wired to filter the catalog yet; six legacy labels in the catalog (`Box`,
+**Done and verified:** `WidgetEditor.js` now mirrors the reference screenshot —
+tabs `Properties / Style / Actions`, selected-widget identity `Container` +
+`# container_1`, Layout (Width Fill, Height Hug, Padding `16 16 16 16`, Margin),
+Appearance (Background `#1F2937`, Border `#334155 Solid`, Radius 16, Shadow
+`000000 Blur 24 Spread 0`) and Visibility (Visible, Opacity 100%). Browser check
+confirmed all 14 labels in the right drawer, no console errors.
+
+**Done and verified:** `/editors` generates 1910 editable props for 67 widgets
+from the API, with live preview. Four specialised editors: Switch (booleans),
+Dropdown (enums), Input (scalars) and BoxEditor (four inputs in a row for
+padding, margin, borderRadius corners). Cards are capped at 400px so controls
+stay narrow; browser check confirms edits repaint the preview and there is no
+horizontal overflow.
+
+**Not done / half-done:** the search input is not wired to filter the catalog
+yet; six legacy labels in the catalog (`Box`,
 `AppBar`, `Drawer`, `BottomNav`, `Tabs`, `Sidebar`) are not real FletBox widgets
 — they were left in place so the existing look is intact.
 
-**Next:** wire the search input to filter the catalog tiles, then wire the
-editor fields to the selected tile and persist the selection to localStorage.
+**Next:** wire the search input to filter the catalog tiles, then link a catalog
+tile click to the `/editors` selection and persist it to localStorage.
 
 **Blocked:** none.
 
-**Updated:** 2026-11-21 · completed the catalog with every exported FletBox widget.
+**Updated:** 2026-11-21 · added the generated widget editor kit at `/editors`.

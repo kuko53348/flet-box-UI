@@ -1,0 +1,52 @@
+// components/PropControl.js
+// Picks the right editor for a prop descriptor:
+//   box     -> BoxEditor     (four inputs in a row: top / right / bottom / left)
+//   boolean -> BoolEditor   (Switch)
+//   enum    -> SelectEditor (Dropdown)
+//   scalar  -> ValueEditor  (Input, numeric or text)
+import { Column, Text, colors } from 'flet-box';
+import { BoxEditor, BoolEditor, SelectEditor, ValueEditor } from './editors/index.js';
+
+export const PropControl = ({ widgetName, prop, value, onEdit }) => {
+    const stateKey = `kit.${widgetName}.${prop.name}`;
+
+    const control = prop.kind === 'box'
+        ? BoxEditor({
+            stateKey,
+            label : prop.name,
+            sides: prop.sides,
+            labels: prop.labels,
+            values: value,
+            onChange: onEdit
+        })
+        : prop.kind === 'boolean'
+            ? BoolEditor({
+                label : prop.name,
+                value,
+                onChange: (next) => onEdit({ [prop.name]: next })
+            })
+            : prop.kind === 'enum'
+                ? SelectEditor({
+                    label : prop.name,
+                    options: prop.options,
+                    value,
+                    onChange: (next) => onEdit({ [prop.name]: next })
+                })
+                : ValueEditor({
+                    stateKey,
+                    label: prop.name,
+                    kind: prop.kind,
+                    value,
+                    placeholder: prop.kind === 'color' ? 'colors.primary' : '',
+                    onChange: (next) => onEdit({ [prop.name]: next })
+                });
+
+    return Column({
+        gap: 4,
+        alignItems: 'stretch',
+        children: [
+            control,
+            Text({ text: prop.type, size: 12, color: colors.textSecondary })
+        ]
+    });
+};

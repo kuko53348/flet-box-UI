@@ -1,10 +1,25 @@
 // components/layouts/WidgetEditor.js
 import { Container, Column, Row, Text, Icon, Button, colors } from 'flet-box';
 
-// The right panel: the properties of the widget selected in the catalog. It
-// mirrors the FlutterFlow shape — Layout, Appearance, Visibility — with a
-// production-code call to action at the bottom. Static values for now; wire
-// them to the selected widget when the builder grows.
+// The right panel: the properties of the widget selected in the catalog.
+// Inspector shape — tabs, selected-widget identity, Layout / Appearance /
+// Visibility sections and a production-code call to action at the bottom.
+// Static values for now; wire them to the selected widget when the builder grows.
+
+const Tab = (label, active) => Container({
+    width: 96,
+    height: 40,
+    borderBottom: active ? `2px solid ${colors.primary}` : `2px solid ${colors.border}`,
+    justifyContent: 'center',
+    alignItems: 'center',
+    child: Text({
+        text: label,
+        size: 12,
+        weight: active ? 'bold' : 'normal',
+        color: active ? colors.primary : colors.textSecondary
+    })
+});
+
 const Field = (label, value) => Row({
     width: '100%',
     justifyContent: 'space-between',
@@ -13,7 +28,7 @@ const Field = (label, value) => Row({
     children: [
         Text({ text: label, size: 12, color: colors.textSecondary }),
         Container({
-            width: 64,
+            flex: 1,
             padding: 8,
             borderRadius: 8,
             border: `1px solid ${colors.border}`,
@@ -32,23 +47,48 @@ const Section = (title, fields) => Column({
     ]
 });
 
+const SelectedWidget = () => Container({
+    padding: 16,
+    borderRadius: 12,
+    border: `1px solid ${colors.border}`,
+    backgroundColor: colors.card,
+    child: Column({
+        gap: 4,
+        alignItems: 'stretch',
+        children: [
+            Text({ text: 'Container', size: 16, weight: 'bold', color: colors.text }),
+            Text({ text: '# container_1', size: 12, color: colors.textSecondary })
+        ]
+    })
+});
+
 export const WidgetEditor = () => Container({
     padding: 16,
     child: Column({
         gap: 16,
         alignItems: 'stretch',
         children: [
+            Row({
+                width: '100%',
+                gap: 8,
+                children: [
+                    Tab('Properties', true),
+                    Tab('Style', false),
+                    Tab('Actions', false)
+                ]
+            }),
+            SelectedWidget(),
             Section('Layout', [
                 Field('Width', 'Fill'),
                 Field('Height', 'Hug'),
-                Field('Padding', '16'),
+                Field('Padding', '16 16 16 16'),
                 Field('Margin', '0')
             ]),
             Section('Appearance', [
                 Field('Background', '#1F2937'),
-                Field('Border', '1 solid'),
+                Field('Border', '#334155 Solid'),
                 Field('Radius', '16'),
-                Field('Shadow', '0 4 24')
+                Field('Shadow', '000000 Blur 24 Spread 0')
             ]),
             Section('Visibility', [
                 Field('Visible', 'On'),

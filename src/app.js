@@ -16,12 +16,14 @@ import { RootScreen } from './screens/RootScreen.js';
 import { HomeScreen } from './screens/HomeScreen.js';
 import { AboutScreen } from './screens/AboutScreen.js';
 import { ProfileScreen } from './screens/ProfileScreen.js';
+import { WidgetEditorsScreen } from './screens/WidgetEditorsScreen.js';
 
 const routes = {
     '/': { body: RootScreen, appBar: false, bottomBar: false },
     '/home': HomeScreen,
     '/about': AboutScreen,
-    '/profile': ProfileScreen
+    '/profile': ProfileScreen,
+    '/editors': WidgetEditorsScreen
 };
 
 // Drawers append themselves to document.body, so they are created once for the
@@ -67,6 +69,7 @@ const MyApp = () => {
         { icon: 'home', label: 'Start', route: '/' },
         { icon: 'palette', label: 'System', route: '/home' },
         { icon: 'tune', label: 'Preferences', route: '/about' },
+        { icon: 'build', label: 'Editors', route: '/editors' },
         { icon: 'person', label: 'Profile', route: '/profile' }
     ];
 
