@@ -1,5 +1,5 @@
 // components/layouts/RightPanel.js
-import { Container, Column, Text, colors } from 'flet-box';
+import { Container, Column, Input, colors } from 'flet-box';
 import { WidgetCatalog } from './WidgetCatalog.js';
 
 // Persistent right panel for wide screens, the mirror of Sidebar. Scaffold
@@ -17,8 +17,7 @@ export const RightPanel = () => Column({
                 gap: 4,
                 alignItems: 'stretch',
                 children: [
-                    Text({ text: 'Widgets', size: 18, weight: 'bold', color: colors.text }),
-                    Text({ text: 'Drag & drop, build', size: 12, color: colors.textSecondary })
+                    Input({ placeholder: 'Search widgets', iconLeft: 'search', fullWidth: true, borderRadius: 8 })
                 ]
             })
         }),

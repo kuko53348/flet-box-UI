@@ -119,3 +119,52 @@ findings back.
 | 2026-11-21T16:01:10.724Z | flet-box-UI | ✗ | types | TYPE_ERROR |
 | 2026-11-21T16:01:15.543Z | flet-box-UI | ✓ | — | — |
 | 2026-11-21T16:01:18.733Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:01:37.872Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:01:39.187Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:02:17.947Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:02:21.326Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:02:47.883Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:02:52.216Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:03:18.537Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:03:19.848Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:05:58.625Z | flet-box-UI | ✗ | syntax, api, types | SYNTAX_ERROR, UNKNOWN_PROP, TYPE_ERROR |
+| 2026-11-21T16:06:11.050Z | flet-box-UI | ✗ | syntax, api, types | SYNTAX_ERROR, UNKNOWN_PROP, TYPE_ERROR |
+| 2026-11-21T16:06:28.790Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:06:34.767Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:06:53.597Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:07:18.204Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:07:33.270Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:07:46.231Z | flet-box-UI | ✗ | syntax, api, types | SYNTAX_ERROR, MISSING_EXPORT, TYPE_ERROR |
+| 2026-11-21T16:08:01.368Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:08:22.829Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:08:36.102Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:08:46.680Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:09:26.818Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:09:39.285Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:10:14.539Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:10:24.567Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:10:36.410Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:10:45.981Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:10:57.082Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:11:13.116Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:12:23.665Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:12:36.850Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:12:48.418Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:13:21.307Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:13:32.174Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:13:41.880Z | flet-box-UI | ✗ | api, types | MISSING_EXPORT, TYPE_ERROR |
+| 2026-11-21T16:14:02.994Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:14:26.164Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T16:19:14.264Z | flet-box-UI | ✗ | api, types | MISSING_EXPORT, TYPE_ERROR |
+| 2026-11-21T16:19:21.248Z | flet-box-UI | ✗ | api, types | MISSING_EXPORT, TYPE_ERROR |
+| 2026-11-21T16:19:28.679Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T16:19:32.195Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T16:21:09.191Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:22:09.952Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:22:19.497Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:23:09.328Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:23:29.799Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:25:56.685Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T16:26:57.333Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:27:03.178Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T16:27:23.295Z | flet-box-UI | ✓ | — | — |

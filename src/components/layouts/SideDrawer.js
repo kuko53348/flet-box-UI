@@ -4,6 +4,9 @@ import { Drawer, Container, Column, Text, colors } from 'flet-box';
 // Overlay drawer used on a phone: the widget catalog slides in from the left,
 // the editor from the right. Same header/footer shape as SidePanel so the two
 // surfaces never disagree.
+/**
+ * @param {{ side?: string, title?: string, subtitle?: string | HTMLElement, footer?: string, child?: HTMLElement | null, width?: number }} [props]
+ */
 export const SideDrawer = ({ side = 'left', title = '', subtitle = '', footer = '', child = null, width = 320 } = {}) => {
     return Drawer({
         width,
@@ -17,7 +20,11 @@ export const SideDrawer = ({ side = 'left', title = '', subtitle = '', footer = 
                 alignItems: 'stretch',
                 children: [
                     Text({ text: title, size: 18, weight: 'bold', color: colors.text }),
-                    subtitle ? Text({ text : subtitle, size: 12, color: colors.textSecondary }): null
+                    subtitle
+                        ? typeof subtitle === 'string'
+                            ? Text({ text : subtitle, size : 12, color: colors.textSecondary })
+                            : subtitle
+                        : null
                 ].filter(Boolean)
             })
         }),

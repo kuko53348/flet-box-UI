@@ -1,5 +1,5 @@
 // components/layouts/RightDrawer.js
-import { Drawer, Container, Column, Text, colors } from 'flet-box';
+import { Drawer, Container, Column, Text, Input, colors } from 'flet-box';
 import { WidgetCatalog } from './WidgetCatalog.js';
 
 // The right drawer is the widget palette: a section header per family and a
@@ -17,8 +17,7 @@ export const RightDrawer = () => {
                 gap: 4,
                 alignItems: 'stretch',
                 children: [
-                    Text({ text: 'Widgets', size: 18, weight: 'bold', color: colors.text }),
-                    Text({ text: 'Drag & drop, build', size: 12, color: colors.textSecondary })
+                    Input({ placeholder: 'Search widgets', iconLeft: 'search', fullWidth: true, borderRadius: 8 })
                 ]
             })
         }),
@@ -26,7 +25,7 @@ export const RightDrawer = () => {
         footer: Container({
             padding: 12,
             borderTop: `1px solid ${colors.border}`,
-            child: Text({ text: '16 widgets', size: 12, color: colors.textSecondary, align: 'center' })
+            child: Text({ text: '54 widgets', size: 12, color: colors.textSecondary, align: 'center' })
         })
     });
     return drawer;

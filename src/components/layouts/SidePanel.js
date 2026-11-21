@@ -4,6 +4,9 @@ import { Container, Column, Text, colors } from 'flet-box';
 // Persistent side panel for wide screens. Scaffold renders it through
 // `leftNavBar` or `rightNavBar` and sizes it with the matching width prop, so
 // the left panel can hold the widget catalog and the right one the editor.
+/**
+ * @param {{ side?: string, title?: string, subtitle?: string | HTMLElement, footer?: string, child?: HTMLElement | null }} [props]
+ */
 export const SidePanel = ({ side = 'left', title = '', subtitle = '', footer = '', child = null } = {}) => {
     const isRight = side === 'right';
     return Column({
@@ -20,7 +23,11 @@ export const SidePanel = ({ side = 'left', title = '', subtitle = '', footer = '
                     alignItems: 'stretch',
                     children: [
                         Text({ text: title, size: 18, weight: 'bold', color: colors.text }),
-                        subtitle ? Text({ text : subtitle, size: 12, color: colors.textSecondary }): null
+                        subtitle
+                            ? typeof subtitle === 'string'
+                                ? Text({ text : subtitle, size : 12, color: colors.textSecondary })
+                                : subtitle
+                            : null
                     ].filter(Boolean)
                 })
             }),

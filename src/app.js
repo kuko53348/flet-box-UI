@@ -1,5 +1,5 @@
 // app.js - Adaptive template (mobile + desktop)
-import { runApp, Scaffold, colors, useState, atLeast, onBreakpointChange } from 'flet-box';
+import { runApp, Scaffold, Input, colors, useState, atLeast, onBreakpointChange } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
@@ -34,9 +34,13 @@ const getLeftDrawer = () => {
     if (!leftDrawerInstance) {
         leftDrawerInstance = SideDrawer({
             side: 'left',
-            title: 'Widgets',
-            subtitle: 'Drag & drop, build',
-            footer: '16 widgets',
+            subtitle: Input({
+                placeholder: 'Search widgets',
+                iconLeft: 'search',
+                fullWidth: true,
+                borderRadius: 8
+            }),
+            footer: '54 widgets',
             child: WidgetCatalog()
         });
     }
@@ -79,9 +83,13 @@ const MyApp = () => {
         bottomBar: isMobile ? () => BottomNav({ items : menu }): null,
         leftNavBar: !isMobile ? () => SidePanel({
             side : 'left',
-            title: 'Widgets',
-            subtitle: 'Drag & drop, build',
-            footer: '16 widgets',
+            subtitle: Input({
+                placeholder: 'Search widgets',
+                iconLeft: 'search',
+                fullWidth: true,
+                borderRadius: 8
+            }),
+            footer: '54 widgets',
             child: WidgetCatalog()
         }): null,
         rightNavBar: !isMobile ? () => SidePanel({
