@@ -31,6 +31,13 @@ const COMMON = new Set([
 
 // One editor per box, not four: the four inputs write the individual side or
 // corner props that translateProps routes through the rem contract.
+// Bounded ratios get a drag control instead of a text field. The Slider docs
+// name opacity as the canonical example; min/max/step live with the descriptor
+// so the editor never invents a range.
+const SLIDER = {
+  opacity: { min: 0, max: 1, step: 0.05 }
+};
+
 const BOX = {
   padding: {
     sides: ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'],
@@ -119,6 +126,7 @@ for (const [name, entry] of Object.entries(api.widgets)) {
     if (!p.own && !COMMON.has(p.prop)) continue;
     let info = p.prop === 'borderRadius' ? { kind : 'box' } : describe(p.type);
     if (!info) continue;
+    if (SLIDER[p.prop]) info = { ...SLIDER[p.prop], kind: 'slider' };
     // Only the three props with a four-corner/side editor become box controls.
     // Other Padding/Margin-typed props stay plain text fields.
     if (info.kind === 'box' && !BOX[p.prop]) info = { kind: 'string' };
@@ -149,6 +157,7 @@ for (const [name, entry] of Object.entries(api.widgets)) {
     const value = usable ? parsed
       : info.kind === 'boolean' ? false
       : info.kind === 'enum' ? (info.options[0] ?? '')
+      : info.kind === 'slider' ? info.max
       : info.kind === 'number' ? 0
       : '';
     props.push({

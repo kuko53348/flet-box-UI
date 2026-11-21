@@ -16,7 +16,9 @@ the same 4-input pattern to margin and borderRadius. A single text input for
 those props produced invalid CSS strings and no live preview change.
 
 **How to apply:** controls must write numbers for numeric props (`padding: '40'`
-is invalid CSS; `paddingTop: 40` becomes `2.5rem`). Seed control values from
+is invalid CSS; `paddingTop: 40` becomes `2.5rem`). Bounded ratios named in the
+generator's `SLIDER` map (`opacity`, 0–1 step 0.05) get `SliderEditor` instead
+of an Input; its caption rounds to 2 decimals so `0.05` steps do not print floats. Seed control values from
 `preview.getProps()`, not from descriptor defaults — most API defaults are
 `null`. The screen is one `maxWidth: 480` column (form measure); controls stay
 in `Row({ gap: 32, wrap: true, justifyContent: 'space-between' })`, box inputs

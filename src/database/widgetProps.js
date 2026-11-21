@@ -193,8 +193,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -550,8 +553,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -843,8 +849,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -1120,8 +1129,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -1550,8 +1562,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -1803,8 +1818,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -2060,8 +2078,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -2393,8 +2414,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -2662,8 +2686,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -2950,8 +2977,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -3203,8 +3233,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -3707,8 +3740,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -4008,8 +4044,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -4250,8 +4289,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -4574,8 +4616,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -4945,8 +4990,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -5202,8 +5250,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -5451,8 +5502,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -5898,8 +5952,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -6279,8 +6336,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -6556,8 +6616,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -6833,8 +6896,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -7121,8 +7187,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -7342,8 +7411,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -7674,8 +7746,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -7915,7 +7990,10 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
       "value": 0.5,
       "own": true
     },
@@ -8311,8 +8389,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -8612,8 +8693,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -8915,8 +8999,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -9231,8 +9318,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -9492,8 +9582,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -9737,8 +9830,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -9974,8 +10070,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -10258,8 +10357,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -10685,8 +10787,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -10940,8 +11045,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -11241,8 +11349,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -11526,8 +11637,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -11890,8 +12004,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -12395,8 +12512,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -12676,8 +12796,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -13205,8 +13328,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -13521,8 +13647,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -13795,8 +13924,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -14069,8 +14201,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -14320,8 +14455,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -14573,8 +14711,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -14914,8 +15055,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -15135,8 +15279,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -15480,8 +15627,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -15771,8 +15921,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -16320,8 +16473,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -16560,8 +16716,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -16862,8 +17021,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -17120,8 +17282,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -17473,8 +17638,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -17788,8 +17956,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -18069,8 +18240,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -18367,8 +18541,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {
@@ -18764,8 +18941,11 @@ export const WIDGET_PROPS = {
       "name": "opacity",
       "type": "number",
       "section": "Appearance",
-      "kind": "number",
-      "value": 0,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
       "own": false
     },
     {

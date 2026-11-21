@@ -4,7 +4,7 @@
 //   boolean -> BoolEditor   (Switch)
 //   enum    -> SelectEditor (Dropdown)
 //   scalar  -> ValueEditor  (Input, numeric or text)
-import { BoxEditor, BoolEditor, SelectEditor, ValueEditor } from './editors/index.js';
+import { BoxEditor, BoolEditor, SelectEditor, SliderEditor, ValueEditor } from './editors/index.js';
 
 export const PropControl = ({ widgetName, prop, value, onEdit }) => {
     const stateKey = `kit.${widgetName}.${prop.name}`;
@@ -18,7 +18,17 @@ export const PropControl = ({ widgetName, prop, value, onEdit }) => {
             values: value,
             onChange: onEdit
         })
-        : prop.kind === 'boolean'
+        : prop.kind === 'slider'
+            ? SliderEditor({
+                stateKey,
+                label : prop.name,
+                min: prop.min,
+                max: prop.max,
+                step: prop.step,
+                value,
+                onChange: (next) => onEdit({ [prop.name]: next })
+            })
+            : prop.kind === 'boolean'
             ? BoolEditor({
                 label : prop.name,
                 value,
