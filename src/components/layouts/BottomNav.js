@@ -5,9 +5,9 @@ import { BottomNavigation, colors, goTo, getCurrentPath } from 'flet-box';
 // read here rather than passed in by the app.
 export const BottomNav = ({ items = [] } = {}) => {
     const defaultItems = [
-        { icon: 'home', label: 'Start', route: '/' },
-        { icon: 'palette', label: 'System', route: '/home' },
-        { icon: 'settings', label: 'Preferences', route: '/about' }
+        { icon: 'home', label: 'Start', route: '/', size: 24 },
+        { icon: 'palette', label: 'System', route: '/home', size: 24 },
+        { icon: 'settings', label: 'Preferences', route: '/about', size: 24 }
     ];
     const navItems = items.length ? items : defaultItems;
     // BottomNavigation selects a tab by index, not by route.
