@@ -4,7 +4,6 @@
 //   boolean -> BoolEditor   (Switch)
 //   enum    -> SelectEditor (Dropdown)
 //   scalar  -> ValueEditor  (Input, numeric or text)
-import { Column, Text, colors } from 'flet-box';
 import { BoxEditor, BoolEditor, SelectEditor, ValueEditor } from './editors/index.js';
 
 export const PropControl = ({ widgetName, prop, value, onEdit }) => {
@@ -41,12 +40,5 @@ export const PropControl = ({ widgetName, prop, value, onEdit }) => {
                     onChange: (next) => onEdit({ [prop.name]: next })
                 });
 
-    return Column({
-        gap: 4,
-        alignItems: 'stretch',
-        children: [
-            control,
-            Text({ text: prop.type, size: 12, color: colors.textSecondary })
-        ]
-    });
+    return control;
 };
