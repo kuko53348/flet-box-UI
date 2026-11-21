@@ -1,0 +1,110 @@
+# Generations
+
+The log of every `npm run verify` run in this app, newest last. One row per
+run: when it happened, whether the gates were green, which gates failed and
+which codes they reported.
+
+A **generation** is a run of consecutive failing rows that ends at the first
+green one — the rows before it are the corrections that were needed. A green
+row that follows a green row is a generation that needed none.
+
+**The north metric** is the share of generations whose *first* run was green:
+the code that passed the gate with no correction at all. It is measured by
+`npm run metrics`, which also prints the three failures that recurred most
+often and the rule each one should belong to. That list is the loop: a code
+that keeps coming back and has no rule behind it is a rule that has not been
+written yet.
+
+## Gate defects
+
+A code listed here was reported by the gate, not by the code it checked. The
+window is the first and the last day it accounts for, so the runs inside it
+count as passed and never feed the rule loop: that is the framework's debt,
+not a correction this app needed. `Fixed` empty (`—`) means the defect is
+still open. A run after `Fixed` counts again — a defect that comes back is
+this app's finding until the window is reopened. Remove a row to hand its
+findings back.
+
+| Code | Seen | Fixed | Where |
+| --- | --- | --- | --- |
+
+| When | Project | Result | Gates | Codes |
+| --- | --- | --- | --- | --- |
+| 2026-11-20T23:54:36.172Z | flet-box-UI | ✗ | types, lint, format | TYPE_ERROR, NO_FINAL_NL, TRAILING_WS, FORMAT_NEEDED |
+| 2026-11-20T23:54:44.305Z | flet-box-UI | ✓ | — | — |
+| 2026-11-20T23:54:48.649Z | flet-box-UI | ✓ | — | — |
+| 2026-11-20T23:56:44.635Z | flet-box-UI | ✓ | — | — |
+| 2026-11-20T23:56:48.238Z | flet-box-UI | ✓ | — | — |
+| 2026-11-20T23:58:03.742Z | flet-box-UI | ✗ | ui | SMALL_TAP_TARGET |
+| 2026-11-20T23:58:09.518Z | flet-box-UI | ✓ | — | — |
+| 2026-11-20T23:58:13.387Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:00:36.737Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:00:39.491Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:04:37.313Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:04:40.273Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:05:10.570Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:06:03.928Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:06:37.806Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:09:30.793Z | flet-box-UI | ✗ | types, lint, format, ui | TYPE_ERROR, TRAILING_WS, NO_FINAL_NL, FORMAT_NEEDED, SMALL_TAP_TARGET |
+| 2026-11-21T00:09:46.864Z | flet-box-UI | ✗ | ui | SMALL_TAP_TARGET |
+| 2026-11-21T00:09:58.624Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:10:01.864Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:11:08.307Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:11:11.263Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:12:45.223Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:12:48.839Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:13:36.089Z | flet-box-UI | ✗ | types, lint, format | TYPE_ERROR, NO_FINAL_NL, FORMAT_NEEDED |
+| 2026-11-21T00:13:41.374Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:13:44.633Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:16:15.118Z | flet-box-UI | ✗ | lint, format | TRAILING_WS, NO_FINAL_NL, FORMAT_NEEDED |
+| 2026-11-21T00:16:18.464Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:16:21.838Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:16:39.715Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:16:43.061Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:18:26.009Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T00:18:49.063Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T00:19:17.105Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:19:32.561Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:19:37.485Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:19:41.031Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:21:40.624Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:22:07.575Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:22:13.894Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:22:23.306Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:22:34.050Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:22:38.733Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:22:42.155Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:23:28.863Z | flet-box-UI | ✗ | lint, format | NO_FINAL_NL, FORMAT_NEEDED |
+| 2026-11-21T00:23:32.405Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:23:35.845Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:36:13.885Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:36:20.751Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:36:37.534Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:36:41.117Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T00:37:56.523Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:46:46.316Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:46:58.008Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:47:13.007Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T00:49:18.196Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T00:49:46.074Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-21T00:50:00.373Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T00:50:20.093Z | flet-box-UI | ✗ | lint, format | NO_FINAL_NL, FORMAT_NEEDED |
+| 2026-11-21T00:50:23.706Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T01:01:01.127Z | flet-box-UI | ✗ | api, types | UNKNOWN_PROP, TYPE_ERROR |
+| 2026-11-21T01:01:07.306Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T01:01:10.986Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T01:01:43.910Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T01:03:22.027Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-21T01:03:31.028Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T01:10:55.308Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T01:11:00.138Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T01:11:50.218Z | flet-box-UI | ✗ | types, lint, format | TYPE_ERROR, NO_FINAL_NL, FORMAT_NEEDED |
+| 2026-11-21T01:12:29.063Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T01:12:33.591Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T01:12:45.534Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T15:07:16.002Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T15:07:26.188Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T15:09:00.509Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T15:09:07.389Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T15:11:49.221Z | flet-box-UI | ✓ | — | — |
+| 2026-11-21T15:11:54.225Z | flet-box-UI | ✓ | — | — |

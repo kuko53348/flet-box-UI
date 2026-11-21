@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "builtAt": "2026-11-21T15:11:53.122Z",
+  "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
+  "indexHash": "9da33c8d5fdfae4964d05ba2bdbeaa865e0d3ecbb652f7c426470a98cd3f5b41",
+  "chunkCount": 129,
+  "framework": {
+    "version": "1.1.3",
+    "apiHash": "sha256:61c07d95b567613c8fde370df52dbe786573e01ced901fbd61e275ea608441ed"
+  },
+  "sourceHashes": {
+    "src/app.js": "0f29ef24926b85b81a9dc058a6f94e43e8a6149b92fafeb2ffcc8e8765dfabca",
+    "src/components/layouts/AppBarComponent.js": "beed3a8dd1a02ca19fdcedcf2e86ce12460e3b7318107a7053ab4928823e17ea",
+    "src/components/layouts/BottomNav.js": "aa3e6b9ae9533f9f2545a459e4498125e6c5f954878ef614f77506e0624c898b",
+    "src/components/layouts/DrawerMenu.js": "f6982e40befdc8a66d97c9ce71af244381404fb7d9215e8b8ef3919119978760",
+    "src/components/layouts/RightDrawer.js": "728fcd5528c74957766b80436f4a9db759dc1fff6ac9f2353e98a56b7b9ce812",
+    "src/components/layouts/Sidebar.js": "622a265b494acf5cedde14f193328943e7983cf29bb88af4fae248ebb794c5a0",
+    "src/database/themes.js": "864614efa2ef9ec63065b7b3c1f3a9e7e8de0918d3d3a033c8a2329b56ec4e58",
+    "src/screens/AboutScreen.js": "a235d66674820be1165b502c77bd5d6b63565da450212bb08f8dfb6375066faf",
+    "src/screens/HomeScreen.js": "e48fd443c5801219c79491d9e60179f72cebb4ac6a9d09e2005955f0bf46cc23",
+    "src/screens/index.js": "d5d599991d6e61df30bb96687238de284f3e1c56a3aaf4da09a015d0327cb840",
+    "src/screens/ProfileScreen.js": "e27472cb1cd94cd9e463ef11d419401de4696ec3fa6a233b8392a6525c4d6f9a",
+    "src/screens/RootScreen.js": "63aaa39e3af38fe25a14d8b79b4f26ded922a89a735b3ddbc2c6f0574fc870de",
+    "skills/fletbox-design/SKILL.md": "e806e0bca920190828eaaf78cfabc402ce7a9101698f42983e06f9797f48ec5e",
+    "skills/fletbox-memory/SKILL.md": "e38b1159cd515daa25fffafff33e968edb2abe3250ae70c4fdafdf8f6713ea48",
+    "skills/fletbox-motion/SKILL.md": "3a60a50ee5fa18c86d8c8190945c87e75be4380e8616435eb9c6d2833ba84eaa",
+    "skills/fletbox-rules/SKILL.md": "a18b72c370042600ca214b6961789b0c7d2130357b95acaab8ca27b53dcd0204",
+    "AGENTS.md": "4b704da8c23cff57afce6067b1e4ce117c3f72c5966dccfd11a39f343da8739b",
+    "README.md": "e85b673d1eb96177f1387596136ae9433be2df07ba79b76c79bbccf78848e2ca"
+  }
+}
