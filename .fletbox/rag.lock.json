@@ -1,19 +1,20 @@
 {
   "schema": 1,
-  "builtAt": "2026-11-21T15:11:53.122Z",
+  "builtAt": "2026-11-21T15:15:11.317Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "9da33c8d5fdfae4964d05ba2bdbeaa865e0d3ecbb652f7c426470a98cd3f5b41",
-  "chunkCount": 129,
+  "indexHash": "ca0de634bf35a64696fd00453aa0c7fce71b713373fb069a9f37349a0218105a",
+  "chunkCount": 130,
   "framework": {
     "version": "1.1.3",
     "apiHash": "sha256:61c07d95b567613c8fde370df52dbe786573e01ced901fbd61e275ea608441ed"
   },
   "sourceHashes": {
-    "src/app.js": "0f29ef24926b85b81a9dc058a6f94e43e8a6149b92fafeb2ffcc8e8765dfabca",
-    "src/components/layouts/AppBarComponent.js": "beed3a8dd1a02ca19fdcedcf2e86ce12460e3b7318107a7053ab4928823e17ea",
+    "src/app.js": "6cd9c4e93f718edc72ccc26186e7790461a22d71af442aee01aed96450139b5e",
+    "src/components/layouts/AppBarComponent.js": "284ed4b7e85ec7560d8b94c7368a9c3196d25f54f3c518d46d4536c9efaf4518",
     "src/components/layouts/BottomNav.js": "aa3e6b9ae9533f9f2545a459e4498125e6c5f954878ef614f77506e0624c898b",
     "src/components/layouts/DrawerMenu.js": "f6982e40befdc8a66d97c9ce71af244381404fb7d9215e8b8ef3919119978760",
     "src/components/layouts/RightDrawer.js": "728fcd5528c74957766b80436f4a9db759dc1fff6ac9f2353e98a56b7b9ce812",
+    "src/components/layouts/RightPanel.js": "c461be810ccbbf765d41756bbbad960b2b2b8b093ffa3c9ecaea45ce957cf53d",
     "src/components/layouts/Sidebar.js": "622a265b494acf5cedde14f193328943e7983cf29bb88af4fae248ebb794c5a0",
     "src/database/themes.js": "864614efa2ef9ec63065b7b3c1f3a9e7e8de0918d3d3a033c8a2329b56ec4e58",
     "src/screens/AboutScreen.js": "a235d66674820be1165b502c77bd5d6b63565da450212bb08f8dfb6375066faf",

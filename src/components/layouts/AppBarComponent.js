@@ -32,6 +32,8 @@ export const AppBarComponent = ({ title, isMobile = false, showBack = false, onB
         }): null,
         // An icon-only control still needs a name, and a Tooltip is a description
         // (aria-describedby), not a name: the aria-label is what a screen reader says.
+        // The edit icon is a phone affordance: it opens the right drawer. On a wide
+        // screen that drawer is a persistent panel, so the icon has nothing to do.
         actions: [
             Tooltip({
                 text: isDark ? 'Switch to light' : 'Switch to dark',
@@ -45,8 +47,8 @@ export const AppBarComponent = ({ title, isMobile = false, showBack = false, onB
                     onclick: () => toggleTheme()
                 })
             }),
-            Tooltip({
-                text: 'Edit',
+            isMobile ? Tooltip({
+                text : 'Edit',
                 position: 'bottom',
                 child: Icon({
                     name: 'edit',
@@ -56,8 +58,8 @@ export const AppBarComponent = ({ title, isMobile = false, showBack = false, onB
                     'aria-label': 'Edit',
                     onclick: () => onNotifications()
                 })
-            })
-        ],
+            }): null
+        ].filter(Boolean),
         onBackPress: onBack,
         elevation: 1
     });
