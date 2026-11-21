@@ -36,9 +36,10 @@ confirmed all 14 labels in the right drawer, no console errors.
 **Done and verified:** `/editors` generates 1910 editable props for 67 widgets
 from the API, with live preview. Four specialised editors: Switch (booleans),
 Dropdown (enums), Input (scalars) and BoxEditor (four inputs in a row for
-padding, margin, borderRadius corners). Cards are capped at 400px so controls
-stay narrow; browser check confirms edits repaint the preview and there is no
-horizontal overflow.
+padding, margin, borderRadius corners). The screen is a single 480px column:
+identity card with the prop count as 40px hero, a live-preview canvas, then
+section cards with a title + count header. Browser check confirms edits repaint
+the preview and there is no horizontal overflow.
 
 **Not done / half-done:** the search input is not wired to filter the catalog
 yet; six legacy labels in the catalog (`Box`,

@@ -18,9 +18,10 @@ those props produced invalid CSS strings and no live preview change.
 **How to apply:** controls must write numbers for numeric props (`padding: '40'`
 is invalid CSS; `paddingTop: 40` becomes `2.5rem`). Seed control values from
 `preview.getProps()`, not from descriptor defaults — most API defaults are
-`null`. Keep section cards capped at `maxWidth: 400` and controls at 320; wide
-cards made the fields unusable. `checkUi` ignores shorthand props (`label,`), so
-write `label: label` explicitly in editor widgets.
+`null`. The screen is one `maxWidth: 480` column (form measure); controls stay
+in `Row({ gap: 32, wrap: true, justifyContent: 'space-between' })`, box inputs
+at `gap: 24`. Wide cards made the fields unusable. `checkUi` ignores shorthand
+props (`label,`), so write `label: label` explicitly in editor widgets.
 
 **Dates:** 2026-11-21 · verify green (9 gates), RAG 202 chunks, no console errors;
 browser confirmed padding/margin/borderRadius edits repaint the preview.

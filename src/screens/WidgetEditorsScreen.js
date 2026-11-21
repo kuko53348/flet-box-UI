@@ -17,22 +17,23 @@ export const WidgetEditorsScreen = () => {
         value: INITIAL,
         onChange: (name) => area.update({ child: WidgetPlayground(name) }),
         fullWidth: true,
-        maxWidth: 400
+        height: 40,
+        borderRadius: 8
     });
 
     return Container({
-        maxWidth: 960,
+        maxWidth: 480,
         padding: 16,
         child: Column({
-            gap: 16,
+            gap: 24,
             alignItems: 'stretch',
             children: [
                 Column({
                     gap: 4,
                     alignItems: 'stretch',
                     children: [
-                        Text({ text: 'Widget editors', size: 24, weight: 'bold', color: colors.text }),
-                        Text({ text: 'Edita las props y mira el diseño en vivo', size: 14, color: colors.textSecondary })
+                        Text({ text: 'Widget editors', size: 24, weight: 700, color: colors.text }),
+                        Text({ text: 'Edita las props reales y mira el resultado en vivo', size: 14, color: colors.textSecondary })
                     ]
                 }),
                 selector,

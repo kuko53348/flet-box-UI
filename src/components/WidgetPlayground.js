@@ -89,20 +89,37 @@ export const WidgetPlayground = (name) => {
         .filter(group => group.items.length > 0)
         .map(group => Container({
             width: '100%',
-            maxWidth: 400,
             padding: 16,
-            borderRadius: 12,
+            borderRadius: 16,
             border: `1px solid ${colors.border}`,
             backgroundColor: colors.card,
             child: Column({
                 gap: 16,
                 alignItems: 'stretch',
                 children: [
-                    Text({
-                        text: group.section,
-                        size: 18,
-                        weight: 'bold',
-                        color: colors.text
+                    Row({
+                        gap: 8,
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        children: [
+                            Text({
+                                text: group.section,
+                                size: 16,
+                                weight: 600,
+                                color: colors.text
+                            }),
+                            Container({
+                                padding: 8,
+                                borderRadius: 999,
+                                backgroundColor: colors.surface,
+                                child: Text({
+                                    text: String(group.items.length),
+                                    size: 12,
+                                    weight: 600,
+                                    color: colors.textSecondary
+                                })
+                            })
+                        ]
                     }),
                     Row({
                         gap: 32,
@@ -125,46 +142,69 @@ export const WidgetPlayground = (name) => {
         alignItems: 'stretch',
         children: [
             Container({
+                width: '100%',
                 padding: 16,
-                minHeight: 96,
-                borderRadius: 12,
+                borderRadius: 16,
                 border: `1px solid ${colors.border}`,
-                backgroundColor: colors.background,
+                backgroundColor: colors.card,
                 child: Column({
                     gap: 8,
                     alignItems: 'stretch',
                     children: [
+                        Text({ text: name, size: 24, weight: 700, color: colors.text }),
+                        Row({
+                            gap: 8,
+                            wrap: true,
+                            alignItems: 'baseline',
+                            children: [
+                                Text({ text: String(props.length), size: 40, weight: 700, color: colors.text }),
+                                Text({ text: 'props reales', size: 14, color: colors.textSecondary })
+                            ]
+                        }),
                         Text({
-                            text: `Vista previa · ${name}`,
-                            size: 12,
-                            weight: 500,
+                            text: 'Cambia un control y la vista previa se actualiza al instante.',
+                            size: 14,
                             color: colors.textSecondary
+                        })
+                    ]
+                })
+            }),
+            Container({
+                width: '100%',
+                padding: 16,
+                minHeight: 96,
+                borderRadius: 16,
+                border: `1px solid ${colors.border}`,
+                backgroundColor: colors.surface,
+                child: Column({
+                    gap: 16,
+                    alignItems: 'stretch',
+                    children: [
+                        Row({
+                            gap: 8,
+                            alignItems: 'center',
+                            children: [
+                                Container({
+                                    width: 8,
+                                    height: 8,
+                                    borderRadius: 999,
+                                    backgroundColor: colors.success
+                                }),
+                                Text({
+                                    text: 'Vista previa en vivo',
+                                    size: 12,
+                                    weight: 500,
+                                    color: colors.textSecondary
+                                })
+                            ]
                         }),
                         preview
                     ]
                 })
             }),
-            Row({
-                gap: 8,
-                alignItems: 'center',
-                children: [
-                    Text({
-                        text: String(props.length),
-                        size: 24,
-                        weight: 700,
-                        color: colors.primary
-                    }),
-                    Text({
-                        text: 'propiedades editables',
-                        size: 14,
-                        color: colors.textSecondary
-                    })
-                ]
-            }),
-            Row({
+            Column({
                 gap: 16,
-                wrap: true,
-                alignItems: 'flex-start',
+                alignItems: 'stretch',
                 children: sections
             })
         ]
