@@ -8,3 +8,4 @@ Read this at the start of every session; open the files it points at.
 - [Editor control layout](notes/editor-control-layout.md) — why Input/Dropdown height clips labels and how the editor grid is built
 - [Widget Studio](notes/widget-studio.md) — standalone /studio route, its panels, responsive rules and accepted review finding
 - [Project baseline](notes/baseline.md) — template, flet-box version, verified commands
+- [FletBox model in Pi](notes/fletbox-model-in-pi.md) — GGUF afinado usable en Pi vía proveedor fletboxpi + proxy local

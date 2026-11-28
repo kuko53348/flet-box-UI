@@ -1,0 +1,127 @@
+// widgets reutilizables: plantillas y fábrica para construir el widget real
+// que corresponde a cada entrada del catálogo. Se usa tanto en el playground
+// de edición como en el lienzo de arrastrar y soltar.
+import * as fletbox from 'flet-box';
+import { Container, Text, colors } from 'flet-box';
+
+const label = (text) => Text({ text, size: 14, color: colors.text });
+
+export const WIDGET_ALIASES = {
+    Box: 'Container',
+    FAB: 'FloatingActionButton',
+    BottomNav: 'BottomNavigation',
+    Sidebar: 'CollapsibleSideBar',
+    Chart: 'Chart'
+};
+
+export const PREVIEW_BASE = {
+    Accordion: { title: 'Sección', child: label('Contenido') },
+    AdMob: {},
+    AdSense: {},
+    AlertDialog: { title: 'Título', content: label('Contenido') },
+    AppBar: { title: 'AppBar' },
+    Audio: {},
+    Avatar: { name: 'Ana' },
+    Badge: { label: '3', child: label('Mensajes') },
+    BottomNavigation: { items: [{ icon: 'home', label: 'Inicio' }] },
+    BottomSheet: { title: 'Título', content: label('Contenido') },
+    Button: { text: 'Guardar' },
+    Card: { child: label('Card') },
+    Carousel: { children: [label('Uno'), label('Dos')] },
+    Chart: {},
+    Checkbox: { label: 'Aceptar' },
+    Chip: { label: 'Chip' },
+    CodeViewer: { code: 'const x = 1;' },
+    CollapsibleSideBar: { child: label('Sidebar') },
+    Column: { gap: 8, children: [label('Uno'), label('Dos')] },
+    Container: { padding: 16, borderRadius: 16, child: label('Container') },
+    DataTable: { columns: ['A', 'B'], rows: [['1', '2']] },
+    Divider: {},
+    DraggBox: { child: label('Arrastra') },
+    Drawer: { title: 'Drawer' },
+    DroppBox: { child: label('Suelta') },
+    Dropdown: { label: 'Opciones', options: ['Uno', 'Dos'] },
+    FloatingActionButton: { icon: 'add' },
+    GridView: { children: [label('Uno'), label('Dos'), label('Tres'), label('Cuatro')] },
+    Icon: { name: 'star', size: 32 },
+    Image: { src: './src/assets/icon-192.png', width: 64, height: 64, alt: '' },
+    Input: { label: 'Nombre', placeholder: 'Escribe aquí' },
+    Inspector: {},
+    InstallButton: {},
+    ListTile: { title: 'Título', subtitle: 'Subtítulo' },
+    ListView: { children: [label('Uno'), label('Dos')] },
+    Maps: {},
+    Markdown: { text: '# Título' },
+    Menu: { items: [{ label: 'Uno' }, { label: 'Dos' }] },
+    Modal: { title: 'Título', content: label('Contenido') },
+    Pagination: { total: 10 },
+    ProgressBar: { value: 60 },
+    QRCode: { value: 'https://example.com' },
+    Radio: { label: 'Opción' },
+    Rating: { value: 4 },
+    Row: { gap: 8, children: [label('Uno'), label('Dos')] },
+    Skeleton: {},
+    Slider: { value: 40 },
+    SnackBar: { text: 'Mensaje' },
+    Stack: { children: [label('Fondo'), label('Frente')] },
+    Stepper: { steps: ['Uno', 'Dos'] },
+    Switch: { label: 'Activo', value: true },
+    Tabs: { tabs: ['Uno', 'Dos'], children: [label('Uno'), label('Dos')] },
+    Text: { text: 'Hola FletBox', size: 24, weight: 'bold', color: colors.primary },
+    TextInputValidator: {},
+    ThemePicker: {},
+    Tooltip: { message: 'Ayuda', child: label('Pasa el cursor') },
+    TreeView: { items: [{ label: 'Nodo' }] },
+    Video: {}
+};
+
+export const resolveWidgetName = (name) => WIDGET_ALIASES[name] || name;
+
+export const basePropsFor = (name) => {
+    const resolved = resolveWidgetName(name);
+    return { ...(PREVIEW_BASE[resolved] || { text: 'Vista previa' }) };
+};
+
+// Un nodo del lienzo es un widget real + sus propiedades + los widgets soltados
+// dentro de él. Los hijos se guardan como datos, no como HTMLElement, para poder
+// reordenarlos y editarlos más tarde.
+export const createNode = (data = {}) => {
+    const name = data.name || 'Widget';
+    return {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        type: resolveWidgetName(name),
+        icon: data.icon || 'widgets',
+        family: data.family || '',
+        props: basePropsFor(name),
+        children: []
+    };
+};
+
+export const findNode = (nodes = [], id = '') => {
+    if (!id) return null;
+    for (const node of nodes || []) {
+        if (node.id === id) return node;
+        const nested = findNode(node.children || [], id);
+        if (nested) return nested;
+    }
+    return null;
+};
+
+export const countNodes = (nodes = []) =>
+    (nodes || []).reduce((total, node) => total + 1 + countNodes(node.children || []), 0);
+
+// Construye el widget real. Si una entrada del catálogo no se puede crear con
+// sus props base, degrada a un contenedor legible en lugar de romper el lienzo.
+export const createRealWidget = (name, overrides = {}) => {
+    const resolved = resolveWidgetName(name);
+    const make = fletbox[resolved];
+    if (typeof make !== 'function') {
+        return Container({ child: label(`Widget no disponible: ${name}`) });
+    }
+    try {
+        return make({ ...basePropsFor(name), ...overrides });
+    } catch (error) {
+        return Container({ child: label(`No se pudo crear ${name}`) });
+    }
+};

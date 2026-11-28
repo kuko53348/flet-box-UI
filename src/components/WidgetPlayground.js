@@ -1,58 +1,10 @@
 // components/WidgetPlayground.js
 // Live preview of one widget plus the editing controls generated from its props.
 // Every control writes straight back to the preview through widget.update().
-import * as fletbox from 'flet-box';
 import { Container, Column, Row, Text, colors } from 'flet-box';
 import { WIDGET_PROPS } from '../database/widgetProps.js';
+import { createRealWidget, resolveWidgetName } from '../database/widgetPreview.js';
 import { PropControl } from './PropControl.js';
-
-const label = (text) => Text({ text, size: 16, color: colors.text });
-
-const PREVIEW_BASE = {
-    Text: { text: 'Hola FletBox', size: 24, weight: 'bold', color: colors.primary },
-    Button: { text: 'Guardar' },
-    FloatingActionButton: { icon: 'add' },
-    Icon: { name: 'star', size: 32 },
-    Image: { src: './src/assets/icon-192.png', width: 64, height: 64, alt: '' },
-    Avatar: { name: 'Ana' },
-    Badge: { label: '3', child: label('Mensajes') },
-    Container: { padding: 16, margin: 16, borderRadius: 16, child: label('Container') },
-    Card: { child: label('Card') },
-    Row: { gap: 8, children: [label('Uno'), label('Dos')] },
-    Column: { gap: 8, children: [label('Uno'), label('Dos')] },
-    Stack: { children: [label('Fondo'), label('Frente')] },
-    GridView: { children: [label('Uno'), label('Dos'), label('Tres'), label('Cuatro')] },
-    ListView: { children: [label('Uno'), label('Dos')] },
-    ListTile: { title: 'Título', subtitle: 'Subtítulo' },
-    Input: { label: 'Nombre', placeholder: 'Escribe aquí' },
-    Checkbox: { label: 'Aceptar' },
-    Radio: { label: 'Opción' },
-    Switch: { label: 'Activo', value: true },
-    Dropdown: { label: 'Opciones', options: ['Uno', 'Dos'] },
-    Slider: { value: 40 },
-    Rating: { value: 4 },
-    ProgressBar: { value: 60 },
-    Chip: { label: 'Chip' },
-    SnackBar: { text: 'Mensaje' },
-    AlertDialog: { title: 'Título', content: label('Contenido') },
-    Tooltip: { message: 'Ayuda', child: label('Pasa el cursor') },
-    Accordion: { title: 'Sección', child: label('Contenido') },
-    Carousel: { children: [label('Uno'), label('Dos')] },
-    QRCode: { value: 'https://example.com' },
-    Markdown: { text: '# Título' },
-    CodeViewer: { code: 'const x = 1;' },
-    Menu: { items: [{ label: 'Uno' }, { label: 'Dos' }] },
-    Stepper: { steps: ['Uno', 'Dos'] },
-    DraggBox: { child: label('Arrastra') },
-    DroppBox: { child: label('Suelta') },
-    Modal: { child: label('Modal') },
-    BottomSheet: { child: label('Bottom sheet') },
-    CircularBar: { value: 60 },
-    CircularChart: { value: 60 },
-    Pagination: { total: 10 },
-    TreeView: { items: [{ label: 'Nodo' }] },
-    DataTable: { columns: ['A', 'B'], rows: [['1', '2']] }
-};
 
 const SECTION_ORDER = ['Layout', 'Appearance', 'Content', 'Visibility'];
 
@@ -72,11 +24,9 @@ const seedFor = (prop, current) => {
 };
 
 export const WidgetPlayground = (name) => {
-    const props = WIDGET_PROPS[name] || [];
-    const make = fletbox[name];
-    const preview = typeof make === 'function'
-        ? make(PREVIEW_BASE[name] || { text : 'Vista previa' })
-        : Text({ text: 'Vista previa no disponible' });
+    const resolved = resolveWidgetName(name);
+    const props = WIDGET_PROPS[resolved] || [];
+    const preview = createRealWidget(name);
 
     const current = typeof preview.getProps === 'function' ? preview.getProps() : {};
     const edit = (patch) => preview.update(patch);

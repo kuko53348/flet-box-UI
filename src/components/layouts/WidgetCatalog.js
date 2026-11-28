@@ -1,5 +1,6 @@
 // components/layouts/WidgetCatalog.js
-import { Container, Column, Row, Text, Icon, colors } from 'flet-box';
+import { Container, DraggBox, Column, Row, Text, Icon, colors, useState } from 'flet-box';
+import { createNode } from '../../database/widgetPreview.js';
 
 // WidgetCatalog muestra TODOS los widgets disponibles en el framework FletBox,
 // organizados en 10 familias con sus íconos y nombre. Cada familia es una fila
@@ -137,40 +138,70 @@ const FAMILIES = [
   },
 ];
 
-const WidgetTile = (item) => Container({
-  width: 64,
-  height: 64,
-  padding: 8,
-  borderRadius: 8,
-  border: `1px solid ${colors.border}`,
-  backgroundColor: colors.card,
-  child: Column({
-    gap: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    children: [
-      Icon({ name: item.icon, size: 20, color: colors.textSecondary }),
-      Text({ text: item.label, size: 12, color: colors.textSecondary, align: 'center' })
-    ]
+const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
+  group: 'studio-widgets',
+  data: { name: item.label, icon: item.icon, family: family || '' },
+  cloneOnDrag: true,
+  opacity: 0.5,
+  dragBorderColor: colors.primary,
+  dragOverlayColor: colors.primaryBg,
+  onDragStart: () => {
+    onDragState(true);
+    onPick();
+  },
+  onDragEnd: () => onDragState(false),
+  child: Container({
+    width: 64,
+    height: 64,
+    padding: 8,
+    borderRadius: 8,
+    border: `1px solid ${colors.border}`,
+    backgroundColor: colors.card,
+    cursor: 'pointer',
+    onClick: () => {
+      onAdd(item, family);
+      onPick();
+    },
+    child: Column({
+      gap: 4,
+      alignItems: 'center',
+      justifyContent: 'center',
+      children: [
+        Icon({ name: item.icon, size: 20, color: colors.textSecondary }),
+        Text({ text: item.label, size: 12, color: colors.textSecondary, align: 'center' })
+      ]
+    })
   })
 });
 
-export const WidgetCatalog = () => Container({
-  padding: 16,
-  child: Column({
-    gap: 16,
-    alignItems: 'stretch',
-    children: FAMILIES.map(group => Column({
-      gap: 8,
+export const WidgetCatalog = ({ onPick = () => {} } = {}) => {
+  const [, setItems] = useState('builder.canvas', []);
+  const [, setSelected] = useState('builder.selected', null);
+  const [, setDragging] = useState('builder.dragging', false);
+
+  const addWidget = (item, family) => {
+    const entry = createNode({ name: item.label, icon: item.icon, family: family || '' });
+    setItems((previous) => [...( /** @type {any} */ (previous) || []), entry]);
+    setSelected(entry.id);
+  };
+
+  return Container({
+    padding: 16,
+    child: Column({
+      gap: 16,
       alignItems: 'stretch',
-      children: [
-        Text({ text: group.title, size: 12, weight: 'bold', color: colors.textSecondary }),
-        Row({
-          wrap: true,
-          gap: 8,
-          children: group.items.map(WidgetTile)
-        })
-      ]
-    }))
-  })
-});
+      children: FAMILIES.map((group) => Column({
+        gap: 8,
+        alignItems: 'stretch',
+        children: [
+          Text({ text: group.title, size: 12, weight: 'bold', color: colors.textSecondary }),
+          Row({
+            wrap: true,
+            gap: 8,
+            children: group.items.map((item) => WidgetTile(item, addWidget, setDragging, group.title, onPick))
+          })
+        ]
+      }))
+    })
+  });
+};

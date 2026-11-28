@@ -47,7 +47,7 @@ export const RootScreen = () => {
                         // A filled Button defaults to colors.surface, not to the brand:
                         // the primary action has to name the fill it wants.
                         Button({
-                            text: 'See the design system',
+                            text: 'Abrir canvas',
                             iconRight: 'arrow_forward',
                             bgColor: colors.primary,
                             color: colors.onPrimary,

@@ -19,7 +19,8 @@ import {
 import { canvasToolbar, phoneScreen, studioChip } from '../components/studioParts.js';
 import { buildLeftPanel, buildRightPanel } from '../components/studioPanels.js';
 
-const STATUS = (page) => `${page} · iPhone 15 · 393 × 852 · zoom 100%`;
+const STATUS = (page, count = 0, dragging = false) =>
+    `${page} · iPhone 15 · 393 × 852 · zoom 100% · ${count} widgets${dragging ? ' · arrastrando…' : ''}`;
 
 const studioAppBar = (isWide) =>
     AppBar({
@@ -87,19 +88,69 @@ export const StudioScreen = () => {
 
     const [page, setPage] = boxState('studio.page', 'Inicio');
     const [category, setCategory] = boxState('studio.category', 'Layout');
+    const [dropped, setDropped] = boxState('studio.dropped', []);
+    const [selected, setSelected] = boxState('studio.selected', null);
+    const [dragging, setDragging] = boxState('studio.dragging', false);
 
-    const status = Text({ text: STATUS(page.valueOf()), size: 12, color: colors.textSecondary });
+    const items = /** @type {any} */ (dropped.valueOf() || []);
+    const selectedId = String( /** @type {any} */ (selected.valueOf()) || '');
+    const selectedItem = items.find((item) => item.id === selectedId) || null;
+
+    const status = Text({
+        text: STATUS(page.valueOf(), items.length, !!dragging.valueOf()),
+        size: 12,
+        color: colors.textSecondary
+    });
+
+    const addWidget = (data) => {
+        const entry = {
+            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            name: data && data.name ? data.name : 'Widget',
+            icon: data && data.icon ? data.icon : 'widgets',
+            category: data && data.category ? data.category : ''
+        };
+        setDropped((previous) => [...( /** @type {any} */ (previous) || []), entry]);
+        setSelected(entry.id);
+    };
+    const clearCanvas = () => {
+        setDropped([]);
+        setSelected(null);
+    };
+    const selectItem = (item) => setSelected(item.id);
+    const reorderWidgets = (sourceId, targetId) => {
+        setDropped((previous) => {
+            const current = /** @type {any} */ (previous) || [];
+            const from = current.findIndex((item) => item.id === sourceId);
+            const to = current.findIndex((item) => item.id === targetId);
+            if (from < 0 || to < 0 || from === to) return current;
+            const next = [...current];
+            const [moved] = next.splice(from, 1);
+            next.splice(to, 0, moved);
+            return next;
+        });
+    };
+    const handleDragState = (value) => {
+        setDragging(value);
+        status.update({
+            text: STATUS(page.valueOf(), items.length, value)
+        });
+    };
 
     let scaffold = null;
     const refresh = () => {
-        status.update({ text: STATUS(page.valueOf()) });
+        status.update({
+            text: STATUS(page.valueOf(), items.length, !!dragging.valueOf())
+        });
         if (isWide) {
             scaffold.updateLeftNavBar(buildLeftPanel({
                 page: page.valueOf(),
                 setPage: selectPage,
                 category: category.valueOf(),
-                setCategory: selectCategory
+                setCategory: selectCategory,
+                onAdd: addWidget,
+                onDragState: handleDragState
             }));
+            scaffold.updateRightNavBar(buildRightPanel({ items, selected: selectedItem }));
         }
     };
     const selectPage = (name) => {
@@ -124,8 +175,17 @@ export const StudioScreen = () => {
         bgImage: `radial-gradient(circle, ${colors.border} 1px, transparent 1px)`,
         bgSize: '16px 16px',
         children: [
-            canvasToolbar(),
-            phoneScreen(),
+            canvasToolbar({
+                count: items.length,
+                dragging: !!dragging.valueOf(),
+                onClear: clearCanvas
+            }),
+            phoneScreen({
+                items,
+                onDrop: addWidget,
+                onSelect: selectItem,
+                onReorder: reorderWidgets
+            }),
             status,
             ...(isWide ? [] : [Container({
                 width: '100%',
@@ -134,7 +194,7 @@ export const StudioScreen = () => {
                 borderRadius: 16,
                 border: `1px solid ${colors.border}`,
                 backgroundColor: colors.card,
-                child: buildRightPanel()
+                child: buildRightPanel({ items, selected: selectedItem })
             })])
         ]
     });
@@ -147,11 +207,13 @@ export const StudioScreen = () => {
                 page : page.valueOf(),
                 setPage: selectPage,
                 category: category.valueOf(),
-                setCategory: selectCategory
+                setCategory: selectCategory,
+                onAdd: addWidget,
+                onDragState: handleDragState
             })
             : null,
         leftNavBarWidth: 252,
-        rightNavBar: isWide ? () => buildRightPanel() : null,
+        rightNavBar: isWide ? () => buildRightPanel({ items, selected : selectedItem }): null,
         rightNavBarWidth: 300,
         bottomBar: studioBottomBar(),
         backgroundColor: colors.background

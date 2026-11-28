@@ -3,6 +3,7 @@
 // con pestañas a la derecha.
 import {
     Container,
+    DraggBox,
     Row,
     Column,
     Text,
@@ -122,7 +123,7 @@ const pageRow = (item, active, onPress) =>
         ]
     });
 
-export const buildLeftPanel = ({ page, setPage, category, setCategory }) => {
+export const buildLeftPanel = ({ page, setPage, category, setCategory, onAdd = (data) => {}, onDragState = (value) => {} }) => {
     const current = CATEGORIES.find((item) => item.name === category) || CATEGORIES[0];
 
     return Column({
@@ -166,7 +167,7 @@ export const buildLeftPanel = ({ page, setPage, category, setCategory }) => {
                 )
             }),
             Text({
-                text: `${current.widgets.length} widgets · arrastra al lienzo`,
+                text: `${current.widgets.length} widgets · arrastra al teléfono o pulsa para añadir`,
                 size: 12,
                 color: colors.textSecondary
             }),
@@ -174,7 +175,21 @@ export const buildLeftPanel = ({ page, setPage, category, setCategory }) => {
                 width: '100%',
                 gap: 8,
                 children: current.widgets.map((item) =>
-                    widgetTile({ icon: item.icon, name: item.name })
+                    DraggBox({
+                        group: 'studio-widgets',
+                        data: { name: item.name, icon: item.icon, category: category },
+                        cloneOnDrag: true,
+                        opacity: 0.5,
+                        dragBorderColor: colors.primary,
+                        dragOverlayColor: colors.primaryBg,
+                        onDragStart: () => onDragState(true),
+                        onDragEnd: () => onDragState(false),
+                        child: widgetTile({
+                            icon: item.icon,
+                            name: item.name,
+                            onPress: () => onAdd({ name: item.name, icon: item.icon, category: category })
+                        })
+                    })
                 )
             })
         ]
@@ -197,14 +212,14 @@ const alignIcons = () =>
         )
     });
 
-const propsPane = () =>
+const propsPane = (items = []) =>
     Column({
         width: '100%',
         gap: 8,
         paddingTop: 12,
         children: [
             sectionLabel('WIDGET SELECCIONADO'),
-            widgetTree(),
+            widgetTree(items),
             Divider({ thickness: 1, color: colors.textSecondary }),
             propRow('Texto', Input({ value: 'Explora Chile', placeholder: 'Texto', variant: 'filled', width: 120 })),
             propRow('Tamaño', Input({ value: '18', placeholder: 'Tamaño', variant: 'filled', width: 64 })),
@@ -330,7 +345,7 @@ const dataPane = () =>
         ]
     });
 
-export const buildRightPanel = () =>
+export const buildRightPanel = ({ items = [], selected = null } = {}) =>
     Column({
         width: '100%',
         padding: 16,
@@ -338,13 +353,18 @@ export const buildRightPanel = () =>
         bgColor: colors.surface,
         children: [
             sectionLabel('INSPECTOR'),
+            Text({
+                text: selected ? `Seleccionado: ${selected.name}` : 'Sin selección en el lienzo',
+                size: 12,
+                color: colors.textSecondary
+            }),
             Tabs({
                 tabs: ['Props', 'Estilo', 'Acciones', 'Datos'],
                 variant: 'underline',
                 size: 'small',
                 color: colors.primary,
                 textColor: colors.textSecondary,
-                children: [propsPane(), stylePane(), actionsPane(), dataPane()]
+                children: [propsPane(items), stylePane(), actionsPane(), dataPane()]
             })
         ]
     });

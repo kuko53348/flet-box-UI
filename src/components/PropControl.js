@@ -6,13 +6,13 @@
 //   scalar  -> ValueEditor  (Input, numeric or text)
 import { BoxEditor, BoolEditor, SelectEditor, SliderEditor, ValueEditor } from './editors/index.js';
 
-export const PropControl = ({ widgetName, prop, value, onEdit }) => {
-    const stateKey = `kit.${widgetName}.${prop.name}`;
+export const PropControl = ({ widgetName, prop, value, onEdit, stateKey = null }) => {
+    const controlKey = stateKey || `kit.${widgetName}.${prop.name}`;
 
     const control = prop.kind === 'box'
         ? BoxEditor({
-            stateKey,
-            label : prop.name,
+            stateKey : controlKey,
+            label: prop.name,
             sides: prop.sides,
             labels: prop.labels,
             values: value,
@@ -20,8 +20,8 @@ export const PropControl = ({ widgetName, prop, value, onEdit }) => {
         })
         : prop.kind === 'slider'
             ? SliderEditor({
-                stateKey,
-                label : prop.name,
+                stateKey : controlKey,
+                label: prop.name,
                 min: prop.min,
                 max: prop.max,
                 step: prop.step,
@@ -42,7 +42,7 @@ export const PropControl = ({ widgetName, prop, value, onEdit }) => {
                     onChange: (next) => onEdit({ [prop.name]: next })
                 })
                 : ValueEditor({
-                    stateKey,
+                    stateKey: controlKey,
                     label: prop.name,
                     kind: prop.kind,
                     value,

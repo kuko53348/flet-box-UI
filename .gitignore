@@ -16,3 +16,4 @@ package-lock.json
 *.log
 .fletbox/reports/
 .fletbox/rag/
+.aider*

@@ -53,8 +53,8 @@ const getLeftDrawer = () => {
                 fullWidth: true,
                 borderRadius: 8
             }),
-            footer: '54 widgets',
-            child: WidgetCatalog()
+            footer: '63 widgets · arrastra al teléfono',
+            child: WidgetCatalog({ onPick: () => leftDrawerInstance?.close() })
         });
     }
     return leftDrawerInstance;
@@ -65,7 +65,7 @@ const getRightDrawer = () => {
         rightDrawerInstance = SideDrawer({
             side: 'right',
             title: 'Properties',
-            subtitle: 'Container',
+            subtitle: 'Inspector',
             child: WidgetEditor()
         });
     }
@@ -76,15 +76,6 @@ const MyApp = () => {
     const [isWide, setIsWide] = useState('isWide', atLeast('md'));
     onBreakpointChange(() => setIsWide(atLeast('md')));
 
-    const menu = [
-        { icon: 'home', label: 'Start', route: '/' },
-        { icon: 'palette', label: 'System', route: '/home' },
-        { icon: 'tune', label: 'Preferences', route: '/about' },
-        { icon: 'build', label: 'Editors', route: '/editors' },
-        { icon: 'dashboard', label: 'Studio', route: '/studio' },
-        { icon: 'person', label: 'Profile', route: '/profile' }
-    ];
-
     const isMobile = !isWide.valueOf();
     return Scaffold({
         routes,
@@ -94,8 +85,11 @@ const MyApp = () => {
             onMenu: () => getLeftDrawer().open(),
             onEdit: () => getRightDrawer().open()
         }),
-        drawer: isMobile ? getLeftDrawer() : null,
-        bottomBar: isMobile ? () => BottomNav({ items : menu }): null,
+        // Los drawers se crean una sola vez y viven en document.body. Si se
+        // pasan a Scaffold, su cleanup los destruye cuando cualquier useState
+        // (por ejemplo builder.canvas al soltar) fuerza un rerender del shell.
+        drawer: null,
+        bottomBar: isMobile ? () => BottomNav() : null,
         leftNavBar: !isMobile ? () => SidePanel({
             side : 'left',
             subtitle: Input({
@@ -104,13 +98,13 @@ const MyApp = () => {
                 fullWidth: true,
                 borderRadius: 8
             }),
-            footer: '54 widgets',
+            footer: '63 widgets · arrastra al teléfono',
             child: WidgetCatalog()
         }): null,
         rightNavBar: !isMobile ? () => SidePanel({
             side : 'right',
             title: 'Properties',
-            subtitle: 'Container',
+            subtitle: 'Inspector',
             child: WidgetEditor()
         }): null,
         leftNavBarWidth: 320,

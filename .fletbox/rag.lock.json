@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-11-21T17:58:54.586Z",
+  "builtAt": "2026-11-22T16:03:28.538Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "c8299a1f8c5b2a67f616d5370a7cbb8d8d9ca4ca8da821b39ba9b12962884928",
+  "indexHash": "9ed6e35db0b6e7ae92c5f7102e309de613d21d70bc820948dfba91fe70d039ca",
   "chunkCount": 231,
   "framework": {
     "version": "1.1.3",
@@ -17,7 +17,7 @@
     "src/components/editors/SliderEditor.js": "099cbf6248dfcf5ea16a01dbadc246051190fe4c8efa6783d1745fa829e380ad",
     "src/components/editors/ValueEditor.js": "69664e712d83e2f050ef1e30939c249b24c506f5ad80d343dc03258b6c4f4a9c",
     "src/components/layouts/AppBarComponent.js": "4c3292b26f63e7b9c4cde8a1c882a2c7480731e30cbcf125d0fbf56785988099",
-    "src/components/layouts/BottomNav.js": "aa3e6b9ae9533f9f2545a459e4498125e6c5f954878ef614f77506e0624c898b",
+    "src/components/layouts/BottomNav.js": "f7016d108b4ec74727f7e38d5aa876b036f8313f6f45b7b4673b828eb88de1c1",
     "src/components/layouts/DrawerMenu.js": "f6982e40befdc8a66d97c9ce71af244381404fb7d9215e8b8ef3919119978760",
     "src/components/layouts/RightDrawer.js": "666766cb9310e6811297f72f0b438c8b8e400a3213fac79ca23c034d76ac2bc4",
     "src/components/layouts/RightPanel.js": "288af7cbc3b0b69e1297be2c025f9d54819c668fe041f1a694aff678045f8141",
