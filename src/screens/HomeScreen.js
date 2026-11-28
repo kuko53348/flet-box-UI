@@ -4,28 +4,7 @@
 // widgets dentro de otros widgets. El inspector sigue la selección.
 import { Container, colors, useState } from 'flet-box';
 import { phoneScreen } from '../components/studioParts.js';
-import { createNode } from '../database/widgetPreview.js';
-
-const appendNode = (nodes, parentId, node) => {
-    const current = /** @type {any[]} */ (nodes || []);
-    if (!parentId) return [...current, node];
-    return current.map((item) => item.id === parentId
-        ? { ...item, children : [...(item.children || []), node] }
-        : { ...item, children: appendNode(item.children || [], parentId, node) });
-};
-
-const reorderNode = (nodes, sourceId, targetId) => {
-    const current = /** @type {any[]} */ (nodes || []);
-    const from = current.findIndex((item) => item.id === sourceId);
-    const to = current.findIndex((item) => item.id === targetId);
-    if (from >= 0 && to >= 0 && from !== to) {
-        const next = [...current];
-        const [moved] = next.splice(from, 1);
-        next.splice(to, 0, moved);
-        return next;
-    }
-    return current.map((item) => ({ ...item, children: reorderNode(item.children || [], sourceId, targetId) }));
-};
+import { appendNode, createNode, moveNode, reorderNode } from '../database/widgetPreview.js';
 
 export const HomeScreen = () => {
     const [items, setItems] = useState('builder.canvas', []);
@@ -43,6 +22,10 @@ export const HomeScreen = () => {
         setSelected(entry.id);
     };
     const selectItem = (item) => setSelected(item.id);
+    const moveWidget = (sourceId, targetId) => {
+        setItems((previous) => moveNode(previous || [], sourceId, targetId));
+        setSelected(sourceId);
+    };
     const reorderWidgets = (sourceId, targetId) => {
         setItems((previous) => reorderNode(previous || [], sourceId, targetId));
     };
@@ -62,6 +45,7 @@ export const HomeScreen = () => {
             items: list,
             onDrop: addWidget,
             onSelect: selectItem,
+            onMove: moveWidget,
             onReorder: reorderWidgets,
             selectedId: String(selected.valueOf() || ''),
             device: String(device.valueOf() || 'Móvil'),

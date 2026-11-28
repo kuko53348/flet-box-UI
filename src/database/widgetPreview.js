@@ -111,6 +111,49 @@ export const findNode = (nodes = [], id = '') => {
 export const countNodes = (nodes = []) =>
     (nodes || []).reduce((total, node) => total + 1 + countNodes(node.children || []), 0);
 
+export const appendNode = (nodes = [], parentId = null, node = {}) => {
+    const current = Array.isArray(nodes) ? nodes : [];
+    if (!parentId) return [...current, node];
+    return current.map((item) => item.id === parentId
+        ? { ...item, children : [...(Array.isArray(item.children) ? item.children : []), node] }
+        : { ...item, children: appendNode(item.children || [], parentId, node) });
+};
+
+export const removeNode = (nodes = [], id = '') =>
+    (Array.isArray(nodes) ? nodes : [])
+        .filter((item) => item.id !== id)
+        .map((item) => ({ ...item, children: removeNode(item.children || [], id) }));
+
+const containsNode = (nodes = [], ancestorId = '', candidateId = '') => {
+    const ancestor = findNode(nodes, ancestorId);
+    return ancestor ? !!findNode(ancestor.children || [], candidateId) : false;
+};
+
+// Mueve un nodo ya soltado a otro contenedor. Sin la guardia de descendencia
+// se podría soltar un padre dentro de su propio hijo y el árbol se haría
+// circular al volver a dibujarlo.
+export const moveNode = (nodes = [], sourceId = '', targetId = null) => {
+    const current = Array.isArray(nodes) ? nodes : [];
+    if (!sourceId || sourceId === targetId) return current;
+    if (targetId && containsNode(current, sourceId, targetId)) return current;
+    const source = findNode(current, sourceId);
+    if (!source) return current;
+    return appendNode(removeNode(current, sourceId), targetId, source);
+};
+
+export const reorderNode = (nodes = [], sourceId = '', targetId = '') => {
+    const current = Array.isArray(nodes) ? nodes : [];
+    const from = current.findIndex((item) => item.id === sourceId);
+    const to = current.findIndex((item) => item.id === targetId);
+    if (from >= 0 && to >= 0 && from !== to) {
+        const next = [...current];
+        const [moved] = next.splice(from, 1);
+        next.splice(to, 0, moved);
+        return next;
+    }
+    return current.map((item) => ({ ...item, children: reorderNode(item.children || [], sourceId, targetId) }));
+};
+
 // Construye el widget real. Si una entrada del catálogo no se puede crear con
 // sus props base, degrada a un contenedor legible en lugar de romper el lienzo.
 export const createRealWidget = (name, overrides = {}) => {

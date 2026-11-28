@@ -140,7 +140,7 @@ export const widgetTree = (items = []) =>
     });
 
 const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth = 0) => {
-    const { onDrop, onSelect, onReorder } = handlers;
+    const { onDrop, onSelect, onMove, onReorder } = handlers;
     const children = (item.children || []).map((child) =>
         droppedWidgetRow(child, handlers, selectedId, ROW_TYPES.has(item.type), depth + 1)
     );
@@ -186,7 +186,11 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 if (event && event.stopPropagation) event.stopPropagation();
                 if (!data) return;
                 if (data.id) {
-                    if (data.id !== item.id) onReorder(data.id, item.id);
+                    if (data.id === item.id) return;
+                    // Soltar sobre un contenedor lo mete dentro; soltar sobre un
+                    // widget simple solo cambia su posición entre hermanos.
+                    if (canNest) onMove(data.id, item.id);
+                    else onReorder(data.id, item.id);
                 } else if (canNest) {
                     onDrop(data, item.id);
                 }
@@ -216,12 +220,14 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     });
 };
 
-const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = () => {}, onReorder = () => {}, fill = false, selectedId = '' }) =>
+const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, selectedId = '' }) =>
     DroppBox({
-        acceptGroups: ['studio-widgets'],
+        acceptGroups: ['studio-widgets', 'studio.canvas'],
         onDrop: (data, group, event) => {
             if (event && event.stopPropagation) event.stopPropagation();
-            if (data) onDrop(data, null);
+            if (!data) return;
+            if (data.id) onMove(data.id, null);
+            else onDrop(data, null);
         },
         width: '100%',
         minHeight: 72,
@@ -244,11 +250,11 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = () => {}, o
             : Column({
                     width: '100%',
                     gap: 4,
-                    children: items.map((item) => droppedWidgetRow(item, { onDrop, onSelect, onReorder }, selectedId))
+                    children: items.map((item) => droppedWidgetRow(item, { onDrop, onSelect, onMove, onReorder }, selectedId))
                 })
     });
 
-export const phoneScreen = ({ items = [], onDrop = () => {}, onSelect = () => {}, onReorder = () => {}, device = 'Móvil', zoom = 100, selectedId = '' } = {}) => {
+export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '' } = {}) => {
     const presets = {
         'Móvil': [344, 640],
         'Tablet': [420, 600],
@@ -278,6 +284,7 @@ export const phoneScreen = ({ items = [], onDrop = () => {}, onSelect = () => {}
                 items,
                 onDrop,
                 onSelect,
+                onMove,
                 onReorder,
                 fill: true,
                 selectedId

@@ -18,6 +18,7 @@ import {
 
 import { canvasToolbar, phoneScreen, studioChip } from '../components/studioParts.js';
 import { buildLeftPanel, buildRightPanel } from '../components/studioPanels.js';
+import { appendNode, countNodes, createNode, findNode, moveNode, reorderNode } from '../database/widgetPreview.js';
 
 const STATUS = (page, count = 0, dragging = false) =>
     `${page} · iPhone 15 · 393 × 852 · zoom 100% · ${count} widgets${dragging ? ' · arrastrando…' : ''}`;
@@ -94,22 +95,17 @@ export const StudioScreen = () => {
 
     const items = /** @type {any} */ (dropped.valueOf() || []);
     const selectedId = String( /** @type {any} */ (selected.valueOf()) || '');
-    const selectedItem = items.find((item) => item.id === selectedId) || null;
+    const selectedItem = findNode(items, selectedId);
 
     const status = Text({
-        text: STATUS(page.valueOf(), items.length, !!dragging.valueOf()),
+        text: STATUS(page.valueOf(), countNodes(items), !!dragging.valueOf()),
         size: 12,
         color: colors.textSecondary
     });
 
-    const addWidget = (data) => {
-        const entry = {
-            id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-            name: data && data.name ? data.name : 'Widget',
-            icon: data && data.icon ? data.icon : 'widgets',
-            category: data && data.category ? data.category : ''
-        };
-        setDropped((previous) => [...( /** @type {any} */ (previous) || []), entry]);
+    const addWidget = (data, parentId = null) => {
+        const entry = createNode(data);
+        setDropped((previous) => appendNode(previous || [], parentId, entry));
         setSelected(entry.id);
     };
     const clearCanvas = () => {
@@ -117,29 +113,24 @@ export const StudioScreen = () => {
         setSelected(null);
     };
     const selectItem = (item) => setSelected(item.id);
+    const moveWidget = (sourceId, targetId) => {
+        setDropped((previous) => moveNode(previous || [], sourceId, targetId));
+        setSelected(sourceId);
+    };
     const reorderWidgets = (sourceId, targetId) => {
-        setDropped((previous) => {
-            const current = /** @type {any} */ (previous) || [];
-            const from = current.findIndex((item) => item.id === sourceId);
-            const to = current.findIndex((item) => item.id === targetId);
-            if (from < 0 || to < 0 || from === to) return current;
-            const next = [...current];
-            const [moved] = next.splice(from, 1);
-            next.splice(to, 0, moved);
-            return next;
-        });
+        setDropped((previous) => reorderNode(previous || [], sourceId, targetId));
     };
     const handleDragState = (value) => {
         setDragging(value);
         status.update({
-            text: STATUS(page.valueOf(), items.length, value)
+            text: STATUS(page.valueOf(), countNodes(items), value)
         });
     };
 
     let scaffold = null;
     const refresh = () => {
         status.update({
-            text: STATUS(page.valueOf(), items.length, !!dragging.valueOf())
+            text: STATUS(page.valueOf(), countNodes(items), !!dragging.valueOf())
         });
         if (isWide) {
             scaffold.updateLeftNavBar(buildLeftPanel({
@@ -176,7 +167,7 @@ export const StudioScreen = () => {
         bgSize: '16px 16px',
         children: [
             canvasToolbar({
-                count: items.length,
+                count: countNodes(items),
                 dragging: !!dragging.valueOf(),
                 onClear: clearCanvas
             }),
@@ -184,6 +175,7 @@ export const StudioScreen = () => {
                 items,
                 onDrop: addWidget,
                 onSelect: selectItem,
+                onMove: moveWidget,
                 onReorder: reorderWidgets
             }),
             status,
