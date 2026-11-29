@@ -69,6 +69,14 @@ export const RootScreen = () => {
                             color: colors.text,
                             fullWidth: true,
                             onPress: () => goTo('/studio')
+                        }),
+                        Button({
+                            text: 'Marketplace',
+                            icon: 'storefront',
+                            variant: 'text',
+                            color: colors.text,
+                            fullWidth: true,
+                            onPress: () => goTo('/marketplace')
                         })
                     ]
                 })

@@ -2,9 +2,15 @@
 // que corresponde a cada entrada del catálogo. Se usa tanto en el playground
 // de edición como en el lienzo de arrastrar y soltar.
 import * as fletbox from 'flet-box';
-import { Container, Text, colors } from 'flet-box';
+import { Column, Container, Text, colors } from 'flet-box';
 
 const label = (text) => Text({ text, size: 14, color: colors.text });
+
+// Los mismos conjuntos que usa el lienzo para decidir si un nodo admite
+// `children` (lista) o `child` (uno). El serializador los reutiliza para que el
+// código generado respete exactamente el árbol que se ve en pantalla.
+export const CHILDREN_TYPES = new Set(['Row', 'Column', 'Stack', 'GridView', 'ListView', 'Carousel', 'Menu', 'Stepper', 'Tabs']);
+export const CHILD_TYPES = new Set(['Container', 'Card', 'Badge', 'Tooltip', 'Accordion', 'Modal', 'BottomSheet', 'DraggBox', 'DroppBox']);
 
 export const WIDGET_ALIASES = {
     Box: 'Container',
@@ -167,4 +173,21 @@ export const createRealWidget = (name, overrides = {}) => {
     } catch (error) {
         return Container({ child: label(`No se pudo crear ${name}`) });
     }
+};
+
+// Dibuja un árbol guardado (por ejemplo, un componente del marketplace) con
+// los mismos widgets reales que el lienzo. Respeta `children`/`child` según el
+// tipo, igual que el serializador, para que la vista previa coincida con el
+// código generado.
+export const renderNodeWidget = (node) => {
+    if (!node || typeof node !== 'object') return label('Sin vista previa');
+    const requested = node.type || node.name || 'Widget';
+    const children = (Array.isArray(node.children) ? node.children : [])
+        .map((child) => renderNodeWidget(child));
+    const childProps = CHILDREN_TYPES.has(requested)
+        ? { children }
+        : CHILD_TYPES.has(requested)
+            ? { child : children.length === 1 ? children[0] : (children.length ? Column({ gap : 8, children }): null) }
+            : {};
+    return createRealWidget(node.name || requested, { ...(node.props || {}), ...childProps });
 };

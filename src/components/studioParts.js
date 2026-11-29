@@ -14,13 +14,10 @@ import {
     colors,
     useState
 } from 'flet-box';
-import { countNodes, createRealWidget } from '../database/widgetPreview.js';
+import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget } from '../database/widgetPreview.js';
 
-// Widgets cuyo contenido real admite una lista de hijos o un solo hijo. La zona
-// de soltado se inyecta dentro del widget para que el siguiente arrastre caiga
-// "dentro" del contenedor, no al lado.
-const CHILDREN_TYPES = new Set(['Row', 'Column', 'Stack', 'GridView', 'ListView', 'Carousel', 'Menu', 'Stepper', 'Tabs']);
-const CHILD_TYPES = new Set(['Container', 'Card', 'Badge', 'Tooltip', 'Accordion', 'Modal', 'BottomSheet', 'DraggBox', 'DroppBox']);
+// Widgets que disponen sus hijos en filas. El resto de conjuntos viven en
+// widgetPreview.js para que el lienzo y el serializador no se separen.
 const ROW_TYPES = new Set(['Row', 'GridView', 'Carousel', 'Menu', 'Stepper', 'Tabs']);
 
 export const studioChip = ({ label, icon = null, active = false, size = 12, onPress = null }) =>
@@ -183,7 +180,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         child: DroppBox({
             acceptGroups: canNest ? ['studio-widgets', 'studio.canvas'] : ['studio.canvas'],
             onDrop: (data, group, event) => {
-                if (event && event.stopPropagation) event.stopPropagation();
+                // DroppBox ya consume el evento en la zona más interna.
                 if (!data) return;
                 if (data.id) {
                     if (data.id === item.id) return;
@@ -224,7 +221,6 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
     DroppBox({
         acceptGroups: ['studio-widgets', 'studio.canvas'],
         onDrop: (data, group, event) => {
-            if (event && event.stopPropagation) event.stopPropagation();
             if (!data) return;
             if (data.id) onMove(data.id, null);
             else onDrop(data, null);

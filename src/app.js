@@ -18,6 +18,8 @@ import { AboutScreen } from './screens/AboutScreen.js';
 import { ProfileScreen } from './screens/ProfileScreen.js';
 import { WidgetEditorsScreen } from './screens/WidgetEditorsScreen.js';
 import { StudioScreen } from './screens/StudioScreen.js';
+import { MarketplaceScreen } from './screens/MarketplaceScreen.js';
+import { hydrate } from './database/projects/index.js';
 
 const routes = {
     '/': { body: RootScreen, appBar: false, bottomBar: false },
@@ -25,6 +27,7 @@ const routes = {
     '/about': AboutScreen,
     '/profile': ProfileScreen,
     '/editors': WidgetEditorsScreen,
+    '/marketplace': MarketplaceScreen,
     // El Studio trae su propio AppBar, paneles y barra inferior: el shell de la
     // app se oculta en esta ruta para no duplicar chrome.
     '/studio': {
@@ -112,5 +115,9 @@ const MyApp = () => {
         backgroundColor: colors.background
     });
 };
+
+// Los proyectos se leen del servidor aparte (flet-box-UI-server). Si no está
+// levantado, la app sigue con los proyectos por defecto en memoria.
+hydrate();
 
 runApp(MyApp, 'root');

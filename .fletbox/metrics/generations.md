@@ -248,3 +248,22 @@ findings back.
 | 2026-11-28T23:35:39.220Z | flet-box-UI | ✗ | types | TYPE_ERROR |
 | 2026-11-28T23:35:58.806Z | flet-box-UI | ✓ | — | — |
 | 2026-11-28T23:38:35.415Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T01:01:43.005Z | flet-box-UI | ✗ | ui | UNLABELED_FIELD, OFF_SCALE_SPACING |
+| 2026-11-29T01:02:10.122Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T01:06:49.876Z | flet-box-UI | ✗ | api, types | MODULE_NOT_FOUND, TYPE_ERROR |
+| 2026-11-29T01:06:59.197Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T01:07:52.481Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T01:10:24.725Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T01:11:28.261Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T01:11:49.769Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T01:23:02.722Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T01:27:51.599Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T01:30:12.379Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T01:44:04.087Z | flet-box-UI | ✗ | api | UNKNOWN_EXPORT |
+| 2026-11-29T01:44:22.867Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T01:52:20.997Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T02:02:59.421Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, OFF_SCALE_RADIUS |
+| 2026-11-29T02:03:56.275Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T02:07:44.482Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T02:10:10.439Z | flet-box-UI | ✗ | ui | OFF_SCALE_SPACING |
+| 2026-11-29T02:10:20.915Z | flet-box-UI | ✓ | — | — |

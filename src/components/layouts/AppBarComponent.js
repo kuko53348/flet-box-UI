@@ -1,5 +1,8 @@
 // components/layouts/AppBarComponent.js
-import { AppBar, Icon, Tooltip, colors, openDrawer, toggleTheme, getTheme } from 'flet-box';
+import { AppBar, Icon, Tooltip, colors, goTo, openDrawer, toggleTheme, getTheme } from 'flet-box';
+import { getCodeModal } from './CodeModal.js';
+import { getScreenManagerModal } from './ScreenManagerModal.js';
+import { openStudioModal } from './studioModals.js';
 
 // The bar is neutral — the surface token, not the brand — because a coloured strip
 // on every screen competes with the one action the screen is asking for. One
@@ -35,6 +38,48 @@ export const AppBarComponent = ({ title, isMobile = false, showBack = false, onB
         // The edit icon is a phone affordance: it opens the right drawer. On a wide
         // screen that drawer is a persistent panel, so the icon has nothing to do.
         actions: [
+            Tooltip({
+                text: 'Marketplace',
+                position: 'bottom',
+                child: Icon({
+                    name: 'storefront',
+                    size: 24,
+                    height: 40,
+                    color: colors.text,
+                    'aria-label': 'Marketplace',
+                    onclick: () => goTo('/marketplace')
+                })
+            }),
+            Tooltip({
+                text: 'Ver código',
+                position: 'bottom',
+                child: Icon({
+                    name: 'code',
+                    size: 24,
+                    height: 40,
+                    color: colors.text,
+                    'aria-label': 'Ver código',
+                    onclick: () => {
+                        getCodeModal();
+                        openStudioModal('code');
+                    }
+                })
+            }),
+            !isMobile ? Tooltip({
+                text : 'Screen Manager',
+                position: 'bottom',
+                child: Icon({
+                    name: 'library_add',
+                    size: 24,
+                    height: 40,
+                    color: colors.text,
+                    'aria-label': 'Screen Manager',
+                    onclick: () => {
+                        getScreenManagerModal();
+                        openStudioModal('screens');
+                    }
+                })
+            }): null,
             Tooltip({
                 text: isDark ? 'Switch to light' : 'Switch to dark',
                 position: 'bottom',

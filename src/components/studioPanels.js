@@ -269,7 +269,7 @@ const stylePane = () =>
                 label: 'Modo oscuro',
                 value: false,
                 activeColor: colors.primary,
-                onToggle: () => toggleTheme()
+                onPress: () => toggleTheme()
             })),
             Divider({ thickness: 1, color: colors.textSecondary }),
             sectionLabel('PALETA'),

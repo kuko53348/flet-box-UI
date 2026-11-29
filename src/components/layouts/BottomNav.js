@@ -1,12 +1,14 @@
 // components/layouts/BottomNav.js
-// La barra inferior ya no navega: tiene una sola entrada, «Screen», que abre
-// un modal con los controles del lienzo (dispositivo, historial, zoom, grid,
-// vista previa, contador y Limpiar). El modal se crea una sola vez para no
-// apilar overlays cada vez que el Scaffold vuelve a renderizar la barra.
-import { Column, Container, Icon, Modal, Text, colors } from 'flet-box';
+// BottomNavigation con dos acciones: «Screen» abre los controles del lienzo y
+// «Screens» abre el modal del administrador. Ninguna de las dos navega: ambas
+// usan `route: null`, una pestaña de acción pura del framework.
+import { BottomNavigation, Modal, colors, getCurrentPath, subscribe } from 'flet-box';
 import { screenControls } from '../studioParts.js';
+import { getScreenManagerModal } from './ScreenManagerModal.js';
+import { openStudioModal, registerStudioModal } from './studioModals.js';
 
 let screenModal = null;
+let openPath = '';
 
 const getScreenModal = () => {
     if (!screenModal) {
@@ -21,31 +23,47 @@ const getScreenModal = () => {
             closeOnOverlayClick: true,
             closeOnEsc: true,
             width: 420,
-            borderRadius: 16
+            borderRadius: 16,
+            onOpen: () => { openPath = getCurrentPath(); }
+        });
+        registerStudioModal('screen', screenModal);
+
+        // Un cambio de ruta es «salir»: el overlay no se desmonta solo. Un
+        // notify cualquiera (por ejemplo, al crear un proyecto) no debe cerrarlo.
+        subscribe(() => {
+            if (screenModal && screenModal.isOpen && getCurrentPath() !== openPath) {
+                screenModal.close();
+            }
         });
     }
     return screenModal;
 };
 
-export const BottomNav = () => Container({
-    width: '100%',
-    height: 65,
-    flexShrink: 0,
+export const BottomNav = () => BottomNavigation({
     backgroundColor: colors.surface,
-    borderTop: `1px solid ${colors.border}`,
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    onClick: () => getScreenModal().open(),
-    child: Column({
-        gap: 4,
-        alignItems: 'center',
-        justifyContent: 'center',
-        children: [
-            Icon({ name: 'dashboard', size: 24, color: colors.primary }),
-            Text({ text: 'Screen', size: 12, color: colors.primary })
-        ]
-    })
+    selectedColor: colors.primary,
+    unselectedColor: colors.textSecondary,
+    height: 65,
+    elevation: 0,
+    shadow: false,
+    items: [
+        {
+            icon: 'menu',
+            label: 'Screen',
+            route: null,
+            onPress: () => {
+                getScreenModal();
+                openStudioModal('screen');
+            }
+        },
+        {
+            icon: 'library_add',
+            label: 'Screens',
+            route: null,
+            onPress: () => {
+                getScreenManagerModal();
+                openStudioModal('screens');
+            }
+        }
+    ]
 });

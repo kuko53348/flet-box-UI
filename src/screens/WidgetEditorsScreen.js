@@ -15,7 +15,7 @@ export const WidgetEditorsScreen = () => {
         label: 'Widget',
         options: NAMES,
         value: INITIAL,
-        onChange: (name) => area.update({ child: WidgetPlayground(name) }),
+        onPress: (name) => area.update({ child: WidgetPlayground(name) }),
         fullWidth: true,
         borderRadius: 8
     });

@@ -112,7 +112,7 @@ export const AboutScreen = () => {
                     ],
                     placeholder: 'Where you are',
                     value: region.valueOf(),
-                    onChange: (value) => setRegion(value)
+                    onPress: (value) => setRegion(value)
                 }),
                 Divider(),
                 // A toggle that never says what it switches is a mystery control: the
