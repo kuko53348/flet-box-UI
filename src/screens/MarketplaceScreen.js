@@ -50,16 +50,17 @@ const notify = (message, type = 'success') =>
     SnackBar({ message, type, duration: 2600 }).show();
 
 export const MarketplaceScreen = () => {
-    if (typeof window !== 'undefined') {
-        window.__openMarketplaceFilters = () => notify('Filtros próximamente en modal (buscar/categorías)');
-    }
     const [query, setQuery] = useState('market.query', '');
     const [category, setCategory] = useState('market.category', 'all');
     const [itemsHook, setItems] = useState('market.items', []);
     const [status, setStatus] = useState('market.status', 'loading');
     const [wide, setWide] = useState('market.wide', atLeast('md'));
     const [page, setPage] = useState('market.page', 0);
+    const [showFilters, setShowFilters] = useState('market.showFilters', false);
     onBreakpointChange(() => setWide(atLeast('md')));
+    if (typeof window !== 'undefined') {
+        window.__openMarketplaceFilters = () => setShowFilters(v => !v.valueOf ? !(v.valueOf()) : !v);
+    }
 
     const isWide = !!wide.valueOf();
     const statusValue = String(status.valueOf() || 'loading');
@@ -245,8 +246,50 @@ export const MarketplaceScreen = () => {
                         })
                     ]
                 }),
-
-
+                ...(showFilters.valueOf() ? [Container({
+                    width: '100%',
+                    direction: isWide ? 'row' : 'column',
+                    gap: 8,
+                    backgroundColor: colors.surface,
+                    border: `1px solid ${colors.border}`,
+                    borderRadius: 16,
+                    padding: 12,
+                    children: [
+                        Input({
+                            value: query.valueOf(),
+                            placeholder: 'Buscar componentes',
+                            iconLeft: 'search',
+                            fullWidth: true,
+                            flex: isWide ? 1 : undefined,
+                            height: 40,
+                            borderRadius: 12,
+                            onChange: (value) => setQuery(value)
+                        }),
+                        Button({
+                            text: 'Cerrar',
+                            variant: 'text',
+                            color: colors.textSecondary,
+                            onPress: () => setShowFilters(false)
+                        })
+                    ]
+                }), Row({
+                    wrap: true,
+                    gap: 8,
+                    children: CATEGORIES.map((entry) => {
+                        const active = String(selectedCategory.valueOf()) === entry.id;
+                        return Chip({
+                            label: entry.label,
+                            icon: entry.icon,
+                            size: 12,
+                            variant: active ? 'filled' : 'outlined',
+                            color: active ? colors.primary : colors.textSecondary,
+                            bgColor: active ? colors.primary : undefined,
+                            textColor: active ? colors.onPrimary : colors.textSecondary,
+                            borderColor: colors.border,
+                            onPress: () => { setCategory(entry.id); setPage(0); }
+                        });
+                    })
+                })] : []),
                 ...(statusValue === 'offline'
                     ? [Container({
                         width: '100%',
