@@ -4,6 +4,7 @@ import { findNode, resolveWidgetName } from '../../database/widgetPreview.js';
 import { PropControl } from '../PropControl.js';
 import { LayoutEditor, layoutSelection } from '../editors/LayoutEditor.js';
 import { PositionEditor, positionSelection } from '../editors/PositionEditor.js';
+import { rememberInspector, restoreInspector } from './inspectorScroll.js';
 
 const CATEGORIES = ['All', 'Layout', 'Style', 'Behavior', 'Data', 'Visual', 'Advanced'];
 const GROUP_ORDER = [
@@ -167,6 +168,9 @@ export const WidgetEditor = () => {
 
   const updateProps = (patch, prop) => {
     if (!current) return;
+    // Cada edicion repinta el shell entero: guardar el scroll antes de escribir
+    // es lo que impide que el panel vuelva arriba con cada tecla.
+    rememberInspector();
     const editedNames = new Set([prop.name, ...Object.keys(patch)]);
     const aliases = new Set();
     for (const name of editedNames) {
@@ -182,6 +186,7 @@ export const WidgetEditor = () => {
       return { ...item, children: patchSelected(item.children || []) };
     });
     setItems(previous => patchSelected(Array.isArray(previous) ? previous : []));
+    restoreInspector();
   };
 
   const removeSelected = (nodes) =>
@@ -191,8 +196,10 @@ export const WidgetEditor = () => {
 
   const deleteSelected = () => {
     if (!selectedId) return;
+    rememberInspector();
     setItems(previous => removeSelected(Array.isArray(previous) ? previous : []));
     setSelected(null);
+    restoreInspector();
   };
 
   const controlRows = [];
@@ -332,6 +339,7 @@ export const WidgetEditor = () => {
   applyFilter();
 
   return Container({
+    id: 'inspector-root',
     padding: 16,
     overflow: 'visible',
     child: Column({

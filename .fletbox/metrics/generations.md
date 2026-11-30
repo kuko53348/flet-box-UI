@@ -332,3 +332,8 @@ findings back.
 | 2026-11-30T20:30:30.107Z | flet-box-UI | ✓ | — | — |
 | 2026-11-30T20:31:33.081Z | flet-box-UI | ✓ | — | — |
 | 2026-11-30T20:34:54.103Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T20:40:29.474Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T20:43:47.353Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, SMALL_TAP_TARGET |
+| 2026-11-30T20:43:52.668Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, SMALL_TAP_TARGET |
+| 2026-11-30T20:44:39.896Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T20:45:17.607Z | flet-box-UI | ✓ | — | — |

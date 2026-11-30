@@ -193,6 +193,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 }
             },
             width: inline ? 'auto' : '100%',
+            // Sin border-box el 100% no cuenta el borde ni el padding de la
+            // fila: media 338 dentro de un telefono de 336 y el recorte la
+            // pegaba a la derecha.
+            boxSizing: 'border-box',
             minWidth: inline ? 96 : undefined,
             minHeight: canNest ? 48 : undefined,
             padding: canNest ? 4 : 0,
@@ -229,7 +233,9 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         minHeight: 72,
         flex: fill ? 1 : undefined,
         boxSizing: 'border-box',
-        padding: 0,
+        // Un margen interior real: sin el, los widgets tocaban el marco del
+        // telefono y su borde se confundia con el de la zona de drop.
+        padding: 8,
         gap: 4,
         borderRadius: 12,
         bgColor: colors.background,

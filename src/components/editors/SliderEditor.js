@@ -44,8 +44,20 @@ export const SliderEditor = ({ stateKey, label, min, max, step, value, onChange 
                                 max: max,
                                 step: step,
                                 width: '100%',
-                                height: 40,
+                                // En Slider, height es el grosor del riel, no la
+                                // altura del control: 40 lo dibujaba como una
+                                // barra gorda. El area tactil va en minHeight,
+                                // que es la que el gate mide.
+                                minHeight: 40,
                                 onPress: (next) => {
+                                    // Solo la etiqueta: aplicar en cada movimiento
+                                    // repintaba el shell decenas de veces por arrastre.
+                                    const rounded = Math.round(Number(next) * 100) / 100;
+                                    setShown(String(rounded));
+                                    setExact(String(rounded));
+                                    inputElement?.setValue(String(rounded));
+                                },
+                                onChangeEnd: (next) => {
                                     const rounded = Math.round(Number(next) * 100) / 100;
                                     setShown(String(rounded));
                                     setExact(String(rounded));

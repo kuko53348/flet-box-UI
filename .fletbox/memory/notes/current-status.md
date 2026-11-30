@@ -40,6 +40,18 @@ from `All`, `Left`/`Right` at ±76 px (72 + 4 gap). The four `box` cards
 (`padding`, `margin`, `border`, `borderRadius`) intentionally render one
 uniform input; the four side inputs are the alternative state of that card.
 
+**Done and verified:** editing a prop no longer sends the inspector back to
+the top. Every edit repaints the whole shell (the canvas has to show the
+change), so the panel — and its scroll container — was rebuilt from scratch.
+`inspectorScroll.js` remembers `scrollTop` plus the focused field and its
+caret before `setItems`, and restores them on the next frame; measured
+`700 → 700` after an edit, focus kept. `Slider` takes `height` as the rail
+thickness, so `height: 40` painted a 40px bar: the rail is now the default
+4px and the tap target is declared with `minHeight: 40`. Sliders commit on
+`onChangeEnd` instead of on every move, so dragging no longer repaints the app.
+Canvas rows are `border-box` and the drop zone has 8px of padding: without it
+a row measured 338 inside a 336 phone and the clip pinned it to the right.
+
 **Done and verified:** `/marketplace` loads once, combines text and category
 filters, and distinguishes loading, online, offline examples, HTTP failure,
 empty catalog and no-search-results states. Offline uses the two local examples;
