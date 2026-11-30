@@ -9,8 +9,10 @@ import {
     Chip,
     Column,
     Container,
+    FloatingActionButton,
     Icon,
     Input,
+    Modal,
     Row,
     Skeleton,
     SnackBar,
@@ -240,6 +242,10 @@ export const MarketplaceScreen = () => {
                             color: colors.primary
                         })
                     ]
+                }),
+                FloatingActionButton({
+                    icon: 'tune',
+                    onPress: () => notify('Usa la barra de búsqueda y categorías arriba (próximamente en modal)', 'info')
                 }),
                 Container({
                     width: '100%',
