@@ -337,28 +337,44 @@ export const MarketplaceScreen = () => {
                                 ]
                             })
                         })
-                        : baseList.length
-                            ? (() => {
-                                const pagesArr = [];
-                                for (let i = 0; i < baseList.length; i += pageSize) pagesArr.push(baseList.slice(i, i + pageSize));
-                                return Carousel({
-                                    height: 600,
-                                    showDots: true,
-                                    showArrows: true,
-                                    items: pagesArr.map(pageItems => Container({
-                                        width: '100%',
-                                        padding: 8,
-                                        child: Row({
-                                            wrap: true,
-                                            gap: 12,
-                                            children: pageItems.map(item => Container({
-                                                width: isWide ? 'calc(50% - 6px)' : '100%',
-                                                child: card(item)
-                                            }))
-                                        })
-                                    }))
-                                });
-                            })()
+                        : filtered.length
+                            ? Column({
+                                gap: 12,
+                                children: [
+                                    Row({
+                                        gap: 8,
+                                        alignItems: 'center',
+                                        children: [
+                                            Button({
+                                                text: '←',
+                                                variant: 'outlined',
+                                                color: colors.primary,
+                                                disabled: !hasPrev,
+                                                onPress: () => setPage(Math.max(0, pageNum - 1))
+                                            }),
+                                            Container({
+                                                flex: 1,
+                                                child: Row({
+                                                    wrap: true,
+                                                    gap: 12,
+                                                    children: filtered.map(item => Container({
+                                                        width: isWide ? 'calc(50% - 6px)' : '100%',
+                                                        child: card(item)
+                                                    }))
+                                                })
+                                            }),
+                                            Button({
+                                                text: '→',
+                                                variant: 'outlined',
+                                                color: colors.primary,
+                                                disabled: !hasNext,
+                                                onPress: () => setPage(pageNum + 1)
+                                            })
+                                        ]
+                                    }),
+                                    Text({ text: `Página ${pageNum + 1} de ${Math.ceil(baseList.length / pageSize)}`, size: 12, color: colors.textSecondary, align: 'center' })
+                                ]
+                            })
                             : Container({
                                 backgroundColor: colors.surface,
                                 border: `1px solid ${colors.border}`,
