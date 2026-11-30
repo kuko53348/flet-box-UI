@@ -247,54 +247,7 @@ export const MarketplaceScreen = () => {
                     icon: 'tune',
                     onPress: () => notify('Usa la barra de búsqueda y categorías arriba (próximamente en modal)', 'info')
                 }),
-                Container({
-                    width: '100%',
-                    direction: isWide ? 'row' : 'column',
-                    gap: 8,
-                    backgroundColor: colors.surface,
-                    border: `1px solid ${colors.border}`,
-                    borderRadius: 16,
-                    padding: 12,
-                    children: [
-                        Input({
-                            value: query.valueOf(),
-                            placeholder: isWide ? 'Buscar por nombre, etiqueta o autor' : 'Buscar componentes',
-                            iconLeft: 'search',
-                            fullWidth: true,
-                            flex: isWide ? 1 : undefined,
-                            height: 40,
-                            borderRadius: 12,
-                            onChange: (value) => setQuery(value)
-                        }),
-                        Button({
-                            text: 'Publicar componente',
-                            iconLeft: 'publish',
-                            bgColor: colors.primary,
-                            color: colors.onPrimary,
-                            fullWidth: !isWide,
-                            height: 40,
-                            onPress: openPublish
-                        })
-                    ]
-                }),
-                Row({
-                    wrap: true,
-                    gap: 8,
-                    children: CATEGORIES.map((entry) => {
-                        const active = selectedCategory === entry.id;
-                        return Chip({
-                            label: entry.label,
-                            icon: entry.icon,
-                            size: 12,
-                            variant: active ? 'filled' : 'outlined',
-                            color: active ? colors.primary : colors.textSecondary,
-                            bgColor: active ? colors.primary : undefined,
-                            textColor: active ? colors.onPrimary : colors.textSecondary,
-                            borderColor: colors.border,
-                            onPress: () => setCategory(entry.id)
-                        });
-                    })
-                }),
+
                 ...(statusValue === 'offline'
                     ? [Container({
                         width: '100%',
