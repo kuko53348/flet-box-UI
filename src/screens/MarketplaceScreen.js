@@ -8,7 +8,6 @@ import {
     Chip,
     Column,
     Container,
-    GridView,
     Icon,
     Input,
     Row,
@@ -36,6 +35,7 @@ import { getPublishModal } from '../components/layouts/MarketplacePublishModal.j
 import { showComponentCode } from '../components/layouts/MarketplaceCodeModal.js';
 import { showComponentPreview } from '../components/layouts/MarketplacePreviewModal.js';
 import { CATEGORIES, categoryOf } from '../database/marketplace/categories.js';
+import { renderNodeWidget } from '../database/widgetPreview.js';
 
 let initialLoadStarted = false;
 let loadVersion = 0;
@@ -53,6 +53,7 @@ export const MarketplaceScreen = () => {
     const [itemsHook, setItems] = useState('market.items', []);
     const [status, setStatus] = useState('market.status', 'loading');
     const [wide, setWide] = useState('market.wide', atLeast('md'));
+    const [page, setPage] = useState('market.page', 0);
     onBreakpointChange(() => setWide(atLeast('md')));
 
     const isWide = !!wide.valueOf();
@@ -63,7 +64,7 @@ export const MarketplaceScreen = () => {
     const selectedCategory = CATEGORIES.some((entry) => entry.id === category.valueOf())
         ? String(category.valueOf())
         : 'all';
-    const filtered = items.filter((item) => {
+    const filteredAll = items.filter((item) => {
         const matchesCategory = selectedCategory === 'all' || categoryOf(item) === selectedCategory;
         const haystack = [
             item.name,
@@ -74,8 +75,17 @@ export const MarketplaceScreen = () => {
         ].join(' ').toLowerCase();
         return matchesCategory && haystack.includes(term);
     });
+    // TEMP: solo pruebas de render
+    const renderTests = filteredAll.filter(i => String(i.name || '').startsWith('Canvix Render Test'));
+    const baseList = renderTests.length > 0 ? renderTests : filteredAll;
+    const pageNum = Number(page.valueOf()) || 0;
+    const pageSize = 10;
+    const start = pageNum * pageSize;
+    const filtered = baseList.slice(start, start + pageSize);
+    const hasPrev = pageNum > 0;
+    const hasNext = start + pageSize < baseList.length;
 
-    const refresh = async() => {
+    const refresh = async () => {
         const version = ++loadVersion;
         setStatus('loading');
         try {
@@ -100,27 +110,28 @@ export const MarketplaceScreen = () => {
     const clearFilters = () => {
         setQuery('');
         setCategory('all');
+        setPage(0);
     };
 
-    const copyCode = async(item) => {
+    const copyCode = async (item) => {
         try {
             clipboard.copy(String(item.code || ''));
             notify('Código copiado al portapapeles');
-            await registerCopy(item.id).catch (() => null);
+            await registerCopy(item.id).catch(() => null);
             await refresh();
         } catch {
             notify('No se pudo copiar el código', 'error');
         }
     };
 
-    const useInCanvas = async(item) => {
+    const useInCanvas = async (item) => {
         const node = addComponentToCanvas(item.tree);
         if (!node) {
             notify('Ese componente no trae un árbol usable', 'error');
             return;
         }
         notify(`"${item.name}" añadido a ${getActiveScreen()?.name || 'la screen'}`);
-        await registerCopy(item.id).catch (() => null);
+        await registerCopy(item.id).catch(() => null);
         goTo('/home');
     };
 
@@ -146,88 +157,48 @@ export const MarketplaceScreen = () => {
             padding: 16,
             borderRadius: 12,
             elevation: 2,
+            height: 400,
             backgroundColor: colors.surface,
             child: Column({
                 height: '100%',
-                justifyContent: 'space-between',
-                gap: 16,
+                gap: 8,
                 children: [
-                    Column({
-                        gap: 8,
-                        children: [
-                            Row({
-                                gap: 8,
-                                alignItems: 'center',
-                                children: [
-                                    Icon({ name: 'widgets', size: 20, color: colors.primary }),
-                                    Text({
-                                        text: item.name,
-                                        size: 16,
-                                        weight: '600',
-                                        color: colors.text,
-                                        flex: 1,
-                                        lineClamp: 1,
-                                        overflow: 'hidden'
-                                    })
-                                ]
-                            }),
-                            Text({
-                                text: item.description || 'Componente listo para usar.',
-                                size: 12,
-                                color: colors.textSecondary,
-                                lineClamp: 3,
-                                overflow: 'hidden'
-                            }),
-                            Row({
-                                gap: 4,
-                                children: [
-                                    ...tags.slice(0, 2).map((tag) =>
-                                        Chip({ label: tag, size: 12, variant: 'outlined', color: colors.textSecondary })
-                                    ),
-                                    ...(tags.length > 2
-                                        ? [Text({ text : `+${tags.length - 2}`, size: 12, color: colors.textSecondary })]
-                                        : [])
-                                ]
-                            }),
-                            Row({
-                                gap: 8,
-                                alignItems: 'center',
-                                children: [
-                                    Text({
-                                        text: `@${item.author || 'Anónimo'}`,
-                                        size: 12,
-                                        color: colors.textSecondary,
-                                        flex: 1,
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        whiteSpace: 'nowrap'
-                                    }),
-                                    Text({
-                                        text: `${Number(item.downloads || 0)} copias`,
-                                        size: 12,
-                                        color: colors.textSecondary
-                                    })
-                                ]
-                            })
-                        ]
+                    Text({
+                        text: item.name,
+                        size: 14,
+                        weight: '600',
+                        color: colors.text,
+                        lineClamp: 1,
+                        overflow: 'hidden'
                     }),
-                    Column({
-                        gap: 8,
-                        children: [
-                            Row({
-                                gap: 8,
-                                children: [
-                                    action('Visualizar', 'visibility', 'outlined', () => showComponentPreview(item)),
-                                    action('Copiar', 'content_copy', 'outlined', () => copyCode(item))
-                                ]
-                            }),
-                            Row({
-                                gap: 8,
-                                children: [
-                                    action('Ver código', 'code', 'text', () => showComponentCode(item)),
-                                    action('Usar', 'add', 'filled', () => useInCanvas(item), true)
-                                ]
+                    Container({
+                        width: '100%',
+                        flex: 1,
+                        minHeight: 120,
+                        backgroundColor: colors.background || '#111',
+                        border: `1px solid ${colors.border}`,
+                        borderRadius: 8,
+                        padding: 4,
+                        overflow: 'auto',
+                        child: Container({
+                            minHeight: '100%',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            child: item.tree ? renderNodeWidget(item.tree) : Text({
+                                text: 'Sin preview',
+                                size: 11,
+                                color: colors.textSecondary || '#aaa'
                             })
+                        })
+                    }),
+                    Row({
+                        gap: 4,
+                        wrap: true,
+                        children: [
+                            Chip({ label: 'Ver', icon: 'visibility', size: 11, variant: 'outlined', color: colors.textSecondary, onPress: () => showComponentPreview(item) }),
+                            Chip({ label: 'Copiar', icon: 'content_copy', size: 11, variant: 'outlined', color: colors.textSecondary, onPress: () => copyCode(item) }),
+                            Chip({ label: 'Código', icon: 'code', size: 11, variant: 'outlined', color: colors.textSecondary, onPress: () => showComponentCode(item) }),
+                            Chip({ label: 'Usar', icon: 'add', size: 11, variant: 'filled', color: colors.primary, onPress: () => useInCanvas(item) }),
                         ]
                     })
                 ]
@@ -239,7 +210,7 @@ export const MarketplaceScreen = () => {
         ? 'Cargando componentes…'
         : statusValue === 'offline'
             ? `${items.length} ejemplos locales · sin conexión`
-            : `${filtered.length} componente${filtered.length === 1 ? '' : 's'}`;
+            : `Mostrando ${start + 1}-${Math.min(start + pageSize, baseList.length)} de ${baseList.length} (render tests)`;
 
     return Container({
         flex: 1,
@@ -319,7 +290,7 @@ export const MarketplaceScreen = () => {
                 }),
                 ...(statusValue === 'offline'
                     ? [Container({
-                        width : '100%',
+                        width: '100%',
                         direction: isWide ? 'row' : 'column',
                         gap: 8,
                         alignItems: isWide ? 'center' : 'stretch',
@@ -365,23 +336,25 @@ export const MarketplaceScreen = () => {
                     ]
                 }),
                 statusValue === 'loading'
-                    ? GridView({
-                        columns : isWide ? 2 : 1,
-                        itemHeight: 180,
-                        spacing: 12,
+                    ? Row({
+                        wrap: true,
+                        gap: 12,
                         children: Array.from({ length: isWide ? 2 : 3 }, () =>
-                            Skeleton({
-                                width: '100%',
-                                height: 180,
-                                borderRadius: 16,
-                                bgColor: colors.surface,
-                                highlightColor: colors.border
+                            Container({
+                                width: isWide ? 'calc(50% - 6px)' : '100%',
+                                child: Skeleton({
+                                    width: '100%',
+                                    height: 180,
+                                    borderRadius: 16,
+                                    bgColor: colors.surface,
+                                    highlightColor: colors.border
+                                })
                             })
                         )
                     })
                     : statusValue === 'error'
                         ? Container({
-                            backgroundColor : colors.surface,
+                            backgroundColor: colors.surface,
                             border: `1px solid ${colors.border}`,
                             borderRadius: 16,
                             padding: 32,
@@ -408,11 +381,42 @@ export const MarketplaceScreen = () => {
                             })
                         })
                         : filtered.length
-                            ? GridView({
-                                columns : isWide ? 2 : 1,
-                                itemHeight: 420,
-                                spacing: 12,
-                                children: filtered.map(card)
+                            ? Column({
+                                gap: 12,
+                                children: [
+                                    Row({
+                                        gap: 8,
+                                        alignItems: 'center',
+                                        children: [
+                                            Button({
+                                                text: '←',
+                                                variant: 'outlined',
+                                                color: colors.primary,
+                                                disabled: !hasPrev,
+                                                onPress: () => setPage(Math.max(0, pageNum - 1))
+                                            }),
+                                            Container({
+                                                flex: 1,
+                                                child: Row({
+                                                    wrap: true,
+                                                    gap: 12,
+                                                    children: filtered.map(item => Container({
+                                                        width: isWide ? 'calc(50% - 6px)' : '100%',
+                                                        child: card(item)
+                                                    }))
+                                                })
+                                            }),
+                                            Button({
+                                                text: '→',
+                                                variant: 'outlined',
+                                                color: colors.primary,
+                                                disabled: !hasNext,
+                                                onPress: () => setPage(pageNum + 1)
+                                            })
+                                        ]
+                                    }),
+                                    Text({ text: `Página ${pageNum + 1} de ${Math.ceil(baseList.length / pageSize)}`, size: 12, color: colors.textSecondary, align: 'center' })
+                                ]
                             })
                             : Container({
                                 backgroundColor: colors.surface,
@@ -440,7 +444,7 @@ export const MarketplaceScreen = () => {
                                             align: 'center'
                                         }),
                                         items.length
-                                            ? Button({ text : 'Limpiar filtros', iconLeft: 'filter_alt_off', variant: 'outlined', color: colors.primary, onPress: clearFilters })
+                                            ? Button({ text: 'Limpiar filtros', iconLeft: 'filter_alt_off', variant: 'outlined', color: colors.primary, onPress: clearFilters })
                                             : Button({ text: 'Publicar componente', iconLeft: 'publish', variant: 'outlined', color: colors.primary, onPress: openPublish })
                                     ]
                                 })
