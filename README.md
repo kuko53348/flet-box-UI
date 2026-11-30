@@ -1,8 +1,9 @@
 # flet-box-UI
 
-FletBox app with 3 screens: Root, Home (the design system) and About
-(preferences), plus Drawer menu. Read `src/screens/HomeScreen.js` first: it is
-the contract this app is built on, and `npm run ui` enforces it.
+FletBox app with eight screens: Root, Home (the design system), About
+(preferences), Profile, Widget editors, Screen manager, Studio (drag-and-drop
+canvas with inspector) and Marketplace. Read `src/screens/RootScreen.js` first:
+it is the design contract this app is built on, and `npm run ui` enforces it.
 The generated Capacitor configuration uses package id `com.fletbox.flet.box.ui`.
 
 ## Quick Start
@@ -11,6 +12,14 @@ The generated Capacitor configuration uses package id `com.fletbox.flet.box.ui`.
 npm install
 npm run dev
 ```
+
+`npm run dev` starts `../flet-box-UI-server` on **http://localhost:8787**: the
+SPA plus `/api/state` (projects on disk) and `/api/components` (marketplace).
+That is the environment the app is written against.
+
+Without that sibling repo — or with `npm run dev:static` — the app is served
+statically on **http://localhost:8000**. There is no API in that mode: projects
+live in memory and the marketplace shows its two local examples.
 
 ## Autocomplete without TypeScript
 

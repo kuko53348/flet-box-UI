@@ -6,11 +6,11 @@ import { Column, Row, Slider, Text, colors, useState } from 'flet-box';
 
 export const SliderEditor = ({ stateKey, label, min, max, step, value, onChange }) => {
     const initial = Number.isFinite(Number(value)) ? Number(value) : max;
-    const [shown, setShown] = useState(stateKey, String(initial));
+    const [shown, setShown] = useState(`${stateKey}.${initial}`, String(initial));
 
     return Column({
         gap: 8,
-        width: 120,
+        width: '100%',
         alignItems: 'stretch',
         children: [
             Row({
@@ -27,7 +27,7 @@ export const SliderEditor = ({ stateKey, label, min, max, step, value, onChange 
                 min: min,
                 max: max,
                 step: step,
-                width: 120,
+                width: '100%',
                 height: 40,
                 onPress: (next) => {
                     const rounded = Math.round(next * 100) / 100;

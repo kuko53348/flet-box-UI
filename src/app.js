@@ -27,7 +27,16 @@ const routes = {
     '/about': AboutScreen,
     '/profile': ProfileScreen,
     '/editors': WidgetEditorsScreen,
-    '/marketplace': MarketplaceScreen,
+    // El marketplace ocupa toda la pantalla y trae su propio menú de
+    // categorías y botón de volver, así que se oculta el shell de la app.
+    '/marketplace': {
+        body: MarketplaceScreen,
+        appBar: false,
+        bottomBar: false,
+        leftNavBar: false,
+        rightNavBar: false,
+        fab: false
+    },
     // El Studio trae su propio AppBar, paneles y barra inferior: el shell de la
     // app se oculta en esta ruta para no duplicar chrome.
     '/studio': {
@@ -42,7 +51,7 @@ const routes = {
 
 // Drawers append themselves to document.body, so they are created once for the
 // life of the app: rebuilding one on every render would stack duplicate panels.
-// Left is the widget catalog, right is the editor for the selected widget.
+// The editor is recreated when opened so it reads the current canvas selection.
 let leftDrawerInstance = null;
 let rightDrawerInstance = null;
 
@@ -64,14 +73,13 @@ const getLeftDrawer = () => {
 };
 
 const getRightDrawer = () => {
-    if (!rightDrawerInstance) {
-        rightDrawerInstance = SideDrawer({
-            side: 'right',
-            title: 'Properties',
-            subtitle: 'Inspector',
-            child: WidgetEditor()
-        });
-    }
+    if (rightDrawerInstance) rightDrawerInstance.destroy();
+    rightDrawerInstance = SideDrawer({
+        side: 'right',
+        title: 'Properties',
+        subtitle: 'Inspector',
+        child: WidgetEditor()
+    });
     return rightDrawerInstance;
 };
 
@@ -88,9 +96,8 @@ const MyApp = () => {
             onMenu: () => getLeftDrawer().open(),
             onEdit: () => getRightDrawer().open()
         }),
-        // Los drawers se crean una sola vez y viven en document.body. Si se
-        // pasan a Scaffold, su cleanup los destruye cuando cualquier useState
-        // (por ejemplo builder.canvas al soltar) fuerza un rerender del shell.
+        // Los drawers viven fuera del Scaffold para que su cleanup no los borre
+        // en cada rerender; el editor se recrea únicamente al abrirlo.
         drawer: null,
         bottomBar: isMobile ? () => BottomNav() : null,
         leftNavBar: !isMobile ? () => SidePanel({

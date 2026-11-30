@@ -5,6 +5,7 @@
   "scripts": {
     "predev": "flet-box check-api --emit-api && flet-box unpack --all --md",
     "dev": "bash run.sh",
+    "dev:static": "bash run.sh --static",
     "verify": "flet-box verify && flet-box rag verify",
     "check": "node scripts/check-app.mjs",
     "ui": "node scripts/check-ui.mjs",
@@ -33,7 +34,7 @@
     "@capacitor/android": "^7.0.0",
     "@capacitor/core": "^7.0.0",
     "@capacitor/ios": "^7.0.0",
-    "flet-box": "^1.0.0"
+    "flet-box": "1.1.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0",

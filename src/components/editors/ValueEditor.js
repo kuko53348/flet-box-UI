@@ -4,7 +4,8 @@
 import { Input, useState } from 'flet-box';
 
 export const ValueEditor = ({ stateKey, label, kind, value, placeholder, onChange }) => {
-    const [current, setCurrent] = useState(stateKey, String(value ?? ''));
+    const initial = String(value ?? '');
+    const [current, setCurrent] = useState(`${stateKey}.${initial}`, initial);
 
     return Input({
         label: label,
@@ -16,11 +17,14 @@ export const ValueEditor = ({ stateKey, label, kind, value, placeholder, onChang
         value: current,
         onChange: (next) => {
             setCurrent(next);
-            onChange(kind === 'number' ? (Number(next) || 0) : next);
+            const numeric = next.trim() !== '' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(next.trim());
+            onChange(kind === 'number'
+                ? (Number(next) || 0)
+                : kind === 'scalar' && numeric ? Number(next) : next);
         },
         placeholder: placeholder,
-        width: 120,
-        alignSelf: 'center',
+        width: '100%',
+        alignSelf: 'stretch',
         boxSizing: 'border-box',
         borderRadius: 8
     });

@@ -26,15 +26,19 @@ import {
 } from '../../database/projects/index.js';
 import { nodeModule } from '../../database/projects/serialize.js';
 import { publishComponent } from '../../database/marketplace/index.js';
+import { CATEGORY_OPTIONS } from '../../database/marketplace/categories.js';
 import { registerStudioModal } from './studioModals.js';
 
 const [nameValue, setNameValue] = useState('market.publish.name', '');
 const [descriptionValue, setDescriptionValue] = useState('market.publish.description', '');
 const [tagsValue, setTagsValue] = useState('market.publish.tags', '');
 const [authorValue, setAuthorValue] = useState('market.publish.author', '');
+const [categoryValue, setCategoryValue] = useState('market.publish.category', 'component');
 const [sourceValue, setSourceValue] = useState('market.publish.source', 'selection');
 
+/** @type {(item?: any) => void} */
 let onPublished = () => {};
+let publishSource = null;
 let publishModal = null;
 let openPath = '';
 
@@ -81,19 +85,29 @@ const build = () => Container({
                 ]
             }),
             Dropdown({
-                label: 'Publicar',
-                options: [
-                    { value: 'selection', label: 'Widget seleccionado' },
-                    { value: 'screen', label: 'Screen activo' }
-                ],
-                value: sourceValue.valueOf(),
-                onPress: (value) => setSourceValue(String(value || 'selection'))
+                label: 'Categoría',
+                options: CATEGORY_OPTIONS,
+                value: categoryValue.valueOf(),
+                onPress: (value) => setCategoryValue(String(value || 'component'))
             }),
-            Text({
-                text: 'Si eliges widget seleccionado pero no hay ninguno, se publica el screen activo.',
-                size: 12,
-                color: colors.textSecondary
-            }),
+            ...(publishSource
+                ? []
+                : [
+                    Dropdown({
+                        label: 'Publicar',
+                        options: [
+                            { value: 'selection', label: 'Widget seleccionado' },
+                            { value: 'screen', label: 'Screen activo' }
+                        ],
+                        value: sourceValue.valueOf(),
+                        onPress: (value) => setSourceValue(String(value || 'selection'))
+                    }),
+                    Text({
+                        text: 'Si eliges widget seleccionado pero no hay ninguno, se publica el screen activo.',
+                        size: 12,
+                        color: colors.textSecondary
+                    })
+                ]),
             Button({
                 text: 'Publicar componente',
                 iconLeft: 'publish',
@@ -102,9 +116,10 @@ const build = () => Container({
                 fullWidth: true,
                 onPress: async() => {
                     const selected = getSelectedNode();
-                    const useSelection = sourceValue.valueOf() === 'selection';
-                    const node = useSelection && selected ? selected : getScreenTree();
+                    const useSelection = !publishSource && sourceValue.valueOf() === 'selection';
+                    const node = publishSource?.tree || (useSelection && selected ? selected : getScreenTree());
                     const name = String(nameValue.valueOf() || '').trim()
+                        || publishSource?.name
                         || (useSelection && selected
                             ? selected.name
                             : `${getActiveScreen()?.name || 'Screen'} · ${getActiveProject()?.name || 'Proyecto'}`);
@@ -113,18 +128,21 @@ const build = () => Container({
                         description: String(descriptionValue.valueOf() || '').trim(),
                         tags: String(tagsValue.valueOf() || '').trim(),
                         author: String(authorValue.valueOf() || '').trim(),
-                        code: useSelection && selected ? nodeModule(node, name) : getScreenCode(),
+                        category: String(categoryValue.valueOf() || 'component'),
+                        code: publishSource?.code ?? (useSelection && selected ? nodeModule(node, name) : getScreenCode()),
                         tree: node
                     };
                     try {
-                        await publishComponent(payload);
+                        const result = await publishComponent(payload);
                         setNameValue('');
                         setDescriptionValue('');
                         setTagsValue('');
                         setAuthorValue('');
+                        setCategoryValue('component');
+                        publishSource = null;
                         if (publishModal?.isOpen) publishModal.close();
                         SnackBar({ message: 'Componente publicado en el marketplace', type: 'success' }).show();
-                        onPublished();
+                        onPublished(result?.item);
                     } catch (error) {
                         SnackBar({ message: `No se pudo publicar: ${error.message}`, type: 'error' }).show();
                     }
@@ -134,8 +152,9 @@ const build = () => Container({
     })
 });
 
-export const getPublishModal = (callback) => {
+export const getPublishModal = (callback, source = null) => {
     if (typeof callback === 'function') onPublished = callback;
+    publishSource = source;
     if (!publishModal) {
         publishModal = Modal({
             title: 'Publicar componente',
@@ -153,6 +172,8 @@ export const getPublishModal = (callback) => {
                 publishModal.close();
             }
         });
+    } else {
+        publishModal.updateContent(build());
     }
     return publishModal;
 };

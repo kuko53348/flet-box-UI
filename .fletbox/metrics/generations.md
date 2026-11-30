@@ -267,3 +267,62 @@ findings back.
 | 2026-11-29T02:07:44.482Z | flet-box-UI | ✓ | — | — |
 | 2026-11-29T02:10:10.439Z | flet-box-UI | ✗ | ui | OFF_SCALE_SPACING |
 | 2026-11-29T02:10:20.915Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T02:12:04.222Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T02:12:23.325Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T02:13:45.011Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T02:14:36.833Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T02:18:10.330Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-29T02:18:20.559Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T02:21:23.652Z | flet-box-UI | ✗ | api, types | UNKNOWN_PROP, TYPE_ERROR |
+| 2026-11-29T02:22:23.929Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T18:47:31.752Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T18:49:11.255Z | flet-box-UI | ✗ | lint, format | NO_FINAL_NL, FORMAT_NEEDED |
+| 2026-11-29T18:49:50.337Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T18:51:59.435Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T18:52:52.097Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T18:55:28.609Z | flet-box-UI | ✗ | format | FORMAT_NEEDED |
+| 2026-11-29T18:55:32.725Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T18:55:49.129Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-29T21:01:55.785Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-29T21:13:25.754Z | flet-box-UI | ✗ | format | FORMAT_NEEDED |
+| 2026-11-29T21:15:22.136Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-29T21:15:45.766Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T21:15:58.682Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T21:30:55.805Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T21:41:39.191Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T22:22:49.120Z | flet-box-UI | ✗ | format | FORMAT_NEEDED |
+| 2026-11-29T22:22:58.753Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T22:45:15.703Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, SMALL_TAP_TARGET, UNLABELED_FIELD |
+| 2026-11-29T22:46:18.884Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T22:59:33.176Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T23:03:22.019Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-29T23:03:35.050Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T23:07:26.519Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, OFF_SCALE_SPACING |
+| 2026-11-29T23:08:02.122Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T23:12:12.469Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T23:41:21.160Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T23:47:02.840Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T23:48:12.757Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T23:50:00.572Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T23:51:05.193Z | flet-box-UI | ✓ | — | — |
+| 2026-11-29T23:53:01.080Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T00:00:17.783Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T00:12:33.158Z | flet-box-UI | ✗ | api | WRONG_STACK |
+| 2026-11-30T00:14:01.485Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T00:28:25.131Z | flet-box-UI | ✗ | api, types | MISSING_EXPORT, TYPE_ERROR |
+| 2026-11-30T00:29:02.982Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T00:31:43.560Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T00:34:50.997Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T00:35:34.103Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T00:36:37.391Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T00:37:37.353Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-11-30T00:37:46.926Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T00:39:13.521Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T15:17:08.092Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T15:18:37.284Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T15:36:38.531Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T15:37:34.335Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T15:38:05.979Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T15:42:36.695Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, OFF_SCALE_RADIUS |
+| 2026-11-30T15:42:48.795Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-11-30T15:42:59.284Z | flet-box-UI | ✓ | — | — |

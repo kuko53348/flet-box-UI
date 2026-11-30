@@ -28,7 +28,12 @@ export const SideDrawer = ({ side = 'left', title = '', subtitle = '', footer = 
                 ].filter(Boolean)
             })
         }),
-        body: child ? [child] : [],
+        body: child ? [Container({
+            width : '100%',
+            boxSizing: 'border-box',
+            padding: side === 'right' ? 8 : 0,
+            child
+        })]: [],
         footer: footer ? Container({
             padding : 12,
             borderTop: `1px solid ${colors.border}`,

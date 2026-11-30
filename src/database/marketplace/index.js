@@ -13,6 +13,7 @@ const FALLBACK = [
         name: 'Botón principal',
         description: 'Botón filled con icono, listo para acciones de guardado.',
         tags: ['button', 'primary'],
+        category: 'component',
         author: 'FletBox',
         downloads: 0,
         code: [
@@ -36,6 +37,7 @@ const FALLBACK = [
         name: 'Campo de búsqueda',
         description: 'Input de búsqueda con icono y botón para limpiar.',
         tags: ['input', 'search'],
+        category: 'input',
         author: 'FletBox',
         downloads: 0,
         code: [
@@ -59,9 +61,11 @@ const FALLBACK = [
 export const listComponents = async() => {
     try {
         const data = await httpGet(API, { timeout: 4000 });
-        return Array.isArray(data?.items) ? data.items : FALLBACK;
-    } catch {
-        return FALLBACK;
+        if (!Array.isArray(data?.items)) throw new Error('Respuesta del marketplace no válida');
+        return { items: data.items, offline: false };
+    } catch (error) {
+        if (error?.response && error.response.status !== 404) throw error;
+        return { items: FALLBACK, offline: true };
     }
 };
 

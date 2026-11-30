@@ -8,7 +8,7 @@ const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const colorTokens = Object.entries(fletbox.colors || {})
     .filter(([, value]) => typeof value === 'string')
     .reduce((tokens, [name, value]) => {
-        if (!(value in tokens)) tokens[value] = name;
+        if (!(value in tokens)) tokens[name] = value;
         return tokens;
     }, {});
 
@@ -170,6 +170,935 @@ export const nodeModule = (node, name = 'Componente') => {
         importStatement(names),
         '',
         `export default () => ${body};`,
+        ''
+    ].join('\n');
+};
+
+const nativeProps = (node) => {
+    const props = {};
+    for (const [key, value] of Object.entries(node?.props || {})) {
+        if (key === 'child' || key === 'children' || key.startsWith('_') || !canPrint(value)) continue;
+        try {
+            const json = JSON.stringify(value, (nestedKey, item) =>
+                nestedKey.startsWith('_') || typeof item === 'function' || isWidgetLike(item)
+                    ? undefined
+                    : item);
+            if (json !== undefined) props[key] = JSON.parse(json);
+        } catch {
+            continue;
+        }
+    }
+    return props;
+};
+
+const readProp = (props, names, fallback = undefined) => {
+    for (const name of names) {
+        if (props[name] !== undefined && props[name] !== null) return props[name];
+    }
+    return fallback;
+};
+
+const numberValue = (input, fallback = 0) => {
+    const value = Array.isArray(input) ? input[0] : input;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+};
+
+const pyValue = (value) => {
+    if (value === null || value === undefined) return 'None';
+    if (typeof value === 'boolean') return value ? 'True' : 'False';
+    if (typeof value === 'number') return JSON.stringify(value);
+    if (typeof value === 'string') return JSON.stringify(value);
+    if (Array.isArray(value)) return `[${value.filter(canPrint).map(pyValue).join(', ')}]`;
+    if (isPlainObject(value)) {
+        const entries = Object.entries(value)
+            .filter(([key, item]) => !key.startsWith('_') && canPrint(item))
+            .map(([key, item]) => `${JSON.stringify(key)}: ${pyValue(item)}`);
+        return `{${entries.join(', ')}}`;
+    }
+    return JSON.stringify(String(value));
+};
+
+const dartValue = (value) => {
+    if (value === null || value === undefined) return 'null';
+    if (typeof value === 'boolean' || typeof value === 'number') return JSON.stringify(value);
+    if (typeof value === 'string') return JSON.stringify(value).replace(/\$/g, '\\$');
+    if (Array.isArray(value)) return `[${value.filter(canPrint).map(dartValue).join(', ')}]`;
+    if (isPlainObject(value)) {
+        const entries = Object.entries(value)
+            .filter(([key, item]) => !key.startsWith('_') && canPrint(item))
+            .map(([key, item]) => `${JSON.stringify(key)}: ${dartValue(item)}`);
+        return `{${entries.join(', ')}}`;
+    }
+    return JSON.stringify(String(value)).replace(/\$/g, '\\$');
+};
+
+const jsValue = (value) => JSON.stringify(value);
+
+const boxParts = (input) => {
+    if (Array.isArray(input)) {
+        return [
+            input[0] ?? 0,
+            input[1] ?? input[0] ?? 0,
+            input[2] ?? input[0] ?? 0,
+            input[3] ?? input[1] ?? input[0] ?? 0
+        ];
+    }
+    if (isPlainObject(input)) {
+        return [
+            input.top ?? 0,
+            input.right ?? 0,
+            input.bottom ?? 0,
+            input.left ?? 0
+        ];
+    }
+    if (typeof input === 'string' && input.trim().includes(' ')) {
+        const parts = input.trim().split(/\s+/);
+        return [
+            parts[0],
+            parts[1] ?? parts[0],
+            parts[2] ?? parts[0],
+            parts[3] ?? parts[1] ?? parts[0]
+        ];
+    }
+    const value = input ?? 0;
+    return [value, value, value, value];
+};
+
+const pyBox = (kind, input) => {
+    if (!Array.isArray(input) && !isPlainObject(input) &&
+        !(typeof input === 'string' && input.trim().includes(' '))) {
+        return `ft.${kind}.all(${pyValue(input ?? 0)})`;
+    }
+    const [top, right, bottom, left] = boxParts(input);
+    return `ft.${kind}.only(top=${pyValue(top)}, right=${pyValue(right)}, bottom=${pyValue(bottom)}, left=${pyValue(left)})`;
+};
+
+const dartBox = (input) => {
+    if (!Array.isArray(input) && !isPlainObject(input) &&
+        !(typeof input === 'string' && input.trim().includes(' '))) {
+        return `EdgeInsets.all(${numberValue(input)})`;
+    }
+    const [top, right, bottom, left] = boxParts(input);
+    return `EdgeInsets.only(top: ${numberValue(top)}, right: ${numberValue(right)}, bottom: ${numberValue(bottom)}, left: ${numberValue(left)})`;
+};
+
+const cssSize = (input) => typeof input === 'number' ? `${input}px` : String(input ?? 0);
+const cssBox = (input) => boxParts(input).map(cssSize).join(' ');
+
+const fletMainAlignment = (value) => ({
+    center: 'ft.MainAxisAlignment.CENTER',
+    'flex-end': 'ft.MainAxisAlignment.END',
+    'space-between': 'ft.MainAxisAlignment.SPACE_BETWEEN',
+    'space-around': 'ft.MainAxisAlignment.SPACE_AROUND',
+    'space-evenly': 'ft.MainAxisAlignment.SPACE_EVENLY'
+}[String(value)] || 'ft.MainAxisAlignment.START');
+
+const fletCrossAlignment = (value) => ({
+    center: 'ft.CrossAxisAlignment.CENTER',
+    'flex-end': 'ft.CrossAxisAlignment.END'
+}[String(value)] || 'ft.CrossAxisAlignment.START');
+
+const flutterMainAlignment = (value) => ({
+    center: 'MainAxisAlignment.center',
+    'flex-end': 'MainAxisAlignment.end',
+    'space-between': 'MainAxisAlignment.spaceBetween',
+    'space-around': 'MainAxisAlignment.spaceAround',
+    'space-evenly': 'MainAxisAlignment.spaceEvenly'
+}[String(value)] || 'MainAxisAlignment.start');
+
+const flutterCrossAlignment = (value) => ({
+    center: 'CrossAxisAlignment.center',
+    'flex-end': 'CrossAxisAlignment.end'
+}[String(value)] || 'CrossAxisAlignment.start');
+
+const fletTextAlign = (value) => ({
+    center: 'ft.TextAlign.CENTER',
+    right: 'ft.TextAlign.RIGHT',
+    justify: 'ft.TextAlign.JUSTIFY'
+}[String(value)] || 'ft.TextAlign.LEFT');
+
+const flutterTextAlign = (value) => ({
+    center: 'TextAlign.center',
+    right: 'TextAlign.right',
+    justify: 'TextAlign.justify'
+}[String(value)] || 'TextAlign.left');
+
+const fletWeight = (value) => String(value) === 'bold'
+    ? 'ft.FontWeight.BOLD'
+    : 'ft.FontWeight.NORMAL';
+
+const flutterWeight = (value) => {
+    if (String(value) === 'bold') return 'FontWeight.bold';
+    const numeric = Number(value);
+    return Number.isInteger(numeric) && numeric >= 100 && numeric <= 900
+        ? `FontWeight.w${numeric}`
+        : 'FontWeight.normal';
+};
+
+const fletDecoration = (value) => ({
+    underline: 'ft.TextDecoration.UNDERLINE',
+    'line-through': 'ft.TextDecoration.LINE_THROUGH'
+}[String(value)] || null);
+
+const flutterDecoration = (value) => ({
+    underline: 'TextDecoration.underline',
+    'line-through': 'TextDecoration.lineThrough'
+}[String(value)] || null);
+
+const dartColor = (value) => {
+    if (typeof value !== 'string') return null;
+    let hex = value.trim().replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(hex)) hex = hex.split('').map((char) => `${char}${char}`).join('');
+    if (/^[0-9a-fA-F]{6}$/.test(hex)) return `Color(0xFF${hex})`;
+    if (/^[0-9a-fA-F]{8}$/.test(hex)) return `Color(0x${hex})`;
+    return null;
+};
+
+const fletIcon = (value) => ({
+    add: 'ft.Icons.ADD',
+    edit: 'ft.Icons.EDIT',
+    delete: 'ft.Icons.DELETE',
+    home: 'ft.Icons.HOME',
+    person: 'ft.Icons.PERSON',
+    search: 'ft.Icons.SEARCH',
+    star: 'ft.Icons.STAR',
+    code: 'ft.Icons.CODE'
+}[String(value)] || 'ft.Icons.STAR');
+const flutterIcon = (value) => ({
+    add: 'Icons.add',
+    edit: 'Icons.edit',
+    delete: 'Icons.delete',
+    home: 'Icons.home',
+    person: 'Icons.person',
+    search: 'Icons.search',
+    star: 'Icons.star',
+    code: 'Icons.code'
+}[String(value)] || 'Icons.widgets');
+
+const reactIconLabel = (value) => ({
+    add: '+',
+    edit: '✎',
+    delete: '×',
+    home: '⌂',
+    person: '●',
+    search: '⌕',
+    star: '★',
+    code: '</>'
+}[String(value)] || '◆');
+
+const fletChildren = (children) => children.map((child) => renderFletNode(child));
+const flutterChildren = (children) => children.map((child) => renderFlutterNode(child));
+const reactChildren = (children) => children.map((child) => renderReactNode(child));
+
+const fletChild = (children) => {
+    const rendered = fletChildren(children);
+    if (!rendered.length) return null;
+    if (rendered.length === 1) return rendered[0];
+    return [
+        'ft.Column(',
+        '    controls=[',
+        ...rendered.map((child) => `${indentBlock(child, 8)},`),
+        '    ],',
+        '    spacing=8,',
+        ')'
+    ].join('\n');
+};
+
+const flutterChild = (children) => {
+    const rendered = flutterChildren(children);
+    if (!rendered.length) return null;
+    if (rendered.length === 1) return rendered[0];
+    return [
+        'Column(',
+        '    children: [',
+        ...rendered.map((child) => `${indentBlock(child, 8)},`),
+        '    ],',
+        '    spacing: 8,',
+        ')'
+    ].join('\n');
+};
+
+const reactChild = (children) => {
+    const rendered = reactChildren(children);
+    if (!rendered.length) return null;
+    if (rendered.length === 1) return rendered[0];
+    return [
+        '<div style={{ display: "flex", flexDirection: "column", gap: 8 }}>',
+        ...rendered.flatMap((child) => indentBlock(child, 2).split('\n')),
+        '</div>'
+    ].join('\n');
+};
+
+const renderFletNode = (node) => {
+    const type = String(node?.type || node?.name || 'Container');
+    const props = nativeProps(node);
+    const children = Array.isArray(node?.children) ? node.children : [];
+    const child = fletChild(children);
+    const lines = [];
+
+    if (type === 'Text') {
+        lines.push('ft.Text(');
+        lines.push(`    value=${pyValue(readProp(props, ['text', 'value'], ''))},`);
+        const size = readProp(props, ['size', 'fontSize']);
+        const color = readProp(props, ['color', 'textColor']);
+        const weight = readProp(props, ['weight', 'fontWeight']);
+        const align = readProp(props, ['align', 'textAlign']);
+        const decoration = fletDecoration(readProp(props, ['decoration', 'textDecoration']));
+        if (size !== undefined) lines.push(`    size=${numberValue(size)},`);
+        if (color !== undefined) lines.push(`    color=${pyValue(color)},`);
+        if (weight !== undefined) lines.push(`    weight=${fletWeight(weight)},`);
+        if (props.italic !== undefined) lines.push(`    italic=${pyValue(props.italic)},`);
+        if (align !== undefined) lines.push(`    text_align=${fletTextAlign(align)},`);
+        if (decoration) lines.push(`    style=ft.TextStyle(decoration=${decoration}),`);
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Column' || type === 'Row') {
+        lines.push(`ft.${type}(`, '    controls=[');
+        for (const rendered of fletChildren(children)) lines.push(`${indentBlock(rendered, 8)},`);
+        lines.push('    ],');
+        const gap = readProp(props, ['gap']);
+        if (gap !== undefined) lines.push(`    spacing=${numberValue(gap)},`);
+        const align = readProp(props, ['alignItems', 'align']);
+        const justify = readProp(props, ['justifyContent', 'justify']);
+        if (type === 'Column') {
+            if (align !== undefined) lines.push(`    horizontal_alignment=${fletCrossAlignment(align)},`);
+            if (justify !== undefined) lines.push(`    vertical_alignment=${fletMainAlignment(justify)},`);
+        } else {
+            if (align !== undefined) lines.push(`    vertical_alignment=${fletCrossAlignment(align)},`);
+            if (justify !== undefined) lines.push(`    horizontal_alignment=${fletMainAlignment(justify)},`);
+        }
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Container' || type === 'Card') {
+        lines.push(type === 'Card' ? 'ft.Card(' : 'ft.Container(');
+        if (type === 'Card') lines.push('    content=ft.Container(');
+        const indent = type === 'Card' ? '        ' : '    ';
+        const padding = readProp(props, ['padding', 'p']);
+        const margin = readProp(props, ['margin', 'm']);
+        const bgColor = readProp(props, ['bgColor', 'backgroundColor']);
+        const radius = readProp(props, ['borderRadius', 'rounded']);
+        if (padding !== undefined) lines.push(`${indent}padding=${pyBox('padding', padding)},`);
+        if (margin !== undefined) lines.push(`${indent}margin=${pyBox('margin', margin)},`);
+        if (bgColor !== undefined) lines.push(`${indent}bgcolor=${pyValue(bgColor)},`);
+        if (radius !== undefined) lines.push(`${indent}border_radius=${numberValue(radius)},`);
+        if (child) {
+            const [firstChildLine, ...childLines] = child.split('\n');
+            lines.push(`${indent}content=${firstChildLine}`);
+            lines.push(...childLines.map((line) => `${' '.repeat(indent.length)}${line}`));
+            lines[lines.length - 1] += ',';
+        }
+        if (type === 'Card') lines.push('    ),');
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Input') {
+        lines.push('ft.TextField(');
+        const label = readProp(props, ['label']);
+        const placeholder = readProp(props, ['placeholder']);
+        if (label !== undefined) lines.push(`    label=${pyValue(label)},`);
+        if (placeholder !== undefined) lines.push(`    hint_text=${pyValue(placeholder)},`);
+        if (props.type === 'password') lines.push('    password=True,');
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Button') {
+        return [
+            'ft.ElevatedButton(',
+            `    text=${pyValue(readProp(props, ['text'], ''))},`,
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'FloatingActionButton') {
+        return [
+            'ft.FloatingActionButton(',
+            `    icon=${fletIcon(readProp(props, ['icon'], 'add'))},`,
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'Icon') {
+        const color = readProp(props, ['color']);
+        const lines = ['ft.Icon(', `    ${fletIcon(readProp(props, ['name'], 'star'))},`];
+        const size = readProp(props, ['size']);
+        if (size !== undefined) lines.push(`    size=${numberValue(size)},`);
+        if (color !== undefined) lines.push(`    color=${pyValue(color)},`);
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Image') {
+        const lines = ['ft.Image(', `    src=${pyValue(readProp(props, ['src', 'source'], ''))},`];
+        const width = readProp(props, ['width']);
+        const height = readProp(props, ['height']);
+        if (width !== undefined && Number.isFinite(Number(width))) lines.push(`    width=${numberValue(width)},`);
+        if (height !== undefined && Number.isFinite(Number(height))) lines.push(`    height=${numberValue(height)},`);
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Switch' || type === 'Checkbox') {
+        const widget = type === 'Switch' ? 'Switch' : 'Checkbox';
+        const lines = [`ft.${widget}(`];
+        const label = readProp(props, ['label']);
+        const value = readProp(props, ['value'], false);
+        if (label !== undefined) lines.push(`    label=${pyValue(label)},`);
+        lines.push(`    value=${pyValue(value)},`, ')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Slider') {
+        const min = numberValue(readProp(props, ['min'], 0));
+        const max = numberValue(readProp(props, ['max'], 100));
+        const value = Math.min(max, Math.max(min, numberValue(readProp(props, ['value'], 0))));
+        return [
+            'ft.Slider(',
+            `    value=${value},`,
+            `    min=${min},`,
+            `    max=${max},`,
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'Dropdown') {
+        const options = readProp(props, ['options'], []);
+        const lines = ['ft.Dropdown('];
+        const label = readProp(props, ['label']);
+        const value = readProp(props, ['value']);
+        if (label !== undefined) lines.push(`    label=${pyValue(label)},`);
+        lines.push(`    options=[${options.map((option) => `ft.dropdown.Option(${pyValue(option?.label ?? option)})`).join(', ')}],`);
+        if (value !== undefined) lines.push(`    value=${pyValue(value)},`);
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Divider') return 'ft.Divider()';
+    if (type === 'ProgressBar') {
+        const value = Math.min(1, Math.max(0, numberValue(readProp(props, ['value'], 0)) / 100));
+        return `ft.ProgressBar(value=${value})`;
+    }
+
+    if (type === 'ListTile') {
+        return [
+            'ft.ListTile(',
+            `    title=ft.Text(${pyValue(readProp(props, ['title'], ''))}),`,
+            `    subtitle=ft.Text(${pyValue(readProp(props, ['subtitle'], ''))}),`,
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'ListView' || type === 'Stack') {
+        const lines = [`ft.${type}(`, '    controls=['];
+        for (const rendered of fletChildren(children)) lines.push(`${indentBlock(rendered, 8)},`);
+        lines.push('    ],', ')');
+        return lines.join('\n');
+    }
+
+    return [
+        'ft.Container(',
+        `    content=ft.Text(${pyValue(`Tipo no convertido: ${type}`)}),`,
+        '    padding=8,',
+        ')'
+    ].join('\n');
+};
+
+export const fletScreenModule = (screen, projectName = '') => {
+    const canvas = Array.isArray(screen?.canvas) ? screen.canvas : [];
+    const body = canvas.map((node) => `${indentBlock(renderFletNode(node), 16)},`).join('\n');
+    return [
+        `# ${projectName || 'Proyecto'} / ${screen?.name || 'Screen'}`,
+        '# Generado por FletBox Studio.',
+        'import flet as ft',
+        '',
+        '',
+        'def main(page: ft.Page):',
+        `    page.title = ${pyValue(screen?.name || 'Screen')}`,
+        '    page.padding = 0',
+        '    page.add(',
+        '        ft.Column(',
+        '            controls=[',
+        body,
+        '            ],',
+        '            spacing=0,',
+        '        )',
+        '    )',
+        '',
+        '',
+        'ft.app(target=main)',
+        ''
+    ].join('\n');
+};
+
+const flutterTextStyle = (props) => {
+    const entries = [];
+    const color = dartColor(readProp(props, ['color', 'textColor']));
+    const size = readProp(props, ['size', 'fontSize']);
+    const weight = readProp(props, ['weight', 'fontWeight']);
+    const align = readProp(props, ['align', 'textAlign']);
+    const decoration = flutterDecoration(readProp(props, ['decoration', 'textDecoration']));
+    if (color) entries.push(`color: ${color}`);
+    if (size !== undefined && Number.isFinite(Number(size))) entries.push(`fontSize: ${numberValue(size)}`);
+    if (weight !== undefined) entries.push(`fontWeight: ${flutterWeight(weight)}`);
+    if (props.italic) entries.push('fontStyle: FontStyle.italic');
+    if (decoration) entries.push(`decoration: ${decoration}`);
+    if (!entries.length) return null;
+    return ['TextStyle(', ...entries.map((entry) => `    ${entry},`), ')'].join('\n');
+};
+
+const renderFlutterNode = (node) => {
+    const type = String(node?.type || node?.name || 'Container');
+    const props = nativeProps(node);
+    const children = Array.isArray(node?.children) ? node.children : [];
+    const child = flutterChild(children);
+    const lines = [];
+
+    if (type === 'Text') {
+        lines.push('Text(', `    ${dartValue(readProp(props, ['text', 'value'], ''))},`);
+        const style = flutterTextStyle(props);
+        if (style) lines.push(`${indentBlock(`style: ${style}`, 4)},`);
+        const align = readProp(props, ['align', 'textAlign']);
+        if (align !== undefined) lines.push(`    textAlign: ${flutterTextAlign(align)},`);
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Column' || type === 'Row') {
+        lines.push(`${type}(`, '    children: [');
+        for (const rendered of flutterChildren(children)) lines.push(`${indentBlock(rendered, 8)},`);
+        lines.push('    ],');
+        const gap = readProp(props, ['gap']);
+        const align = readProp(props, ['alignItems', 'align']);
+        const justify = readProp(props, ['justifyContent', 'justify']);
+        if (gap !== undefined) lines.push(`    spacing: ${numberValue(gap)},`);
+        if (type === 'Column') {
+            if (justify !== undefined) lines.push(`    mainAxisAlignment: ${flutterMainAlignment(justify)},`);
+            if (align !== undefined) lines.push(`    crossAxisAlignment: ${flutterCrossAlignment(align)},`);
+        } else {
+            if (justify !== undefined) lines.push(`    mainAxisAlignment: ${flutterMainAlignment(justify)},`);
+            if (align !== undefined) lines.push(`    crossAxisAlignment: ${flutterCrossAlignment(align)},`);
+        }
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Container') {
+        lines.push('Container(');
+        const padding = readProp(props, ['padding', 'p']);
+        const margin = readProp(props, ['margin', 'm']);
+        const bgColor = dartColor(readProp(props, ['bgColor', 'backgroundColor']));
+        const radius = readProp(props, ['borderRadius', 'rounded']);
+        if (padding !== undefined) lines.push(`    padding: ${dartBox(padding)},`);
+        if (margin !== undefined) lines.push(`    margin: ${dartBox(margin)},`);
+        if (bgColor || radius !== undefined) {
+            const decoration = ['BoxDecoration('];
+            if (bgColor) decoration.push(`    color: ${bgColor},`);
+            if (radius !== undefined) decoration.push(`    borderRadius: BorderRadius.circular(${numberValue(radius)}),`);
+            decoration.push(')');
+            lines.push(`${indentBlock(`decoration: ${decoration.join('\n')}`, 4)},`);
+        }
+        if (child) lines.push(`${indentBlock(`child: ${child}`, 4)},`);
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Card') {
+        if (!child) return 'Card(child: SizedBox.shrink())';
+        return ['Card(', `${indentBlock(`child: ${child}`, 4)},`, ')'].join('\n');
+    }
+
+    if (type === 'Input') {
+        const decoration = ['InputDecoration('];
+        const label = readProp(props, ['label']);
+        const placeholder = readProp(props, ['placeholder']);
+        if (label !== undefined) decoration.push(`    labelText: ${dartValue(label)},`);
+        if (placeholder !== undefined) decoration.push(`    hintText: ${dartValue(placeholder)},`);
+        decoration.push(')');
+        return [
+            'TextField(',
+            `${indentBlock(`decoration: ${decoration.join('\n')}`, 4)},`,
+            `    obscureText: ${props.type === 'password' ? 'true' : 'false'},`,
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'Button') {
+        return [
+            'ElevatedButton(',
+            '    onPressed: () {},',
+            `    child: Text(${dartValue(readProp(props, ['text'], ''))}),`,
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'FloatingActionButton') {
+        return [
+            'FloatingActionButton(',
+            '    onPressed: () {},',
+            `    child: Icon(${flutterIcon(readProp(props, ['icon'], 'add'))}),`,
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'Icon') {
+        const color = dartColor(readProp(props, ['color']));
+        const size = readProp(props, ['size']);
+        const lines = ['Icon(', `    ${flutterIcon(readProp(props, ['name'], 'star'))},`];
+        if (size !== undefined && Number.isFinite(Number(size))) lines.push(`    size: ${numberValue(size)},`);
+        if (color) lines.push(`    color: ${color},`);
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'Image') {
+        const src = String(readProp(props, ['src', 'source'], ''));
+        const width = readProp(props, ['width']);
+        const height = readProp(props, ['height']);
+        const dimensions = [];
+        if (width !== undefined && Number.isFinite(Number(width))) dimensions.push(`width: ${numberValue(width)}`);
+        if (height !== undefined && Number.isFinite(Number(height))) dimensions.push(`height: ${numberValue(height)}`);
+        if (src.startsWith('http')) {
+            return [
+                'Image.network(',
+                `    ${dartValue(src)},`,
+                ...dimensions.map((entry) => `    ${entry},`),
+                ')'
+            ].join('\n');
+        }
+        return [
+            'Image.asset(',
+            `    ${dartValue(src)},`,
+            ...dimensions.map((entry) => `    ${entry},`),
+            '    fit: BoxFit.cover,',
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'Switch') {
+        return [
+            'Semantics(',
+            `    label: ${dartValue(readProp(props, ['label'], ''))},`,
+            '    child: Switch(',
+            `        value: ${readProp(props, ['value'], false) ? 'true' : 'false'},`,
+            '        onChanged: (_) {},',
+            '    ),',
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'Checkbox') {
+        return [
+            'Row(',
+            '    children: [',
+            '        Checkbox(',
+            `            value: ${readProp(props, ['value'], false) ? 'true' : 'false'},`,
+            '            onChanged: (_) {},',
+            '        ),',
+            `        Text(${dartValue(readProp(props, ['label'], ''))}),`,
+            '    ],',
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'Slider') {
+        const min = numberValue(readProp(props, ['min'], 0));
+        const max = numberValue(readProp(props, ['max'], 100));
+        const value = numberValue(readProp(props, ['value'], 0));
+        return [
+            'Slider(',
+            `    value: ${Math.min(max, Math.max(min, value))},`,
+            `    min: ${min},`,
+            `    max: ${max},`,
+            '    onChanged: (_) {},',
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'Dropdown') {
+        const options = readProp(props, ['options'], []);
+        return [
+            'DropdownButtonFormField<String>(',
+            '    items: [',
+            ...options.map((option) => {
+                const text = String(option?.label ?? option);
+                return [
+                    '        DropdownMenuItem<String>(',
+                    `            value: ${dartValue(text)},`,
+                    `            child: Text(${dartValue(text)}),`,
+                    '        ),'
+                ].join('\n');
+            }),
+            '    ],',
+            '    onChanged: (_) {},',
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'Divider') return 'const Divider()';
+    if (type === 'ProgressBar') {
+        return `LinearProgressIndicator(value: ${Math.min(1, Math.max(0, numberValue(readProp(props, ['value'], 0)) / 100))})`;
+    }
+
+    if (type === 'ListTile') {
+        return [
+            'ListTile(',
+            `    title: Text(${dartValue(readProp(props, ['title'], ''))}),`,
+            `    subtitle: Text(${dartValue(readProp(props, ['subtitle'], ''))}),`,
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'ListView' || type === 'Stack') {
+        const lines = [`${type}(`, '    children: ['];
+        for (const rendered of flutterChildren(children)) lines.push(`${indentBlock(rendered, 8)},`);
+        lines.push('    ],');
+        if (type === 'ListView') lines.push('    shrinkWrap: true,');
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    return `Text(${dartValue(`Tipo no convertido: ${type}`)})`;
+};
+
+export const flutterScreenModule = (screen, projectName = '') => {
+    const canvas = Array.isArray(screen?.canvas) ? screen.canvas : [];
+    const rawClass = String(screen?.name || 'Screen').replace(/[^A-Za-z0-9_$]/g, '') || 'Screen';
+    const className = /^[0-9]/.test(rawClass) ? `Screen${rawClass}` : rawClass;
+    const fab = canvas.find((node) => String(node?.type || node?.name) === 'FloatingActionButton');
+    const body = canvas.filter((node) => node !== fab);
+    const renderedBody = body.map((node) => `${indentBlock(renderFlutterNode(node), 20)},`).join('\n');
+    const fabLines = fab ? renderFlutterNode(fab).split('\n') : [];
+    const renderedFab = fab
+        ? `${[fabLines[0], ...fabLines.slice(1).map((line) => `            ${line}`)].join('\n')},`
+        : '';
+    return [
+        `// ${projectName || 'Proyecto'} / ${screen?.name || 'Screen'}`,
+        '// Generado por FletBox Studio.',
+        "import 'package:flutter/material.dart';",
+        '',
+        '',
+        'void main() => runApp(MaterialApp(home: ' + className + '()));',
+        '',
+        '',
+        `class ${className} extends StatelessWidget {`,
+        `    const ${className}({super.key});`,
+        '',
+        '    @override',
+        '    Widget build(BuildContext context) {',
+        '        return Scaffold(',
+        '            body: Column(',
+        '                children: [',
+        renderedBody,
+        '                ],',
+        '            ),',
+        ...(fab ? [`            floatingActionButton: ${renderedFab}`] : []),
+        '        );',
+        '    }',
+        '}',
+        ''
+    ].join('\n');
+};
+
+const reactStyle = (props, extras = []) => {
+    const entries = [];
+    const add = (key, value) => {
+        if (value !== undefined && value !== null) entries.push(`${key}: ${jsValue(value)}`);
+    };
+    const padding = readProp(props, ['padding', 'p']);
+    const margin = readProp(props, ['margin', 'm']);
+    if (padding !== undefined) add('padding', cssBox(padding));
+    if (margin !== undefined) add('margin', cssBox(margin));
+    add('width', readProp(props, ['width']));
+    add('height', readProp(props, ['height']));
+    add('minWidth', readProp(props, ['minWidth']));
+    add('maxWidth', readProp(props, ['maxWidth']));
+    add('minHeight', readProp(props, ['minHeight']));
+    add('maxHeight', readProp(props, ['maxHeight']));
+    add('backgroundColor', readProp(props, ['bgColor', 'backgroundColor']));
+    add('color', readProp(props, ['color', 'textColor']));
+    add('border', readProp(props, ['border']));
+    add('borderRadius', readProp(props, ['borderRadius', 'rounded']));
+    add('opacity', readProp(props, ['opacity']));
+    add('flex', readProp(props, ['flex']));
+    entries.push(...extras);
+    return entries.length ? `{ ${entries.join(', ')} }` : '{}';
+};
+
+const indentedReactLines = (code, spaces) => indentBlock(code, spaces).split('\n');
+
+const renderReactNode = (node) => {
+    const type = String(node?.type || node?.name || 'Container');
+    const props = nativeProps(node);
+    const children = Array.isArray(node?.children) ? node.children : [];
+    const child = reactChild(children);
+
+    if (type === 'Text') {
+        const style = reactStyle(props, [
+            ...(readProp(props, ['size', 'fontSize']) !== undefined
+                ? [`fontSize: ${jsValue(readProp(props, ['size', 'fontSize']))}`] : []),
+            ...(readProp(props, ['weight', 'fontWeight']) !== undefined
+                ? [`fontWeight: ${jsValue(readProp(props, ['weight', 'fontWeight']))}`] : []),
+            ...(props.italic ? ['fontStyle: "italic"'] : []),
+            ...(readProp(props, ['align', 'textAlign']) !== undefined
+                ? [`textAlign: ${jsValue(readProp(props, ['align', 'textAlign']))}`] : []),
+            ...(readProp(props, ['decoration', 'textDecoration']) !== undefined
+                ? [`textDecoration: ${jsValue(readProp(props, ['decoration', 'textDecoration']))}`] : [])
+        ]);
+        return `<span style={${style}}>{${jsValue(String(readProp(props, ['text', 'value'], '')))}}</span>`;
+    }
+
+    if (type === 'Column' || type === 'Row') {
+        const style = reactStyle(props, [
+            'display: "flex"',
+            `flexDirection: ${jsValue(type === 'Row' ? 'row' : 'column')}`,
+            ...(readProp(props, ['gap']) !== undefined ? [`gap: ${jsValue(readProp(props, ['gap']))}`] : []),
+            ...(readProp(props, ['alignItems', 'align']) !== undefined
+                ? [`alignItems: ${jsValue(readProp(props, ['alignItems', 'align']))}`] : []),
+            ...(readProp(props, ['justifyContent', 'justify']) !== undefined
+                ? [`justifyContent: ${jsValue(readProp(props, ['justifyContent', 'justify']))}`] : [])
+        ]);
+        return [
+            `<div style={${style}}>`,
+            ...reactChildren(children).flatMap((rendered) => indentedReactLines(rendered, 2)),
+            '</div>'
+        ].join('\n');
+    }
+
+    if (type === 'Container') {
+        if (!child) return `<div style={${reactStyle(props)}} />`;
+        return [
+            `<div style={${reactStyle(props)}}>`,
+            ...indentedReactLines(child, 2),
+            '</div>'
+        ].join('\n');
+    }
+
+    if (type === 'Card') {
+        const style = reactStyle(props, [
+            ...(readProp(props, ['bgColor', 'backgroundColor']) === undefined ? ['backgroundColor: "white"'] : []),
+            ...(readProp(props, ['borderRadius', 'rounded']) === undefined ? ['borderRadius: 16'] : []),
+            ...(readProp(props, ['padding', 'p']) === undefined ? ['padding: 16'] : []),
+            'boxShadow: "0 2px 8px rgb(0 0 0 / 12%)"'
+        ]);
+        if (!child) return `<section style={${style}} />`;
+        return [
+            `<section style={${style}}>`,
+            ...indentedReactLines(child, 2),
+            '</section>'
+        ].join('\n');
+    }
+
+    if (type === 'Input') {
+        const style = reactStyle(props);
+        const label = String(readProp(props, ['label'], readProp(props, ['placeholder'], 'Input')));
+        const placeholder = String(readProp(props, ['placeholder'], ''));
+        const inputType = props.type === 'password' ? 'password' : 'text';
+        return `<input style={${style}} aria-label=${jsValue(label)} placeholder=${jsValue(placeholder)} type=${jsValue(inputType)} />`;
+    }
+
+    if (type === 'Button') {
+        return `<button type="button" style={${reactStyle(props)}}>{${jsValue(String(readProp(props, ['text'], '')))}}</button>`;
+    }
+
+    if (type === 'FloatingActionButton') {
+        const style = reactStyle(props, [
+            'position: "fixed"',
+            'right: 24',
+            'bottom: 24',
+            'width: 56',
+            'height: 56',
+            'borderRadius: 28',
+            'fontSize: 24'
+        ]);
+        const icon = String(readProp(props, ['icon'], 'add'));
+        return `<button type="button" style={${style}} aria-label=${jsValue(icon)}>{${jsValue(reactIconLabel(icon))}}</button>`;
+    }
+
+    if (type === 'Icon') {
+        const icon = String(readProp(props, ['name'], 'star'));
+        return `<span role="img" style={${reactStyle(props)}} aria-label=${jsValue(icon)}>{${jsValue(reactIconLabel(icon))}}</span>`;
+    }
+
+    if (type === 'Image') {
+        return `<img style={${reactStyle(props)}} src=${jsValue(String(readProp(props, ['src', 'source'], '')))} alt=${jsValue(String(readProp(props, ['alt'], '')))} />`;
+    }
+
+    if (type === 'Switch' || type === 'Checkbox') {
+        const label = String(readProp(props, ['label'], type));
+        return `<input type="checkbox" style={${reactStyle(props)}} defaultChecked={${readProp(props, ['value'], false) ? 'true' : 'false'}} aria-label=${jsValue(label)} />`;
+    }
+
+    if (type === 'Slider') {
+        const min = numberValue(readProp(props, ['min'], 0));
+        const max = numberValue(readProp(props, ['max'], 100));
+        const value = Math.min(max, Math.max(min, numberValue(readProp(props, ['value'], 0))));
+        return `<input type="range" style={${reactStyle(props)}} min={${jsValue(min)}} max={${jsValue(max)}} defaultValue={${jsValue(value)}} aria-label=${jsValue(String(readProp(props, ['label'], 'Slider')))} />`;
+    }
+
+    if (type === 'Dropdown') {
+        const options = readProp(props, ['options'], []);
+        return [
+            `<select style={${reactStyle(props)}} aria-label=${jsValue(String(readProp(props, ['label'], 'Select')))} defaultValue={${jsValue(readProp(props, ['value'], ''))}}>`,
+            ...options.map((option) => {
+                const text = String(option?.label ?? option);
+                return `    <option value=${jsValue(text)}>{${jsValue(text)}}</option>`;
+            }),
+            '</select>'
+        ].join('\n');
+    }
+
+    if (type === 'Divider') return `<hr style={${reactStyle(props)}} />`;
+    if (type === 'ProgressBar') {
+        const value = Math.min(100, Math.max(0, numberValue(readProp(props, ['value'], 0))));
+        return `<progress style={${reactStyle(props)}} max={100} value={${jsValue(value)}} />`;
+    }
+
+    if (type === 'ListTile') {
+        return `<div style={${reactStyle(props)}}><strong>{${jsValue(String(readProp(props, ['title'], '')))}}</strong><div>{${jsValue(String(readProp(props, ['subtitle'], '')))}}</div></div>`;
+    }
+
+    if (type === 'ListView' || type === 'Stack') {
+        const style = reactStyle(props, [
+            'display: "flex"',
+            'flexDirection: "column"',
+            ...(type === 'Stack' ? ['position: "relative"'] : []),
+            'overflowY: "auto"'
+        ]);
+        return [
+            `<div style={${style}}>`,
+            ...reactChildren(children).flatMap((rendered) => indentedReactLines(rendered, 2)),
+            '</div>'
+        ].join('\n');
+    }
+
+    return `<div style={${reactStyle(props)}}>Tipo no convertido: {${jsValue(type)}}</div>`;
+};
+
+export const reactScreenModule = (screen, projectName = '') => {
+    const canvas = Array.isArray(screen?.canvas) ? screen.canvas : [];
+    return [
+        `// ${projectName || 'Proyecto'} / ${screen?.name || 'Screen'}`,
+        '// Generado por FletBox Studio.',
+        ['import', 'React', 'from', '"react";'].join(' '),
+        ['import', '{', 'createRoot', '}', 'from', '"react-dom/client";'].join(' '),
+        '',
+        '',
+        'export default function App() {',
+        '    return (',
+        '        <main style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>',
+        ...canvas.flatMap((node) => indentedReactLines(renderReactNode(node), 12)),
+        '        </main>',
+        '    );',
+        '}',
+        '',
+        '',
+        'createRoot(document.getElementById("root")).render(<App />);',
         ''
     ].join('\n');
 };

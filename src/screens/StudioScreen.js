@@ -8,9 +8,11 @@ import {
     Button,
     Column,
     Container,
+    Row,
     Scaffold,
     Text,
     colors,
+    goTo,
     useState as boxState,
     atLeast,
     onBreakpointChange
@@ -18,12 +20,29 @@ import {
 
 import { canvasToolbar, phoneScreen, studioChip } from '../components/studioParts.js';
 import { buildLeftPanel, buildRightPanel } from '../components/studioPanels.js';
+import { getPublishModal } from '../components/layouts/MarketplacePublishModal.js';
+import { showComponentPreview } from '../components/layouts/MarketplacePreviewModal.js';
+import { openStudioModal } from '../components/layouts/studioModals.js';
+import { getActiveProject } from '../database/projects/index.js';
+import { nodeModule, screenModule } from '../database/projects/serialize.js';
 import { appendNode, countNodes, createNode, findNode, moveNode, reorderNode } from '../database/widgetPreview.js';
 
 const STATUS = (page, count = 0, dragging = false) =>
     `${page} · iPhone 15 · 393 × 852 · zoom 100% · ${count} widgets${dragging ? ' · arrastrando…' : ''}`;
 
-const studioAppBar = (isWide) =>
+const publishButton = (onPress, fullWidth = false) =>
+    Button({
+        text: 'Publicar',
+        icon: 'rocket_launch',
+        bgColor: colors.primary,
+        textColor: colors.onPrimary,
+        fullWidth,
+        flex: fullWidth ? 1 : undefined,
+        height: 40,
+        onPress
+    });
+
+const studioAppBar = (isWide, onPreview, onPublish) =>
     AppBar({
         title: 'FletBox Studio',
         titleSize: 18,
@@ -38,15 +57,10 @@ const studioAppBar = (isWide) =>
                         icon: 'play_arrow',
                         variant: 'outlined',
                         color: colors.primary,
-                        onPress: () => {}
+                        height: 40,
+                        onPress: onPreview
                     }),
-                    Button({
-                        text: 'Publicar',
-                        icon: 'rocket_launch',
-                        bgColor: colors.primary,
-                        textColor: colors.onPrimary,
-                        onPress: () => {}
-                    })
+                    publishButton(onPublish)
               ]
             : []
     });
@@ -92,10 +106,57 @@ export const StudioScreen = () => {
     const [dropped, setDropped] = boxState('studio.dropped', []);
     const [selected, setSelected] = boxState('studio.selected', null);
     const [dragging, setDragging] = boxState('studio.dragging', false);
+    const [, setMarketItems] = boxState('market.items', []);
+    const [, setMarketStatus] = boxState('market.status', 'ready');
 
-    const items = /** @type {any} */ (dropped.valueOf() || []);
+    const storedItems = dropped.valueOf();
+    const items = /** @type {any[]} */ (Array.isArray(storedItems) ? storedItems : []);
     const selectedId = String( /** @type {any} */ (selected.valueOf()) || '');
     const selectedItem = findNode(items, selectedId);
+    const projectName = String(getActiveProject()?.name || 'Proyecto');
+
+    const currentSource = () => {
+        const pageName = String(page.valueOf() || 'Inicio');
+        if (selectedItem) {
+            return {
+                name: selectedItem.name,
+                tree: selectedItem,
+                code: nodeModule(selectedItem, selectedItem.name)
+            };
+        }
+        const screen = { id: 'studio-screen', name: pageName, canvas: items };
+        return {
+            name: `${pageName} · ${projectName}`,
+            tree: {
+                id: 'studio-root',
+                name: 'Column',
+                type: 'Column',
+                icon: 'view_column',
+                family: 'Layout',
+                props: { gap: 8 },
+                children: items
+            },
+            code: screenModule(screen, projectName)
+        };
+    };
+    const previewCurrent = () => {
+        const source = currentSource();
+        showComponentPreview({ ...source, author: projectName });
+    };
+    const publishCurrent = () => {
+        const source = currentSource();
+        getPublishModal((published) => {
+            if (published) {
+                setMarketItems((previous) => [
+                    published,
+                    ...(Array.isArray(previous) ? previous : []).filter((item) => item.id !== published.id)
+                ]);
+                setMarketStatus('ready');
+            }
+            goTo('/marketplace');
+        }, source);
+        openStudioModal('publish');
+    };
 
     const status = Text({
         text: STATUS(page.valueOf(), countNodes(items), !!dragging.valueOf()),
@@ -161,11 +222,31 @@ export const StudioScreen = () => {
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
+        justifyContent: isWide ? 'center' : 'flex-start',
         bgColor: colors.background,
         bgImage: `radial-gradient(circle, ${colors.border} 1px, transparent 1px)`,
         bgSize: '16px 16px',
         children: [
+            ...(!isWide
+                ? [Row({
+                    width : '100%',
+                    maxWidth: 640,
+                    gap: 8,
+                    children: [
+                        Button({
+                            text: 'Previsualizar',
+                            iconLeft: 'play_arrow',
+                            variant: 'outlined',
+                            color: colors.primary,
+                            fullWidth: true,
+                            flex: 1,
+                            height: 40,
+                            onPress: previewCurrent
+                        }),
+                        publishButton(publishCurrent, true)
+                    ]
+                })]
+                : []),
             canvasToolbar({
                 count: countNodes(items),
                 dragging: !!dragging.valueOf(),
@@ -192,7 +273,7 @@ export const StudioScreen = () => {
     });
 
     scaffold = Scaffold({
-        appBar: studioAppBar(isWide),
+        appBar: studioAppBar(isWide, previewCurrent, publishCurrent),
         body: body,
         leftNavBar: isWide
             ? () => buildLeftPanel({
