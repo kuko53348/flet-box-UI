@@ -243,10 +243,7 @@ export const MarketplaceScreen = () => {
                         })
                     ]
                 }),
-                FloatingActionButton({
-                    icon: 'tune',
-                    onPress: () => notify('Usa la barra de búsqueda y categorías arriba (próximamente en modal)', 'info')
-                }),
+
 
                 ...(statusValue === 'offline'
                     ? [Container({
@@ -392,7 +389,16 @@ export const MarketplaceScreen = () => {
                                             : Button({ text: 'Publicar componente', iconLeft: 'publish', variant: 'outlined', color: colors.primary, onPress: openPublish })
                                     ]
                                 })
-                            })
+                            }),
+                Row({
+                    justifyContent: 'flex-end',
+                    children: [
+                        FloatingActionButton({
+                            icon: 'tune',
+                            onPress: () => notify('Filtros próximamente en modal (buscar/categorías)', 'info')
+                        })
+                    ]
+                })
             ]
         })
     });
