@@ -9,7 +9,6 @@ import {
     Chip,
     Column,
     Container,
-    FloatingActionButton,
     Icon,
     Input,
     Modal,
@@ -51,6 +50,9 @@ const notify = (message, type = 'success') =>
     SnackBar({ message, type, duration: 2600 }).show();
 
 export const MarketplaceScreen = () => {
+    if (typeof window !== 'undefined') {
+        window.__openMarketplaceFilters = () => notify('Filtros próximamente en modal (buscar/categorías)');
+    }
     const [query, setQuery] = useState('market.query', '');
     const [category, setCategory] = useState('market.category', 'all');
     const [itemsHook, setItems] = useState('market.items', []);
@@ -405,16 +407,7 @@ export const MarketplaceScreen = () => {
                                             : Button({ text: 'Publicar componente', iconLeft: 'publish', variant: 'outlined', color: colors.primary, onPress: openPublish })
                                     ]
                                 })
-                            }),
-                Row({
-                    justifyContent: 'flex-end',
-                    children: [
-                        FloatingActionButton({
-                            icon: 'tune',
-                            onPress: () => notify('Filtros próximamente en modal (buscar/categorías)', 'info')
-                        })
-                    ]
-                })
+                            })
             ]
         })
     });

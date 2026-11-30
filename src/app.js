@@ -1,5 +1,5 @@
 // app.js - Adaptive template (mobile + desktop)
-import { runApp, Scaffold, Input, colors, useState, atLeast, onBreakpointChange } from 'flet-box';
+import { runApp, Scaffold, Input, colors, useState, atLeast, onBreakpointChange, FloatingActionButton } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
@@ -35,7 +35,10 @@ const routes = {
         bottomBar: false,
         leftNavBar: false,
         rightNavBar: false,
-        fab: false
+        fab: () => FloatingActionButton({
+            icon: 'tune',
+            onPress: () => window.__openMarketplaceFilters?.()
+        })
     },
     // El Studio trae su propio AppBar, paneles y barra inferior: el shell de la
     // app se oculta en esta ruta para no duplicar chrome.
