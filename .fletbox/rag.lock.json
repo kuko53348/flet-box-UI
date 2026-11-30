@@ -1,15 +1,15 @@
 {
   "schema": 1,
-  "builtAt": "2026-11-30T20:45:15.585Z",
+  "builtAt": "2026-11-30T23:26:17.870Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "6ebfa4ee8e2f2987aaa04d828a5450b33114f345e3807290b615bf6a450c018e",
+  "indexHash": "ae31528df316639c34481f5ed97c3499b56cd71d0c785e3da515a44eb7a8f6d6",
   "chunkCount": 575,
   "framework": {
     "version": "1.1.3",
     "apiHash": "sha256:61c07d95b567613c8fde370df52dbe786573e01ced901fbd61e275ea608441ed"
   },
   "sourceHashes": {
-    "src/app.js": "29a6dae48abb26d97c7eeceeb1d943a8b99685bb1d3e9b7384d1374e268cccf1",
+    "src/app.js": "b6721b538d2031f92bf628f0f919a5673bbce1790179fa9670fc475bb4e273be",
     "src/components/editors/BoolEditor.js": "d60c6e61fa99478f2b3fa8a6697e4dda8669a76b420be8a07336fc8252219ff7",
     "src/components/editors/BoxEditor.js": "7f4ad2941ce1c45709912e950da8ef41f46dddcf11ba9e18c76f94aeb17836fc",
     "src/components/editors/ColorEditor.js": "5ad636aa45929d479415ef54be16516bbeb3d2f6aebe3447adb5f837a98965a4",
@@ -38,7 +38,7 @@
     "src/components/layouts/SideDrawer.js": "a1de9a4388212faba1d6706304d38f744c54f9ca260b1a9117177c9e7b1d9b30",
     "src/components/layouts/SidePanel.js": "ac7af5c4ded3b4af681d2e3b42c6bff763e228a3fe57ada35b9fcfae9c3c542c",
     "src/components/layouts/studioModals.js": "eb7c9b2c03a5b3f981d901f6a540f20daa1161fbb3c4e98924d1193bdfd4764f",
-    "src/components/layouts/WidgetCatalog.js": "de99c473e8ebae53de8fb6a8c7c70d426e123a1e1102af19dc43eaddd5e3d2d5",
+    "src/components/layouts/WidgetCatalog.js": "83e7d0215042c0b266a4acff7b0194acd4bd28989088d0d1f70a0b6e81a120e4",
     "src/components/layouts/WidgetEditor.js": "a449dcdc7ef197581c2c1934f85a8642b2bd2ac6f01e88410010c887c124b318",
     "src/components/PropControl.js": "1f86173d7bdc46928420c9846feb31316f66ad633041d32ec13ae8e836fbaba8",
     "src/components/studioPanels.js": "7ccc0badbf4724fc946e2c9f248fe39dba504f586b71974fbe38412408056a36",
@@ -54,7 +54,7 @@
     "src/screens/AboutScreen.js": "7ab783f5385667996cbea74d580fe82c3b08a2b9b2cc048fe6f837587664f340",
     "src/screens/HomeScreen.js": "189dad2c44f94be902025deb34fb0b37868b82e5cc9531c6aa9168813e8a099e",
     "src/screens/index.js": "0099cb3b73cc4e4ea86b1d286b69b6026082130702e82fcc9944a6308c9699f9",
-    "src/screens/MarketplaceScreen.js": "754ef5cbb6d42f58ae4ce1b4bc96baf9502c8b45774ee9ebbf30379b37cb2202",
+    "src/screens/MarketplaceScreen.js": "cffe92eead873a0b7f3d5f85d2874865c31a64f3cac808b10821e9181cfca066",
     "src/screens/ProfileScreen.js": "e27472cb1cd94cd9e463ef11d419401de4696ec3fa6a233b8392a6525c4d6f9a",
     "src/screens/RootScreen.js": "8799a8acaef770d57531351261e597e3982a853f454c859b48ecf4d704bbcb9a",
     "src/screens/ScreenManagerScreen.js": "646d5fcc94a288b32c68d08a3ec1de2df84d01d863aec86a678effbc05304f8c",

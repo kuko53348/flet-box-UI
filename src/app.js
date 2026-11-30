@@ -37,7 +37,7 @@ const routes = {
         rightNavBar: false,
         fab: () => FloatingActionButton({
             icon: 'tune',
-            onPress: () => window.__openMarketplaceFilters?.()
+            onPress: () => window.__openMarketplaceFilters?. ()
         })
     },
     // El Studio trae su propio AppBar, paneles y barra inferior: el shell de la

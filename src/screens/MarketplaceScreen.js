@@ -33,6 +33,7 @@ import {
     registerCopy
 } from '../database/marketplace/index.js';
 import { openStudioModal } from '../components/layouts/studioModals.js';
+import { openMarketplaceFiltersModal } from '../components/layouts/MarketplaceFiltersModal.js';
 import { getPublishModal } from '../components/layouts/MarketplacePublishModal.js';
 import { showComponentCode } from '../components/layouts/MarketplaceCodeModal.js';
 import { showComponentPreview } from '../components/layouts/MarketplacePreviewModal.js';
@@ -59,7 +60,7 @@ export const MarketplaceScreen = () => {
     const [showFilters, setShowFilters] = useState('market.showFilters', false);
     onBreakpointChange(() => setWide(atLeast('md')));
     if (typeof window !== 'undefined') {
-        window.__openMarketplaceFilters = () => setShowFilters(v => !v.valueOf ? !(v.valueOf()) : !v);
+        window.__openMarketplaceFilters = () => openMarketplaceFiltersModal();
     }
 
     const isWide = !!wide.valueOf();
@@ -91,7 +92,7 @@ export const MarketplaceScreen = () => {
     const hasPrev = pageNum > 0;
     const hasNext = start + pageSize < baseList.length;
 
-    const refresh = async () => {
+    const refresh = async() => {
         const version = ++loadVersion;
         setStatus('loading');
         try {
@@ -119,25 +120,25 @@ export const MarketplaceScreen = () => {
         setPage(0);
     };
 
-    const copyCode = async (item) => {
+    const copyCode = async(item) => {
         try {
             clipboard.copy(String(item.code || ''));
             notify('Código copiado al portapapeles');
-            await registerCopy(item.id).catch(() => null);
+            await registerCopy(item.id).catch (() => null);
             await refresh();
         } catch {
             notify('No se pudo copiar el código', 'error');
         }
     };
 
-    const useInCanvas = async (item) => {
+    const useInCanvas = async(item) => {
         const node = addComponentToCanvas(item.tree);
         if (!node) {
             notify('Ese componente no trae un árbol usable', 'error');
             return;
         }
         notify(`"${item.name}" añadido a ${getActiveScreen()?.name || 'la screen'}`);
-        await registerCopy(item.id).catch(() => null);
+        await registerCopy(item.id).catch (() => null);
         goTo('/home');
     };
 
@@ -247,7 +248,7 @@ export const MarketplaceScreen = () => {
                     ]
                 }),
                 ...(showFilters.valueOf() ? [Container({
-                    width: '100%',
+                    width : '100%',
                     direction: isWide ? 'row' : 'column',
                     gap: 8,
                     backgroundColor: colors.surface,
@@ -289,10 +290,10 @@ export const MarketplaceScreen = () => {
                             onPress: () => { setCategory(entry.id); setPage(0); }
                         });
                     })
-                })] : []),
+                })]: []),
                 ...(statusValue === 'offline'
                     ? [Container({
-                        width: '100%',
+                        width : '100%',
                         direction: isWide ? 'row' : 'column',
                         gap: 8,
                         alignItems: isWide ? 'center' : 'stretch',
@@ -339,7 +340,7 @@ export const MarketplaceScreen = () => {
                 }),
                 statusValue === 'loading'
                     ? Row({
-                        wrap: true,
+                        wrap : true,
                         gap: 12,
                         children: Array.from({ length: isWide ? 2 : 3 }, () =>
                             Container({
@@ -356,7 +357,7 @@ export const MarketplaceScreen = () => {
                     })
                     : statusValue === 'error'
                         ? Container({
-                            backgroundColor: colors.surface,
+                            backgroundColor : colors.surface,
                             border: `1px solid ${colors.border}`,
                             borderRadius: 16,
                             padding: 32,
@@ -384,7 +385,7 @@ export const MarketplaceScreen = () => {
                         })
                         : filtered.length
                             ? Column({
-                                gap: 12,
+                                gap : 12,
                                 children: [
                                     Row({
                                         gap: 8,
@@ -446,7 +447,7 @@ export const MarketplaceScreen = () => {
                                             align: 'center'
                                         }),
                                         items.length
-                                            ? Button({ text: 'Limpiar filtros', iconLeft: 'filter_alt_off', variant: 'outlined', color: colors.primary, onPress: clearFilters })
+                                            ? Button({ text : 'Limpiar filtros', iconLeft: 'filter_alt_off', variant: 'outlined', color: colors.primary, onPress: clearFilters })
                                             : Button({ text: 'Publicar componente', iconLeft: 'publish', variant: 'outlined', color: colors.primary, onPress: openPublish })
                                     ]
                                 })

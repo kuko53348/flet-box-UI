@@ -337,3 +337,8 @@ findings back.
 | 2026-11-30T20:43:52.668Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, SMALL_TAP_TARGET |
 | 2026-11-30T20:44:39.896Z | flet-box-UI | ✓ | — | — |
 | 2026-11-30T20:45:17.607Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T23:26:17.674Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, RAW_COLOR, OFF_SCALE_TYPE |
+| 2026-11-30T23:26:22.796Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, RAW_COLOR, OFF_SCALE_TYPE |
+| 2026-11-30T23:29:01.532Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, RAW_COLOR, OFF_SCALE_TYPE |
+| 2026-11-30T23:29:10.092Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, RAW_COLOR, OFF_SCALE_TYPE |
+| 2026-11-30T23:33:19.190Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, RAW_COLOR, OFF_SCALE_TYPE |

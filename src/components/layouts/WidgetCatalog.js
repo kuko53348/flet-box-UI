@@ -19,10 +19,10 @@ const FAMILIES = [
     items: [
       { icon: 'text_fields', label: 'Text' },
       { icon: 'image', label: 'Image' },
-      { icon: 'avatar', label: 'Avatar' },
+      { icon: 'account_circle', label: 'Avatar' },
       { icon: 'badge', label: 'Badge' },
       { icon: 'crop_square', label: 'Box' },
-      { icon: 'divider', label: 'Divider' },
+      { icon: 'horizontal_rule', label: 'Divider' },
       { icon: 'widgets', label: 'Icon' },
     ]
   },
@@ -32,9 +32,9 @@ const FAMILIES = [
     items: [
       { icon: 'view_column', label: 'Column' },
       { icon: 'view_stream', label: 'Row' },
-      { icon: 'stack', label: 'Stack' },
-      { icon: 'container', label: 'Container' },
-      { icon: 'card', label: 'Card' },
+      { icon: 'layers', label: 'Stack' },
+      { icon: 'crop_square', label: 'Container' },
+      { icon: 'view_agenda', label: 'Card' },
       { icon: 'grid_view', label: 'GridView' },
       { icon: 'open_with', label: 'DraggBox' },
       { icon: 'file_download', label: 'DroppBox' },
@@ -45,11 +45,11 @@ const FAMILIES = [
     // Entradas y controles de usuario
     items: [
       { icon: 'text_fields', label: 'Input' }, // reuse icon, label distinct
-      { icon: 'checkbox', label: 'Checkbox' },
+      { icon: 'check_box', label: 'Checkbox' },
       { icon: 'radio', label: 'Radio' },
-      { icon: 'switch', label: 'Switch' },
-      { icon: 'select', label: 'Dropdown' },
-      { icon: 'slider', label: 'Slider' },
+      { icon: 'toggle_on', label: 'Switch' },
+      { icon: 'arrow_drop_down_circle', label: 'Dropdown' },
+      { icon: 'tune', label: 'Slider' },
       { icon: 'memory', label: 'Chip' },
       { icon: 'format_list_numbered', label: 'Stepper' },
     ]
@@ -58,8 +58,8 @@ const FAMILIES = [
     title: 'Display',
     // Superficies interactivas y de acción
     items: [
-      { icon: 'button', label: 'Button' },
-      { icon: 'floating_action_button', label: 'FAB' },
+      { icon: 'smart_button', label: 'Button' },
+      { icon: 'add_circle', label: 'FAB' },
       { icon: 'keyboard_arrow_down', label: 'Dropdown' }, // alternative
       { icon: 'star', label: 'Rating' },
       { icon: 'emoji_emotions', label: 'SnackBar' }, // approximate
@@ -71,9 +71,9 @@ const FAMILIES = [
     items: [
       { icon: 'list', label: 'ListView' },
       { icon: 'grid_view', label: 'GridView' }, // alternative grid
-      { icon: 'format_table', label: 'DataTable' },
-      { icon: 'pagination', label: 'Pagination' },
-      { icon: 'tree_view', label: 'TreeView' },
+      { icon: 'table_chart', label: 'DataTable' },
+      { icon: 'last_page', label: 'Pagination' },
+      { icon: 'account_tree', label: 'TreeView' },
       { icon: 'list_alt', label: 'ListTile' },
       { icon: 'bar_chart', label: 'Chart' },
     ]
@@ -82,11 +82,11 @@ const FAMILIES = [
     title: 'Navigation',
     // Superficies de navegación y overlay
     items: [
-      { icon: 'app_bar', label: 'AppBar' },
-      { icon: 'drawer', label: 'Drawer' },
-      { icon: 'bottom_nav', label: 'BottomNav' },
+      { icon: 'web_asset', label: 'AppBar' },
+      { icon: 'menu_open', label: 'Drawer' },
+      { icon: 'navigation', label: 'BottomNav' },
       { icon: 'tab', label: 'Tabs' },
-      { icon: 'sidebar', label: 'Sidebar' },
+      { icon: 'view_sidebar', label: 'Sidebar' },
       { icon: 'menu', label: 'Menu' },
     ]
   },
@@ -94,7 +94,7 @@ const FAMILIES = [
     title: 'Media',
     // Audio, video, mapas y elementos rich
     items: [
-      { icon: 'audio', label: 'Audio' },
+      { icon: 'audiotrack', label: 'Audio' },
       { icon: 'video_library', label: 'Video' },
       { icon: 'image', label: 'Image' }, // duplicate ok, different family
       { icon: 'format_paint', label: 'CodeViewer' },
