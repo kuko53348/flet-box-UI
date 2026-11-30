@@ -1,39 +1,97 @@
 // components/editors/SliderEditor.js
-// One bounded numeric prop -> a Slider with its current value written next to
-// the label. FletBox's Slider owns the drag state, so a new value goes straight
-// to the preview through onChange while the caption keeps its own state.
-import { Column, Row, Slider, Text, colors, useState } from 'flet-box';
+// One bounded numeric prop -> a Slider with its value written next to the
+// label, an exact-value field and the range captions. The slider owns the
+// drag state; the field is for numbers a drag cannot hit exactly.
+import { Column, Input, Row, Slider, Text, colors, useState } from 'flet-box';
+import { FieldHeader } from './FieldHeader.js';
 
 export const SliderEditor = ({ stateKey, label, min, max, step, value, onChange }) => {
     const initial = Number.isFinite(Number(value)) ? Number(value) : max;
     const [shown, setShown] = useState(`${stateKey}.${initial}`, String(initial));
+    const [exact, setExact] = useState(`${stateKey}.exact.${initial}`, String(initial));
+    let inputElement = null;
+
+    const commit = (next) => {
+        const numeric = Number(next);
+        if (!Number.isFinite(numeric)) return;
+        const clamped = Math.min(Number(max), Math.max(Number(min), numeric));
+        const rounded = Math.round(clamped * 100) / 100;
+        setShown(String(rounded));
+        setExact(String(rounded));
+        inputElement?.setValue(String(rounded));
+        onChange(rounded);
+    };
 
     return Column({
         gap: 8,
         width: '100%',
         alignItems: 'stretch',
         children: [
+            FieldHeader({ label, value: String(shown.valueOf()) }),
+            Row({
+                gap: 8,
+                alignItems: 'center',
+                width: '100%',
+                children: [
+                    Column({
+                        flex: 1,
+                        minWidth: 0,
+                        alignItems: 'stretch',
+                        children: [
+                            Slider({
+                                value: initial,
+                                min: min,
+                                max: max,
+                                step: step,
+                                width: '100%',
+                                height: 40,
+                                onPress: (next) => {
+                                    const rounded = Math.round(Number(next) * 100) / 100;
+                                    setShown(String(rounded));
+                                    setExact(String(rounded));
+                                    inputElement?.setValue(String(rounded));
+                                    onChange(rounded);
+                                }
+                            })
+                        ]
+                    }),
+                    Input({
+                        type: 'text',
+                        variant: 'filled',
+                        validation: 'numbers',
+                        showValidationIcon: false,
+                        showValidationMessage: false,
+                        value: exact,
+                        onChange: (next) => {
+                            setExact(next);
+                            const numeric = Number(next);
+                            if (Number.isFinite(numeric)) {
+                                setShown(String(numeric));
+                                onChange(numeric);
+                            }
+                        },
+                        onEnter: commit,
+                        ref: (element) => { inputElement = element; },
+                        'aria-label': `${label} exact value`,
+                        placeholder: 'Value',
+                        width: 72,
+                        minWidth: 0,
+                        height: 40,
+                        padding: 0,
+                        boxSizing: 'border-box',
+                        borderRadius: 8
+                    })
+                ]
+            }),
             Row({
                 gap: 8,
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                children: [
-                    Text({ text: label, size: 12, weight: 500, color: colors.textSecondary }),
-                    Text({ text: shown, size: 12, weight: 600, color: colors.text })
-                ]
-            }),
-            Slider({
-                value: initial,
-                min: min,
-                max: max,
-                step: step,
                 width: '100%',
-                height: 40,
-                onPress: (next) => {
-                    const rounded = Math.round(next * 100) / 100;
-                    setShown(String(rounded));
-                    onChange(rounded);
-                }
+                children: [
+                    Text({ text: String(min), size: 12, color: colors.textSecondary }),
+                    Text({ text: String(max), size: 12, color: colors.textSecondary })
+                ]
             })
         ]
     });

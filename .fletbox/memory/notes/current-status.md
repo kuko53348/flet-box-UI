@@ -20,6 +20,26 @@ stays vertical. The four descriptors are removed from the generic groups so no
 two controls write the same prop. Files: `src/components/editors/LayoutEditor.js`
 (new) and `src/components/layouts/WidgetEditor.js`.
 
+**Done and verified:** prop editors now share `FieldHeader` and a 40px
+control rhythm. `NumberEditor` shows scale presets and icon steppers;
+`BoxEditor` has a link toggle that edits the four sides at once;
+`ColorEditor` exposes 14 tokens with a live preview and palette icon;
+`SliderEditor` adds an exact-value field and the range captions;
+`JsonEditor` formats and only commits valid JSON; `ValueEditor` commits on
+Enter. A new `Position` card groups `position` + `z-index` with a box model
+(top/right/bottom/left around `inset`) and hides those six descriptors from
+the generic groups.
+
+**Done and verified:** the `Position` cross is centred because every empty
+cell asks for its own spacer. A widget in FletBox is a DOM node and `addChildren`
+uses `appendChild`, so a spacer built once and used in three rows was *moved*
+to the last row instead of duplicated: `Top` lost both spacers and `Bottom`
+ended with one, which is why the cross looked broken. Measured in headless
+Chrome against the real dev server: `Top` and `Bottom` now sit at `dx = 0`
+from `All`, `Left`/`Right` at ±76 px (72 + 4 gap). The four `box` cards
+(`padding`, `margin`, `border`, `borderRadius`) intentionally render one
+uniform input; the four side inputs are the alternative state of that card.
+
 **Done and verified:** `/marketplace` loads once, combines text and category
 filters, and distinguishes loading, online, offline examples, HTTP failure,
 empty catalog and no-search-results states. Offline uses the two local examples;
@@ -42,8 +62,8 @@ and matching `Text({ ... })` module; publishing a screen persisted its category.
 the marketplace immediately. All publish/copy/use mutations were tested only
 against cloned data; the user server on :8787 was left untouched.
 
-**Verification:** `npx flet-box rag build`, `npm run verify`, `npm run check`
-and `npm run ui`. The RAG index contains 551 chunks from 53 files.
+**Verification:** `npm run rag:build`, `npm run verify`, `npm run check`
+and `npm run ui`. The RAG index contains 569 chunks from 56 files.
 Verifier result: 0 errors, 1 informational `CROWDED_FORM` review in
 `src/components/studioPanels.js`. `npm run check`: 0 invented APIs.
 `npm run ui`: 0 errors, 0 warnings. `npm run dev` health-checked against
@@ -57,5 +77,5 @@ list when the route is opened again.
 
 **Blocked:** none.
 
-**Updated:** 2026-11-29 · marketplace states, responsive cards and Studio
-preview/publish integration verified.
+**Updated:** 2026-11-30 · prop editors, Layout and Position cards verified;
+`npm run verify` → 0 errors, 1 pre-existing `CROWDED_FORM` review; RAG current.

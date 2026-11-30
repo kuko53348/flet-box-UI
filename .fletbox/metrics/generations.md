@@ -326,3 +326,9 @@ findings back.
 | 2026-11-30T15:42:36.695Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, OFF_SCALE_RADIUS |
 | 2026-11-30T15:42:48.795Z | flet-box-UI | ✗ | types | TYPE_ERROR |
 | 2026-11-30T15:42:59.284Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T20:24:34.043Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T20:24:43.400Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T20:30:06.360Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T20:30:30.107Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T20:31:33.081Z | flet-box-UI | ✓ | — | — |
+| 2026-11-30T20:34:54.103Z | flet-box-UI | ✓ | — | — |

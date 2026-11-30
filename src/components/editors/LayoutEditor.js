@@ -104,7 +104,7 @@ export const LayoutEditor = ({ layout, values, onChange }) => {
         : false;
 
     const pairFor = (row, col) => isColumn
-        ? { main: MAIN[row], cross: CROSS[col] }
+        ? { main : MAIN[row], cross: CROSS[col] }
         : { main: MAIN[col], cross: CROSS[row] };
 
     const activeIndex = (() => {

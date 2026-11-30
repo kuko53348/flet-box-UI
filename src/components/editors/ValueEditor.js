@@ -1,31 +1,43 @@
 // components/editors/ValueEditor.js
 // One scalar prop -> a labelled Input. Numbers go back as numbers so the
 // engine's rem contract applies; text and color props go back as strings.
-import { Input, useState } from 'flet-box';
+import { Column, Input, colors, useState } from 'flet-box';
+import { FieldHeader } from './FieldHeader.js';
 
 export const ValueEditor = ({ stateKey, label, kind, value, placeholder, onChange }) => {
     const initial = String(value ?? '');
     const [current, setCurrent] = useState(`${stateKey}.${initial}`, initial);
+    const commit = (next) => {
+        setCurrent(next);
+        const numeric = next.trim() !== '' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(next.trim());
+        onChange(kind === 'number'
+            ? (Number(next) || 0)
+            : kind === 'scalar' && numeric ? Number(next) : next);
+    };
 
-    return Input({
-        label: label,
-        type: 'text',
-        variant: 'filled',
-        validation: kind === 'number' ? 'numbers' : 'none',
-        showValidationIcon: false,
-        showValidationMessage: false,
-        value: current,
-        onChange: (next) => {
-            setCurrent(next);
-            const numeric = next.trim() !== '' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(next.trim());
-            onChange(kind === 'number'
-                ? (Number(next) || 0)
-                : kind === 'scalar' && numeric ? Number(next) : next);
-        },
-        placeholder: placeholder,
+    return Column({
+        gap: 4,
         width: '100%',
-        alignSelf: 'stretch',
-        boxSizing: 'border-box',
-        borderRadius: 8
+        alignItems: 'stretch',
+        children: [
+            FieldHeader({ label, value: String(current.valueOf()) }),
+            Input({
+                type: 'text',
+                variant: 'filled',
+                validation: kind === 'number' ? 'numbers' : 'none',
+                showValidationIcon: false,
+                showValidationMessage: false,
+                value: current,
+                onChange: commit,
+                onEnter: commit,
+                placeholder: placeholder,
+                width: '100%',
+                alignSelf: 'stretch',
+                boxSizing: 'border-box',
+                height: 40,
+                borderRadius: 8,
+                borderColor: colors.border
+            })
+        ]
     });
 };

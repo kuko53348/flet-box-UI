@@ -1,0 +1,173 @@
+// components/editors/PositionEditor.js
+// Tarjeta "Position" del inspector: el tipo de posicionamiento, un modelo de
+// caja para los offsets (top/right/bottom/left alrededor de inset) y z-index.
+// Los offsets aceptan numeros (px) y strings CSS como '50%'.
+import { Button, Column, Container, Dropdown, Input, Row, Text, colors, useState } from 'flet-box';
+import { NumberEditor } from './NumberEditor.js';
+
+const SIDES = ['top', 'right', 'bottom', 'left'];
+
+const parseOffset = (next) => {
+    const numeric = next.trim() !== '' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(next.trim());
+    return numeric ? Number(next) : next;
+};
+
+const OffsetField = ({ stateKey, label, value, onCommit }) => {
+    const initial = String(value ?? '');
+    const [current, setCurrent] = useState(`${stateKey}.${initial}`, initial);
+    return Input({
+        type: 'text',
+        variant: 'filled',
+        validation: 'none',
+        showValidationIcon: false,
+        showValidationMessage: false,
+        value: current,
+        onChange: (next) => {
+            setCurrent(next);
+            onCommit(parseOffset(next));
+        },
+        onEnter: (next) => onCommit(parseOffset(next)),
+        placeholder: label,
+        'aria-label': `Offset ${label}`,
+        width: 72,
+        height: 40,
+        padding: 0,
+        boxSizing: 'border-box',
+        borderRadius: 8
+    });
+};
+
+// Devuelve las claves que consume la tarjeta. Sin posicionamiento no hay
+// tarjeta y el inspector sigue con los campos sueltos.
+export const positionSelection = (descriptors) => {
+    const find = (name) => descriptors.find((descriptor) => descriptor.name === name);
+    const pos = descriptors.find((descriptor) =>
+        descriptor.name === 'pos' && Array.isArray(descriptor.options) && descriptor.options.length
+    );
+    if (!pos) return null;
+
+    const inset = find('inset');
+    const z = find('z');
+    const sides = {};
+    const keys = new Set([pos.name]);
+    for (const side of SIDES) {
+        const descriptor = find(side);
+        if (descriptor) {
+            sides[side] = descriptor;
+            keys.add(descriptor.name);
+        }
+    }
+    if (inset) keys.add(inset.name);
+    if (z) keys.add(z.name);
+    return { pos, inset, z, sides, keys };
+};
+
+export const PositionEditor = ({ position, values, onChange }) => {
+    const { pos, inset, z, sides } = position;
+
+    // Un widget es un nodo del DOM: si se reutiliza la misma instancia en dos
+    // huecos, el nodo se mueve al ultimo padre en vez de duplicarse y la cruz
+    // de offsets se descuadra. Cada hueco pide su propio espaciador.
+    const spacer = () => Container({ width: 72, height: 1 });
+
+    const sideField = (side) => sides[side]
+        ? OffsetField({
+            stateKey : `position.${side}`,
+            label: side.charAt(0).toUpperCase() + side.slice(1),
+            value: values[sides[side].name],
+            onCommit: (next) => onChange({ [sides[side].name]: next }, sides[side])
+        })
+        : spacer();
+
+    return Column({
+        gap: 12,
+        width: '100%',
+        alignItems: 'stretch',
+        children: [
+            Row({
+                gap: 8,
+                alignItems: 'flex-start',
+                width: '100%',
+                children: [
+                    Column({
+                        flex: 1,
+                        minWidth: 0,
+                        alignItems: 'stretch',
+                        children: [
+                            Dropdown({
+                                label: 'Position',
+                                options: pos.options.map(String),
+                                value: String(values[pos.name] ?? pos.value ?? 'static'),
+                                onPress: (next) => onChange({ [pos.name]: next }, pos),
+                                width: '100%',
+                                borderRadius: 8
+                            })
+                        ]
+                    }),
+                    ...(z
+                        ? [Column({
+                            flex : 1,
+                            minWidth: 0,
+                            alignItems: 'stretch',
+                            children: [
+                                NumberEditor({
+                                    stateKey: `position.${z.name}`,
+                                    label: 'z-index',
+                                    value: values[z.name],
+                                    onChange: (next) => onChange({ [z.name]: next }, z),
+                                    step: 1
+                                })
+                            ]
+                        })]
+                        : [])
+                ]
+            }),
+            Column({
+                gap: 4,
+                alignItems: 'center',
+                width: '100%',
+                children: [
+                    Row({
+                        gap: 4,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '100%',
+                        children: [spacer(), sideField('top'), spacer()]
+                    }),
+                    Row({
+                        gap: 4,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '100%',
+                        children: [
+                            sideField('left'),
+                            inset
+                                ? OffsetField({
+                                    stateKey : `position.${inset.name}`,
+                                    label: 'All',
+                                    value: values[inset.name],
+                                    onCommit: (next) => onChange({ [inset.name]: next }, inset)
+                                })
+                                : spacer(),
+                            sideField('right')
+                        ]
+                    }),
+                    Row({
+                        gap: 4,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '100%',
+                        children: [spacer(), sideField('bottom'), spacer()]
+                    }),
+                    Text({
+                        text: 'All escribe inset; los lados escriben top, right, bottom y left.',
+                        size: 12,
+                        color: colors.textSecondary,
+                        align: 'left',
+                        width: '100%'
+                    })
+                ]
+            })
+        ]
+    });
+};

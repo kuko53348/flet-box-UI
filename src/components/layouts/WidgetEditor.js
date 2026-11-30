@@ -1,8 +1,9 @@
-import { Button, Card, Column, Container, Icon, Input, Row, Text, colors, useState } from 'flet-box';
+import { Button, Card, Chip, Column, Container, Icon, Input, Row, Text, colors, useState } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { findNode, resolveWidgetName } from '../../database/widgetPreview.js';
 import { PropControl } from '../PropControl.js';
 import { LayoutEditor, layoutSelection } from '../editors/LayoutEditor.js';
+import { PositionEditor, positionSelection } from '../editors/PositionEditor.js';
 
 const CATEGORIES = ['All', 'Layout', 'Style', 'Behavior', 'Data', 'Visual', 'Advanced'];
 const GROUP_ORDER = [
@@ -141,18 +142,28 @@ export const WidgetEditor = () => {
   const widgetName = current ? resolveWidgetName(current.name) : '';
   const allDescriptors = WIDGET_PROPS[widgetName] || [];
   const visibleDescriptors = allDescriptors.filter(prop => !prop.redundant);
-  // La tarjeta Layout posee los ejes y el alignment: sus descriptores salen del
-  // listado genérico para que no haya dos controles escribiendo la misma prop.
+  // Las tarjetas Position y Layout poseen sus descriptores: salen del listado
+  // genérico para que no haya dos controles escribiendo la misma prop.
   const layout = layoutSelection(visibleDescriptors);
-  const groupedDescriptors = layout
-    ? visibleDescriptors.filter(prop => !layout.keys.has(prop.name))
-    : visibleDescriptors;
-  const layoutValues = {};
-  if (layout) {
-    for (const descriptor of [layout.stack, layout.justify, layout.align, layout.direction, layout.overflow]) {
-      if (descriptor) layoutValues[descriptor.name] = readPropValue(current?.props || {}, descriptor);
+  const position = positionSelection(visibleDescriptors);
+  const consumed = new Set([
+    ...(layout ? layout.keys : []),
+    ...(position ? position.keys : [])
+  ]);
+  const groupedDescriptors = visibleDescriptors.filter(prop => !consumed.has(prop.name));
+  const valuesFor = (descriptors) => {
+    const values = {};
+    for (const descriptor of descriptors.filter(Boolean)) {
+      values[descriptor.name] = readPropValue(current?.props || {}, descriptor);
     }
-  }
+    return values;
+  };
+  const layoutValues = layout
+    ? valuesFor([layout.stack, layout.justify, layout.align, layout.direction, layout.overflow])
+    : {};
+  const positionValues = position
+    ? valuesFor([position.pos, position.inset, position.z, ...Object.values(position.sides)])
+    : {};
 
   const updateProps = (patch, prop) => {
     if (!current) return;
@@ -186,6 +197,22 @@ export const WidgetEditor = () => {
 
   const controlRows = [];
   const cards = [];
+  if (position) {
+    const positionCard = PropertyCard('Position', position.keys.size, [
+      PositionEditor({
+        position,
+        values: positionValues,
+        onChange: (patch, prop) => updateProps(patch, prop)
+      })
+    ]);
+    const positionRow = {
+      element: positionCard,
+      searchText: 'position pos absolute relative fixed sticky offsets inset top right bottom left z index layer',
+      category: 'Layout'
+    };
+    controlRows.push(positionRow);
+    cards.push({ element: positionCard, category: 'Layout', rows: [positionRow] });
+  }
   if (layout) {
     const layoutCard = PropertyCard('Layout', layout.keys.size, [
       LayoutEditor({
@@ -262,41 +289,41 @@ export const WidgetEditor = () => {
   };
 
   const categoryButtons = [];
+  // El chip pinta su placa en la fila interior, no en el envoltorio que da el
+  // area tactil. Repintar el envoltorio dejaria un rectangulo detras de la
+  // pildora, asi que el estado activo se escribe en la fila y en su etiqueta.
+  const paintCategory = (chip, active) => {
+    const pill = chip.firstElementChild || chip;
+    pill.style.backgroundColor = active ? colors.primary : 'transparent';
+    pill.style.borderColor = active ? colors.primary : colors.border;
+    const label = pill.querySelector('span');
+    if (label) label.style.color = active ? colors.onPrimary : colors.textSecondary;
+    chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+  };
   const categoryBar = Container({
     width: '100%',
-    overflowX: 'auto',
-    overflowY: 'hidden',
     child: Row({
       gap: 4,
       alignItems: 'center',
-      wrap: false,
+      wrap: true,
       width: '100%',
       children: CATEGORIES.map((category, index) => {
-        const active = index === inspectorCategory;
-        return Button({
-          text: category,
-          size: 'medium',
-          variant: active ? 'filled' : 'outlined',
-          bgColor: active ? colors.primary : 'transparent',
-          color: active ? colors.onPrimary : colors.textSecondary,
-          borderColor: active ? colors.primary : colors.border,
-          flexShrink: 0,
-          minWidth: 0,
-          padding: 4,
-          'aria-pressed': active ? 'true' : 'false',
+        const chip = Chip({
+          label: category,
+          size: 12,
+          variant: 'outlined',
+          color: colors.textSecondary,
+          borderColor: colors.border,
           onPress: () => {
             inspectorCategory = index;
             applyFilter();
-            categoryButtons.forEach(([button, buttonIndex]) => {
-              const selectedCategory = buttonIndex === index;
-              button.style.backgroundColor = selectedCategory ? colors.primary : 'transparent';
-              button.style.color = selectedCategory ? colors.onPrimary : colors.textSecondary;
-              button.style.borderColor = selectedCategory ? colors.primary : colors.border;
-              button.setAttribute('aria-pressed', selectedCategory ? 'true' : 'false');
-            });
-          },
-          ref: element => categoryButtons.push([element, index])
+            categoryButtons.forEach(([element, buttonIndex]) =>
+              paintCategory(element, buttonIndex === index));
+          }
         });
+        paintCategory(chip, index === inspectorCategory);
+        categoryButtons.push([chip, index]);
+        return chip;
       })
     })
   });
