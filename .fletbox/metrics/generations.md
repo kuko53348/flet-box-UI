@@ -342,3 +342,4 @@ findings back.
 | 2026-11-30T23:29:01.532Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, RAW_COLOR, OFF_SCALE_TYPE |
 | 2026-11-30T23:29:10.092Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, RAW_COLOR, OFF_SCALE_TYPE |
 | 2026-11-30T23:33:19.190Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, RAW_COLOR, OFF_SCALE_TYPE |
+| 2026-12-01T00:06:30.509Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, RAW_COLOR, OFF_SCALE_TYPE |
