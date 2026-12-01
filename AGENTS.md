@@ -141,12 +141,15 @@ Un proyecto exportado es **una carpeta**, no un archivo suelto:
    `Text` sueltos. Viven en la biblioteca (marketplace), un archivo por
    componente, y las pantallas los importan. Editar el componente cambia todas
    las pantallas que lo usan; la instancia solo sobrescribe props.
-5. **El chrome es de la pantalla, con interruptores por pantalla.** Al venir
-   todas las pantallas conectadas al scaffold, el scaffold compartiría navbar y
-   appBar; por eso cada pantalla enciende o apaga su appBar, bottomNav y fab con
-   un switch propio. El **drawer es uno por defecto**; si el usuario agrega más,
-   se derivan de la posición del primero (izquierda/derecha) sin duplicar el
-   componente. Ejemplo: `root` sin ninguna barra, `home` con las dos.
+5. **El chrome es de la pantalla: se enciende y se edita.** Al venir todas las
+   pantallas conectadas al scaffold, el scaffold compartiría navbar y appBar; por
+   eso cada pantalla enciende o apaga su appBar, bottomNav y fab con un switch
+   propio. Y lo que enciende **se puede modificar ahí mismo**: título, icono,
+   acciones, ítems de la navbar. Está todo armado pero es editable, pantalla por
+   pantalla. El **drawer es uno por defecto**; si el usuario agrega más, se
+   derivan de la posición del primero (izquierda/derecha) sin duplicar el
+   componente. Ejemplo: `root` sin ninguna barra, `home` con las dos y con su
+   propio título e iconos.
 6. **`database/themes.js` es el tema.** Es una base de datos de colores: paletas
    y roles tal como los escribe `flet-box create`, registrados y aplicados con
    `registerPalette` / `applyPalette`. No se inventa una carpeta `theme/`
@@ -172,9 +175,22 @@ Un proyecto exportado es **una carpeta**, no un archivo suelto:
 11. **Identidad estable.** Rutas, componentes, pantallas y destinos de navegación
     se referencian por id: un id no se regenera al renombrar ni al reordenar.
 
+El chrome editable es **dato, no código a mano**: cada pantalla guarda su
+descripción de appBar/bottomNav/fab (encendido, título, icono, acciones, ítems) y
+el generador la escribe en `main.js`. El chrome se arma con los mismos
+componentes que el resto, así que el inspector lo edita como cualquier widget.
+
 El recorrido didáctico va en el mismo orden en que se arma una app a mano:
 **shell/PWA → theme (colores) → componentes → screens → database**. Cada paso
 deja un archivo real y se puede volver a él.
+
+### Biblioteca de componentes (semilla)
+
+La biblioteca no arranca vacía: se siembra con una app FletBox real, con los
+componentes ya hechos (card con imagen, texto y botón, appBars, navbars, etc.)
+que el usuario compartirá. Es el catálogo del marketplace y la base para armar
+pantallas rápido; cada componente entra como archivo propio y se puede editar
+como cualquier otro.
 
 Corolario para el builder: mientras no exista el interruptor de chrome por
 pantalla, no se mete chrome en el cuerpo de la pantalla ni se asume que todas

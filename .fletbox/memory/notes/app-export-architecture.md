@@ -63,8 +63,21 @@ Because **each screen owns its own chrome**: appBar, bottomNav and fab switch on
 or off per screen, and the scaffold would otherwise share one bar with all of
 them. Example: `root` has neither bar, `home` has both.
 
+That chrome is **editable per screen**: title, icon, actions and navbar items are
+changed where the screen is designed — everything comes assembled but editable.
+It is stored as data (a chrome descriptor per screen) and rendered by the
+generator into `main.js`; the chrome is built from the same components as the
+rest, so the inspector edits it like any widget.
+
 The **drawer is one by default**; extra drawers are derived from the first one's
 position (left/right) instead of duplicating the component.
+
+## Component library seed
+
+The library does not start empty: it is seeded from a real FletBox app the user
+will share, with components already made (card with image, text and button,
+appBars, navbars, etc.). That is the marketplace catalog and the base for
+composing screens fast; each component is its own file and stays editable.
 
 ## Consequences for the builder
 
