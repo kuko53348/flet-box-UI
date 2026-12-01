@@ -7,7 +7,9 @@ Read this at the start of every session; open the files it points at.
 - [Widget catalog & editor](notes/widget-catalog-editor.md) — full 42-widget catalog and editor split
 - [Editor control layout](notes/editor-control-layout.md) — why Input/Dropdown height clips labels and how the editor grid is built
 - [Widget-specific editor props](notes/widget-specific-props.md) — only directly declared props appear for the selected widget
+- [App export architecture](notes/app-export-architecture.md) — HIGH PRIORITY: exported app is a folder: AdaptiveScaffold + screens/ + one component per canvas widget + theme/ + database/, with per-screen chrome switches and no terminal
 - [Widget navigation](notes/widget-navigation.md) — Button/Card destinations are stored by screen id and exported as app routes
+- [Home FAB](notes/home-fab.md) — keep one draggable grid FAB outside the phone with drawer, code and Marketplace actions
 - [Widget Studio](notes/widget-studio.md) — standalone /studio route, its panels, responsive rules and accepted review finding
 - [Project baseline](notes/baseline.md) — template, flet-box version, verified commands
 - [FletBox model in Pi](notes/fletbox-model-in-pi.md) — GGUF afinado usable en Pi vía proveedor fletboxpi + proxy local

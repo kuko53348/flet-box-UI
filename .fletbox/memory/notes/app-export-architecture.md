@@ -19,6 +19,10 @@ project in `database/projects/serialize.js`; the real output is a folder on disk
 main.js                -> AdaptiveScaffold + routes
 screens/<screen>.js    -> only the skeleton of that screen
 components/<widget>.js -> one file per top-level widget of the canvas
+theme/                 -> tokens, palettes and light/dark, wired like the CLI
+database/              -> data, persistence and services
+index.html · manifest.json · service-worker.js · assets/ · scripts/
+                       -> the same PWA shell `flet-box create` writes
 ```
 
 - `main.js`: an **AdaptiveScaffold** holding the routes.
@@ -26,6 +30,19 @@ components/<widget>.js -> one file per top-level widget of the canvas
 - `components/*.js`: each **first-level widget on the canvas is a component**
   (Container with Text + Button, etc.) and is reusable across screens. That is
   the whole strategy: an app made of reusable components.
+- `theme/`: the theme the builder edits **is** the theme the app consumes, wired
+  the way `flet-box create` does it (`registerPalette` / `applyPalette`, the
+  generated `themes.js`): color, spacing, type and radius tokens, plus light and
+  dark. Not a decorative JSON.
+- `database/`: the real data layer — what the app persists and the services it
+  uses; the builder's Database section writes there.
+
+## Builder sections, not a terminal
+
+`theme` and `database` are their own **sections of the builder**, so the user
+never leaves the app and never types a command. Each section is a view of the
+same project and writes the real files. The summary the user gave: it works like
+the `flet-box` CLI, but from real drag and drop.
 
 ## Why AdaptiveScaffold
 
