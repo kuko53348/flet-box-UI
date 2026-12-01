@@ -1,7 +1,7 @@
 // screens/WidgetEditorsScreen.js
 // Kit de edición: elige un widget, mira su diseño y ajústalo con controles
 // generados a partir de las props reales del framework.
-import { Container, Column, Text, Dropdown, colors } from 'flet-box';
+import { Button, Container, Column, Row, Text, Dropdown, colors, goTo, useState } from 'flet-box';
 import { WIDGET_PROPS } from '../database/widgetProps.js';
 import { WidgetPlayground } from '../components/WidgetPlayground.js';
 
@@ -9,33 +9,62 @@ const NAMES = Object.keys(WIDGET_PROPS).sort();
 const INITIAL = NAMES.includes('Container') ? 'Container' : NAMES[0];
 
 export const WidgetEditorsScreen = () => {
-    const area = Container({ child: WidgetPlayground(INITIAL) });
+    const [selected, setSelected] = useState('propertySystem.widget', INITIAL);
+    const selectedName = String(selected.valueOf() || INITIAL);
+    const area = Container({ flex: 1, width: '100%', child: WidgetPlayground(selectedName) });
 
     const selector = Dropdown({
         label: 'Widget',
         options: NAMES,
-        value: INITIAL,
-        onPress: (name) => area.update({ child: WidgetPlayground(name) }),
-        fullWidth: true,
+        value: selectedName,
+        onPress: (name) => setSelected(name),
+        width: '100%',
         borderRadius: 8
     });
 
     return Container({
-        maxWidth: 480,
-        padding: 16,
+        width: '100%',
+        height: '100vh',
+        overflow: 'auto',
+        padding: 20,
+        backgroundColor: colors.background,
         child: Column({
-            gap: 24,
+            gap: 16,
             alignItems: 'stretch',
+            width: '100%',
+            maxWidth: 1440,
+            margin: '0 auto',
             children: [
-                Column({
-                    gap: 4,
-                    alignItems: 'stretch',
+                Row({
+                    width: '100%',
+                    gap: 16,
+                    wrap: true,
+                    alignItems: 'center',
                     children: [
-                        Text({ text: 'Widget editors', size: 24, weight: 700, color: colors.text }),
-                        Text({ text: 'Edita las props reales y mira el resultado en vivo', size: 14, color: colors.textSecondary })
+                        Column({
+                            flex: 1,
+                            minWidth: 220,
+                            gap: 4,
+                            alignItems: 'stretch',
+                            children: [
+                                Text({ text: 'Editor de propiedades', size: 24, weight: 700, color: colors.text }),
+                                Text({
+                                    text: `${NAMES.length} widgets · props agrupadas y vista previa en vivo`,
+                                    size: 14,
+                                    color: colors.textSecondary
+                                })
+                            ]
+                        }),
+                        Container({ width: 260, maxWidth: '100%', child: selector }),
+                        Button({
+                            text: 'Volver al canvas',
+                            iconLeft: 'arrow_back',
+                            variant: 'outlined',
+                            color: colors.text,
+                            onPress: () => goTo('/home')
+                        })
                     ]
                 }),
-                selector,
                 area
             ]
         })

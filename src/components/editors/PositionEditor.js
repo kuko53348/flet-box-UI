@@ -49,6 +49,7 @@ export const positionSelection = (descriptors) => {
     const inset = find('inset');
     const z = find('z');
     const sides = {};
+    const logical = {};
     const keys = new Set([pos.name]);
     for (const side of SIDES) {
         const descriptor = find(side);
@@ -59,11 +60,19 @@ export const positionSelection = (descriptors) => {
     }
     if (inset) keys.add(inset.name);
     if (z) keys.add(z.name);
-    return { pos, inset, z, sides, keys };
+    for (const side of ['start', 'end']) {
+        const descriptor = find(side);
+        if (descriptor) {
+            logical[side] = descriptor;
+            keys.add(descriptor.name);
+        }
+    }
+    return { pos, inset, z, sides, logical, keys };
 };
 
 export const PositionEditor = ({ position, values, onChange }) => {
-    const { pos, inset, z, sides } = position;
+    const { pos, inset, z, sides, logical = {} } = position;
+    const logicalSides = Object.entries(logical);
 
     // Un widget es un nodo del DOM: si se reutiliza la misma instancia en dos
     // huecos, el nodo se mueve al ultimo padre en vez de duplicarse y la cruz
@@ -159,6 +168,29 @@ export const PositionEditor = ({ position, values, onChange }) => {
                         width: '100%',
                         children: [spacer(), sideField('bottom'), spacer()]
                     }),
+                    ...(logicalSides.length ? [Column({
+                        gap: 6,
+                        alignItems: 'stretch',
+                        width: '100%',
+                        children: [
+                            Text({ text: 'Desplazamiento lógico', size: 12, weight: 600, color: colors.textSecondary }),
+                            Row({
+                                gap: 8,
+                                alignItems: 'center',
+                                children: logicalSides.map(([side, descriptor]) => Column({
+                                    flex: 1,
+                                    minWidth: 0,
+                                    alignItems: 'stretch',
+                                    children: [OffsetField({
+                                        stateKey: `position.${side}`,
+                                        label: side === 'start' ? 'Start' : 'End',
+                                        value: values[descriptor.name],
+                                        onCommit: (next) => onChange({ [descriptor.name]: next }, descriptor)
+                                    })]
+                                }))
+                            })
+                        ]
+                    })] : []),
                     Text({
                         text: 'All escribe inset; los lados escriben top, right, bottom y left.',
                         size: 12,

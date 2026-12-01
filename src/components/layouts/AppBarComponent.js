@@ -80,6 +80,18 @@ export const AppBarComponent = ({ title, isMobile = false, showBack = false, onB
                     }
                 })
             }): null,
+            !isMobile ? Tooltip({
+                text: 'Configuración',
+                position: 'bottom',
+                child: Icon({
+                    name: 'settings',
+                    size: 24,
+                    height: 40,
+                    color: colors.text,
+                    'aria-label': 'Configuración',
+                    onclick: () => goTo('/settings')
+                })
+            }): null,
             Tooltip({
                 text: isDark ? 'Switch to light' : 'Switch to dark',
                 position: 'bottom',

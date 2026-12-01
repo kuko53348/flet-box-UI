@@ -63,12 +63,12 @@ export const RootScreen = () => {
                             onPress: () => goTo('/about')
                         }),
                         Button({
-                            text: 'Widget studio',
-                            icon: 'dashboard',
+                            text: 'Editor de propiedades',
+                            icon: 'tune',
                             variant: 'text',
                             color: colors.text,
                             fullWidth: true,
-                            onPress: () => goTo('/studio')
+                            onPress: () => goTo('/editors')
                         }),
                         Button({
                             text: 'Marketplace',

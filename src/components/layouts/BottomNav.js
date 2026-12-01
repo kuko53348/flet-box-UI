@@ -2,42 +2,9 @@
 // BottomNavigation con dos acciones: «Screen» abre los controles del lienzo y
 // «Screens» abre el modal del administrador. Ninguna de las dos navega: ambas
 // usan `route: null`, una pestaña de acción pura del framework.
-import { BottomNavigation, Modal, colors, getCurrentPath, subscribe } from 'flet-box';
-import { screenControls } from '../studioParts.js';
+import { BottomNavigation, colors, goTo } from 'flet-box';
 import { getScreenManagerModal } from './ScreenManagerModal.js';
-import { openStudioModal, registerStudioModal } from './studioModals.js';
-
-let screenModal = null;
-let openPath = '';
-
-const getScreenModal = () => {
-    if (!screenModal) {
-        const build = () => screenControls({
-            onChange: () => {
-                if (screenModal && screenModal.isOpen) screenModal.updateContent(build());
-            }
-        });
-        screenModal = Modal({
-            title: 'Tipos de pantalla',
-            content: build(),
-            closeOnOverlayClick: true,
-            closeOnEsc: true,
-            width: 420,
-            borderRadius: 16,
-            onOpen: () => { openPath = getCurrentPath(); }
-        });
-        registerStudioModal('screen', screenModal);
-
-        // Un cambio de ruta es «salir»: el overlay no se desmonta solo. Un
-        // notify cualquiera (por ejemplo, al crear un proyecto) no debe cerrarlo.
-        subscribe(() => {
-            if (screenModal && screenModal.isOpen && getCurrentPath() !== openPath) {
-                screenModal.close();
-            }
-        });
-    }
-    return screenModal;
-};
+import { openStudioModal } from './studioModals.js';
 
 export const BottomNav = () => BottomNavigation({
     backgroundColor: colors.surface,
@@ -48,13 +15,10 @@ export const BottomNav = () => BottomNavigation({
     shadow: false,
     items: [
         {
-            icon: 'menu',
-            label: 'Screen',
+            icon: 'phone_iphone',
+            label: 'Lienzo',
             route: null,
-            onPress: () => {
-                getScreenModal();
-                openStudioModal('screen');
-            }
+            onPress: () => goTo('/home')
         },
         {
             icon: 'library_add',
@@ -64,6 +28,12 @@ export const BottomNav = () => BottomNavigation({
                 getScreenManagerModal();
                 openStudioModal('screens');
             }
+        },
+        {
+            icon: 'settings',
+            label: 'Ajustes',
+            route: null,
+            onPress: () => goTo('/settings')
         }
     ]
 });

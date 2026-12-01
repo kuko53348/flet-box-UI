@@ -3,12 +3,12 @@
 // trae, se infiere de su nombre y etiquetas para que no quede fuera del menú.
 export const CATEGORIES = [
     { id: 'all', label: 'Todos', icon: 'apps' },
-    { id: 'layout', label: 'Layouts', icon: 'dashboard' },
-    { id: 'component', label: 'Components', icon: 'widgets' },
-    { id: 'input', label: 'Inputs', icon: 'text_fields' },
-    { id: 'navigation', label: 'Navigation', icon: 'menu' },
-    { id: 'data', label: 'Data display', icon: 'table_chart' },
-    { id: 'feedback', label: 'Feedback', icon: 'notifications' },
+    { id: 'layout', label: 'Diseños', icon: 'dashboard' },
+    { id: 'component', label: 'Componentes', icon: 'widgets' },
+    { id: 'input', label: 'Entradas', icon: 'text_fields' },
+    { id: 'navigation', label: 'Navegación', icon: 'menu' },
+    { id: 'data', label: 'Datos', icon: 'table_chart' },
+    { id: 'feedback', label: 'Notificaciones', icon: 'notifications' },
     { id: 'other', label: 'Otros', icon: 'more_horiz' }
 ];
 

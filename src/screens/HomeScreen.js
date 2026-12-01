@@ -2,7 +2,7 @@
 // Lienzo principal: el catálogo de la izquierda arrastra widgets al teléfono
 // centrado. Cada widget soltado es un nodo con hijos, así que se pueden soltar
 // widgets dentro de otros widgets. El inspector sigue la selección.
-import { Container, colors, useState } from 'flet-box';
+import { Column, Container, colors, useState } from 'flet-box';
 import { phoneScreen } from '../components/studioParts.js';
 import { appendNode, createNode, moveNode, reorderNode } from '../database/widgetPreview.js';
 
@@ -41,15 +41,21 @@ export const HomeScreen = () => {
         backgroundColor: colors.background,
         bgImage: grid.valueOf() ? `radial-gradient(circle, ${colors.border} 1px, transparent 1px)` : 'none',
         bgSize: '16px 16px',
-        child: phoneScreen({
-            items: list,
-            onDrop: addWidget,
-            onSelect: selectItem,
-            onMove: moveWidget,
-            onReorder: reorderWidgets,
-            selectedId: String(selected.valueOf() || ''),
-            device: String(device.valueOf() || 'Móvil'),
-            zoom: Number(zoom.valueOf() || 100)
+        child: Column({
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 12,
+            children: [phoneScreen({
+                items: list,
+                onDrop: addWidget,
+                onSelect: selectItem,
+                onMove: moveWidget,
+                onReorder: reorderWidgets,
+                selectedId: String(selected.valueOf() || ''),
+                device: String(device.valueOf() || 'Móvil'),
+                zoom: Number(zoom.valueOf() || 100)
+            })]
         })
     });
 };

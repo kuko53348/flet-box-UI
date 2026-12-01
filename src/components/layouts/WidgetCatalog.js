@@ -7,7 +7,8 @@ import { createNode } from '../../database/widgetPreview.js';
 // de `Row({wrap:true,gap:8})` con tiles 64×64 bordeados. El catálogo se usa
 // tanto en el drawer izquierdo (móvil) como en el SidePanel (escritorio).
 //
-// La lista cubre los 54 widgets exportados por node_modules/flet-box/src/widgets/index.js.
+// La lista cubre 60 widgets únicos exportados por FletBox, sin repetirlos en
+// familias distintas.
 // Los íconos vienen de Material Symbols (nombre exacto según la fuente).
 // Si algún nombre no aparece como glifo, se ignora silenciosamente: la etiqueta
 // con el nombre del widget siempre queda visible.
@@ -44,13 +45,13 @@ const FAMILIES = [
     title: 'Form Controls',
     // Entradas y controles de usuario
     items: [
-      { icon: 'text_fields', label: 'Input' }, // reuse icon, label distinct
+      { icon: 'input', label: 'Input' },
       { icon: 'check_box', label: 'Checkbox' },
       { icon: 'radio', label: 'Radio' },
       { icon: 'toggle_on', label: 'Switch' },
       { icon: 'arrow_drop_down_circle', label: 'Dropdown' },
       { icon: 'tune', label: 'Slider' },
-      { icon: 'memory', label: 'Chip' },
+      { icon: 'label', label: 'Chip' },
       { icon: 'format_list_numbered', label: 'Stepper' },
     ]
   },
@@ -60,9 +61,8 @@ const FAMILIES = [
     items: [
       { icon: 'smart_button', label: 'Button' },
       { icon: 'add_circle', label: 'FAB' },
-      { icon: 'keyboard_arrow_down', label: 'Dropdown' }, // alternative
       { icon: 'star', label: 'Rating' },
-      { icon: 'emoji_emotions', label: 'SnackBar' }, // approximate
+      { icon: 'notifications', label: 'SnackBar' },
     ]
   },
   {
@@ -70,7 +70,6 @@ const FAMILIES = [
     // Listas, tablas y estructura de datos
     items: [
       { icon: 'list', label: 'ListView' },
-      { icon: 'grid_view', label: 'GridView' }, // alternative grid
       { icon: 'table_chart', label: 'DataTable' },
       { icon: 'last_page', label: 'Pagination' },
       { icon: 'account_tree', label: 'TreeView' },
@@ -96,8 +95,7 @@ const FAMILIES = [
     items: [
       { icon: 'audiotrack', label: 'Audio' },
       { icon: 'video_library', label: 'Video' },
-      { icon: 'image', label: 'Image' }, // duplicate ok, different family
-      { icon: 'format_paint', label: 'CodeViewer' },
+      { icon: 'code', label: 'CodeViewer' },
       { icon: 'view_carousel', label: 'Carousel' },
       { icon: 'map', label: 'Maps' },
       { icon: 'qr_code', label: 'QRCode' },
@@ -112,7 +110,7 @@ const FAMILIES = [
       { icon: 'keyboard_arrow_up', label: 'BottomSheet' },
       { icon: 'error_outline', label: 'AlertDialog' },
       { icon: 'help_outline', label: 'Tooltip' },
-      { icon: 'hourglass_empty', label: 'ProgressBar' },
+      { icon: 'linear_scale', label: 'ProgressBar' },
       { icon: 'layers', label: 'Skeleton' },
     ]
   },
@@ -151,9 +149,10 @@ const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
   },
   onDragEnd: () => onDragState(false),
   child: Container({
-    width: 64,
-    height: 64,
+    width: 80,
+    height: 72,
     padding: 8,
+    boxSizing: 'border-box',
     borderRadius: 8,
     border: `1px solid ${colors.border}`,
     backgroundColor: colors.card,
@@ -167,8 +166,19 @@ const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
       alignItems: 'center',
       justifyContent: 'center',
       children: [
-        Icon({ name: item.icon, size: 20, color: colors.textSecondary }),
-        Text({ text: item.label, size: 12, color: colors.textSecondary, align: 'center' })
+        Icon({ name: item.icon, size: 24, color: colors.textSecondary }),
+        Text({
+          text: item.label,
+          width: '100%',
+          maxWidth: 64,
+          lineClamp: 2,
+          overflow: 'hidden',
+          whiteSpace: 'normal',
+          wordBreak: 'break-word',
+          size: 11,
+          color: colors.textSecondary,
+          align: 'center'
+        })
       ]
     })
   })
@@ -190,14 +200,19 @@ export const WidgetCatalog = ({ onPick = () => {} } = {}) => {
     child: Column({
       gap: 16,
       alignItems: 'stretch',
+      width: '100%',
       children: FAMILIES.map((group) => Column({
+        width: '100%',
         gap: 8,
         alignItems: 'stretch',
         children: [
           Text({ text: group.title, size: 12, weight: 'bold', color: colors.textSecondary }),
           Row({
+            width: '100%',
             wrap: true,
             gap: 8,
+            alignItems: 'flex-start',
+            justifyContent: 'center',
             children: group.items.map((item) => WidgetTile(item, addWidget, setDragging, group.title, onPick))
           })
         ]

@@ -22,11 +22,11 @@ export const WIDGET_ALIASES = {
 
 export const PREVIEW_BASE = {
     Accordion: { title: 'Sección', child: label('Contenido') },
-    AdMob: {},
-    AdSense: {},
+    AdMob: { label: 'Vista previa de AdMob' },
+    AdSense: { label: 'Vista previa de AdSense' },
     AlertDialog: { title: 'Título', content: label('Contenido') },
     AppBar: { title: 'AppBar' },
-    Audio: {},
+    Audio: { controls: true, muted: true },
     Avatar: { name: 'Ana' },
     Badge: { label: '3', child: label('Mensajes') },
     BottomNavigation: { items: [{ icon: 'home', label: 'Inicio' }] },
@@ -34,10 +34,15 @@ export const PREVIEW_BASE = {
     Button: { text: 'Guardar' },
     Card: { child: label('Card') },
     Carousel: { children: [label('Uno'), label('Dos')] },
-    Chart: {},
+    Chart: { type: 'line', data: [18, 42, 30, 55, 46], labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'], height: 220 },
     Checkbox: { label: 'Aceptar' },
     Chip: { label: 'Chip' },
     CodeViewer: { code: 'const x = 1;' },
+    CircularBar: { value: 72, label: 'Progreso' },
+    CircularChart: { data: [
+        { value: 60, label: 'Directo', color: colors.primary },
+        { value: 40, label: 'Referidos', color: colors.success }
+    ] },
     CollapsibleSideBar: { child: label('Sidebar') },
     Column: { gap: 8, children: [label('Uno'), label('Dos')] },
     Container: { padding: 16, borderRadius: 16, child: label('Container') },
@@ -52,8 +57,8 @@ export const PREVIEW_BASE = {
     Icon: { name: 'star', size: 32 },
     Image: { src: './src/assets/icon-192.png', width: 64, height: 64, alt: '' },
     Input: { label: 'Nombre', placeholder: 'Escribe aquí' },
-    Inspector: {},
-    InstallButton: {},
+    Inspector: { widget: label('Vista previa'), indent: 0 },
+    InstallButton: { text: 'Instalar app' },
     ListTile: { title: 'Título', subtitle: 'Subtítulo' },
     ListView: { children: [label('Uno'), label('Dos')] },
     Maps: {},
@@ -66,7 +71,7 @@ export const PREVIEW_BASE = {
     Radio: { label: 'Opción' },
     Rating: { value: 4 },
     Row: { gap: 8, children: [label('Uno'), label('Dos')] },
-    Skeleton: {},
+    Skeleton: { variant: 'card', height: 120 },
     Slider: { value: 40 },
     SnackBar: { text: 'Mensaje' },
     Stack: { children: [label('Fondo'), label('Frente')] },
@@ -78,7 +83,7 @@ export const PREVIEW_BASE = {
     ThemePicker: {},
     Tooltip: { message: 'Ayuda', child: label('Pasa el cursor') },
     TreeView: { items: [{ label: 'Nodo' }] },
-    Video: {}
+    Video: { width: '100%', height: 180, controls: true, muted: true, poster: './src/assets/icon-192.png' }
 };
 
 export const resolveWidgetName = (name) => WIDGET_ALIASES[name] || name;
@@ -102,6 +107,71 @@ export const createNode = (data = {}) => {
         props: basePropsFor(name),
         children: []
     };
+};
+
+// Starter page built from ordinary canvas nodes so every section remains
+// selectable, nestable, editable, and exportable like a widget dropped by hand.
+export const createMobileScreenTemplate = () => {
+    const node = (name, icon, props = {}, children = []) => {
+        const entry = createNode({ name, icon });
+        return {
+            ...entry,
+            props: { ...entry.props, ...props },
+            children
+        };
+    };
+
+    const template = node('Column', 'view_stream', {
+        width: '100%',
+        height: '100%',
+        flex: 1,
+        minHeight: 0,
+        gap: 0
+    }, [
+        node('AppBar', 'web_asset', {
+            title: 'Mi aplicación',
+            showBackButton: false,
+            elevation: 0
+        }),
+        node('Container', 'crop_square', {
+            width: '100%',
+            flex: 1,
+            minHeight: 0,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden'
+        }, [
+            node('Column', 'view_stream', {
+                width: '100%',
+                flex: 1,
+                minHeight: 0,
+                gap: 16,
+                padding: 16,
+                overflow: 'auto'
+            }, [
+                node('Column', 'view_stream', { width: '100%', gap: 4 }, [
+                    node('Text', 'text_fields', { text: 'Bienvenido', type: 'h1', size: 24, weight: 700, color: colors.text }),
+                    node('Text', 'text_fields', { text: 'Organiza aquí el contenido de tu aplicación.', type: 'p', size: 14, weight: 400, color: colors.textSecondary })
+                ]),
+                node('Card', 'view_agenda', { padding: 16, borderRadius: 16 }, [
+                    node('Column', 'view_stream', { width: '100%', gap: 8 }, [
+                        node('Text', 'text_fields', { text: 'Contenido principal', type: 'h2', size: 18, weight: 600, color: colors.text }),
+                        node('Text', 'text_fields', { text: 'Suelta componentes aquí para empezar a construir.', type: 'p', size: 14, weight: 400, color: colors.textSecondary })
+                    ])
+                ])
+            ])
+        ]),
+        node('BottomNavigation', 'navigation', {
+            items: [
+                { icon: 'home', label: 'Inicio' },
+                { icon: 'search', label: 'Explorar' },
+                { icon: 'person', label: 'Perfil' }
+            ],
+            currentIndex: 0,
+            showLabels: true
+        })
+    ]);
+    return { ...template, template: 'mobile-screen' };
 };
 
 export const findNode = (nodes = [], id = '') => {
@@ -190,4 +260,208 @@ export const renderNodeWidget = (node) => {
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ gap : 8, children }): null) }
             : {};
     return createRealWidget(node.name || requested, { ...(node.props || {}), ...childProps });
+};
+
+// Marketplace entries imported from older catalogs may only contain source code,
+// not a saved widget tree. Read the declarative FletBox subset without executing
+// that source so those entries can still show a real, safe widget preview.
+const tokenizeWidgetCode = (source) => {
+    const tokens = [];
+    let index = 0;
+    while (index < source.length) {
+        const rest = source.slice(index);
+        const whitespace = rest.match(/^\s+/);
+        if (whitespace) { index += whitespace[0].length; continue; }
+        if (rest.startsWith('//')) {
+            const end = source.indexOf('\n', index);
+            index = end < 0 ? source.length : end + 1;
+            continue;
+        }
+        if (rest.startsWith('/*')) {
+            const end = source.indexOf('*/', index + 2);
+            index = end < 0 ? source.length : end + 2;
+            continue;
+        }
+        const string = rest.match(/^(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)/);
+        if (string) {
+            const raw = string[0];
+            let value = raw.slice(1, -1);
+            if (raw[0] === '"') {
+                try { value = JSON.parse(raw); } catch { /* keep source text */ }
+            } else if (raw[0] === "'") {
+                value = value.replace(/\\(['\\])/g, '$1').replace(/\\n/g, '\n').replace(/\\t/g, '\t');
+            } else if (value.includes('${')) {
+                value = '';
+            }
+            tokens.push({ type: 'string', value });
+            index += raw.length;
+            continue;
+        }
+        const identifier = rest.match(/^[A-Za-z_$][\w$]*/);
+        if (identifier) {
+            tokens.push({ type: 'identifier', value: identifier[0] });
+            index += identifier[0].length;
+            continue;
+        }
+        const number = rest.match(/^-?(?:\d+\.?\d*|\.\d+)/);
+        if (number) {
+            tokens.push({ type: 'number', value: Number(number[0]) });
+            index += number[0].length;
+            continue;
+        }
+        const operator = ['...', '=>', '?.', '??'].find((item) => rest.startsWith(item));
+        if (operator) {
+            tokens.push({ type: 'punctuation', value: operator });
+            index += operator.length;
+            continue;
+        }
+        tokens.push({ type: 'punctuation', value: source[index] });
+        index += 1;
+    }
+    return tokens;
+};
+
+const widgetTreeFromCode = (source) => {
+    if (typeof source !== 'string' || !source.trim()) return null;
+    const tokens = tokenizeWidgetCode(source);
+    const defaultExport = tokens.findIndex((token, index) =>
+        token.value === 'default' && tokens[index - 1]?.value === 'export');
+    if (defaultExport < 0) return null;
+    let cursor = defaultExport + 1;
+    const isWidgetCall = (token, offset = 0) => token?.type === 'identifier'
+        && typeof fletbox[token.value] === 'function'
+        && tokens[cursor + offset + 1]?.value === '(';
+
+    const skipExpression = () => {
+        let depth = 0;
+        while (cursor < tokens.length) {
+            const value = tokens[cursor].value;
+            if (depth === 0 && (value === ',' || value === '}' || value === ']' || value === ')')) break;
+            if (value === '(' || value === '[' || value === '{') depth += 1;
+            else if (value === ')' || value === ']' || value === '}') {
+                if (depth === 0) break;
+                depth -= 1;
+            }
+            cursor += 1;
+        }
+    };
+
+    const parseObject = () => {
+        const object = {};
+        cursor += 1;
+        while (cursor < tokens.length && tokens[cursor].value !== '}') {
+            if (tokens[cursor].value === ',') { cursor += 1; continue; }
+            if (tokens[cursor].value === '...') { cursor += 1; skipExpression(); continue; }
+            const key = tokens[cursor];
+            if (!['identifier', 'string', 'number'].includes(key.type)) { skipExpression(); break; }
+            cursor += 1;
+            if (tokens[cursor]?.value !== ':') { skipExpression(); continue; }
+            cursor += 1;
+            object[String(key.value)] = parseValue();
+            if (tokens[cursor]?.value === ',') cursor += 1;
+            else if (tokens[cursor]?.value !== '}') { skipExpression(); break; }
+        }
+        if (tokens[cursor]?.value === '}') cursor += 1;
+        return object;
+    };
+
+    const parseArray = () => {
+        const values = [];
+        cursor += 1;
+        while (cursor < tokens.length && tokens[cursor].value !== ']') {
+            if (tokens[cursor].value === ',') { cursor += 1; continue; }
+            values.push(parseValue());
+            if (tokens[cursor]?.value === ',') cursor += 1;
+            else if (tokens[cursor]?.value !== ']') { skipExpression(); break; }
+        }
+        if (tokens[cursor]?.value === ']') cursor += 1;
+        return values;
+    };
+
+    const parseWidget = () => {
+        const name = tokens[cursor++].value;
+        cursor += 1; // opening parenthesis
+        const props = tokens[cursor]?.value === '{' ? parseObject() : {};
+        let depth = 0;
+        while (cursor < tokens.length) {
+            const value = tokens[cursor++].value;
+            if (value === '(') depth += 1;
+            else if (value === ')') {
+                if (depth === 0) break;
+                depth -= 1;
+            }
+        }
+        return { __widget: true, name, props };
+    };
+
+    const parseValue = () => {
+        const token = tokens[cursor];
+        if (!token) return undefined;
+        if (token.type === 'string' || token.type === 'number') { cursor += 1; return token.value; }
+        if (token.value === '{') return parseObject();
+        if (token.value === '[') return parseArray();
+        if (token.value === '(') {
+            let close = cursor + 1;
+            let depth = 1;
+            while (close < tokens.length && depth) {
+                if (tokens[close].value === '(') depth += 1;
+                if (tokens[close].value === ')') depth -= 1;
+                close += 1;
+            }
+            if (tokens[close]?.value === '=>') { skipExpression(); return undefined; }
+            cursor += 1;
+            const value = parseValue();
+            if (tokens[cursor]?.value === ')') cursor += 1;
+            return value;
+        }
+        if (token.value === 'true' || token.value === 'false' || token.value === 'null') {
+            cursor += 1;
+            return token.value === 'null' ? null : token.value === 'true';
+        }
+        if (token.value === 'colors' && tokens[cursor + 1]?.value === '.') {
+            const color = colors[tokens[cursor + 2]?.value];
+            cursor += 3;
+            return color;
+        }
+        if (isWidgetCall(token)) return parseWidget();
+        skipExpression();
+        return undefined;
+    };
+
+    let root = null;
+    for (; cursor < tokens.length; cursor += 1) {
+        if (isWidgetCall(tokens[cursor])) {
+            root = parseWidget();
+            break;
+        }
+    }
+    if (!root) return null;
+
+    const toNode = (widget) => {
+        if (!widget?.__widget) return null;
+        const props = {};
+        const children = [];
+        for (const [key, value] of Object.entries(widget.props)) {
+            if (key === 'child' || key === 'children') {
+                const entries = Array.isArray(value) ? value : [value];
+                for (const entry of entries) {
+                    const child = toNode(entry);
+                    if (child) children.push(child);
+                }
+            } else if (value !== undefined) {
+                props[key] = value;
+            }
+        }
+        return { name: widget.name, type: resolveWidgetName(widget.name), props, children };
+    };
+    return toNode(root);
+};
+
+export const renderComponentCode = (source) => {
+    try {
+        const tree = widgetTreeFromCode(source);
+        return tree ? renderNodeWidget(tree) : null;
+    } catch {
+        return null;
+    }
 };

@@ -5,13 +5,12 @@
 import {
     Button,
     Card,
-    Carousel,
     Chip,
     Column,
     Container,
+    GridView,
     Icon,
     Input,
-    Modal,
     Row,
     Skeleton,
     SnackBar,
@@ -19,13 +18,14 @@ import {
     atLeast,
     clipboard,
     colors,
+    getCurrentPath,
     goTo,
     onBreakpointChange,
+    subscribe,
     useState
 } from 'flet-box';
 import {
     addComponentToCanvas,
-    getActiveProject,
     getActiveScreen
 } from '../database/projects/index.js';
 import {
@@ -38,10 +38,14 @@ import { getPublishModal } from '../components/layouts/MarketplacePublishModal.j
 import { showComponentCode } from '../components/layouts/MarketplaceCodeModal.js';
 import { showComponentPreview } from '../components/layouts/MarketplacePreviewModal.js';
 import { CATEGORIES, categoryOf } from '../database/marketplace/categories.js';
-import { renderNodeWidget } from '../database/widgetPreview.js';
+import { renderComponentCode, renderNodeWidget } from '../database/widgetPreview.js';
 
 let initialLoadStarted = false;
 let loadVersion = 0;
+let refreshOnMarketplaceEntry = null;
+let routeListenerInstalled = false;
+let lastRoutePath = '';
+let breakpointListenerInstalled = false;
 
 /**
  * @param {string} message
@@ -56,9 +60,11 @@ export const MarketplaceScreen = () => {
     const [itemsHook, setItems] = useState('market.items', []);
     const [status, setStatus] = useState('market.status', 'loading');
     const [wide, setWide] = useState('market.wide', atLeast('md'));
-    const [page, setPage] = useState('market.page', 0);
     const [showFilters, setShowFilters] = useState('market.showFilters', false);
-    onBreakpointChange(() => setWide(atLeast('md')));
+    if (!breakpointListenerInstalled) {
+        onBreakpointChange(() => setWide(atLeast('md')));
+        breakpointListenerInstalled = true;
+    }
     if (typeof window !== 'undefined') {
         window.__openMarketplaceFilters = () => openMarketplaceFiltersModal();
     }
@@ -66,7 +72,9 @@ export const MarketplaceScreen = () => {
     const isWide = !!wide.valueOf();
     const statusValue = String(status.valueOf() || 'loading');
     const stored = itemsHook.valueOf();
-    const items = Array.isArray(stored) ? stored : [];
+    const items = Array.isArray(stored)
+        ? stored.filter((item) => !Array.isArray(item.tags) || !item.tags.includes('render-test'))
+        : [];
     const term = String(query.valueOf() || '').trim().toLowerCase();
     const selectedCategory = CATEGORIES.some((entry) => entry.id === category.valueOf())
         ? String(category.valueOf())
@@ -82,16 +90,6 @@ export const MarketplaceScreen = () => {
         ].join(' ').toLowerCase();
         return matchesCategory && haystack.includes(term);
     });
-    // TEMP: solo pruebas de render
-    const renderTests = filteredAll.filter(i => String(i.name || '').startsWith('Canvix Render Test'));
-    const baseList = renderTests.length > 0 ? renderTests : filteredAll;
-    const pageNum = Number(page.valueOf()) || 0;
-    const pageSize = 10;
-    const start = pageNum * pageSize;
-    const filtered = baseList.slice(start, start + pageSize);
-    const hasPrev = pageNum > 0;
-    const hasNext = start + pageSize < baseList.length;
-
     const refresh = async() => {
         const version = ++loadVersion;
         setStatus('loading');
@@ -105,6 +103,19 @@ export const MarketplaceScreen = () => {
         }
     };
 
+    refreshOnMarketplaceEntry = refresh;
+    if (!routeListenerInstalled) {
+        lastRoutePath = getCurrentPath();
+        subscribe(() => {
+            const nextPath = getCurrentPath();
+            if (nextPath === '/marketplace' && lastRoutePath !== nextPath) {
+                refreshOnMarketplaceEntry?.();
+            }
+            lastRoutePath = nextPath;
+        });
+        routeListenerInstalled = true;
+    }
+
     if (!initialLoadStarted) {
         initialLoadStarted = true;
         refresh();
@@ -117,7 +128,6 @@ export const MarketplaceScreen = () => {
     const clearFilters = () => {
         setQuery('');
         setCategory('all');
-        setPage(0);
     };
 
     const copyCode = async(item) => {
@@ -131,40 +141,36 @@ export const MarketplaceScreen = () => {
         }
     };
 
-    const useInCanvas = async(item) => {
+    const useInCanvas = (item) => {
         const node = addComponentToCanvas(item.tree);
         if (!node) {
             notify('Ese componente no trae un árbol usable', 'error');
             return;
         }
         notify(`"${item.name}" añadido a ${getActiveScreen()?.name || 'la screen'}`);
-        await registerCopy(item.id).catch (() => null);
+        registerCopy(item.id).catch(() => null);
         goTo('/home');
     };
 
     const card = (item) => {
-        const tags = Array.isArray(item.tags) ? item.tags : [];
-        const action = (label, icon, variant, onPress, primary = false) =>
-            Container({
-                flex: 1,
-                minWidth: 0,
-                child: Button({
-                    text: label,
-                    iconLeft: isWide ? icon : undefined,
-                    variant,
-                    bgColor: primary ? colors.primary : undefined,
-                    color: primary ? colors.onPrimary : colors.text,
-                    fullWidth: true,
-                    height: 40,
-                    onPress
-                })
-            });
+        const itemCategory = CATEGORIES.find((entry) => entry.id === categoryOf(item))?.label || 'Otros';
+        const downloads = Number(item.downloads) || 0;
+        const action = (label, icon, onPress, primary = false) => Chip({
+            label,
+            icon,
+            size: 11,
+            variant: primary ? 'filled' : 'outlined',
+            color: primary ? colors.primary : colors.textSecondary,
+            textColor: primary ? colors.onPrimary : colors.text,
+            borderColor: colors.border,
+            onPress
+        });
 
         return Card({
             padding: 16,
             borderRadius: 12,
             elevation: 2,
-            height: 400,
+            height: 360,
             backgroundColor: colors.surface,
             child: Column({
                 height: '100%',
@@ -178,11 +184,19 @@ export const MarketplaceScreen = () => {
                         lineClamp: 1,
                         overflow: 'hidden'
                     }),
+                    Text({
+                        text: `${itemCategory} · ${item.author ? `por ${item.author}` : 'Autor desconocido'} · ${downloads} ${downloads === 1 ? 'uso' : 'usos'}`,
+                        size: 12,
+                        color: colors.textSecondary,
+                        lineClamp: 1,
+                        overflow: 'hidden'
+                    }),
                     Container({
                         width: '100%',
                         flex: 1,
-                        minHeight: 120,
-                        backgroundColor: colors.background || '#111',
+                        height: 210,
+                        minHeight: 150,
+                        backgroundColor: colors.background,
                         border: `1px solid ${colors.border}`,
                         borderRadius: 8,
                         padding: 4,
@@ -191,21 +205,24 @@ export const MarketplaceScreen = () => {
                             minHeight: '100%',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            child: item.tree ? renderNodeWidget(item.tree) : Text({
-                                text: 'Sin preview',
-                                size: 11,
-                                color: colors.textSecondary || '#aaa'
-                            })
+                            child: item.tree
+                                ? renderNodeWidget(item.tree)
+                                : renderComponentCode(item.code) || Text({
+                                    text: 'Este componente no tiene una vista previa compatible.',
+                                    size: 11,
+                                    color: colors.textSecondary
+                                })
                         })
                     }),
                     Row({
-                        gap: 4,
+                        width: '100%',
                         wrap: true,
+                        gap: 4,
                         children: [
-                            Chip({ label: 'Ver', icon: 'visibility', size: 11, variant: 'outlined', color: colors.textSecondary, onPress: () => showComponentPreview(item) }),
-                            Chip({ label: 'Copiar', icon: 'content_copy', size: 11, variant: 'outlined', color: colors.textSecondary, onPress: () => copyCode(item) }),
-                            Chip({ label: 'Código', icon: 'code', size: 11, variant: 'outlined', color: colors.textSecondary, onPress: () => showComponentCode(item) }),
-                            Chip({ label: 'Usar', icon: 'add', size: 11, variant: 'filled', color: colors.primary, onPress: () => useInCanvas(item) }),
+                            action('Ver', 'visibility', () => showComponentPreview(item)),
+                            action('Código', 'code', () => showComponentCode(item)),
+                            action('Copiar', 'content_copy', () => copyCode(item)),
+                            action('Usar', 'add', () => useInCanvas(item), true)
                         ]
                     })
                 ]
@@ -216,34 +233,42 @@ export const MarketplaceScreen = () => {
     const countText = statusValue === 'loading'
         ? 'Cargando componentes…'
         : statusValue === 'offline'
-            ? `${items.length} ejemplos locales · sin conexión`
-            : `Mostrando ${start + 1}-${Math.min(start + pageSize, baseList.length)} de ${baseList.length} (render tests)`;
+            ? `${filteredAll.length} ejemplos locales · sin conexión`
+            : `${filteredAll.length} ${filteredAll.length === 1 ? 'componente' : 'componentes'}`;
 
     return Container({
         flex: 1,
         width: '100%',
+        height: '100vh',
         minHeight: '100%',
-        overflow: 'auto',
-        padding: isWide ? 24 : 16,
+        overflow: 'hidden',
+        padding: isWide ? 16 : 10,
         backgroundColor: colors.background,
         child: Column({
-            gap: 16,
-            maxWidth: 960,
-            margin: '0 auto',
+            gap: 10,
+            height: '100%',
             children: [
-                Column({
-                    gap: 8,
+                Row({
+                    width: '100%',
+                    alignItems: 'center',
+                    gap: 12,
                     children: [
-                        Text({ text: 'Marketplace de componentes', size: isWide ? 32 : 24, weight: 'bold', color: colors.text }),
-                        Text({
-                            text: 'Publica lo que editas en el Studio, copia el código de otros y suelta sus componentes en tu lienzo.',
-                            size: 16,
-                            color: colors.textSecondary
+                        Column({
+                            flex: 1,
+                            gap: 2,
+                            children: [
+                                Text({ text: 'Galería de componentes', size: isWide ? 24 : 20, weight: 'bold', color: colors.text }),
+                                Text({ text: countText, size: 12, color: colors.textSecondary })
+                            ]
                         }),
-                        Text({
-                            text: `Proyecto activo: ${getActiveProject()?.name || 'Proyecto'}`,
-                            size: 12,
-                            color: colors.primary
+                        Button({
+                            text: 'Actualizar',
+                            iconLeft: 'refresh',
+                            variant: 'text',
+                            color: colors.textSecondary,
+                            height: 40,
+                            disabled: statusValue === 'loading',
+                            onPress: refresh
                         })
                     ]
                 }),
@@ -287,7 +312,7 @@ export const MarketplaceScreen = () => {
                             bgColor: active ? colors.primary : undefined,
                             textColor: active ? colors.onPrimary : colors.textSecondary,
                             borderColor: colors.border,
-                            onPress: () => { setCategory(entry.id); setPage(0); }
+                            onPress: () => setCategory(entry.id)
                         });
                     })
                 })]: []),
@@ -320,24 +345,6 @@ export const MarketplaceScreen = () => {
                         ]
                     })]
                     : []),
-                Row({
-                    width: '100%',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 8,
-                    children: [
-                        Text({ text: countText, size: 12, color: colors.textSecondary, flex: 1 }),
-                        Button({
-                            text: 'Actualizar',
-                            iconLeft: 'refresh',
-                            variant: 'text',
-                            color: colors.textSecondary,
-                            height: 40,
-                            disabled: statusValue === 'loading',
-                            onPress: refresh
-                        })
-                    ]
-                }),
                 statusValue === 'loading'
                     ? Row({
                         wrap : true,
@@ -383,43 +390,18 @@ export const MarketplaceScreen = () => {
                                 ]
                             })
                         })
-                        : filtered.length
-                            ? Column({
-                                gap : 12,
-                                children: [
-                                    Row({
-                                        gap: 8,
-                                        alignItems: 'center',
-                                        children: [
-                                            Button({
-                                                text: '←',
-                                                variant: 'outlined',
-                                                color: colors.primary,
-                                                disabled: !hasPrev,
-                                                onPress: () => setPage(Math.max(0, pageNum - 1))
-                                            }),
-                                            Container({
-                                                flex: 1,
-                                                child: Row({
-                                                    wrap: true,
-                                                    gap: 12,
-                                                    children: filtered.map(item => Container({
-                                                        width: isWide ? 'calc(50% - 6px)' : '100%',
-                                                        child: card(item)
-                                                    }))
-                                                })
-                                            }),
-                                            Button({
-                                                text: '→',
-                                                variant: 'outlined',
-                                                color: colors.primary,
-                                                disabled: !hasNext,
-                                                onPress: () => setPage(pageNum + 1)
-                                            })
-                                        ]
-                                    }),
-                                    Text({ text: `Página ${pageNum + 1} de ${Math.ceil(baseList.length / pageSize)}`, size: 12, color: colors.textSecondary, align: 'center' })
-                                ]
+                        : filteredAll.length
+                            ? GridView({
+                                width: '100%',
+                                height: '100%',
+                                flex: 1,
+                                expand: true,
+                                data: filteredAll,
+                                columns: isWide ? 2 : 1,
+                                itemHeight: 370,
+                                spacing: 12,
+                                bufferSize: 2,
+                                renderItem: (item) => card(item)
                             })
                             : Container({
                                 backgroundColor: colors.surface,

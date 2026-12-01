@@ -1,7 +1,6 @@
 # Status
 
-**Doing:** no marketplace or Studio flow is half-implemented. The separate
-`WidgetCatalog` search still needs to filter its tiles.
+**Doing:** the separate `WidgetCatalog` search still needs to filter its tiles.
 
 **Done and verified:** `npm run dev` now starts the real environment. `run.sh`
 execs `../flet-box-UI-server` on :8787 (SPA + `/api/state` +
@@ -52,16 +51,20 @@ thickness, so `height: 40` painted a 40px bar: the rail is now the default
 Canvas rows are `border-box` and the drop zone has 8px of padding: without it
 a row measured 338 inside a 336 phone and the clip pinned it to the right.
 
-**Done and verified:** `/marketplace` loads once, combines text and category
-filters, and distinguishes loading, online, offline examples, HTTP failure,
-empty catalog and no-search-results states. Offline uses the two local examples;
-a non-404 server failure shows the retry error state. Search-empty recovery
-clears both filters.
+**Marketplace gallery (desktop visually verified):** still uses the
+`flet-box-UI-server` API and excludes only the ten API items tagged `render-test`.
+It now fills the viewport with a virtualized component gallery and compact action
+chips; the old carousel and group pagination are gone. The API has 746 entries,
+but 734 have code and no saved `tree`, so `widgetPreview.js` statically reads the
+declarative FletBox call and renders its widget tree without executing API source.
+Live `/marketplace` showed rendered previews for the first ten items and no
+console warnings/errors. Mobile layout and `npm run verify` remain unchecked.
 
-**Done and verified:** component cards use responsive two-row actions. At 320px
-the icons are omitted so `Visualizar` and `Ver código` remain fully visible;
-there is no horizontal overflow. Desktop 1440px dark and mobile 320px light
-were captured and measured in Chrome with no runtime exceptions.
+**Done and verified:** canvas and `/editors` now share `editablePropsFor()` so
+each widget shows only its own declared props, not inherited `CommonProps` from
+the generic factory. All 67 widget entries retain at least one editable prop;
+the canvas inspector visibly reported `Text · 13 props editables` with only
+Text controls. See `notes/widget-specific-props.md`.
 
 **Done and verified:** Studio `Previsualizar` and `Publicar` use the selected
 node, or the current Studio screen when nothing is selected. Mobile exposes both
@@ -83,11 +86,10 @@ Verifier result: 0 errors, 1 informational `CROWDED_FORM` review in
 
 **Next:** (1) stop importing the 1.4 MB generated `src/database/widgetProps.js`
 on app start — load it with `import()` only in the editors; (2) add golden
-tests for the four serializers in `src/database/projects/serialize.js`;
-(3) marketplace: send "Usar" to `/studio` instead of `/home` and refresh the
-list when the route is opened again.
+tests for the four serializers in `src/database/projects/serialize.js`.
 
 **Blocked:** none.
 
-**Updated:** 2026-11-30 · prop editors, Layout and Position cards verified;
-`npm run verify` → 0 errors, 1 pre-existing `CROWDED_FORM` review; RAG current.
+**Updated:** 2026-11-30 · marketplace gallery checked live on desktop; syntax and
+diff checks pass; `npm run verify` not rerun. Last verified run had 0 errors, 1
+pre-existing `CROWDED_FORM` review; RAG current.

@@ -17,7 +17,7 @@ import { HomeScreen } from './screens/HomeScreen.js';
 import { AboutScreen } from './screens/AboutScreen.js';
 import { ProfileScreen } from './screens/ProfileScreen.js';
 import { WidgetEditorsScreen } from './screens/WidgetEditorsScreen.js';
-import { StudioScreen } from './screens/StudioScreen.js';
+import { SettingsScreen } from './screens/SettingsScreen.js';
 import { MarketplaceScreen } from './screens/MarketplaceScreen.js';
 import { hydrate } from './database/projects/index.js';
 
@@ -26,7 +26,20 @@ const routes = {
     '/home': HomeScreen,
     '/about': AboutScreen,
     '/profile': ProfileScreen,
-    '/editors': WidgetEditorsScreen,
+    '/settings': {
+        body: SettingsScreen,
+        leftNavBar: false,
+        rightNavBar: false,
+        fab: false
+    },
+    '/editors': {
+        body: WidgetEditorsScreen,
+        appBar: false,
+        bottomBar: false,
+        leftNavBar: false,
+        rightNavBar: false,
+        fab: false
+    },
     // El marketplace ocupa toda la pantalla y trae su propio menú de
     // categorías y botón de volver, así que se oculta el shell de la app.
     '/marketplace': {
@@ -40,16 +53,6 @@ const routes = {
             onPress: () => window.__openMarketplaceFilters?. ()
         })
     },
-    // El Studio trae su propio AppBar, paneles y barra inferior: el shell de la
-    // app se oculta en esta ruta para no duplicar chrome.
-    '/studio': {
-        body: StudioScreen,
-        appBar: false,
-        bottomBar: false,
-        leftNavBar: false,
-        rightNavBar: false,
-        fab: false
-    }
 };
 
 // Drawers append themselves to document.body, so they are created once for the
@@ -68,7 +71,7 @@ const getLeftDrawer = () => {
                 fullWidth: true,
                 borderRadius: 8
             }),
-            footer: '63 widgets · arrastra al teléfono',
+            footer: '60 widgets · arrastra al teléfono',
             child: WidgetCatalog({ onPick: () => leftDrawerInstance?.close() })
         });
     }
@@ -111,7 +114,7 @@ const MyApp = () => {
                 fullWidth: true,
                 borderRadius: 8
             }),
-            footer: '63 widgets · arrastra al teléfono',
+            footer: '60 widgets · arrastra al teléfono',
             child: WidgetCatalog()
         }): null,
         rightNavBar: !isMobile ? () => SidePanel({

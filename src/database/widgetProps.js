@@ -1022,11 +1022,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -1034,7 +1034,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -1756,26 +1756,22 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "pos",
+      "name": "position",
       "aliases": [
-        "pos",
-        "position"
+        "position",
+        "pos"
       ],
-      "type": "'static' | 'relative' | 'absolute' | 'fixed' | 'sticky' | 'stack'",
+      "type": "'top' | 'bottom'",
       "section": "Layout",
       "category": "Layout",
       "group": "Position",
       "kind": "enum",
       "options": [
-        "static",
-        "relative",
-        "absolute",
-        "fixed",
-        "sticky",
-        "stack"
+        "top",
+        "bottom"
       ],
-      "value": "static",
-      "own": false
+      "value": "bottom",
+      "own": true
     },
     {
       "name": "right",
@@ -2228,11 +2224,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -2240,7 +2236,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -2493,18 +2489,18 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
-      "type": "number",
+      "type": "string",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
-      "kind": "number",
-      "value": 0,
-      "own": false
+      "kind": "scalar",
+      "value": "ADAPTIVE_BANNER",
+      "own": true
     },
     {
       "name": "disabled",
@@ -3432,11 +3428,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -3444,7 +3440,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -10750,11 +10746,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -10762,7 +10758,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -11001,10 +10997,24 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "color",
+      "name": "size",
       "aliases": [
-        "color",
-        "textColor"
+        "size",
+        "fontSize"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "number",
+      "value": 40,
+      "own": true
+    },
+    {
+      "name": "textColor",
+      "aliases": [
+        "textColor",
+        "color"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -11012,21 +11022,7 @@ export const WIDGET_PROPS = {
       "group": "Typography",
       "kind": "color",
       "value": "",
-      "own": false
-    },
-    {
-      "name": "fontSize",
-      "aliases": [
-        "fontSize",
-        "size"
-      ],
-      "type": "number",
-      "section": "Appearance",
-      "category": "Visual",
-      "group": "Typography",
-      "kind": "number",
-      "value": 16,
-      "own": false
+      "own": true
     },
     {
       "name": "disabled",
@@ -11398,26 +11394,24 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "pos",
+      "name": "position",
       "aliases": [
-        "pos",
-        "position"
+        "position",
+        "pos"
       ],
-      "type": "'static' | 'relative' | 'absolute' | 'fixed' | 'sticky' | 'stack'",
+      "type": "'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'",
       "section": "Layout",
       "category": "Layout",
       "group": "Position",
       "kind": "enum",
       "options": [
-        "static",
-        "relative",
-        "absolute",
-        "fixed",
-        "sticky",
-        "stack"
+        "top-right",
+        "top-left",
+        "bottom-right",
+        "bottom-left"
       ],
-      "value": "static",
-      "own": false
+      "value": "top-right",
+      "own": true
     },
     {
       "name": "right",
@@ -11894,11 +11888,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -11906,7 +11900,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -12159,18 +12153,18 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
       "type": "number",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": 20,
+      "own": true
     },
     {
       "name": "disabled",
@@ -14781,11 +14775,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -14793,7 +14787,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -15046,18 +15040,23 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
-      "type": "number",
+      "type": "'small' | 'medium' | 'large'",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
-      "kind": "number",
-      "value": 0,
-      "own": false
+      "kind": "enum",
+      "options": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "value": "medium",
+      "own": true
     },
     {
       "name": "disabled",
@@ -18471,11 +18470,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -18483,7 +18482,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -18722,20 +18721,6 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "color",
-      "aliases": [
-        "color",
-        "textColor"
-      ],
-      "type": "Color",
-      "section": "Appearance",
-      "category": "Visual",
-      "group": "Typography",
-      "kind": "color",
-      "value": "",
-      "own": false
-    },
-    {
       "name": "fontSize",
       "aliases": [
         "fontSize",
@@ -18748,6 +18733,20 @@ export const WIDGET_PROPS = {
       "kind": "number",
       "value": 0,
       "own": false
+    },
+    {
+      "name": "textColor",
+      "aliases": [
+        "textColor",
+        "color"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "color",
+      "value": "",
+      "own": true
     },
     {
       "name": "disabled",
@@ -19957,18 +19956,18 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
       "type": "number",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": 20,
+      "own": true
     },
     {
       "name": "disabled",
@@ -21113,18 +21112,18 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
       "type": "number",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": 12,
+      "own": true
     },
     {
       "name": "disabled",
@@ -22587,18 +22586,18 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
       "type": "number",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": "null",
+      "own": true
     },
     {
       "name": "disabled",
@@ -23926,18 +23925,18 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
       "type": "number",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": "null",
+      "own": true
     },
     {
       "name": "disabled",
@@ -26046,11 +26045,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -26058,7 +26057,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -34600,11 +34599,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -34612,7 +34611,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -34865,18 +34864,23 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
-      "type": "number",
+      "type": "'small' | 'medium' | 'large'",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
-      "kind": "number",
-      "value": 0,
-      "own": false
+      "kind": "enum",
+      "options": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "value": "medium",
+      "own": true
     },
     {
       "name": "disabled",
@@ -35902,11 +35906,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -35914,7 +35918,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -36070,19 +36074,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "elevation",
+      "name": "shadow",
       "aliases": [
-        "elevation",
         "shadow",
-        "boxShadow"
+        "boxShadow",
+        "elevation"
       ],
-      "type": "number",
+      "type": "string",
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "number",
-      "value": 0,
-      "own": false
+      "kind": "scalar",
+      "value": "none",
+      "own": true
     },
     {
       "name": "backdropFilter",
@@ -39661,18 +39665,18 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
       "type": "number",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": 24,
+      "own": true
     },
     {
       "name": "disabled",
@@ -42157,18 +42161,23 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
-      "type": "number",
+      "type": "'small' | 'medium' | 'large'",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
-      "kind": "number",
-      "value": 0,
-      "own": false
+      "kind": "enum",
+      "options": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "value": "medium",
+      "own": true
     },
     {
       "name": "disabled",
@@ -43408,18 +43417,23 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
-      "type": "number",
+      "type": "'small' | 'medium' | 'large'",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
-      "kind": "number",
-      "value": 0,
-      "own": false
+      "kind": "enum",
+      "options": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "value": "medium",
+      "own": true
     },
     {
       "name": "disabled",
@@ -43601,20 +43615,20 @@ export const WIDGET_PROPS = {
       "redundant": true
     },
     {
-      "name": "paddingTop",
+      "name": "paddingVertical",
       "aliases": [
-        "paddingTop",
+        "paddingVertical",
         "pt",
-        "py",
-        "paddingVertical"
+        "paddingTop",
+        "py"
       ],
-      "type": "Size",
+      "type": "number",
       "section": "Content",
       "category": "Layout",
       "group": "Spacing",
-      "kind": "scalar",
-      "value": "",
-      "own": false,
+      "kind": "number",
+      "value": 12,
+      "own": true,
       "redundant": true
     },
     {
@@ -44339,11 +44353,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -44351,7 +44365,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -49319,26 +49333,22 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "pos",
+      "name": "position",
       "aliases": [
-        "pos",
-        "position"
+        "position",
+        "pos"
       ],
-      "type": "'static' | 'relative' | 'absolute' | 'fixed' | 'sticky' | 'stack'",
+      "type": "'fixed' | 'absolute'",
       "section": "Layout",
       "category": "Layout",
       "group": "Position",
       "kind": "enum",
       "options": [
-        "static",
-        "relative",
-        "absolute",
         "fixed",
-        "sticky",
-        "stack"
+        "absolute"
       ],
-      "value": "static",
-      "own": false
+      "value": "fixed",
+      "own": true
     },
     {
       "name": "right",
@@ -49380,18 +49390,18 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "z",
+      "name": "zIndex",
       "aliases": [
-        "z",
-        "zIndex"
+        "zIndex",
+        "z"
       ],
       "type": "number",
       "section": "Layout",
       "category": "Layout",
       "group": "Position",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": 1,
+      "own": true
     },
     {
       "name": "center",
@@ -50985,11 +50995,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -50997,7 +51007,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -51250,10 +51260,10 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
       "type": "number",
       "section": "Appearance",
@@ -51261,7 +51271,7 @@ export const WIDGET_PROPS = {
       "group": "Typography",
       "kind": "number",
       "value": 0,
-      "own": false
+      "own": true
     },
     {
       "name": "disabled",
@@ -52966,18 +52976,23 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
-      "type": "number",
+      "type": "'small' | 'medium' | 'large'",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
-      "kind": "number",
-      "value": 0,
-      "own": false
+      "kind": "enum",
+      "options": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "value": "medium",
+      "own": true
     },
     {
       "name": "disabled",
@@ -56274,19 +56289,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
       "category": "Style",
       "group": "Background",
       "kind": "color",
-      "value": "",
-      "own": false
+      "value": "#ffffff",
+      "own": true
     },
     {
       "name": "bgImage",
@@ -56539,18 +56554,18 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
       "type": "number",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": 200,
+      "own": true
     },
     {
       "name": "disabled",
@@ -57704,18 +57719,18 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
       "type": "number",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": 20,
+      "own": true
     },
     {
       "name": "disabled",
@@ -58939,18 +58954,18 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
       "type": "number",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": 20,
+      "own": true
     },
     {
       "name": "disabled",
@@ -62335,11 +62350,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -62347,7 +62362,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -64583,26 +64598,23 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "pos",
+      "name": "position",
       "aliases": [
-        "pos",
-        "position"
+        "position",
+        "pos"
       ],
-      "type": "'static' | 'relative' | 'absolute' | 'fixed' | 'sticky' | 'stack'",
+      "type": "'relative' | 'absolute' | 'stack'",
       "section": "Layout",
       "category": "Layout",
       "group": "Position",
       "kind": "enum",
       "options": [
-        "static",
         "relative",
         "absolute",
-        "fixed",
-        "sticky",
         "stack"
       ],
-      "value": "static",
-      "own": false
+      "value": "relative",
+      "own": true
     },
     {
       "name": "right",
@@ -66271,11 +66283,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -66283,7 +66295,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -66439,19 +66451,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "elevation",
+      "name": "shadow",
       "aliases": [
-        "elevation",
         "shadow",
-        "boxShadow"
+        "boxShadow",
+        "elevation"
       ],
-      "type": "number",
+      "type": "string",
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "number",
-      "value": 0,
-      "own": false
+      "kind": "scalar",
+      "value": "",
+      "own": true
     },
     {
       "name": "backdropFilter",
@@ -67714,18 +67726,23 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
-      "type": "number",
+      "type": "'small' | 'medium' | 'large'",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
-      "kind": "number",
-      "value": 0,
-      "own": false
+      "kind": "enum",
+      "options": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "value": "medium",
+      "own": true
     },
     {
       "name": "disabled",
@@ -68701,11 +68718,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -68713,7 +68730,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -68966,18 +68983,23 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
-      "type": "number",
+      "type": "'small' | 'medium' | 'large'",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
-      "kind": "number",
-      "value": 0,
-      "own": false
+      "kind": "enum",
+      "options": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "value": "medium",
+      "own": true
     },
     {
       "name": "disabled",
@@ -70192,20 +70214,6 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "fontSize",
-      "aliases": [
-        "fontSize",
-        "size"
-      ],
-      "type": "number",
-      "section": "Appearance",
-      "category": "Visual",
-      "group": "Typography",
-      "kind": "number",
-      "value": 0,
-      "own": false
-    },
-    {
       "name": "italic",
       "aliases": [
         "italic"
@@ -70257,6 +70265,20 @@ export const WIDGET_PROPS = {
       "group": "Typography",
       "kind": "scalar",
       "value": "",
+      "own": true
+    },
+    {
+      "name": "size",
+      "aliases": [
+        "size",
+        "fontSize"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "number",
+      "value": 16,
       "own": true
     },
     {
@@ -71438,18 +71460,18 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "fontSize",
+      "name": "size",
       "aliases": [
-        "fontSize",
-        "size"
+        "size",
+        "fontSize"
       ],
       "type": "number",
       "section": "Appearance",
       "category": "Visual",
       "group": "Typography",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": "TAP_MINIMUM",
+      "own": true
     },
     {
       "name": "disabled",
@@ -71900,26 +71922,24 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "pos",
+      "name": "position",
       "aliases": [
-        "pos",
-        "position"
+        "position",
+        "pos"
       ],
-      "type": "'static' | 'relative' | 'absolute' | 'fixed' | 'sticky' | 'stack'",
+      "type": "'top' | 'bottom' | 'left' | 'right'",
       "section": "Layout",
       "category": "Layout",
       "group": "Position",
       "kind": "enum",
       "options": [
-        "static",
-        "relative",
-        "absolute",
-        "fixed",
-        "sticky",
-        "stack"
+        "top",
+        "bottom",
+        "left",
+        "right"
       ],
-      "value": "static",
-      "own": false
+      "value": "top",
+      "own": true
     },
     {
       "name": "right",
@@ -71961,18 +71981,18 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "z",
+      "name": "zIndex",
       "aliases": [
-        "z",
-        "zIndex"
+        "zIndex",
+        "z"
       ],
       "type": "number",
       "section": "Layout",
       "category": "Layout",
       "group": "Position",
       "kind": "number",
-      "value": 0,
-      "own": false
+      "value": 9999,
+      "own": true
     },
     {
       "name": "center",
@@ -72394,11 +72414,11 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
@@ -72406,7 +72426,7 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "color",
       "value": "",
-      "own": false
+      "own": true
     },
     {
       "name": "bgImage",
@@ -72562,19 +72582,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "elevation",
+      "name": "shadow",
       "aliases": [
-        "elevation",
         "shadow",
-        "boxShadow"
+        "boxShadow",
+        "elevation"
       ],
-      "type": "number",
+      "type": "string",
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "number",
-      "value": 0,
-      "own": false
+      "kind": "scalar",
+      "value": "0 2px 8px rgba(0,0,0,0.15)",
+      "own": true
     },
     {
       "name": "backdropFilter",
@@ -72645,20 +72665,6 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "color",
-      "aliases": [
-        "color",
-        "textColor"
-      ],
-      "type": "Color",
-      "section": "Appearance",
-      "category": "Visual",
-      "group": "Typography",
-      "kind": "color",
-      "value": "",
-      "own": false
-    },
-    {
       "name": "fontSize",
       "aliases": [
         "fontSize",
@@ -72689,6 +72695,20 @@ export const WIDGET_PROPS = {
         "right"
       ],
       "value": "center",
+      "own": true
+    },
+    {
+      "name": "textColor",
+      "aliases": [
+        "textColor",
+        "color"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "color",
+      "value": "",
       "own": true
     },
     {
@@ -73828,19 +73848,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backgroundColor",
+      "name": "bgColor",
       "aliases": [
-        "backgroundColor",
+        "bgColor",
         "bg",
-        "bgColor"
+        "backgroundColor"
       ],
       "type": "Color",
       "section": "Appearance",
       "category": "Style",
       "group": "Background",
       "kind": "color",
-      "value": "",
-      "own": false
+      "value": "transparent",
+      "own": true
     },
     {
       "name": "bgImage",
@@ -74079,20 +74099,6 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "color",
-      "aliases": [
-        "color",
-        "textColor"
-      ],
-      "type": "Color",
-      "section": "Appearance",
-      "category": "Visual",
-      "group": "Typography",
-      "kind": "color",
-      "value": "",
-      "own": false
-    },
-    {
       "name": "fontSize",
       "aliases": [
         "fontSize",
@@ -74104,6 +74110,20 @@ export const WIDGET_PROPS = {
       "group": "Typography",
       "kind": "number",
       "value": 14,
+      "own": true
+    },
+    {
+      "name": "textColor",
+      "aliases": [
+        "textColor",
+        "color"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "color",
+      "value": "",
       "own": true
     },
     {

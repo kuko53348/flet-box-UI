@@ -191,7 +191,6 @@ const describe = (type) => {
 const widgets = {};
 for (const [name, entry] of Object.entries(api.widgets)) {
   if (!entry.exported) continue;
-  const seen = new Set();
   const props = [];
   for (const p of entry.props || []) {
     if (SKIP.has(p.prop)) continue;
@@ -201,10 +200,14 @@ for (const [name, entry] of Object.entries(api.widgets)) {
     let info = boxLike ? { kind : 'box' } : described;
     if (!info) continue;
     if (SLIDER[p.prop]) info = { ...SLIDER[p.prop], kind: 'slider' };
-    // One control per alias group: prefer the prop the widget itself owns.
+    // One control per alias group: replace inherited aliases with the prop the
+    // widget itself owns, regardless of which spelling appears first in api.json.
     const group = [...(p.aliasOf || []), p.prop].sort().join('|');
-    if (seen.has(group)) continue;
-    seen.add(group);
+    const existing = props.findIndex((prop) => [...prop.aliases].sort().join('|') === group);
+    if (existing >= 0) {
+      if (props[existing].own || !p.own) continue;
+      props.splice(existing, 1);
+    }
     const aliases = [...new Set([p.prop, ...(p.aliasOf || [])])];
 
     if (info.kind === 'box') {

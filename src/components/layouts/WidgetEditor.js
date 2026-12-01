@@ -1,12 +1,30 @@
 import { Button, Card, Chip, Column, Container, Icon, Input, Row, Text, colors, useState } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
+import { editablePropsFor } from '../../database/widgetEditorProps.js';
 import { findNode, resolveWidgetName } from '../../database/widgetPreview.js';
 import { PropControl } from '../PropControl.js';
 import { LayoutEditor, layoutSelection } from '../editors/LayoutEditor.js';
 import { PositionEditor, positionSelection } from '../editors/PositionEditor.js';
 import { rememberInspector, restoreInspector } from './inspectorScroll.js';
 
-const CATEGORIES = ['All', 'Layout', 'Style', 'Behavior', 'Data', 'Visual', 'Advanced'];
+const CATEGORIES = [
+  { label: 'Todo', value: 'All' },
+  { label: 'Distribución', value: 'Layout' },
+  { label: 'Estilo', value: 'Style' },
+  { label: 'Comportamiento', value: 'Behavior' },
+  { label: 'Datos', value: 'Data' },
+  { label: 'Visual', value: 'Visual' },
+  { label: 'Avanzado', value: 'Advanced' }
+];
+const GROUP_LABELS = {
+  Position: 'Posición', Size: 'Tamaño', Constraints: 'Restricciones', Spacing: 'Espaciado',
+  Flex: 'Flex', Alignment: 'Alineación', Overflow: 'Desbordamiento', Background: 'Fondo',
+  Borders: 'Bordes', 'Border Radius': 'Esquinas', Shadows: 'Sombras', Effects: 'Efectos',
+  Visibility: 'Visibilidad', Interactions: 'Interacciones', Navigation: 'Navegación',
+  Content: 'Contenido', Data: 'Datos', Binding: 'Vinculación', Typography: 'Tipografía',
+  Icons: 'Iconos', Images: 'Imágenes', Transform: 'Transformación', Animation: 'Animación',
+  Identity: 'Identidad', Accessibility: 'Accesibilidad', Custom: 'Personalizadas', Advanced: 'Avanzado'
+};
 const GROUP_ORDER = [
   'Position', 'Size', 'Constraints', 'Spacing', 'Flex', 'Alignment', 'Overflow',
   'Background', 'Borders', 'Border Radius', 'Shadows', 'Effects',
@@ -142,7 +160,7 @@ export const WidgetEditor = () => {
   const current = findNode(list, selectedId);
   const widgetName = current ? resolveWidgetName(current.name) : '';
   const allDescriptors = WIDGET_PROPS[widgetName] || [];
-  const visibleDescriptors = allDescriptors.filter(prop => !prop.redundant);
+  const visibleDescriptors = editablePropsFor(widgetName);
   // Las tarjetas Position y Layout poseen sus descriptores: salen del listado
   // genérico para que no haya dos controles escribiendo la misma prop.
   const layout = layoutSelection(visibleDescriptors);
@@ -163,7 +181,7 @@ export const WidgetEditor = () => {
     ? valuesFor([layout.stack, layout.justify, layout.align, layout.direction, layout.overflow])
     : {};
   const positionValues = position
-    ? valuesFor([position.pos, position.inset, position.z, ...Object.values(position.sides)])
+    ? valuesFor([position.pos, position.inset, position.z, ...Object.values(position.sides), ...Object.values(position.logical || {})])
     : {};
 
   const updateProps = (patch, prop) => {
@@ -205,7 +223,7 @@ export const WidgetEditor = () => {
   const controlRows = [];
   const cards = [];
   if (position) {
-    const positionCard = PropertyCard('Position', position.keys.size, [
+    const positionCard = PropertyCard('Posición', position.keys.size, [
       PositionEditor({
         position,
         values: positionValues,
@@ -214,14 +232,14 @@ export const WidgetEditor = () => {
     ]);
     const positionRow = {
       element: positionCard,
-      searchText: 'position pos absolute relative fixed sticky offsets inset top right bottom left z index layer',
+      searchText: 'position pos absolute relative fixed sticky offsets inset top right bottom left start end z index layer',
       category: 'Layout'
     };
     controlRows.push(positionRow);
     cards.push({ element: positionCard, category: 'Layout', rows: [positionRow] });
   }
   if (layout) {
-    const layoutCard = PropertyCard('Layout', layout.keys.size, [
+    const layoutCard = PropertyCard('Distribución', layout.keys.size, [
       LayoutEditor({
         layout,
         values: layoutValues,
@@ -270,7 +288,7 @@ export const WidgetEditor = () => {
       controlRows.push(row);
       return row;
     });
-    const element = PropertyCard(group, props.length, rows.map(row => row.element));
+    const element = PropertyCard(GROUP_LABELS[group] || group, props.length, rows.map(row => row.element));
     cards.push({ element, category: props[0].category, rows });
   }
 
@@ -282,7 +300,7 @@ export const WidgetEditor = () => {
 
   const applyFilter = () => {
     const term = inspectorQuery.trim().toLowerCase();
-    const category = CATEGORIES[inspectorCategory];
+    const category = CATEGORIES[inspectorCategory].value;
     let visible = 0;
     for (const row of controlRows) {
       const matches = (!term || row.searchText.includes(term)) && (category === 'All' || row.category === category);
@@ -316,7 +334,7 @@ export const WidgetEditor = () => {
       width: '100%',
       children: CATEGORIES.map((category, index) => {
         const chip = Chip({
-          label: category,
+          label: category.label,
           size: 12,
           variant: 'outlined',
           color: colors.textSecondary,

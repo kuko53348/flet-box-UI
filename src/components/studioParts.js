@@ -136,7 +136,7 @@ export const widgetTree = (items = []) =>
         ]
     });
 
-const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth = 0) => {
+const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth = 0, fillHeight = false) => {
     const { onDrop, onSelect, onMove, onReorder } = handlers;
     const children = (item.children || []).map((child) =>
         droppedWidgetRow(child, handlers, selectedId, ROW_TYPES.has(item.type), depth + 1)
@@ -166,6 +166,11 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         group: 'studio.canvas',
         data: { id: item.id, name: item.name, icon: item.icon },
         cloneOnDrag: false,
+        display: fillHeight ? 'flex' : undefined,
+        flexDirection: fillHeight ? 'column' : undefined,
+        alignItems: fillHeight ? 'stretch' : undefined,
+        flex: fillHeight ? 1 : undefined,
+        height: fillHeight ? '100%' : undefined,
         opacity: 0.4,
         dragBorderColor: colors.primary,
         dragOverlayColor: colors.primaryBg,
@@ -193,6 +198,11 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 }
             },
             width: inline ? 'auto' : '100%',
+            display: fillHeight ? 'flex' : undefined,
+            flexDirection: fillHeight ? 'column' : undefined,
+            alignItems: fillHeight ? 'stretch' : undefined,
+            flex: fillHeight ? 1 : undefined,
+            height: fillHeight ? '100%' : undefined,
             // Sin border-box el 100% no cuenta el borde ni el padding de la
             // fila: media 338 dentro de un telefono de 336 y el recorte la
             // pegaba a la derecha.
@@ -221,7 +231,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     });
 };
 
-const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, selectedId = '' }) =>
+const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '' }) =>
     DroppBox({
         acceptGroups: ['studio-widgets', 'studio.canvas'],
         onDrop: (data, group, event) => {
@@ -231,7 +241,12 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         },
         width: '100%',
         minHeight: 72,
+        display: fill ? 'flex' : undefined,
+        flexDirection: fill ? 'column' : undefined,
+        alignItems: fill ? 'stretch' : undefined,
         flex: fill ? 1 : undefined,
+        height: fill ? fillHeight : undefined,
+        minWidth: 0,
         boxSizing: 'border-box',
         // Un margen interior real: sin el, los widgets tocaban el marco del
         // telefono y su borde se confundia con el de la zona de drop.
@@ -251,8 +266,18 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
             ? null
             : Column({
                     width: '100%',
+                    height: fill && items.length === 1 ? '100%' : undefined,
+                    flex: fill && items.length === 1 ? 1 : undefined,
+                    alignItems: fill ? 'stretch' : undefined,
                     gap: 4,
-                    children: items.map((item) => droppedWidgetRow(item, { onDrop, onSelect, onMove, onReorder }, selectedId))
+                    children: items.map((item) => droppedWidgetRow(
+                        item,
+                        { onDrop, onSelect, onMove, onReorder },
+                        selectedId,
+                        false,
+                        0,
+                        fill && items.length === 1 && item.props?.height === '100%'
+                    ))
                 })
     });
 
@@ -289,6 +314,7 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
                 onMove,
                 onReorder,
                 fill: true,
+                fillHeight: height - 8,
                 selectedId
             })
         })

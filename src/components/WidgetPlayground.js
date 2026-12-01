@@ -1,12 +1,27 @@
 // components/WidgetPlayground.js
 // Live preview of one widget plus the editing controls generated from its props.
-// Every control writes straight back to the preview through widget.update().
-import { Container, Column, Row, Text, colors } from 'flet-box';
-import { WIDGET_PROPS } from '../database/widgetProps.js';
-import { createRealWidget, resolveWidgetName } from '../database/widgetPreview.js';
+// Every control stores its value and recreates the preview so widget-specific props work too.
+import { Container, Column, Row, Text, colors, atLeast, useState } from 'flet-box';
+import { editablePropsFor } from '../database/widgetEditorProps.js';
+import { basePropsFor, createRealWidget, resolveWidgetName } from '../database/widgetPreview.js';
 import { PropControl } from './PropControl.js';
 
-const SECTION_ORDER = ['Layout', 'Appearance', 'Content', 'Visibility'];
+const GROUP_ORDER = [
+    'Position', 'Size', 'Constraints', 'Spacing', 'Flex', 'Alignment', 'Overflow',
+    'Background', 'Borders', 'Border Radius', 'Shadows', 'Effects',
+    'Visibility', 'Interactions', 'Navigation', 'Content', 'Data', 'Binding',
+    'Typography', 'Icons', 'Images', 'Transform', 'Animation',
+    'Identity', 'Accessibility', 'Custom', 'Advanced'
+];
+const GROUP_LABELS = {
+    Position: 'Posición', Size: 'Tamaño', Constraints: 'Restricciones', Spacing: 'Espaciado',
+    Flex: 'Flex', Alignment: 'Alineación', Overflow: 'Desbordamiento', Background: 'Fondo',
+    Borders: 'Bordes', 'Border Radius': 'Esquinas', Shadows: 'Sombras', Effects: 'Efectos',
+    Visibility: 'Visibilidad', Interactions: 'Interacciones', Navigation: 'Navegación',
+    Content: 'Contenido', Data: 'Datos', Binding: 'Vinculación', Typography: 'Tipografía',
+    Icons: 'Iconos', Images: 'Imágenes', Transform: 'Transformación', Animation: 'Animación',
+    Identity: 'Identidad', Accessibility: 'Accesibilidad', Custom: 'Personalizadas', Advanced: 'Avanzado'
+};
 
 // The controls start from what the preview actually carries, not from the
 // descriptor default (many framework defaults are `null` and only resolved at
@@ -25,11 +40,15 @@ const seedFor = (prop, current) => {
 
 export const WidgetPlayground = (name) => {
     const resolved = resolveWidgetName(name);
-    const props = WIDGET_PROPS[resolved] || [];
-    const preview = createRealWidget(name);
-
-    const current = typeof preview.getProps === 'function' ? preview.getProps() : {};
-    const edit = (patch) => preview.update(patch);
+    const props = editablePropsFor(resolved);
+    const [overrides, setOverrides] = useState(`editor.preview.${resolved}`, {});
+    const storedOverrides = overrides.valueOf();
+    const current = {
+        ...basePropsFor(name),
+        ...(storedOverrides && typeof storedOverrides === 'object' ? storedOverrides : {})
+    };
+    const preview = createRealWidget(name, current);
+    const edit = (patch) => setOverrides(previous => ({ ...(previous || {}), ...patch }));
 
     const controlFor = (prop) => PropControl({
         widgetName: name,
@@ -72,18 +91,21 @@ export const WidgetPlayground = (name) => {
         return rows;
     };
 
-    const sections = SECTION_ORDER
-        .map(section => ({
-            section,
-            items: props.filter(p => p.section === section)
+    const isWide = atLeast('md');
+    const groups = GROUP_ORDER
+        .map(group => ({
+            group,
+            items: props.filter(prop => prop.group === group)
         }))
-        .filter(group => group.items.length > 0)
+        .filter(group => group.items.length)
         .map(group => Container({
-            width: '100%',
+            width: isWide ? 'calc(50% - 6px)' : '100%',
+            minWidth: 0,
             padding: 16,
             borderRadius: 16,
             border: `1px solid ${colors.border}`,
             backgroundColor: colors.card,
+            boxSizing: 'border-box',
             child: Column({
                 gap: 16,
                 alignItems: 'stretch',
@@ -94,7 +116,7 @@ export const WidgetPlayground = (name) => {
                         justifyContent: 'space-between',
                         children: [
                             Text({
-                                text: group.section,
+                                text: GROUP_LABELS[group.group] || group.group,
                                 size: 16,
                                 weight: 600,
                                 color: colors.text
@@ -186,10 +208,12 @@ export const WidgetPlayground = (name) => {
                     ]
                 })
             }),
-            Column({
-                gap: 16,
+            Row({
+                width: '100%',
+                gap: 12,
+                wrap: true,
                 alignItems: 'stretch',
-                children: sections
+                children: groups
             })
         ]
     });
