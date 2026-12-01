@@ -62,6 +62,9 @@ export const HomeScreen = () => {
             { icon: 'edit', label: 'Editar código', onPress: openCodeEditor },
             { icon: 'library_add', label: 'Screens', onPress: () => { getScreenManagerModal(); openStudioModal('screens'); } },
             { icon: 'code', label: 'Ver código screen', onPress: openScreenCode },
+            // Herramientas: piezas ya hechas (AppBar, navbar, drawer, FAB,
+            // bloques, botones...) por categoría, listas para soltar.
+            { icon: 'build', label: 'Herramientas', onPress: () => goTo('/pieces') },
             { icon: 'storefront', label: 'Marketplace', onPress: () => goTo('/marketplace') }
         ]
     });

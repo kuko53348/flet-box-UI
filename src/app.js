@@ -19,6 +19,7 @@ import { ProfileScreen } from './screens/ProfileScreen.js';
 import { WidgetEditorsScreen } from './screens/WidgetEditorsScreen.js';
 import { SettingsScreen } from './screens/SettingsScreen.js';
 import { MarketplaceScreen } from './screens/MarketplaceScreen.js';
+import { PiecesScreen } from './screens/PiecesScreen.js';
 import { hydrate } from './database/projects/index.js';
 
 
@@ -39,6 +40,17 @@ const routes = {
     },
     '/editors': {
         body: WidgetEditorsScreen,
+        appBar: false,
+        bottomBar: false,
+        leftNavBar: false,
+        rightNavBar: false,
+        fab: false
+    },
+    // Herramientas: el catálogo de piezas prefabricadas (chrome, bloques,
+    // layout, contenido, entradas...). Trae su propia cabecera con volver y
+    // buscador, así que no lleva el chrome de la app.
+    '/pieces': {
+        body: PiecesScreen,
         appBar: false,
         bottomBar: false,
         leftNavBar: false,
