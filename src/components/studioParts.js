@@ -150,9 +150,8 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ children }) : null) }
             : {};
     const targetId = String(item.props?._navigationTarget || '');
-    const navigate = preview && targetId && ['Button', 'Card'].includes(item.type)
-        ? () => openScreen(targetId)
-        : null;
+    // Cualquier tipo puede navegar: el permiso es tener un destino asignado.
+    const navigate = preview && targetId ? () => openScreen(targetId) : null;
     const realWidget = createRealWidget(item.name, {
         ...(item.props || {}),
         ...childProps,

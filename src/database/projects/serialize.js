@@ -93,7 +93,7 @@ const renderNode = (node, imports, routeByScreen = new Map()) => {
     }
 
     const targetPath = routeByScreen.get(String(props._navigationTarget || ''));
-    if (targetPath && ['Button', 'Card'].includes(requested)) {
+    if (targetPath) {
         imports.add('goTo');
         lines.push(`    onPress: () => goTo(${JSON.stringify(targetPath)}),`);
     }
@@ -136,6 +136,7 @@ const importStatement = (names) =>
 export const screenPath = (screenId) => `/screens/${encodeURIComponent(String(screenId || ''))}`;
 
 export const screenModule = (screen, projectName = '', projectScreens = [screen]) => {
+    if (typeof screen?.codeOverride === 'string') return screen.codeOverride;
     const canvas = Array.isArray(screen?.canvas) ? screen.canvas : [];
     const imports = new Set(['Column']);
     const routeByScreen = new Map((projectScreens || []).map(item => [String(item.id), screenPath(item.id)]));
@@ -167,11 +168,32 @@ export const projectModule = (project) => {
     const screens = Array.isArray(project?.screens) ? project.screens : [];
     const routeByScreen = new Map(screens.map(screen => [String(screen.id), screenPath(screen.id)]));
     const imports = new Set(['Column', 'Scaffold', 'goTo', 'runApp']);
+    const overrideImports = new Set();
+    let overrideUsesColors = false;
     for (const screen of screens) collectTypes(screen?.canvas, imports);
     if (screens.some(screen => treeHasColor(screen?.canvas))) imports.add('colors');
 
     const screenNames = screens.map((_, index) => `Screen${index + 1}`);
     const screenBodies = screens.map((screen, index) => {
+        if (typeof screen?.codeOverride === 'string') {
+            let source = screen.codeOverride;
+            source = source.replace(/import\s*\{([^}]+)\}\s*from\s*(['"])flet-box\2\s*;?/g, (_, specifiers) => {
+                for (const rawSpecifier of specifiers.split(',')) {
+                    const [imported, alias] = rawSpecifier.trim().split(/\s+as\s+/);
+                    if (!imported || !(imported in fletbox)) continue;
+                    if (imported === 'colors') overrideUsesColors = true;
+                    overrideImports.add(alias ? `${imported} as ${alias}` : imported);
+                }
+                return '';
+            });
+            for (const name of Object.keys(fletbox)) {
+                if (typeof fletbox[name] === 'function' && new RegExp(`\\b${name}\\b`).test(source)) {
+                    imports.add(name);
+                }
+            }
+            if (/\bcolors\s*\./.test(source)) overrideUsesColors = true;
+            return source.replace(/(^|\n)\s*export\s+default\s+/m, `$1const ${screenNames[index]} = `).trim();
+        }
         const nodes = Array.isArray(screen?.canvas) ? screen.canvas : [];
         const body = nodes.map(node => renderNode(node, imports, routeByScreen));
         return [
@@ -189,14 +211,17 @@ export const projectModule = (project) => {
     if (screenNames[0]) {
         routes.unshift(`        "/": { body: ${screenNames[0]}, appBar: false, bottomBar: false }`);
     }
-    const names = [...imports]
+    const names = new Set([...imports]
         .filter(name => typeof fletbox[name] === 'function')
-        .sort();
+    );
+    for (const name of overrideImports) names.add(name);
+    const sortedNames = [...names].sort();
+    if (overrideUsesColors && !sortedNames.includes('colors')) sortedNames.push('colors');
 
     return [
         `// Aplicación completa: ${project?.name || 'Proyecto'}`,
         '// Generado por FletBox Studio. Cada pantalla queda registrada como una ruta.',
-        importStatement(names),
+        importStatement(sortedNames),
         '',
         ...screenBodies,
         '',

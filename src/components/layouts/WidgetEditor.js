@@ -33,7 +33,6 @@ const GROUP_ORDER = [
   'Typography', 'Icons', 'Images', 'Transform', 'Animation',
   'Identity', 'Accessibility', 'Custom', 'Advanced'
 ];
-const NAVIGABLE_WIDGETS = new Set(['Button', 'Card']);
 let inspectorQuery = '';
 let inspectorCategory = 0;
 
@@ -310,7 +309,9 @@ export const WidgetEditor = () => {
     cards.push({ element, category: props[0].category, rows });
   }
 
-  if (current && NAVIGABLE_WIDGETS.has(widgetName)) {
+  // Cualquier widget puede llevar a otra pantalla: la "permisión" es elegir un
+  // destino. Vive en Avanzado porque es un evento, no una prop visual.
+  if (current) {
     const screens = getScreens();
     const row = Container({
       width: '100%',
@@ -325,14 +326,14 @@ export const WidgetEditor = () => {
         onPress: value => updateNavigationTarget(String(value || ''))
       })
     });
-    const navigationCard = PropertyCard('Acción al tocar', 1, [row]);
+    const navigationCard = PropertyCard('Evento de navegación', 1, [row]);
     const navigationRow = {
       element: navigationCard,
-      searchText: 'interacciones navegación pantalla destino al tocar boton card onPress goTo',
-      category: 'Behavior'
+      searchText: 'avanzado evento navegación pantalla destino al tocar cualquier widget onPress goTo goto',
+      category: 'Advanced'
     };
     controlRows.push(navigationRow);
-    cards.push({ element: navigationCard, category: 'Behavior', rows: [navigationRow] });
+    cards.push({ element: navigationCard, category: 'Advanced', rows: [navigationRow] });
   }
 
   const noResults = Text({
