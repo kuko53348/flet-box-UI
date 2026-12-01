@@ -20,7 +20,6 @@ import {
     clipboard,
     colors,
     goTo,
-    currentBreakpoint,
     onBreakpointChange,
     useState
 } from 'flet-box';
@@ -57,10 +56,9 @@ export const MarketplaceScreen = () => {
     const [itemsHook, setItems] = useState('market.items', []);
     const [status, setStatus] = useState('market.status', 'loading');
     const [wide, setWide] = useState('market.wide', atLeast('md'));
-    const [bp, setBp] = useState('market.bp', currentBreakpoint());
     const [page, setPage] = useState('market.page', 0);
     const [showFilters, setShowFilters] = useState('market.showFilters', false);
-    onBreakpointChange((name) => { setWide(atLeast('md')); setBp(name || currentBreakpoint()); });
+    onBreakpointChange(() => setWide(atLeast('md')));
     if (typeof window !== 'undefined') {
         window.__openMarketplaceFilters = () => openMarketplaceFiltersModal();
     }
@@ -406,7 +404,7 @@ export const MarketplaceScreen = () => {
                                                     wrap: true,
                                                     gap: 12,
                                                     children: filtered.map(item => Container({
-                                                        width: bp === 'xs' ? '100%' : bp === 'sm' ? 'calc(50% - 6px)' : bp === 'md' ? 'calc(33.333% - 8px)' : 'calc(25% - 9px)',
+                                                        width: isWide ? 'calc(50% - 6px)' : '100%',
                                                         child: card(item)
                                                     }))
                                                 })
