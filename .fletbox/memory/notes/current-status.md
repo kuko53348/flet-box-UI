@@ -1,6 +1,6 @@
 # Status
 
-**Doing:** Button/Card screen navigation is implemented in a temporary checkout; apply its patch to the app workspace after write approval.
+**Doing:** Home has one draggable, icon-only grid FAB outside the phone. Its radial menu opens the left widget drawer, edits the active screen's FletBox source, shows that screen's code, or opens Marketplace. Saved source overrides are included in the App FletBox and Pantalla exports; live preview and Flet/Flutter/React output still follow the visual canvas.
 
 **Done and verified:** `npm run dev` now starts the real environment. `run.sh`
 execs `../flet-box-UI-server` on :8787 (SPA + `/api/state` +
@@ -77,10 +77,10 @@ and matching `Text({ ... })` module; publishing a screen persisted its category.
 the marketplace immediately. All publish/copy/use mutations were tested only
 against cloned data; the user server on :8787 was left untouched.
 
-**Verification:** the navigation patch passes syntax, lint, API, structure and
-surface gates in the temporary checkout. Full `npm run verify` still reports
-12 existing errors outside this task: 3 formatting findings, 3 type findings
-and 6 UI findings. The previous clean verifier result is stale.
+**Verification:** navigation commit `dc4189b` is in the app workspace. The
+radial FAB and Home integration pass JavaScript syntax checks. Full verification
+was not rerun for this change; the previous full run reported 12 findings in
+other files (3 formatting, 3 type and 6 UI).
 
 **Next:** (1) stop importing the 1.4 MB generated `src/database/widgetProps.js`
 on app start — load it with `import()` only in the editors; (2) add golden
@@ -88,5 +88,6 @@ tests for the four serializers in `src/database/projects/serialize.js`.
 
 **Blocked:** none.
 
-**Updated:** 2026-12-01 · screen navigation prepared in the temporary checkout;
-the app workspace has not yet received this patch.
+**Updated:** 2026-12-01 · Home uses one draggable grid FAB outside the phone;
+the framework FAB now supports circular action menus. The local browser may
+need the app server restarted to display source updates.

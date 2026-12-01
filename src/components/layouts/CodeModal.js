@@ -9,11 +9,12 @@ import {
     reactScreenModule,
     screenModule
 } from '../../database/projects/serialize.js';
-import { registerStudioModal } from './studioModals.js';
+import { openStudioModal, registerStudioModal } from './studioModals.js';
 
 let codeModal = null;
 let openPath = '';
 let activeCodeTab = 0;
+let requestedCodeTab = 0;
 let activeCode = '';
 
 const viewer = (code, maxHeight = 480) => CodeViewer({
@@ -67,7 +68,8 @@ const build = () => {
     });
 };
 
-export const getCodeModal = () => {
+export const getCodeModal = (tab = 0) => {
+    requestedCodeTab = Math.max(0, Math.min(4, Number(tab) || 0));
     if (!codeModal) {
         codeModal = Modal({
             content: build(),
@@ -91,7 +93,7 @@ export const getCodeModal = () => {
             footerPadding: '0 16px 16px',
             onOpen: () => {
                 openPath = getCurrentPath();
-                activeCodeTab = 0;
+                activeCodeTab = requestedCodeTab;
                 codeModal.updateContent(build());
             }
         });
@@ -107,6 +109,11 @@ export const getCodeModal = () => {
         });
     }
     return codeModal;
+};
+
+export const openScreenCode = () => {
+    getCodeModal(1);
+    openStudioModal('code');
 };
 
 export default getCodeModal;

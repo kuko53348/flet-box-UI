@@ -154,6 +154,46 @@ export const getSelectedId = () => String(read(getStore().selected) || '');
 export const getSelectedNode = () =>
     findNode(asArray(read(getStore().canvas), []), getSelectedId());
 
+// A manually edited FletBox screen module travels with the project and takes
+// precedence over generated screen code in the code viewer and project export.
+export const saveScreenCodeOverride = async(source) => {
+    const code = String(source || '');
+    if (!/(^|\n)\s*export\s+default\b/m.test(code)) return false;
+    const imports = [...code.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((match) => match[1]);
+    if (imports.some((name) => name !== 'flet-box')) return false;
+
+    saveCanvas();
+    const { projects } = getStore();
+    const current = getActiveProject();
+    projects[1](getProjects().map((project) => project.id === current.id
+        ? {
+            ...project,
+            screens : asArray(project.screens, []).map((screen) => screen.id === current.activeScreen
+                ? { ...screen, codeOverride : code }
+                : screen)
+        }
+        : project));
+    return persist(true);
+};
+
+export const clearScreenCodeOverride = async() => {
+    saveCanvas();
+    const { projects } = getStore();
+    const current = getActiveProject();
+    projects[1](getProjects().map((project) => project.id === current.id
+        ? {
+            ...project,
+            screens : asArray(project.screens, []).map((screen) => {
+                if (screen.id !== current.activeScreen) return screen;
+                const generated = { ...screen };
+                delete generated.codeOverride;
+                return generated;
+            })
+        }
+        : project));
+    return persist(true);
+};
+
 const cloneTree = (node) => ({
     ...node,
     id: newId('node'),

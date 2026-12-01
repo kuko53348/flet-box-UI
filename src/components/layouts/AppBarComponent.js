@@ -81,7 +81,7 @@ export const AppBarComponent = ({ title, isMobile = false, showBack = false, onB
                 })
             }): null,
             !isMobile ? Tooltip({
-                text: 'Configuración',
+                text : 'Configuración',
                 position: 'bottom',
                 child: Icon({
                     name: 'settings',

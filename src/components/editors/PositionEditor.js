@@ -169,7 +169,7 @@ export const PositionEditor = ({ position, values, onChange }) => {
                         children: [spacer(), sideField('bottom'), spacer()]
                     }),
                     ...(logicalSides.length ? [Column({
-                        gap: 6,
+                        gap : 6,
                         alignItems: 'stretch',
                         width: '100%',
                         children: [
@@ -190,7 +190,7 @@ export const PositionEditor = ({ position, values, onChange }) => {
                                 }))
                             })
                         ]
-                    })] : []),
+                    })]: []),
                     Text({
                         text: 'All escribe inset; los lados escriben top, right, bottom y left.',
                         size: 12,

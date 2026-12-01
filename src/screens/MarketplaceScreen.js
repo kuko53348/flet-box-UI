@@ -109,7 +109,7 @@ export const MarketplaceScreen = () => {
         subscribe(() => {
             const nextPath = getCurrentPath();
             if (nextPath === '/marketplace' && lastRoutePath !== nextPath) {
-                refreshOnMarketplaceEntry?.();
+                refreshOnMarketplaceEntry?. ();
             }
             lastRoutePath = nextPath;
         });
@@ -148,7 +148,7 @@ export const MarketplaceScreen = () => {
             return;
         }
         notify(`"${item.name}" añadido a ${getActiveScreen()?.name || 'la screen'}`);
-        registerCopy(item.id).catch(() => null);
+        registerCopy(item.id).catch (() => null);
         goTo('/home');
     };
 
@@ -392,7 +392,7 @@ export const MarketplaceScreen = () => {
                         })
                         : filteredAll.length
                             ? GridView({
-                                width: '100%',
+                                width : '100%',
                                 height: '100%',
                                 flex: 1,
                                 expand: true,
