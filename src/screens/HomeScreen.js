@@ -2,7 +2,7 @@
 // Lienzo principal: el catálogo de la izquierda arrastra widgets al teléfono
 // centrado. Cada widget soltado es un nodo con hijos, así que se pueden soltar
 // widgets dentro de otros widgets. El inspector sigue la selección.
-import { Column, Container, FloatingActionButton, Stack, atLeast, colors, goTo, onBreakpointChange, stackPosition, useState } from 'flet-box';
+import { Chip, Column, Container, FloatingActionButton, Stack, atLeast, colors, goTo, onBreakpointChange, stackPosition, useState } from 'flet-box';
 import { phoneScreen } from '../components/studioParts.js';
 import { openLeftDrawer } from '../components/layouts/LeftDrawerController.js';
 import { openCodeEditor } from '../components/layouts/CodeEditorModal.js';
@@ -48,6 +48,11 @@ export const HomeScreen = () => {
         label: 'Acciones del lienzo',
         actionRadius: 88,
         actions: [
+            {
+                icon: isPreview ? 'stop' : 'play_arrow',
+                label: isPreview ? 'Volver a editar' : 'Probar la app',
+                onPress: () => setPreview(!isPreview)
+            },
             { icon: 'menu_open', label: 'Abrir drawer izquierdo', onPress: openLeftDrawer },
             {
                 icon: 'tune',
@@ -69,7 +74,7 @@ export const HomeScreen = () => {
         alignItems: isMobile ? 'stretch' : 'center',
         justifyContent: isMobile ? 'flex-start' : 'center',
         backgroundColor: colors.background,
-        bgImage: !isMobile && grid.valueOf() ? `radial-gradient(circle, ${colors.border} 1px, transparent 1px)` : 'none',
+        bgImage: !isMobile && !isPreview && grid.valueOf() ? `radial-gradient(circle, ${colors.border} 1px, transparent 1px)` : 'none',
         bgSize: '16px 16px',
         child: Column({
             width: '100%',
@@ -96,23 +101,39 @@ export const HomeScreen = () => {
         ? { left : savedPosition.x, top: savedPosition.y }
         : { right: 20, bottom: 20 };
     stackPosition(fab, { position: 'stack', ...initialPosition });
+    // Salida visible del modo prueba: mientras se navega no hay chrome, así
+    // que el chip evita que el lienzo se quede «atrapado» en la app.
+    const previewBadge = stackPosition(Chip({
+        label: 'Vista previa · salir',
+        icon: 'play_circle',
+        bgColor: colors.surface,
+        color: colors.primary,
+        textColor: colors.text,
+        borderColor: colors.border,
+        elevation: 2,
+        onPress: () => setPreview(false)
+    }), { top: 12, right: 12 });
+
     const canvas = Stack({
         width: '100%',
         height: '100%',
         minHeight: '100%',
         padding: isMobile ? 0 : 8,
         backgroundColor: colors.background,
-        bgImage: !isMobile && grid.valueOf() ? `radial-gradient(circle, ${colors.border} 1px, transparent 1px)` : 'none',
+        bgImage: !isMobile && !isPreview && grid.valueOf() ? `radial-gradient(circle, ${colors.border} 1px, transparent 1px)` : 'none',
         bgSize: '16px 16px',
-        children: [content, fab]
+        children: [content, isPreview ? previewBadge : null, fab]
     });
     fab.style.touchAction = 'none';
     fab.style.cursor = 'grab';
     let drag = null;
     let moved = false;
     fab.addEventListener('pointerdown', (event) => {
-        if (event.target.closest?. ('[data-fb-speed-dial-action]')) return;
-        const trigger = event.target.closest?. ('[data-fb-speed-dial-trigger]');
+        // pointerdown entrega un EventTarget; el navegador siempre es un
+        // Element, así que se estrecha el tipo para poder usar closest().
+        const origin = /** @type {Element} */ (event.target);
+        if (origin.closest?. ('[data-fb-speed-dial-action]')) return;
+        const trigger = origin.closest?. ('[data-fb-speed-dial-trigger]');
         if (!trigger) return;
         if (event.button !== undefined && event.button !== 0) return;
         const bounds = canvas.getBoundingClientRect();

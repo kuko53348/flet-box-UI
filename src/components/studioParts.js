@@ -139,6 +139,24 @@ export const widgetTree = (items = []) =>
 
 const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth = 0, fillHeight = false) => {
     const { onDrop, onSelect, onMove, onReorder, preview = false } = handlers;
+    const targetId = String(item.props?._navigationTarget || '');
+    // Modo prueba: el lienzo es la app de verdad. Sin marcos, sin bordes de
+    // selección y sin arrastre; cada widget con destino navega al tocarlo.
+    if (preview) {
+        const previewChildren = (item.children || []).map((child) =>
+            droppedWidgetRow(child, handlers, '', ROW_TYPES.has(item.type), depth + 1)
+        );
+        const previewChildProps = CHILDREN_TYPES.has(item.type)
+            ? { children : previewChildren }
+            : CHILD_TYPES.has(item.type)
+                ? { child : previewChildren.length === 1 ? previewChildren[0] : (previewChildren.length ? Column({ children : previewChildren }): null) }
+                : {};
+        return createRealWidget(item.name, {
+            ...(item.props || {}),
+            ...previewChildProps,
+            ...(targetId ? { onPress : () => openScreen(targetId) } : {})
+        });
+    }
     const children = (item.children || []).map((child) =>
         droppedWidgetRow(child, handlers, selectedId, ROW_TYPES.has(item.type), depth + 1)
     );
@@ -149,13 +167,9 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         : usesChild
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ children }) : null) }
             : {};
-    const targetId = String(item.props?._navigationTarget || '');
-    // Cualquier tipo puede navegar: el permiso es tener un destino asignado.
-    const navigate = preview && targetId ? () => openScreen(targetId) : null;
     const realWidget = createRealWidget(item.name, {
         ...(item.props || {}),
-        ...childProps,
-        ...(navigate ? { onPress : navigate } : {})
+        ...childProps
     });
     const canNest = usesChildren || usesChild;
     const selected = !preview && selectedId === item.id;
@@ -230,15 +244,52 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             cursor: 'pointer',
             onClick: (event) => {
                 if (event && event.stopPropagation) event.stopPropagation();
-                if (!preview) onSelect(item);
+                // El primer toque selecciona; el segundo, sobre el widget ya
+                // seleccionado, ejecuta su evento. Así se prueba la navegación
+                // sin salir del modo edición.
+                if (selectedId === item.id && targetId) openScreen(targetId);
+                else onSelect(item);
             },
             child: realWidget
         })
     });
 };
 
-const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false }) =>
-    DroppBox({
+const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false }) => {
+    // Modo prueba: el lienzo no es una zona de drop, es la app. Sin borde
+    // discontinuo, sin rejilla y sin capturar el arrastre.
+    if (preview) {
+        return Container({
+            width: '100%',
+            minHeight: fill ? undefined : 72,
+            display: 'flex',
+            flexDirection: 'column',
+            flex: fill ? 1 : undefined,
+            height: fill ? fillHeight : undefined,
+            minWidth: 0,
+            boxSizing: 'border-box',
+            bgColor: colors.card,
+            overflow: 'hidden',
+            child: items.length === 0
+                ? null
+                : Column({
+                    width: '100%',
+                    height: fill && items.length === 1 ? '100%' : undefined,
+                    flex: fill && items.length === 1 ? 1 : undefined,
+                    gap: 4,
+                    children: items.map((item) => droppedWidgetRow(
+                        item,
+                        { onDrop, onSelect, onMove, onReorder, preview },
+                        '',
+                        false,
+                        0,
+                        fill && items.length === 1 && item.props?.height === '100%'
+                    ))
+                })
+        });
+    }
+
+    return DroppBox({
         acceptGroups: ['studio-widgets', 'studio.canvas'],
         onDrop: (data, group, event) => {
             if (!data) return;
@@ -284,6 +335,7 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                     ))
                 })
     });
+};
 
 export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false } = {}) => {
     // En movil no se simula el telefono: el lienzo es el viewport entero, sin
