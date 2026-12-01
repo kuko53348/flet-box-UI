@@ -44,6 +44,15 @@ never leaves the app and never types a command. Each section is a view of the
 same project and writes the real files. The summary the user gave: it works like
 the `flet-box` CLI, but from real drag and drop.
 
+## Parity with the CLI, taught
+
+The target is not only the same output as `flet-box create` (PWA shell,
+`manifest.json`, service worker, icons, scripts, `database/themes.js`): it is
+that same output **explained**. Building an app is a didactic walkthrough in the
+order an app is written by hand — **shell/PWA → theme → database → screens →
+components** — and every step shows the file it writes and why that file exists.
+No magic: if a section generates something, the user can open it and explain it.
+
 ## Why AdaptiveScaffold
 
 Because **each screen owns its own chrome**: its appBar, bottomNav, drawer and

@@ -151,13 +151,23 @@ Un proyecto exportado es **una carpeta**, no un archivo suelto:
    Theme, Database, componentes: todas leen y escriben el proyecto real. El
    usuario no abre una terminal ni sale de la app para cambiar un color, un dato
    o una pantalla.
-9. **Paridad con el CLI de `flet-box`.** Lo que `flet-box create` deja listo
+9. **Paridad con el CLI, pero didáctica.** Lo que `flet-box create` deja listo
    (shell PWA, `manifest.json`, service worker, iconos, scripts,
-   `database/themes.js`) se produce igual: el builder es esa misma salida, armada
-   a mano y sin escribir comandos.
-10. **Identidad estable.** Rutas, componentes y destinos de navegación se
+   `database/themes.js`) se produce igual, y además se explica: es crear la app
+   desde cero, paso a paso, entendiendo qué es cada pieza. El builder no esconde
+   la salida del CLI: la muestra, la deja editar y dice qué archivo produce cada
+   sección y por qué existe.
+10. **Nada de magia.** Si una sección genera un archivo, el archivo se puede ver
+    y su propósito está dicho en la propia sección. Un usuario tiene que poder
+    explicar su app (su shell, su tema, sus datos, sus pantallas) al terminar,
+    igual que si la hubiera escrito a mano.
+11. **Identidad estable.** Rutas, componentes y destinos de navegación se
     referencian por id: un id de pantalla no se regenera al renombrar ni al
     reordenar.
+
+El recorrido didáctico va de lo general a lo particular, en el mismo orden en
+que se arma una app a mano: **shell/PWA → theme → database → screens → components**.
+Cada paso deja un archivo real y se puede volver a él.
 
 Corolario para el builder: mientras no exista el interruptor de chrome por
 pantalla, no se mete chrome en el cuerpo de la pantalla ni se asume que todas
