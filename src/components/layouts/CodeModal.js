@@ -1,10 +1,11 @@
 // components/layouts/CodeModal.js
 // Muestra el screen activo en cuatro pestañas: FletBox, Flet, Flutter y React.
 import { Button, CodeViewer, Modal, Tabs, clipboard, colors, getCurrentPath, subscribe } from 'flet-box';
-import { getActiveProject, getActiveScreen } from '../../database/projects/index.js';
+import { getActiveProject, getActiveScreen, getScreens } from '../../database/projects/index.js';
 import {
     fletScreenModule,
     flutterScreenModule,
+    projectModule,
     reactScreenModule,
     screenModule
 } from '../../database/projects/serialize.js';
@@ -36,16 +37,19 @@ const viewer = (code, maxHeight = 480) => CodeViewer({
 
 const build = () => {
     const screen = getActiveScreen();
-    const projectName = getActiveProject().name;
+    const project = getActiveProject();
+    const screens = getScreens();
+    const projectName = project.name;
     const examples = [
-        screenModule(screen, projectName),
+        projectModule(project),
+        screenModule(screen, projectName, screens),
         fletScreenModule(screen, projectName),
         flutterScreenModule(screen, projectName),
         reactScreenModule(screen, projectName)
     ];
     activeCode = examples[activeCodeTab] || '';
     return Tabs({
-        tabs: ['FletBox', 'Flet', 'Flutter', 'React'],
+        tabs: ['App FletBox', 'Pantalla', 'Flet', 'Flutter', 'React'],
         activeIndex: activeCodeTab,
         variant: 'pills',
         size: 'medium',

@@ -1,6 +1,6 @@
 # Status
 
-**Doing:** the separate `WidgetCatalog` search still needs to filter its tiles.
+**Doing:** Button/Card screen navigation is implemented in a temporary checkout; apply its patch to the app workspace after write approval.
 
 **Done and verified:** `npm run dev` now starts the real environment. `run.sh`
 execs `../flet-box-UI-server` on :8787 (SPA + `/api/state` +
@@ -77,12 +77,10 @@ and matching `Text({ ... })` module; publishing a screen persisted its category.
 the marketplace immediately. All publish/copy/use mutations were tested only
 against cloned data; the user server on :8787 was left untouched.
 
-**Verification:** `npm run rag:build`, `npm run verify`, `npm run check`
-and `npm run ui`. The RAG index contains 569 chunks from 56 files.
-Verifier result: 0 errors, 1 informational `CROWDED_FORM` review in
-`src/components/studioPanels.js`. `npm run check`: 0 invented APIs.
-`npm run ui`: 0 errors, 0 warnings. `npm run dev` health-checked against
-`/api/health` and `/api/components`.
+**Verification:** the navigation patch passes syntax, lint, API, structure and
+surface gates in the temporary checkout. Full `npm run verify` still reports
+12 existing errors outside this task: 3 formatting findings, 3 type findings
+and 6 UI findings. The previous clean verifier result is stale.
 
 **Next:** (1) stop importing the 1.4 MB generated `src/database/widgetProps.js`
 on app start — load it with `import()` only in the editors; (2) add golden
@@ -90,6 +88,5 @@ tests for the four serializers in `src/database/projects/serialize.js`.
 
 **Blocked:** none.
 
-**Updated:** 2026-11-30 · marketplace gallery checked live on desktop; syntax and
-diff checks pass; `npm run verify` not rerun. Last verified run had 0 errors, 1
-pre-existing `CROWDED_FORM` review; RAG current.
+**Updated:** 2026-12-01 · screen navigation prepared in the temporary checkout;
+the app workspace has not yet received this patch.

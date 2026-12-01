@@ -15,6 +15,7 @@ import {
     useState
 } from 'flet-box';
 import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget } from '../database/widgetPreview.js';
+import { openScreen } from '../database/projects/index.js';
 
 // Widgets que disponen sus hijos en filas. El resto de conjuntos viven en
 // widgetPreview.js para que el lienzo y el serializador no se separen.
@@ -137,7 +138,7 @@ export const widgetTree = (items = []) =>
     });
 
 const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth = 0, fillHeight = false) => {
-    const { onDrop, onSelect, onMove, onReorder } = handlers;
+    const { onDrop, onSelect, onMove, onReorder, preview = false } = handlers;
     const children = (item.children || []).map((child) =>
         droppedWidgetRow(child, handlers, selectedId, ROW_TYPES.has(item.type), depth + 1)
     );
@@ -148,9 +149,17 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         : usesChild
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ children }) : null) }
             : {};
-    const realWidget = createRealWidget(item.name, { ...(item.props || {}), ...childProps });
+    const targetId = String(item.props?._navigationTarget || '');
+    const navigate = preview && targetId && ['Button', 'Card'].includes(item.type)
+        ? () => openScreen(targetId)
+        : null;
+    const realWidget = createRealWidget(item.name, {
+        ...(item.props || {}),
+        ...childProps,
+        ...(navigate ? { onPress : navigate } : {})
+    });
     const canNest = usesChildren || usesChild;
-    const selected = selectedId === item.id;
+    const selected = !preview && selectedId === item.id;
     // Contorno permanente por tipo: los que admiten children van en azul, los
     // que admiten un child en verde y el resto en gris. El inset de los
     // contenedores evita que el borde del padre y el del hijo se peguen.
@@ -168,7 +177,6 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         cloneOnDrag: false,
         display: fillHeight ? 'flex' : undefined,
         flexDirection: fillHeight ? 'column' : undefined,
-        alignItems: fillHeight ? 'stretch' : undefined,
         flex: fillHeight ? 1 : undefined,
         height: fillHeight ? '100%' : undefined,
         opacity: 0.4,
@@ -200,7 +208,6 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             width: inline ? 'auto' : '100%',
             display: fillHeight ? 'flex' : undefined,
             flexDirection: fillHeight ? 'column' : undefined,
-            alignItems: fillHeight ? 'stretch' : undefined,
             flex: fillHeight ? 1 : undefined,
             height: fillHeight ? '100%' : undefined,
             // Sin border-box el 100% no cuenta el borde ni el padding de la
@@ -224,14 +231,14 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             cursor: 'pointer',
             onClick: (event) => {
                 if (event && event.stopPropagation) event.stopPropagation();
-                onSelect(item);
+                if (!preview) onSelect(item);
             },
             child: realWidget
         })
     });
 };
 
-const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '' }) =>
+const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false }) =>
     DroppBox({
         acceptGroups: ['studio-widgets', 'studio.canvas'],
         onDrop: (data, group, event) => {
@@ -243,7 +250,6 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         minHeight: 72,
         display: fill ? 'flex' : undefined,
         flexDirection: fill ? 'column' : undefined,
-        alignItems: fill ? 'stretch' : undefined,
         flex: fill ? 1 : undefined,
         height: fill ? fillHeight : undefined,
         minWidth: 0,
@@ -268,11 +274,10 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                     width: '100%',
                     height: fill && items.length === 1 ? '100%' : undefined,
                     flex: fill && items.length === 1 ? 1 : undefined,
-                    alignItems: fill ? 'stretch' : undefined,
                     gap: 4,
                     children: items.map((item) => droppedWidgetRow(
                         item,
-                        { onDrop, onSelect, onMove, onReorder },
+                        { onDrop, onSelect, onMove, onReorder, preview },
                         selectedId,
                         false,
                         0,
@@ -281,7 +286,7 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                 })
     });
 
-export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '' } = {}) => {
+export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false } = {}) => {
     const presets = {
         'Móvil': [344, 640],
         'Tablet': [420, 600],
@@ -315,7 +320,8 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
                 onReorder,
                 fill: true,
                 fillHeight: height - 8,
-                selectedId
+                selectedId,
+                preview
             })
         })
     });

@@ -28,8 +28,7 @@ const SettingsCard = (title, description, child) => Container({
 export const SettingsScreen = () => {
     const [items, setItems] = useState('builder.canvas', []);
     const [, setSelected] = useState('builder.selected', null);
-    const stored = items.value;
-    const list = Array.isArray(stored) ? stored : [];
+    const list = Array.isArray(items) ? items : [];
 
     const createMobileTemplate = () => {
         const existingTemplate = list.length === 1 && (

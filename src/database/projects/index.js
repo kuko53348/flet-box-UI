@@ -120,7 +120,7 @@ export const isHydrated = () => hydrated;
 
 // Código del screen activo, listo para CodeViewer.
 export const getScreenCode = (screen = getActiveScreen()) =>
-    screenModule(screen, getActiveProject().name);
+    screenModule(screen, getActiveProject().name, getScreens());
 
 // Los hooks devuelven el valor reactivo, no la tupla: `tuple.valueOf()` sería el
 // propio array [valor, setter, subscribe] y la UI dibujaría funciones.

@@ -76,11 +76,11 @@ const collectTypes = (nodes, imports) => {
 const treeHasColor = (nodes) => (nodes || []).some((node) =>
     hasColor(node?.props) || treeHasColor(node?.children));
 
-const renderNode = (node, imports) => {
+const renderNode = (node, imports, routeByScreen = new Map()) => {
     const requested = String(node?.type || node?.name || 'Widget');
     const type = typeof fletbox[requested] === 'function' ? requested : 'Container';
     const children = Array.isArray(node?.children) ? node.children : [];
-    const renderedChildren = children.map((child) => renderNode(child, imports));
+    const renderedChildren = children.map((child) => renderNode(child, imports, routeByScreen));
     const lines = [`${type}({`];
 
     const props = node?.props && typeof node.props === 'object' ? { ...node.props } : {};
@@ -90,6 +90,12 @@ const renderNode = (node, imports) => {
     for (const [key, value] of Object.entries(props)) {
         if (key.startsWith('_') || !canPrint(value)) continue;
         lines.push(`    ${keyName(key)}: ${printValue(value, 4)},`);
+    }
+
+    const targetPath = routeByScreen.get(String(props._navigationTarget || ''));
+    if (targetPath && ['Button', 'Card'].includes(requested)) {
+        imports.add('goTo');
+        lines.push(`    onPress: () => goTo(${JSON.stringify(targetPath)}),`);
     }
 
     if (CHILDREN_TYPES.has(requested) && renderedChildren.length) {
@@ -127,11 +133,14 @@ const importStatement = (names) =>
 
 // Código de un screen: un módulo ESM con un export default que devuelve el
 // árbol real de widgets. No usa DOM ni dependencias fuera de flet-box.
-export const screenModule = (screen, projectName = '') => {
+export const screenPath = (screenId) => `/screens/${encodeURIComponent(String(screenId || ''))}`;
+
+export const screenModule = (screen, projectName = '', projectScreens = [screen]) => {
     const canvas = Array.isArray(screen?.canvas) ? screen.canvas : [];
     const imports = new Set(['Column']);
+    const routeByScreen = new Map((projectScreens || []).map(item => [String(item.id), screenPath(item.id)]));
     collectTypes(canvas, imports);
-    const body = canvas.map((node) => renderNode(node, imports));
+    const body = canvas.map((node) => renderNode(node, imports, routeByScreen));
     const names = [...imports]
         .filter((name) => typeof fletbox[name] === 'function')
         .sort();
@@ -148,6 +157,56 @@ export const screenModule = (screen, projectName = '') => {
         ...body.map((node) => `${indentBlock(node, 8)},`),
         '    ]',
         '});',
+        ''
+    ].join('\n');
+};
+
+// Export runnable project code: every screen gets a route, and saved button/card
+// destinations become real goTo calls in the generated FletBox app.
+export const projectModule = (project) => {
+    const screens = Array.isArray(project?.screens) ? project.screens : [];
+    const routeByScreen = new Map(screens.map(screen => [String(screen.id), screenPath(screen.id)]));
+    const imports = new Set(['Column', 'Scaffold', 'goTo', 'runApp']);
+    for (const screen of screens) collectTypes(screen?.canvas, imports);
+    if (screens.some(screen => treeHasColor(screen?.canvas))) imports.add('colors');
+
+    const screenNames = screens.map((_, index) => `Screen${index + 1}`);
+    const screenBodies = screens.map((screen, index) => {
+        const nodes = Array.isArray(screen?.canvas) ? screen.canvas : [];
+        const body = nodes.map(node => renderNode(node, imports, routeByScreen));
+        return [
+            `const ${screenNames[index]} = () => Column({`,
+            '    gap: 0,',
+            '    children: [',
+            ...body.map(node => `${indentBlock(node, 8)},`),
+            '    ]',
+            '});'
+        ].join('\n');
+    });
+    const routes = screens.map((screen, index) =>
+        `        ${JSON.stringify(screenPath(screen.id))}: { body: ${screenNames[index]}, appBar: false, bottomBar: false }`
+    );
+    if (screenNames[0]) {
+        routes.unshift(`        "/": { body: ${screenNames[0]}, appBar: false, bottomBar: false }`);
+    }
+    const names = [...imports]
+        .filter(name => typeof fletbox[name] === 'function')
+        .sort();
+
+    return [
+        `// Aplicación completa: ${project?.name || 'Proyecto'}`,
+        '// Generado por FletBox Studio. Cada pantalla queda registrada como una ruta.',
+        importStatement(names),
+        '',
+        ...screenBodies,
+        '',
+        'const App = () => Scaffold({',
+        '    routes: {',
+        ...routes.map((route, index) => `${route}${index < routes.length - 1 ? ',' : ''}`),
+        '    }',
+        '});',
+        '',
+        "runApp(App, 'root');",
         ''
     ].join('\n');
 };
@@ -1107,7 +1166,7 @@ export const serializeProject = (project) => ({
     ...project,
     screens: (Array.isArray(project?.screens) ? project.screens : []).map((screen) => ({
         ...screen,
-        code: screenModule(screen, project?.name)
+        code: screenModule(screen, project?.name, project?.screens)
     }))
 });
 

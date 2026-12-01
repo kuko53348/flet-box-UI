@@ -1,7 +1,8 @@
-import { Button, Card, Chip, Column, Container, Icon, Input, Row, Text, colors, useState } from 'flet-box';
+import { Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, useState } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
 import { findNode, resolveWidgetName } from '../../database/widgetPreview.js';
+import { getScreens } from '../../database/projects/index.js';
 import { PropControl } from '../PropControl.js';
 import { LayoutEditor, layoutSelection } from '../editors/LayoutEditor.js';
 import { PositionEditor, positionSelection } from '../editors/PositionEditor.js';
@@ -32,6 +33,7 @@ const GROUP_ORDER = [
   'Typography', 'Icons', 'Images', 'Transform', 'Animation',
   'Identity', 'Accessibility', 'Custom', 'Advanced'
 ];
+const NAVIGABLE_WIDGETS = new Set(['Button', 'Card']);
 let inspectorQuery = '';
 let inspectorCategory = 0;
 
@@ -220,6 +222,22 @@ export const WidgetEditor = () => {
     restoreInspector();
   };
 
+  const updateNavigationTarget = (targetId) => {
+    if (!current) return;
+    setItems(previous => {
+      const patchTarget = (nodes) => (nodes || []).map(item => {
+        if (item.id === selectedId) {
+          const props = { ...(item.props || {}) };
+          if (targetId) props._navigationTarget = targetId;
+          else delete props._navigationTarget;
+          return { ...item, props };
+        }
+        return { ...item, children: patchTarget(item.children || []) };
+      });
+      return patchTarget(Array.isArray(previous) ? previous : []);
+    });
+  };
+
   const controlRows = [];
   const cards = [];
   if (position) {
@@ -290,6 +308,31 @@ export const WidgetEditor = () => {
     });
     const element = PropertyCard(GROUP_LABELS[group] || group, props.length, rows.map(row => row.element));
     cards.push({ element, category: props[0].category, rows });
+  }
+
+  if (current && NAVIGABLE_WIDGETS.has(widgetName)) {
+    const screens = getScreens();
+    const row = Container({
+      width: '100%',
+      child: Dropdown({
+        label: 'Al tocar, ir a',
+        placeholder: 'Selecciona una pantalla',
+        value: String(current.props?._navigationTarget || ''),
+        options: [
+          { label: 'Sin navegación', value: '' },
+          ...screens.map(screen => ({ label: screen.name, value: screen.id }))
+        ],
+        onPress: value => updateNavigationTarget(String(value || ''))
+      })
+    });
+    const navigationCard = PropertyCard('Acción al tocar', 1, [row]);
+    const navigationRow = {
+      element: navigationCard,
+      searchText: 'interacciones navegación pantalla destino al tocar boton card onPress goTo',
+      category: 'Behavior'
+    };
+    controlRows.push(navigationRow);
+    cards.push({ element: navigationCard, category: 'Behavior', rows: [navigationRow] });
   }
 
   const noResults = Text({

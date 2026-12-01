@@ -12,6 +12,7 @@ export const HomeScreen = () => {
     const [device] = useState('builder.device', 'Móvil');
     const [zoom] = useState('builder.zoom', 100);
     const [grid] = useState('builder.grid', true);
+    const [preview] = useState('builder.preview', false);
 
     const stored = /** @type {any} */ (items.valueOf() || []);
     const list = /** @type {any[]} */ (Array.isArray(stored) ? stored : []);
@@ -54,7 +55,8 @@ export const HomeScreen = () => {
                 onReorder: reorderWidgets,
                 selectedId: String(selected.valueOf() || ''),
                 device: String(device.valueOf() || 'Móvil'),
-                zoom: Number(zoom.valueOf() || 100)
+                zoom: Number(zoom.valueOf() || 100),
+                preview: !!preview.valueOf()
             })]
         })
     });
