@@ -106,6 +106,35 @@ components/                 -> reusable, stateless unless they own state
 components/layouts/         -> appBar, drawer, sidebar, bottomBar
 ```
 
+### Leyes del exportador (obligatorias)
+
+Este repositorio es un **creador de apps drag and drop**: el lienzo no es un
+mockup, lo que exporta es una app real y ejecutable. Estas leyes no se negocian
+al tocar serialización, lienzo o inspector.
+
+1. **Un proyecto, una carpeta independiente.** Cada proyecto se exporta como su
+   propia carpeta, no como un archivo suelto dentro de la app del builder.
+2. **El `main` es un `AdaptiveScaffold`.** Ahí viven las rutas; nada más.
+3. **`screens/` es solo el esqueleto.** Un archivo por pantalla con su cuerpo:
+   sin appBar, sin bottomNav, sin drawer, sin fab dentro del cuerpo.
+4. **Cada widget de primer nivel del lienzo es un componente.** `components/`
+   recibe un archivo por ese widget (Container con Text + Button, etc.) y es
+   reutilizable entre pantallas. La app se construye con componentes reutilizables.
+5. **El chrome es de la pantalla, con interruptores por pantalla.** Al venir
+   todas las pantallas conectadas al scaffold, el scaffold compartiría navbar y
+   appBar; por eso cada pantalla enciende o apaga su appBar, bottomNav, drawer y
+   fab. Ejemplo: `root` no tiene ninguna de las dos barras; `home` sí.
+6. **Identidad estable.** Rutas, componentes y destinos de navegación se
+   referencian por id: un id de pantalla no se regenera al renombrar ni al
+   reordenar.
+
+Corolario para el builder: mientras no exista el interruptor de chrome por
+pantalla, no se mete chrome en el cuerpo de la pantalla ni se asume que todas
+comparten barra. La serialización hoy vive en el proyecto
+(`src/database/projects/serialize.js`) y emite un módulo por pantalla; esa es la
+pieza que se sustituye por la carpeta exportada. Detalle completo en
+`.fletbox/memory/notes/app-export-architecture.md`.
+
 The app root is `Scaffold`, which owns navigation and chrome. Use it:
 
 ```js
