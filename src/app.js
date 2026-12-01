@@ -1,5 +1,5 @@
 // app.js - Adaptive template (mobile + desktop)
-import { runApp, Scaffold, Input, Column, colors, useState, atLeast, onBreakpointChange, FloatingActionButton } from 'flet-box';
+import { runApp, Scaffold, Input, colors, useState, atLeast, onBreakpointChange, FloatingActionButton } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
@@ -54,22 +54,9 @@ const routes = {
         bottomBar: false,
         leftNavBar: false,
         rightNavBar: false,
-        // Dos acciones flotantes: filtros (modal) y editar el widget (drawer
-        // derecho). El Column las apila sobre la esquina inferior derecha.
-        fab: () => Column({
-            gap: 12,
-            alignItems: 'flex-end',
-            children: [
-                FloatingActionButton({
-                    icon: 'edit',
-                    mini: true,
-                    onPress: () => appWindow.__openWidgetEditor?. ()
-                }),
-                FloatingActionButton({
-                    icon: 'tune',
-                    onPress: () => appWindow.__openMarketplaceFilters?. ()
-                })
-            ]
+        fab: () => FloatingActionButton({
+            icon: 'tune',
+            onPress: () => appWindow.__openMarketplaceFilters?. ()
         })
     },
 };
