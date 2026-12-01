@@ -117,38 +117,46 @@ Un proyecto exportado es **una carpeta**, no un archivo suelto:
 
 ```
 <proyecto>/
-  main.js        -> AdaptiveScaffold: las rutas y el shell de la app
-  screens/       -> un archivo por pantalla: solo el cuerpo
-  components/    -> un archivo por widget de primer nivel del lienzo
-  theme/         -> tokens, paletas y modo claro/oscuro
-  database/      -> datos, persistencia y servicios
+  main.js        -> AdaptiveScaffold + rutas (el shell de la app)
+  screens/       -> un archivo por pantalla: lienzo esqueleto
+  components/    -> un archivo por componente (conjunto de widgets)
+  database/
+    themes.js    -> la base de datos de colores (como la escribe el CLI)
+    ...          -> datos, persistencia y servicios
   index.html · manifest.json · service-worker.js · assets/ · scripts/
                  -> el mismo shell PWA que deja listo `flet-box create`
 ```
 
 1. **Un proyecto, una carpeta independiente y ejecutable.** Se puede abrir, correr
    y desplegar sola; no vive dentro de la app del builder ni necesita al builder.
-2. **El `main` es un `AdaptiveScaffold`.** Ahí viven las rutas; no la lógica de
-   las pantallas.
-3. **`screens/` es solo el esqueleto.** Un archivo por pantalla con su cuerpo:
-   sin appBar, sin bottomNav, sin drawer y sin fab dentro del cuerpo.
-4. **Cada widget de primer nivel del lienzo es un componente.** `components/`
-   recibe un archivo por ese widget (Container con Text + Button, etc.) y es
-   reutilizable entre pantallas: la app se construye con componentes reutilizables.
+2. **El `main` exportado es un `AdaptiveScaffold`.** Es el shell de producción:
+   ahí viven las rutas y el layout se decide al cargar, porque una app publicada
+   no está redimensionando la ventana como un editor. **El builder no usa
+   `AdaptiveScaffold`**: mientras se edita, el lienzo sí responde a breakpoints.
+3. **`screens/` son esqueletos.** Un archivo por pantalla que importa
+   componentes y los compone, como un lienzo vacío que se va armando. Sin appBar,
+   sin bottomNav, sin drawer y sin fab dentro del cuerpo.
+4. **Un componente es un conjunto, no un widget.** Un componente es un grupo con
+   sentido propio —una card con imagen, texto y botón—, no un `Button` ni un
+   `Text` sueltos. Viven en la biblioteca (marketplace), un archivo por
+   componente, y las pantallas los importan. Editar el componente cambia todas
+   las pantallas que lo usan; la instancia solo sobrescribe props.
 5. **El chrome es de la pantalla, con interruptores por pantalla.** Al venir
    todas las pantallas conectadas al scaffold, el scaffold compartiría navbar y
-   appBar; por eso cada pantalla enciende o apaga su appBar, bottomNav, drawer y
-   fab con un switch propio. Ejemplo: `root` sin ninguna barra, `home` con las dos.
-6. **`theme/` es una carpeta real, no un JSON decorativo.** El tema que se edita
-   en el builder es exactamente el que consume la app: paletas y tokens de color,
-   espaciado, tipografía y radio registrados y aplicados como lo hace el CLI
-   (`registerPalette` / `applyPalette`, el `themes.js` que escribe
-   `flet-box create`). Cambiar un token cambia la app exportada, no una copia.
-7. **`database/` es la capa de datos real.** Ahí viven los datos que la app
-   guarda y los servicios que usa; la sección Database del builder escribe en esa
-   carpeta. Ninguna pantalla inventa datos por su cuenta.
+   appBar; por eso cada pantalla enciende o apaga su appBar, bottomNav y fab con
+   un switch propio. El **drawer es uno por defecto**; si el usuario agrega más,
+   se derivan de la posición del primero (izquierda/derecha) sin duplicar el
+   componente. Ejemplo: `root` sin ninguna barra, `home` con las dos.
+6. **`database/themes.js` es el tema.** Es una base de datos de colores: paletas
+   y roles tal como los escribe `flet-box create`, registrados y aplicados con
+   `registerPalette` / `applyPalette`. No se inventa una carpeta `theme/`
+   aparte, y espaciado, tipografía y radio no son tema: son escalas del
+   framework.
+7. **`database/` es la capa de datos real de la app.** Ahí viven los datos que la
+   app guarda y los servicios que usa; la sección Database del builder escribe en
+   esa carpeta. Ninguna pantalla inventa datos por su cuenta.
 8. **Cada sección del builder es una vista del mismo proyecto.** Lienzo/Screens,
-   Theme, Database, componentes: todas leen y escriben el proyecto real. El
+   Componentes, Theme y Database: todas leen y escriben el proyecto real. El
    usuario no abre una terminal ni sale de la app para cambiar un color, un dato
    o una pantalla.
 9. **Paridad con el CLI, pero didáctica.** Lo que `flet-box create` deja listo
@@ -161,19 +169,18 @@ Un proyecto exportado es **una carpeta**, no un archivo suelto:
     y su propósito está dicho en la propia sección. Un usuario tiene que poder
     explicar su app (su shell, su tema, sus datos, sus pantallas) al terminar,
     igual que si la hubiera escrito a mano.
-11. **Identidad estable.** Rutas, componentes y destinos de navegación se
-    referencian por id: un id de pantalla no se regenera al renombrar ni al
-    reordenar.
+11. **Identidad estable.** Rutas, componentes, pantallas y destinos de navegación
+    se referencian por id: un id no se regenera al renombrar ni al reordenar.
 
-El recorrido didáctico va de lo general a lo particular, en el mismo orden en
-que se arma una app a mano: **shell/PWA → theme → database → screens → components**.
-Cada paso deja un archivo real y se puede volver a él.
+El recorrido didáctico va en el mismo orden en que se arma una app a mano:
+**shell/PWA → theme (colores) → componentes → screens → database**. Cada paso
+deja un archivo real y se puede volver a él.
 
 Corolario para el builder: mientras no exista el interruptor de chrome por
 pantalla, no se mete chrome en el cuerpo de la pantalla ni se asume que todas
-comparten barra. Mientras `theme/` no exista como carpeta, un color nuevo no se
-cablea a mano en una pantalla: se queda pendiente de la sección Theme. La
-serialización hoy vive en el proyecto
+comparten barra. Un grupo de widgets que aparece en dos pantallas no se copia:
+se convierte en componente. Y un color nuevo no se cablea a mano en una
+pantalla: entra en `database/themes.js`. La serialización hoy vive en el proyecto
 (`src/database/projects/serialize.js`) y emite un módulo por pantalla; esa es la
 pieza que se sustituye por la carpeta exportada. Detalle y estado en
 `.fletbox/memory/notes/app-export-architecture.md`.
