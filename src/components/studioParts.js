@@ -286,7 +286,40 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                 })
     });
 
-export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false } = {}) => {
+export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false } = {}) => {
+    // En movil no se simula el telefono: el lienzo es el viewport entero, sin
+    // marco ni esquinas redondeadas, y la zona de drop se estira con flex.
+    if (fullscreen) {
+        return Container({
+            width: '100%',
+            maxWidth: '100%',
+            height: '100%',
+            minHeight: '100%',
+            padding: 0,
+            borderRadius: 0,
+            bgColor: colors.background,
+            child: Container({
+                width: '100%',
+                height: '100%',
+                borderRadius: 0,
+                overflow: 'hidden',
+                bgColor: colors.card,
+                display: 'flex',
+                flexDirection: 'column',
+                child: dropZone({
+                    items,
+                    onDrop,
+                    onSelect,
+                    onMove,
+                    onReorder,
+                    fill: true,
+                    fillHeight: undefined,
+                    selectedId,
+                    preview
+                })
+            })
+        });
+    }
     const presets = {
         'Móvil': [344, 640],
         'Tablet': [420, 600],

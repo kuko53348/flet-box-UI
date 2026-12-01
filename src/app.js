@@ -5,7 +5,6 @@ import { runApp, Scaffold, Input, colors, useState, atLeast, onBreakpointChange,
 // system is decoration.
 import './database/themes.js';
 import { AppBarComponent } from './components/layouts/AppBarComponent.js';
-import { BottomNav } from './components/layouts/BottomNav.js';
 import { SidePanel } from './components/layouts/SidePanel.js';
 import { SideDrawer } from './components/layouts/SideDrawer.js';
 import { WidgetCatalog } from './components/layouts/WidgetCatalog.js';
@@ -90,7 +89,9 @@ const MyApp = () => {
     const isMobile = !isWide.valueOf();
     return Scaffold({
         routes,
-        appBar: AppBarComponent({
+        // En movil el lienzo es la pantalla entera: sin barra superior ni
+        // pestañas, todo el chrome lo da el FAB speed-dial de Home.
+        appBar: isMobile ? false : AppBarComponent({
             title: 'FletBox',
             isMobile,
             onMenu: openLeftDrawer,
@@ -99,7 +100,7 @@ const MyApp = () => {
         // Los drawers viven fuera del Scaffold para que su cleanup no los borre
         // en cada rerender; el editor se recrea únicamente al abrirlo.
         drawer: null,
-        bottomBar: isMobile ? () => BottomNav() : null,
+        bottomBar: null,
         leftNavBar: !isMobile ? () => SidePanel({
             side : 'left',
             subtitle: Input({

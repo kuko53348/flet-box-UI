@@ -2,7 +2,7 @@
 // Lienzo principal: el catálogo de la izquierda arrastra widgets al teléfono
 // centrado. Cada widget soltado es un nodo con hijos, así que se pueden soltar
 // widgets dentro de otros widgets. El inspector sigue la selección.
-import { Column, Container, FloatingActionButton, Stack, colors, goTo, stackPosition, useState } from 'flet-box';
+import { Column, Container, FloatingActionButton, Stack, atLeast, colors, goTo, onBreakpointChange, stackPosition, useState } from 'flet-box';
 import { phoneScreen } from '../components/studioParts.js';
 import { openLeftDrawer } from '../components/layouts/LeftDrawerController.js';
 import { openCodeEditor } from '../components/layouts/CodeEditorModal.js';
@@ -19,7 +19,12 @@ export const HomeScreen = () => {
     const [grid] = useState('builder.grid', true);
     const [preview, setPreview] = useState('builder.preview', false);
     const [fabPosition, setFabPosition] = useState('builder.homeFabPosition', null);
+    const [wide, setWide] = useState('home.wide', atLeast('md'));
+    onBreakpointChange(() => setWide(atLeast('md')));
     const isPreview = !!preview.valueOf();
+    // En movil no hay chrome: el lienzo ocupa la pantalla y no se simula un
+    // telefono centrado, porque el propio viewport ya es el telefono.
+    const isMobile = !wide.valueOf();
 
     const stored = /** @type {any} */ (items.valueOf() || []);
     const list = /** @type {any[]} */ (Array.isArray(stored) ? stored : []);
@@ -58,18 +63,20 @@ export const HomeScreen = () => {
     const content = Container({
         flex: 1,
         width: '100%',
+        height: isMobile ? '100%' : undefined,
         minHeight: '100%',
         display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        alignItems: isMobile ? 'stretch' : 'center',
+        justifyContent: isMobile ? 'flex-start' : 'center',
         backgroundColor: colors.background,
-        bgImage: grid.valueOf() ? `radial-gradient(circle, ${colors.border} 1px, transparent 1px)` : 'none',
+        bgImage: !isMobile && grid.valueOf() ? `radial-gradient(circle, ${colors.border} 1px, transparent 1px)` : 'none',
         bgSize: '16px 16px',
         child: Column({
             width: '100%',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 12,
+            height: isMobile ? '100%' : undefined,
+            alignItems: isMobile ? 'stretch' : 'center',
+            justifyContent: isMobile ? 'flex-start' : 'center',
+            gap: isMobile ? 0 : 12,
             children: [phoneScreen({
                 items: list,
                 onDrop: addWidget,
@@ -79,7 +86,8 @@ export const HomeScreen = () => {
                 selectedId: String(selected.valueOf() || ''),
                 device: String(device.valueOf() || 'Móvil'),
                 zoom: Number(zoom.valueOf() || 100),
-                preview: isPreview
+                preview: isPreview,
+                fullscreen: isMobile
             })]
         })
     });
@@ -90,13 +98,11 @@ export const HomeScreen = () => {
     stackPosition(fab, { position: 'stack', ...initialPosition });
     const canvas = Stack({
         width: '100%',
+        height: '100%',
         minHeight: '100%',
-        padding: 8,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
+        padding: isMobile ? 0 : 8,
         backgroundColor: colors.background,
-        bgImage: grid.valueOf() ? `radial-gradient(circle, ${colors.border} 1px, transparent 1px)` : 'none',
+        bgImage: !isMobile && grid.valueOf() ? `radial-gradient(circle, ${colors.border} 1px, transparent 1px)` : 'none',
         bgSize: '16px 16px',
         children: [content, fab]
     });
