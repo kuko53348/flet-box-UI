@@ -91,3 +91,13 @@ tests for the four serializers in `src/database/projects/serialize.js`.
 **Updated:** 2026-12-01 · Home uses one draggable grid FAB outside the phone;
 the framework FAB now supports circular action menus. The local browser may
 need the app server restarted to display source updates.
+
+**Done (syntax checked; visual check pending):** the navigation screen is now
+Page Config with four categories (AppBar, Navbar, FAB, Drawer), 16 variants,
+including an AppBar with the Drawer menu, and one visibility switch per slot.
+The previous Blocks/Layout/Content/Inputs/
+Feedback/Data/Media catalog is no longer shown there. AppBar is shared by the
+project; navbar, FAB and drawer are per screen. Project export includes the
+visible chrome. Fixed the framework Scaffold null-drawer crash that rendered
+the app blank. Browser access was unavailable, so visual confirmation is still
+pending.

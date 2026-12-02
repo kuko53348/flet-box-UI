@@ -1,10 +1,10 @@
-import { Button, Column, Container, Modal, Text, colors, getCurrentPath, subscribe } from 'flet-box';
+import { CodeEditor, Column, Modal, Text, colors, getCurrentPath, subscribe } from 'flet-box';
 import { getScreenCode, saveScreenCodeOverride, clearScreenCodeOverride } from '../../database/projects/index.js';
 import { openStudioModal, registerStudioModal } from './studioModals.js';
 
 let editorModal = null;
 let openPath = '';
-let codeInput = null;
+let codeEditor = null;
 let status = null;
 
 const validScreenModule = (source) => {
@@ -18,103 +18,84 @@ const validScreenModule = (source) => {
     return '';
 };
 
-const setStatus = (message) => status?.update({ text: message });
+const setStatus = (message) => {
+    if (!status) return;
+    status.update({ text: message });
+    status.style.display = message ? 'block' : 'none';
+};
 
 export const getCodeEditorModal = () => {
     if (!editorModal) {
-        codeInput = document.createElement('textarea');
-        codeInput.setAttribute('aria-label', 'Código FletBox de la pantalla');
-        codeInput.spellcheck = false;
-        codeInput.addEventListener('keydown', (event) => {
-            if (event.key !== 'Tab') return;
-            event.preventDefault();
-            const start = codeInput.selectionStart;
-            const end = codeInput.selectionEnd;
-            codeInput.setRangeText('  ', start, end, 'end');
-        });
-        Object.assign(codeInput.style, {
-            width: '100%',
-            height: '100%',
-            boxSizing: 'border-box',
-            resize: 'vertical',
-            border: '0',
-            padding: '16px',
+        const restoreCode = async() => {
+            const saved = await clearScreenCodeOverride();
+            codeEditor.updateCode(getScreenCode());
+            setStatus(saved
+                ? 'Código restaurado desde el lienzo.'
+                : 'Restaurado en memoria; el servidor no confirmó el guardado.');
+        };
+        const saveCode = async() => {
+            const source = codeEditor.getValue();
+            const issue = validScreenModule(source);
+            if (issue) {
+                setStatus(issue);
+                return;
+            }
+            const saved = await saveScreenCodeOverride(source);
+            if (!saved) {
+                setStatus('No se pudo confirmar el guardado. El código sigue en esta sesión; intenta guardar de nuevo.');
+                return;
+            }
+            setStatus('Código guardado y listo para exportar.');
+            editorModal.close();
+        };
+        codeEditor = CodeEditor({
+            value: '',
+            label: 'Código FletBox de la pantalla',
+            height: '100vh',
+            minHeight: 0,
+            maxHeight: '100vh',
+            lineNumberWidth: 40,
+            padding: 12,
+            border: 'none',
+            borderRadius: 0,
+            fontSize: 13,
+            lineNumbers: true,
             backgroundColor: colors.surface,
             color: colors.text,
-            fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-            fontSize: '13px',
-            lineHeight: '1.6',
-            tabSize: '2'
+            onChange: () => setStatus(''),
+            onSave: saveCode,
+            onRestore: restoreCode
         });
         status = Text({
-            text: 'Los cambios se guardan y afectan las pestañas App FletBox y Pantalla. La vista previa y las exportaciones Flet, Flutter y React siguen el lienzo visual.',
+            text: '',
             size: 12,
             color: colors.textSecondary
         });
+        status.style.display = 'none';
 
         editorModal = Modal({
-            title: 'Editar código de pantalla',
+            ariaLabel: 'Editor de código de pantalla',
             content: Column({
                 width: '100%',
-                gap: 12,
+                gap: 8,
                 alignItems: 'stretch',
                 children: [
-                    Container({
-                        width: '100%',
-                        height: '64vh',
-                        minHeight: 320,
-                        maxHeight: 760,
-                        overflow: 'hidden',
-                        border: `1px solid ${colors.border}`,
-                        borderRadius: 12,
-                        child: codeInput
-                    }),
+                    codeEditor,
                     status
                 ]
             }),
-            actions: [
-                Button({
-                    text: 'Restaurar desde lienzo',
-                    variant: 'outlined',
-                    onPress: async() => {
-                        const saved = await clearScreenCodeOverride();
-                        codeInput.value = getScreenCode();
-                        setStatus(saved
-                            ? 'Código restaurado desde el lienzo.'
-                            : 'Restaurado en memoria; el servidor no confirmó el guardado.');
-                    }
-                }),
-                Button({
-                    text: 'Guardar código',
-                    bgColor: colors.primary,
-                    color: colors.onPrimary,
-                    onPress: async() => {
-                        const issue = validScreenModule(codeInput.value);
-                        if (issue) {
-                            setStatus(issue);
-                            return;
-                        }
-                        const saved = await saveScreenCodeOverride(codeInput.value);
-                        if (!saved) {
-                            setStatus('No se pudo confirmar el guardado en el servidor. El código permanece en esta sesión; intenta guardar de nuevo.');
-                            return;
-                        }
-                        setStatus('Código guardado en el proyecto y listo para exportar.');
-                        editorModal.close();
-                    }
-                })
-            ],
+            showCloseButton: false,
             closeOnOverlayClick: true,
             closeOnEsc: true,
-            width: 1000,
-            maxWidth: '96vw',
-            maxHeight: '92vh',
-            padding: 16,
-            borderRadius: 16,
+            width: 1200,
+            maxWidth: '100vw',
+            maxHeight: '100vh',
+            padding: 0,
+            borderRadius: 0,
             onOpen: () => {
                 openPath = getCurrentPath();
-                codeInput.value = getScreenCode();
-                setStatus('Los cambios se guardan y afectan las pestañas App FletBox y Pantalla. La vista previa y las exportaciones Flet, Flutter y React siguen el lienzo visual.');
+                codeEditor.updateCode(getScreenCode());
+                setStatus('');
             }
         });
         registerStudioModal('editCode', editorModal);

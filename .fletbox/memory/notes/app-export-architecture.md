@@ -57,20 +57,27 @@ written by hand — **shell/PWA → theme (colors) → components → screens �
 — and every step shows the file it writes and why that file exists. No magic: if
 a section generates something, the user can open it and explain it.
 
-## Why AdaptiveScaffold in the export
+## Why the exported scaffold owns the chrome
 
-Because **each screen owns its own chrome**: appBar, bottomNav and fab switch on
-or off per screen, and the scaffold would otherwise share one bar with all of
-them. Example: `root` has neither bar, `home` has both.
+The canvas gives AppBar and navbar their own reserved slots outside the body.
+Each canvas holds at most one of each; dropping another replaces the current
+one. The AppBar is stored once at the project level and is shared by every
+screen. Each screen has its own visibility switch, so a screen can hide it while
+the others keep it. The navbar is stored per screen and has its own visibility
+switch. Hidden or missing bars reserve no space in the phone preview.
 
-That chrome is **editable per screen**: title, icon, actions and navbar items are
-changed where the screen is designed — everything comes assembled but editable.
-It is stored as data (a chrome descriptor per screen) and rendered by the
-generator into `main.js`; the chrome is built from the same components as the
-rest, so the inspector edits it like any widget.
+These settings are data: `project.chrome.appBar` stores the shared AppBar, while
+`screen.chrome` stores its visibility flags and that screen's navbar. The
+generator writes them into the route configuration in `main.js`, and the canvas
+inspector edits the actual widget nodes.
 
-The **drawer is one by default**; extra drawers are derived from the first one's
-position (left/right) instead of duplicating the component.
+The builder exposes AppBar, navbar, FAB and Drawer in four Page Config
+categories. Each category keeps the variants supported by FletBox; its switch
+controls visibility for the current screen. The AppBar value is shared at the
+project level, while the other three values are stored per screen.
+The AppBar-with-Drawer variant stores its menu Icon as a child; the preview and
+serializer map that child to AppBar's `leading` slot, and Scaffold wires it to
+the route's active Drawer.
 
 ## Component library seed
 
@@ -99,6 +106,8 @@ The enforceable laws live in `AGENTS.md` under *Leyes del exportador
 
 ## Status
 
-The exact folder skeleton is still being agreed. Until then: keep serialization
-project-scoped, keep screen ids stable, avoid baking chrome into screen bodies,
-and do not duplicate a widget group that should be a component.
+The AppBar and navbar slots, project-shared AppBar, per-screen visibility
+switches, server persistence and FletBox route export are implemented. FAB
+imports and Drawer route configuration are also included in project export.
+Keep screen ids stable, keep chrome outside screen bodies, and do not duplicate
+a widget group that should be a component.

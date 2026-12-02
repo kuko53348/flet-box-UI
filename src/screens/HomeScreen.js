@@ -9,6 +9,7 @@ import { openCodeEditor } from '../components/layouts/CodeEditorModal.js';
 import { openScreenCode } from '../components/layouts/CodeModal.js';
 import { getScreenManagerModal } from '../components/layouts/ScreenManagerModal.js';
 import { openStudioModal } from '../components/layouts/studioModals.js';
+import { activeScreenChrome, setActiveChromeVisibility } from '../database/projects/index.js';
 import { appendNode, createNode, moveNode, reorderNode } from '../database/widgetPreview.js';
 
 export const HomeScreen = () => {
@@ -22,6 +23,7 @@ export const HomeScreen = () => {
     const [wide, setWide] = useState('home.wide', atLeast('md'));
     onBreakpointChange(() => setWide(atLeast('md')));
     const isPreview = !!preview.valueOf();
+    const chrome = activeScreenChrome();
     // En movil no hay chrome: el lienzo ocupa la pantalla y no se simula un
     // telefono centrado, porque el propio viewport ya es el telefono.
     const isMobile = !wide.valueOf();
@@ -31,7 +33,15 @@ export const HomeScreen = () => {
 
     const addWidget = (data, parentId = null) => {
         const entry = createNode(data);
-        setItems((previous) => appendNode(previous || [], parentId, entry));
+        setItems((previous) => {
+            const current = previous || [];
+            if (parentId === null && ['AppBar', 'BottomNavigation'].includes(entry.type)) {
+                return [...current.filter((item) => item.type !== entry.type), entry];
+            }
+            return appendNode(current, parentId, entry);
+        });
+        if (entry.type === 'AppBar') setActiveChromeVisibility('appBar', true);
+        if (entry.type === 'BottomNavigation') setActiveChromeVisibility('bottomNav', true);
         setSelected(entry.id);
     };
     const selectItem = (item) => setSelected(item.id);
@@ -62,9 +72,8 @@ export const HomeScreen = () => {
             { icon: 'edit', label: 'Editar código', onPress: openCodeEditor },
             { icon: 'library_add', label: 'Screens', onPress: () => { getScreenManagerModal(); openStudioModal('screens'); } },
             { icon: 'code', label: 'Ver código screen', onPress: openScreenCode },
-            // Herramientas: piezas ya hechas (AppBar, navbar, drawer, FAB,
-            // bloques, botones...) por categoría, listas para soltar.
-            { icon: 'build', label: 'Herramientas', onPress: () => goTo('/pieces') },
+            // Ajustes de navegación: AppBar, navbar, FAB y drawer.
+            { icon: 'navigation', label: 'Navegación', onPress: () => goTo('/pieces') },
             { icon: 'storefront', label: 'Marketplace', onPress: () => goTo('/marketplace') }
         ]
     });
@@ -95,7 +104,11 @@ export const HomeScreen = () => {
                 device: String(device.valueOf() || 'Móvil'),
                 zoom: Number(zoom.valueOf() || 100),
                 preview: isPreview,
-                fullscreen: isMobile
+                fullscreen: isMobile,
+                showAppBar: chrome.showAppBar,
+                showBottomNav: chrome.showBottomNav,
+                fab: chrome.fab,
+                showFab: chrome.showFab
             })]
         })
     });

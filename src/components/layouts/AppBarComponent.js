@@ -1,5 +1,5 @@
 // components/layouts/AppBarComponent.js
-import { AppBar, Icon, Tooltip, colors, goTo, openDrawer, toggleTheme, getTheme } from 'flet-box';
+import { AppBar, Button, Icon, Tooltip, colors, goTo, openDrawer, toggleTheme, getTheme } from 'flet-box';
 import { getCodeModal } from './CodeModal.js';
 import { getScreenManagerModal } from './ScreenManagerModal.js';
 import { openStudioModal } from './studioModals.js';
@@ -21,17 +21,16 @@ export const AppBarComponent = ({ title, isMobile = false, showBack = false, onB
         iconColor: colors.text,
         centerTitle: false,
         showBackButton: showBack,
-        leading: isMobile ? Tooltip({
-            text : 'Open the menu',
-            position: 'bottom',
-            child: Icon({
-                name: 'grid_view',
-                size: 24,
-                height: 40,
-                color: colors.text,
-                'aria-label': 'Open the menu',
-                onclick: () => onMenu()
-            })
+        leading: isMobile ? Button({
+            icon: 'menu',
+            size: 'medium',
+            variant: 'text',
+            width: 40,
+            height: 40,
+            padding: 0,
+            color: colors.text,
+            'aria-label': 'Abrir menú de widgets',
+            onPress: onMenu
         }): null,
         // An icon-only control still needs a name, and a Tooltip is a description
         // (aria-describedby), not a name: the aria-label is what a screen reader says.

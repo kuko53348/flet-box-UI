@@ -1,8 +1,6 @@
 // screens/PiecesScreen.js
-// "Herramientas": el catálogo de piezas prefabricadas del Studio, por
-// categorías. Cada tarjeta dibuja la pieza real (renderNodeWidget) y la suelta
-// en el lienzo activo con addComponentToCanvas; el código que se muestra es el
-// que genera nodeModule, así que vista previa, inserción y código coinciden.
+// Navegación de página: variantes de AppBar, navbar, FAB y drawer que se
+// aplican al chrome de la pantalla activa.
 //
 // Las piezas de chrome (AppBar, navbar, drawer, FAB) viven en la pantalla como
 // chrome, no dentro del cuerpo: la tarjeta lo dice y el código enseña cómo se
@@ -18,14 +16,17 @@ import {
     Input,
     Row,
     SnackBar,
+    Stack,
+    Switch,
     Text,
     atLeast,
     colors,
     goTo,
     onBreakpointChange,
+    stackPosition,
     useState
 } from 'flet-box';
-import { addComponentToCanvas, getActiveScreen } from '../database/projects/index.js';
+import { activeScreenChrome, addComponentToCanvas, getActiveProjectId, getActiveScreen, setActiveChromeVisibility, setActiveChromeWidget } from '../database/projects/index.js';
 import { PIECES, PIECE_CATEGORIES, PIECE_COUNT, countOfCategory, filterPieces } from '../database/pieces/index.js';
 import { renderNodeWidget } from '../database/widgetPreview.js';
 import { nodeModule } from '../database/projects/serialize.js';
@@ -47,7 +48,8 @@ const categoryOf = (id) => PIECE_CATEGORIES.find((entry) => entry.id === id);
 
 export const PiecesScreen = () => {
     const [query, setQuery] = useState('pieces.query', '');
-    const [category, setCategory] = useState('pieces.category', 'all');
+    const [category, setCategory] = useState('pieces.category.v3', 'appBar');
+    const [projectsState] = useState('builder.projects', []);
     const [wide, setWide] = useState('pieces.wide', atLeast('md'));
     if (!breakpointListenerInstalled) {
         onBreakpointChange(() => setWide(atLeast('md')));
@@ -58,11 +60,31 @@ export const PiecesScreen = () => {
     const term = String(query.valueOf() || '');
     const selected = PIECE_CATEGORIES.some((entry) => entry.id === category.valueOf())
         ? String(category.valueOf())
-        : 'all';
+        : 'appBar';
     const visible = filterPieces({ category: selected, query: term });
     const currentCategory = categoryOf(selected);
+    const projects = Array.isArray(projectsState) ? projectsState : [];
+    const activeProject = projects.find((entry) => entry.id === getActiveProjectId());
+    const activeScreen = activeProject?.screens?.find((entry) => entry.id === activeProject.activeScreen);
+    const screenChrome = activeScreen?.chrome || {};
+    const chromeOptions = [
+        { slot: 'appBar', label: 'AppBar', configured: Boolean(activeProject?.chrome?.appBar), value: screenChrome.showAppBar ?? Boolean(activeProject?.chrome?.appBar) },
+        { slot: 'bottomNav', label: 'Navbar', configured: Boolean(screenChrome.bottomNav), value: screenChrome.showBottomNav ?? Boolean(screenChrome.bottomNav) },
+        { slot: 'fab', label: 'FAB', configured: Boolean(screenChrome.fab), value: screenChrome.showFab ?? Boolean(screenChrome.fab) },
+        { slot: 'drawer', label: 'Drawer', configured: Boolean(screenChrome.drawer), value: screenChrome.showDrawer ?? Boolean(screenChrome.drawer) }
+    ];
 
     const useInCanvas = (piece) => {
+        if (piece.chrome && piece.slot) {
+            const config = piece.slot === 'drawer' ? piece.drawerConfig : piece.node;
+            if (!config || !setActiveChromeWidget(piece.slot, config)) {
+                notify('No se pudo aplicar esta configuración', 'error');
+                return;
+            }
+            notify(piece.name + ' aplicado a ' + (getActiveScreen()?.name || 'la pantalla'));
+            goTo('/home');
+            return;
+        }
         if (piece.insertable === false || !piece.node) {
             notify('Esta pieza se arma como chrome de la pantalla, no dentro del cuerpo', 'info');
             return;
@@ -76,131 +98,89 @@ export const PiecesScreen = () => {
         goTo('/home');
     };
 
+    const toggleChrome = (option, visible) => {
+        const current = activeScreenChrome();
+        const currentValue = option.slot === 'appBar'
+            ? current.appBar
+            : option.slot === 'bottomNav'
+                ? current.bottomNav
+                : current[option.slot];
+        if (visible && !currentValue) {
+            const defaultPiece = PIECES.find((piece) => piece.slot === option.slot);
+            const config = defaultPiece?.slot === 'drawer' ? defaultPiece.drawerConfig : defaultPiece?.node;
+            if (config && setActiveChromeWidget(option.slot, config)) {
+                // Apply the visibility after the config exists. This keeps the
+                // switch's stored value authoritative through the app rerender.
+                setActiveChromeVisibility(option.slot, true);
+            }
+            return;
+        }
+        setActiveChromeVisibility(option.slot, visible);
+    };
+
+    const pageSwitch = (option) => {
+        return Switch({
+            value: option.value,
+            size: 'small',
+            onPress: (visible) => {
+                toggleChrome(option, visible);
+            }
+        });
+    };
+
     const showCode = (piece) => showComponentCode({ name: piece.name, code: codeOf(piece) });
 
     const card = (piece) => {
-        const pieceCategory = categoryOf(piece.category);
         return Card({
-            padding: 12,
-            borderRadius: 16,
+            padding: 4,
+            borderRadius: 12,
             elevation: 2,
-            height: 348,
+            height: 142,
             backgroundColor: colors.surface,
-            child: Column({
+            child: Stack({
+                width: '100%',
                 height: '100%',
-                gap: 8,
+                overflow: 'hidden',
                 children: [
-                    Row({
-                        width: '100%',
-                        alignItems: 'center',
-                        gap: 8,
-                        children: [
-                            Container({
-                                width: 28,
-                                height: 28,
-                                borderRadius: 8,
-                                backgroundColor: colors.background,
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                child: Icon({ name: piece.icon, size: 16, color: colors.primary })
-                            }),
-                            Column({
-                                flex: 1,
-                                gap: 0,
-                                children: [
-                                    Text({
-                                        text: piece.name,
-                                        size: 14,
-                                        weight: '600',
-                                        color: colors.text,
-                                        lineClamp: 1,
-                                        overflow: 'hidden'
-                                    }),
-                                    Text({
-                                        text: piece.chrome
-                                            ? (pieceCategory?.label || 'Chrome') + ' · se enciende por pantalla'
-                                            : (pieceCategory?.label || 'Pieza') + ' · se suelta en el lienzo',
-                                        size: 12,
-                                        color: colors.textSecondary,
-                                        lineClamp: 1,
-                                        overflow: 'hidden'
-                                    })
-                                ]
-                            }),
-                            piece.chrome
-                                ? Chip({ label : 'Chrome', size: 12, variant: 'outlined', color: colors.textSecondary, borderColor: colors.border })
-                                : null
-                        ]
-                    }),
                     Container({
                         width: '100%',
-                        flex: 1,
-                        minHeight: 130,
-                        padding: 8,
-                        borderRadius: 12,
+                        height: '100%',
+                        padding: 4,
+                        borderRadius: 10,
                         backgroundColor: colors.background,
                         overflow: 'hidden',
                         display: 'flex',
-                        // Las barras de chrome se leen desde arriba, como en la
-                        // pantalla real; el resto se centra en su marco.
-                        alignItems: piece.chrome ? 'flex-start' : 'center',
+                        alignItems: 'center',
                         justifyContent: 'center',
                         child: previewOf(piece)
                     }),
-                    Text({
-                        text: piece.hint,
-                        size: 12,
-                        color: colors.textSecondary,
-                        lineClamp: 2,
-                        overflow: 'hidden'
-                    }),
-                    Row({
-                        width: '100%',
-                        wrap: true,
-                        gap: 4,
+                    stackPosition(Row({
+                        width: 'auto',
+                        justifyContent: 'flex-end',
+                        gap: 6,
                         children: [
                             Chip({
-                                label: 'Código',
-                                icon: 'code',
-                                size: 12,
-                                variant: 'outlined',
-                                color: colors.textSecondary,
-                                textColor: colors.text,
-                                borderColor: colors.border,
+                                label: 'Código', icon: 'code', size: 12,
+                                variant: 'outlined', color: colors.textSecondary,
+                                textColor: colors.text, borderColor: colors.border,
                                 onPress: () => showCode(piece)
                             }),
-                            piece.insertable === false
-                                ? Chip({
-                                    label : 'Ver cómo se arma',
-                                    icon: 'info',
-                                    size: 12,
-                                    variant: 'outlined',
-                                    color: colors.textSecondary,
-                                    textColor: colors.textSecondary,
-                                    borderColor: colors.border,
-                                    onPress: () => showCode(piece)
-                                })
-                                : Chip({
-                                    label: 'Usar',
-                                    icon: 'add',
-                                    size: 12,
-                                    variant: 'filled',
-                                    color: colors.primary,
-                                    textColor: colors.onPrimary,
-                                    onPress: () => useInCanvas(piece)
-                                })
+                            Chip({
+                                label: 'Aplicar', icon: 'check', size: 12,
+                                variant: 'filled', color: colors.primary,
+                                textColor: colors.onPrimary,
+                                onPress: () => useInCanvas(piece)
+                            })
                         ]
-                    })
+                    }), { position: 'stack', top: 4, right: 4 })
                 ]
             })
         });
     };
 
     const countText = term
-        ? visible.length + ' de ' + PIECE_COUNT + ' piezas'
-        : selected === 'all'
-            ? PIECE_COUNT + ' piezas listas, por categoría'
-            : countOfCategory(selected) + ' piezas · ' + (currentCategory?.hint || '');
+        ? visible.length + ' de ' + PIECE_COUNT + ' variantes de navegación'
+        : countOfCategory(selected) + ' variantes de ' + (currentCategory?.label || 'navegación');
 
     return Container({
         flex: 1,
@@ -233,7 +213,7 @@ export const PiecesScreen = () => {
                             alignItems: 'flex-start',
                             children: [
                                 Text({
-                                    text: 'Herramientas',
+                                    text: 'Page Config',
                                     size: isWide ? 24 : 20,
                                     weight: 'bold',
                                     color: colors.text
@@ -275,26 +255,15 @@ export const PiecesScreen = () => {
                     }),
                 Row({
                     width: '100%',
-                    wrap: true,
-                    gap: 8,
+                    wrap: false,
+                    justifyContent: 'center',
+                    gap: 4,
                     children: [
-                        Chip({
-                            label: 'Todas · ' + PIECE_COUNT,
-                            icon: 'apps',
-                            size: 12,
-                            variant: selected === 'all' ? 'filled' : 'outlined',
-                            color: selected === 'all' ? colors.primary : colors.textSecondary,
-                            bgColor: selected === 'all' ? colors.primary : undefined,
-                            textColor: selected === 'all' ? colors.onPrimary : colors.textSecondary,
-                            borderColor: colors.border,
-                            onPress: () => setCategory('all')
-                        }),
                         ...PIECE_CATEGORIES.map((entry) => {
                             const active = selected === entry.id;
                             return Chip({
-                                label: entry.label + ' · ' + countOfCategory(entry.id),
-                                icon: entry.icon,
-                                size: 12,
+                                label: entry.label + ' ' + countOfCategory(entry.id),
+                                size: 10,
                                 variant: active ? 'filled' : 'outlined',
                                 color: active ? colors.primary : colors.textSecondary,
                                 bgColor: active ? colors.primary : undefined,
@@ -305,6 +274,28 @@ export const PiecesScreen = () => {
                         })
                     ]
                 }),
+                Row({
+                        width: '100%',
+                    wrap: false,
+                    gap: 4,
+                        children: chromeOptions.map((option) => Container({
+                            flex: 1,
+                        minWidth: 0,
+                        padding: 6,
+                        borderRadius: 10,
+                            border: `1px solid ${colors.border}`,
+                            backgroundColor: colors.surface,
+                            child: Row({
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                            gap: 3,
+                                children: [
+                                Text({ text: option.label, size: 11, weight: '600', color: colors.text }),
+                                pageSwitch(option)
+                                ]
+                            })
+                        }))
+                    }),
                 visible.length
                     ? GridView({
                         width : '100%',
@@ -313,8 +304,8 @@ export const PiecesScreen = () => {
                         expand: true,
                         data: visible,
                         columns: isWide ? 2 : 1,
-                        itemHeight: 358,
-                        spacing: 12,
+                        itemHeight: 150,
+                        spacing: 8,
                         bufferSize: 2,
                         renderItem: (piece) => card(piece)
                     })

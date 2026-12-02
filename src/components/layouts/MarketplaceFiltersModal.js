@@ -3,13 +3,14 @@
 // de la pantalla de marketplace en lugar de la barra inline, para que en móvil
 // los filtros no empujen la lista de componentes.
 import {
-    Button,
-    Chip,
     Column,
     Container,
+    GridView,
+    Icon,
     Input,
     Modal,
     Row,
+    Text,
     colors,
     useState
 } from 'flet-box';
@@ -24,55 +25,71 @@ let filtersModal = null;
 
 const build = () => Container({
     width: '100%',
+    height: 312,
     children: [
         Column({
-            gap: 12,
+            gap: 16,
+            height: '100%',
             children: [
-                Input({
-                    value: String(query.valueOf() || ''),
-                    placeholder: 'Buscar componentes',
-                    iconLeft: 'search',
-                    fullWidth: true,
-                    height: 40,
-                    borderRadius: 12,
-                    onChange: (value) => {
-                        setQuery(value);
-                    }
-                }),
                 Row({
-                    wrap: true,
-                    gap: 8,
-                    alignContent: 'flex-start',
-                    children: CATEGORIES.map((entry) => {
+                    width: '100%',
+                    padding: 4,
+                    justifyContent: 'center',
+                    children: [Input({
+                        value: String(query.valueOf() || ''),
+                        placeholder: 'Buscar componentes',
+                        iconLeft: 'search',
+                        width: '84%',
+                        height: 40,
+                        borderRadius: 12,
+                        onChange: (value) => setQuery(value)
+                    })]
+                }),
+                GridView({
+                    width: '100%',
+                    height: 244,
+                    columns: 4,
+                    itemHeight: 112,
+                    spacing: 12,
+                    data: CATEGORIES,
+                    renderItem: (entry) => {
                         const active = String(category.valueOf()) === entry.id;
-                        return Chip({
-                            label: entry.label,
-                            icon: entry.icon,
-                            size: 12,
-                            variant: active ? 'filled' : 'outlined',
-                            color: active ? colors.primary : colors.textSecondary,
-                            bgColor: active ? colors.primary : undefined,
-                            textColor: active ? colors.onPrimary : colors.textSecondary,
-                            borderColor: colors.border,
-                            onPress: () => {
+                        return Container({
+                            width: '100%',
+                            height: 100,
+                            padding: 8,
+                            boxSizing: 'border-box',
+                            borderRadius: 12,
+                            border: `1px solid ${active ? colors.primary : colors.border}`,
+                            backgroundColor: active ? colors.primary : colors.card,
+                            cursor: 'pointer',
+                            onClick: () => {
                                 setCategory(entry.id);
                                 setPage(0);
-                                if (filtersModal && filtersModal.isOpen) filtersModal.updateContent(build());
-                            }
+                                if (filtersModal?.isOpen) filtersModal.close();
+                            },
+                            child: Column({
+                                width: '100%',
+                                height: '100%',
+                                gap: 8,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                children: [
+                                    Icon({ name: entry.icon, size: 22, color: active ? colors.onPrimary : colors.textSecondary }),
+                                    Text({
+                                        text: entry.label,
+                                        width: '100%',
+                                        size: 10,
+                                        weight: active ? '600' : '500',
+                                        color: active ? colors.onPrimary : colors.textSecondary,
+                                        align: 'center',
+                                        lineClamp: 2,
+                                        overflow: 'hidden'
+                                    })
+                                ]
+                            })
                         });
-                    })
-                }),
-                Row({
-                    justifyContent: 'flex-end',
-                    children: [
-                        Button({
-                            text: 'Cerrar',
-                            variant: 'text',
-                            color: colors.textSecondary,
-                            height: 40,
-                            onPress: () => { if (filtersModal) filtersModal.close(); }
-                        })
-                    ]
+                    }
                 })
             ]
         })
@@ -82,13 +99,14 @@ const build = () => Container({
 export const getMarketplaceFiltersModal = () => {
     if (!filtersModal) {
         filtersModal = Modal({
-            title: 'Filtros',
+            ariaLabel: 'Filtros del marketplace',
             content: build(),
             closeOnOverlayClick: true,
             closeOnEsc: true,
             width: 480,
             borderRadius: 16,
-            showCloseButton: true
+            showCloseButton: false,
+            padding: 16
         });
         registerStudioModal('market-filters', filtersModal);
     } else {

@@ -141,12 +141,13 @@ Un proyecto exportado es **una carpeta**, no un archivo suelto:
    `Text` sueltos. Viven en la biblioteca (marketplace), un archivo por
    componente, y las pantallas los importan. Editar el componente cambia todas
    las pantallas que lo usan; la instancia solo sobrescribe props.
-5. **El chrome es de la pantalla: se enciende y se edita.** Al venir todas las
-   pantallas conectadas al scaffold, el scaffold compartiría navbar y appBar; por
-   eso cada pantalla enciende o apaga su appBar, bottomNav y fab con un switch
-   propio. Y lo que enciende **se puede modificar ahí mismo**: título, icono,
-   acciones, ítems de la navbar. Está todo armado pero es editable, pantalla por
-   pantalla. El **drawer es uno por defecto**; si el usuario agrega más, se
+5. **El chrome ocupa slots separados del cuerpo.** Un lienzo admite un solo
+   AppBar y una sola navbar; al agregar otro del mismo tipo, sustituye al actual.
+   El AppBar se guarda en el proyecto y se comparte entre pantallas, pero cada
+   pantalla decide con su propio switch si lo muestra. La navbar pertenece a la
+   pantalla y también tiene su switch. Si una barra no existe o está apagada, no
+   reserva espacio en el teléfono. Se puede editar desde el slot y reemplazarla
+   arrastrando otra. El **drawer es uno por defecto**; si el usuario agrega más, se
    derivan de la posición del primero (izquierda/derecha) sin duplicar el
    componente. Ejemplo: `root` sin ninguna barra, `home` con las dos y con su
    propio título e iconos.
@@ -175,10 +176,10 @@ Un proyecto exportado es **una carpeta**, no un archivo suelto:
 11. **Identidad estable.** Rutas, componentes, pantallas y destinos de navegación
     se referencian por id: un id no se regenera al renombrar ni al reordenar.
 
-El chrome editable es **dato, no código a mano**: cada pantalla guarda su
-descripción de appBar/bottomNav/fab (encendido, título, icono, acciones, ítems) y
-el generador la escribe en `main.js`. El chrome se arma con los mismos
-componentes que el resto, así que el inspector lo edita como cualquier widget.
+El chrome editable es **dato, no código a mano**: el proyecto guarda el AppBar
+compartido y cada pantalla guarda su navbar y los switches de visibilidad. El
+generador traduce esos datos a las opciones de ruta del scaffold. Las barras se
+dibujan en slots fuera del cuerpo y se editan como cualquier widget.
 
 El recorrido didáctico va en el mismo orden en que se arma una app a mano:
 **shell/PWA → theme (colores) → componentes → screens → database**. Cada paso
@@ -192,9 +193,8 @@ que el usuario compartirá. Es el catálogo del marketplace y la base para armar
 pantallas rápido; cada componente entra como archivo propio y se puede editar
 como cualquier otro.
 
-Corolario para el builder: mientras no exista el interruptor de chrome por
-pantalla, no se mete chrome en el cuerpo de la pantalla ni se asume que todas
-comparten barra. Un grupo de widgets que aparece en dos pantallas no se copia:
+Corolario para el builder: el chrome no se mete dentro del cuerpo de la pantalla.
+Un grupo de widgets que aparece en dos pantallas no se copia:
 se convierte en componente. Y un color nuevo no se cablea a mano en una
 pantalla: entra en `database/themes.js`. La serialización hoy vive en el proyecto
 (`src/database/projects/serialize.js`) y emite un módulo por pantalla; esa es la

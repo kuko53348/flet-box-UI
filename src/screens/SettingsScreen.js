@@ -1,6 +1,6 @@
 import { Button, Column, Container, Row, Text, colors, goTo, useState } from 'flet-box';
 import { screenControls } from '../components/studioParts.js';
-import { addScreen, getScreens } from '../database/projects/index.js';
+import { addScreen, getScreens, setActiveChromeWidget } from '../database/projects/index.js';
 import { createMobileScreenTemplate } from '../database/widgetPreview.js';
 
 const SettingsCard = (title, description, child) => Container({
@@ -31,11 +31,7 @@ export const SettingsScreen = () => {
     const list = Array.isArray(items) ? items : [];
 
     const createMobileTemplate = () => {
-        const existingTemplate = list.length === 1 && (
-            list[0]?.template === 'mobile-screen' ||
-            (list[0]?.name === 'Column' && list[0]?.children?.some(child => child.name === 'AppBar') &&
-                list[0]?.children?.some(child => child.name === 'BottomNavigation'))
-        );
+        const existingTemplate = list[0]?.type === 'AppBar' && list[list.length - 1]?.type === 'BottomNavigation';
         if (list.length && !existingTemplate) {
             let name = 'Inicio móvil';
             let suffix = 2;
@@ -44,8 +40,10 @@ export const SettingsScreen = () => {
             addScreen(name);
         }
         const template = createMobileScreenTemplate();
-        setItems([template]);
-        setSelected(template.id);
+        setItems([template[1]]);
+        setSelected(template[1]?.id || null);
+        setActiveChromeWidget('appBar', template[0]);
+        setActiveChromeWidget('bottomNav', template[2]);
         goTo('/home');
     };
 

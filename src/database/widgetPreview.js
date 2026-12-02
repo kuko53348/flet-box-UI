@@ -121,19 +121,12 @@ export const createMobileScreenTemplate = () => {
         };
     };
 
-    const template = node('Column', 'view_stream', {
-        width: '100%',
-        height: '100%',
-        flex: 1,
-        minHeight: 0,
-        gap: 0
-    }, [
-        node('AppBar', 'web_asset', {
-            title: 'Mi aplicación',
-            showBackButton: false,
-            elevation: 0
-        }),
-        node('Container', 'crop_square', {
+    const appBar = node('AppBar', 'web_asset', {
+        title: 'Mi aplicación',
+        showBackButton: false,
+        elevation: 0
+    });
+    const body = node('Container', 'crop_square', {
             width: '100%',
             flex: 1,
             minHeight: 0,
@@ -160,18 +153,19 @@ export const createMobileScreenTemplate = () => {
                     ])
                 ])
             ])
-        ]),
-        node('BottomNavigation', 'navigation', {
+        ]);
+    const bottomNav = node('BottomNavigation', 'navigation', {
             items: [
-                { icon: 'home', label: 'Inicio' },
-                { icon: 'search', label: 'Explorar' },
-                { icon: 'person', label: 'Perfil' }
+                { icon: 'home', label: 'Inicio', route: '/home' },
+                { icon: 'search', label: 'Explorar', route: '/about' },
+                { icon: 'person', label: 'Perfil', route: '/profile' }
             ],
             currentIndex: 0,
-            showLabels: true
-        })
-    ]);
-    return { ...template, template: 'mobile-screen' };
+            showLabels: true,
+            height: 65,
+            margin: 0
+        });
+    return [appBar, body, bottomNav];
 };
 
 export const findNode = (nodes = [], id = '') => {
@@ -254,7 +248,9 @@ export const renderNodeWidget = (node) => {
     const requested = node.type || node.name || 'Widget';
     const children = (Array.isArray(node.children) ? node.children : [])
         .map((child) => renderNodeWidget(child));
-    const childProps = CHILDREN_TYPES.has(requested)
+    const childProps = requested === 'AppBar' && children.length
+        ? { leading: children[0] }
+        : CHILDREN_TYPES.has(requested)
         ? { children }
         : CHILD_TYPES.has(requested)
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ gap : 8, children }): null) }

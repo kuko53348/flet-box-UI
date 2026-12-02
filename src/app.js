@@ -1,5 +1,5 @@
 // app.js - Adaptive template (mobile + desktop)
-import { runApp, Scaffold, Input, colors, useState, atLeast, onBreakpointChange, FloatingActionButton } from 'flet-box';
+import { runApp, Scaffold, Input, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
@@ -57,8 +57,8 @@ const routes = {
         rightNavBar: false,
         fab: false
     },
-    // El marketplace ocupa toda la pantalla y trae su propio menú de
-    // categorías y botón de volver, así que se oculta el shell de la app.
+    // El marketplace deja la pantalla para la galería; sus acciones viven en
+    // el FAB global del Scaffold.
     '/marketplace': {
         body: MarketplaceScreen,
         appBar: false,
@@ -66,8 +66,14 @@ const routes = {
         leftNavBar: false,
         rightNavBar: false,
         fab: () => FloatingActionButton({
-            icon: 'tune',
-            onPress: () => appWindow.__openMarketplaceFilters?. ()
+            icon: 'grid_view',
+            label: 'Acciones del marketplace',
+            actionLayout: 'menu',
+            actions: [
+                { icon: 'refresh', label: 'Actualizar', onPress: () => appWindow.__refreshMarketplace?. () },
+                { icon: 'arrow_back', label: 'Volver al lienzo', onPress: () => goTo('/home') },
+                { icon: 'category', label: 'Abrir categorías', onPress: () => appWindow.__openMarketplaceFilters?. () }
+            ]
         })
     },
 };

@@ -10,17 +10,17 @@ import {
     Container,
     GridView,
     Icon,
-    Input,
     Row,
     Skeleton,
     SnackBar,
+    Stack,
     Text,
     atLeast,
-    clipboard,
     colors,
     getCurrentPath,
     goTo,
     onBreakpointChange,
+    stackPosition,
     subscribe,
     useState
 } from 'flet-box';
@@ -36,7 +36,6 @@ import { openStudioModal } from '../components/layouts/studioModals.js';
 import { openMarketplaceFiltersModal } from '../components/layouts/MarketplaceFiltersModal.js';
 import { getPublishModal } from '../components/layouts/MarketplacePublishModal.js';
 import { showComponentCode } from '../components/layouts/MarketplaceCodeModal.js';
-import { showComponentPreview } from '../components/layouts/MarketplacePreviewModal.js';
 import { CATEGORIES, categoryOf } from '../database/marketplace/categories.js';
 import { renderComponentCode, renderNodeWidget } from '../database/widgetPreview.js';
 
@@ -60,7 +59,6 @@ export const MarketplaceScreen = () => {
     const [itemsHook, setItems] = useState('market.items', []);
     const [status, setStatus] = useState('market.status', 'loading');
     const [wide, setWide] = useState('market.wide', atLeast('md'));
-    const [showFilters, setShowFilters] = useState('market.showFilters', false);
     if (!breakpointListenerInstalled) {
         onBreakpointChange(() => setWide(atLeast('md')));
         breakpointListenerInstalled = true;
@@ -104,6 +102,7 @@ export const MarketplaceScreen = () => {
     };
 
     refreshOnMarketplaceEntry = refresh;
+    if (typeof window !== 'undefined') window.__refreshMarketplace = refresh;
     if (!routeListenerInstalled) {
         lastRoutePath = getCurrentPath();
         subscribe(() => {
@@ -130,17 +129,6 @@ export const MarketplaceScreen = () => {
         setCategory('all');
     };
 
-    const copyCode = async(item) => {
-        try {
-            clipboard.copy(String(item.code || ''));
-            notify('Código copiado al portapapeles');
-            await registerCopy(item.id).catch (() => null);
-            await refresh();
-        } catch {
-            notify('No se pudo copiar el código', 'error');
-        }
-    };
-
     const useInCanvas = (item) => {
         const node = addComponentToCanvas(item.tree);
         if (!node) {
@@ -153,54 +141,24 @@ export const MarketplaceScreen = () => {
     };
 
     const card = (item) => {
-        const itemCategory = CATEGORIES.find((entry) => entry.id === categoryOf(item))?.label || 'Otros';
-        const downloads = Number(item.downloads) || 0;
-        const action = (label, icon, onPress, primary = false) => Chip({
-            label,
-            icon,
-            size: 11,
-            variant: primary ? 'filled' : 'outlined',
-            color: primary ? colors.primary : colors.textSecondary,
-            textColor: primary ? colors.onPrimary : colors.text,
-            borderColor: colors.border,
-            onPress
-        });
-
         return Card({
-            padding: 16,
+            padding: 4,
             borderRadius: 12,
             elevation: 2,
-            height: 360,
+            height: 142,
             backgroundColor: colors.surface,
-            child: Column({
+            child: Stack({
+                width: '100%',
                 height: '100%',
-                gap: 8,
+                overflow: 'hidden',
                 children: [
-                    Text({
-                        text: item.name,
-                        size: 14,
-                        weight: '600',
-                        color: colors.text,
-                        lineClamp: 1,
-                        overflow: 'hidden'
-                    }),
-                    Text({
-                        text: `${itemCategory} · ${item.author ? `por ${item.author}` : 'Autor desconocido'} · ${downloads} ${downloads === 1 ? 'uso' : 'usos'}`,
-                        size: 12,
-                        color: colors.textSecondary,
-                        lineClamp: 1,
-                        overflow: 'hidden'
-                    }),
                     Container({
                         width: '100%',
-                        flex: 1,
-                        height: 210,
-                        minHeight: 150,
+                        height: '100%',
                         backgroundColor: colors.background,
-                        border: `1px solid ${colors.border}`,
-                        borderRadius: 8,
                         padding: 4,
-                        overflow: 'auto',
+                        borderRadius: 10,
+                        overflow: 'hidden',
                         child: Container({
                             minHeight: '100%',
                             alignItems: 'center',
@@ -214,27 +172,29 @@ export const MarketplaceScreen = () => {
                                 })
                         })
                     }),
-                    Row({
-                        width: '100%',
-                        wrap: true,
-                        gap: 4,
+                    stackPosition(Row({
+                        width: 'auto',
+                        justifyContent: 'flex-end',
+                        gap: 6,
                         children: [
-                            action('Ver', 'visibility', () => showComponentPreview(item)),
-                            action('Código', 'code', () => showComponentCode(item)),
-                            action('Copiar', 'content_copy', () => copyCode(item)),
-                            action('Usar', 'add', () => useInCanvas(item), true)
+                            Chip({
+                                label: 'Código', icon: 'code', size: 12,
+                                variant: 'outlined', color: colors.textSecondary,
+                                textColor: colors.text, borderColor: colors.border,
+                                onPress: () => showComponentCode(item)
+                            }),
+                            Chip({
+                                label: 'Aplicar', icon: 'check', size: 12,
+                                variant: 'filled', color: colors.primary,
+                                textColor: colors.onPrimary,
+                                onPress: () => useInCanvas(item)
+                            })
                         ]
-                    })
+                    }), { position: 'stack', top: 4, right: 4 })
                 ]
             })
         });
     };
-
-    const countText = statusValue === 'loading'
-        ? 'Cargando componentes…'
-        : statusValue === 'offline'
-            ? `${filteredAll.length} ejemplos locales · sin conexión`
-            : `${filteredAll.length} ${filteredAll.length === 1 ? 'componente' : 'componentes'}`;
 
     return Container({
         flex: 1,
@@ -248,74 +208,6 @@ export const MarketplaceScreen = () => {
             gap: 10,
             height: '100%',
             children: [
-                Row({
-                    width: '100%',
-                    alignItems: 'center',
-                    gap: 12,
-                    children: [
-                        Column({
-                            flex: 1,
-                            gap: 2,
-                            children: [
-                                Text({ text: 'Galería de componentes', size: isWide ? 24 : 20, weight: 'bold', color: colors.text }),
-                                Text({ text: countText, size: 12, color: colors.textSecondary })
-                            ]
-                        }),
-                        Button({
-                            text: 'Actualizar',
-                            iconLeft: 'refresh',
-                            variant: 'text',
-                            color: colors.textSecondary,
-                            height: 40,
-                            disabled: statusValue === 'loading',
-                            onPress: refresh
-                        })
-                    ]
-                }),
-                ...(showFilters.valueOf() ? [Container({
-                    width : '100%',
-                    direction: isWide ? 'row' : 'column',
-                    gap: 8,
-                    backgroundColor: colors.surface,
-                    border: `1px solid ${colors.border}`,
-                    borderRadius: 16,
-                    padding: 12,
-                    children: [
-                        Input({
-                            value: query.valueOf(),
-                            placeholder: 'Buscar componentes',
-                            iconLeft: 'search',
-                            fullWidth: true,
-                            flex: isWide ? 1 : undefined,
-                            height: 40,
-                            borderRadius: 12,
-                            onChange: (value) => setQuery(value)
-                        }),
-                        Button({
-                            text: 'Cerrar',
-                            variant: 'text',
-                            color: colors.textSecondary,
-                            onPress: () => setShowFilters(false)
-                        })
-                    ]
-                }), Row({
-                    wrap: true,
-                    gap: 8,
-                    children: CATEGORIES.map((entry) => {
-                        const active = String(selectedCategory.valueOf()) === entry.id;
-                        return Chip({
-                            label: entry.label,
-                            icon: entry.icon,
-                            size: 12,
-                            variant: active ? 'filled' : 'outlined',
-                            color: active ? colors.primary : colors.textSecondary,
-                            bgColor: active ? colors.primary : undefined,
-                            textColor: active ? colors.onPrimary : colors.textSecondary,
-                            borderColor: colors.border,
-                            onPress: () => setCategory(entry.id)
-                        });
-                    })
-                })]: []),
                 ...(statusValue === 'offline'
                     ? [Container({
                         width : '100%',
@@ -398,8 +290,8 @@ export const MarketplaceScreen = () => {
                                 expand: true,
                                 data: filteredAll,
                                 columns: isWide ? 2 : 1,
-                                itemHeight: 370,
-                                spacing: 12,
+                                itemHeight: 150,
+                                spacing: 8,
                                 bufferSize: 2,
                                 renderItem: (item) => card(item)
                             })

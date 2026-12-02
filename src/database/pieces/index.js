@@ -36,64 +36,80 @@ const box = (props = {}, children = []) => node('Container', { padding: 12, bord
 
 export const PIECE_CATEGORIES = [
     {
-        id: 'chrome',
-        label: 'Chrome',
-        icon: 'web_asset',
-        hint: 'La barra, la navbar, el drawer y el FAB: el marco de la pantalla.'
+        id: 'appBar', label: 'AppBar', icon: 'web_asset', hint: 'Tipos de barra superior.'
     },
     {
-        id: 'blocks',
-        label: 'Bloques',
-        icon: 'widgets',
-        hint: 'Componentes compuestos: muchos widgets con un sentido, listos para una pantalla.'
+        id: 'bottomNav', label: 'Navbar', icon: 'bottom_navigation', hint: 'Tipos de navegación inferior.'
     },
     {
-        id: 'layout',
-        label: 'Layout',
-        icon: 'dashboard',
-        hint: 'Cajas que ordenan y agrupan a los demás widgets.'
+        id: 'fab', label: 'FAB', icon: 'add_circle', hint: 'Tipos de botón de acción flotante.'
     },
     {
-        id: 'content',
-        label: 'Contenido',
-        icon: 'text_fields',
-        hint: 'Palabras, iconos, imágenes y los marcadores que las etiquetan.'
-    },
-    {
-        id: 'inputs',
-        label: 'Entradas',
-        icon: 'touch_app',
-        hint: 'Todo lo que la persona toca, escribe, activa o elige.'
-    },
-    {
-        id: 'feedback',
-        label: 'Feedback',
-        icon: 'notifications',
-        hint: 'Progreso, carga y avisos mientras la app responde.'
-    },
-    {
-        id: 'data',
-        label: 'Datos',
-        icon: 'bar_chart',
-        hint: 'Tablas, gráficos, markdown y códigos QR.'
-    },
-    {
-        id: 'media',
-        label: 'Media',
-        icon: 'perm_media',
-        hint: 'Imágenes y las cajas de arrastrar y soltar.'
+        id: 'drawer', label: 'Drawer', icon: 'menu_open', hint: 'Tipos de menú lateral.'
     }
 ];
 
-const chromePiece = (piece) => ({ ...piece, category: 'chrome', chrome: true });
+const chromePiece = (piece) => ({ ...piece, category: piece.slot, chrome: true });
+const drawerPiece = ({ id, name, hint, icon, drawerConfig }) => ({
+    id,
+    name,
+    hint,
+    icon,
+    category: 'drawer',
+    chrome: true,
+    slot: 'drawer',
+    drawerConfig,
+    code: [
+        "import { Drawer, DrawerItem } from 'flet-box';",
+        '',
+        'Drawer({',
+        `    position: ${JSON.stringify(drawerConfig.position)},`,
+        `    width: ${drawerConfig.width},`,
+        `    blur: ${drawerConfig.blur},`,
+        '    body: [',
+        ...drawerConfig.items.map((item) => `        DrawerItem({ icon: ${JSON.stringify(item.icon)}, label: ${JSON.stringify(item.label)}, route: ${JSON.stringify(item.route)} }),`),
+        '    ]',
+        '})'
+    ].join('\n'),
+    preview: () => Container({
+        width: drawerConfig.width > 260 ? 210 : 170,
+        padding: 12,
+        borderRadius: 12,
+        backgroundColor: colors.surface,
+        child: Column({
+            gap: 6,
+            width: '100%',
+            children: drawerConfig.items.slice(0, 3).map((item, index) => Row({
+                width: '100%',
+                alignItems: 'center',
+                gap: 10,
+                padding: 8,
+                borderRadius: 8,
+                backgroundColor: index === 0 ? colors.background : 'transparent',
+                children: [
+                    Icon({ name: item.icon, size: 16, color: index === 0 ? colors.primary : colors.textSecondary }),
+                    Text({ text: item.label, size: 12, color: index === 0 ? colors.text : colors.textSecondary })
+                ]
+            }))
+        })
+    })
+});
 
-export const PIECES = [
+const sampleDrawerItems = [
+    { icon: 'home', label: 'Inicio', route: '/home' },
+    { icon: 'search', label: 'Explorar', route: '/explore' },
+    { icon: 'person', label: 'Perfil', route: '/profile' },
+    { icon: 'settings', label: 'Ajustes', route: '/settings' }
+];
+
+const PIECE_LIBRARY = [
     // ---------------------------------------------------------------- chrome
     chromePiece({
         id: 'appbar-basic',
         name: 'AppBar básica',
         hint: 'La barra superior con su título. Es el chrome que se enciende por pantalla.',
         icon: 'web_asset',
+        slot: 'appBar',
         node: node('AppBar', { title: 'Mi app' }, [], 'web_asset')
     }),
     chromePiece({
@@ -101,6 +117,7 @@ export const PIECES = [
         name: 'AppBar con volver',
         hint: 'Barra de detalle: la flecha vuelve a la pantalla anterior.',
         icon: 'arrow_back',
+        slot: 'appBar',
         node: node('AppBar', { title: 'Detalle', showBackButton: true }, [], 'arrow_back')
     }),
     chromePiece({
@@ -108,20 +125,79 @@ export const PIECES = [
         name: 'AppBar centrada',
         hint: 'Título centrado y en negrita, para pantallas de sección.',
         icon: 'format_align_center',
+        slot: 'appBar',
         node: node('AppBar', { title: 'Perfil', centerTitle: true, titleWeight: 'bold' }, [], 'format_align_center')
+    }),
+    chromePiece({
+        id: 'appbar-gradient',
+        name: 'AppBar degradada',
+        hint: 'Fondo con gradiente y título claro para destacar la cabecera.',
+        icon: 'gradient',
+        slot: 'appBar',
+        node: node('AppBar', { title: 'Explorar', gradient: 'linear-gradient(120deg, #4338ca, #7c3aed)', titleColor: '#ffffff', iconColor: '#ffffff', elevation: 0 }, [], 'gradient')
+    }),
+    chromePiece({
+        id: 'appbar-drawer',
+        name: 'AppBar con Drawer',
+        hint: 'Incluye el botón de menú lateral; Scaffold lo conecta al Drawer activo.',
+        icon: 'menu',
+        slot: 'appBar',
+        node: node('AppBar', { title: 'Mi app' }, [
+            node('Icon', { name: 'menu', size: 24, 'aria-label': 'Abrir menú' }, [], 'menu')
+        ], 'web_asset')
     }),
     chromePiece({
         id: 'bottom-nav',
         name: 'Navbar inferior',
         hint: 'Tres destinos abajo. Cada ítem puede llevar su ruta.',
         icon: 'bottom_navigation',
+        slot: 'bottomNav',
         node: node('BottomNavigation', {
             items: [
-                { icon: 'home', label: 'Inicio' },
-                { icon: 'explore', label: 'Buscar' },
-                { icon: 'person', label: 'Perfil' }
+                { icon: 'home', label: 'Inicio', route: '/home' },
+                { icon: 'explore', label: 'Buscar', route: '/about' },
+                { icon: 'person', label: 'Perfil', route: '/profile' }
             ],
-            currentIndex: 0
+            currentIndex: 0,
+            height: 65,
+            margin: 0
+        }, [], 'bottom_navigation')
+    }),
+    chromePiece({
+        id: 'bottom-nav-icons',
+        name: 'Navbar solo iconos',
+        hint: 'Navegación compacta para pantallas con menos espacio.',
+        icon: 'more_horiz',
+        slot: 'bottomNav',
+        node: node('BottomNavigation', {
+            items: [
+                { icon: 'home', label: 'Inicio', route: '/home' },
+                { icon: 'search', label: 'Explorar', route: '/about' },
+                { icon: 'person', label: 'Perfil', route: '/profile' }
+            ],
+            currentIndex: 0,
+            showLabels: false,
+            height: 65,
+            margin: 0
+        }, [], 'bottom_navigation')
+    }),
+    chromePiece({
+        id: 'bottom-nav-four',
+        name: 'Navbar cuatro destinos',
+        hint: 'Cuatro secciones con etiquetas para una navegación amplia.',
+        icon: 'apps',
+        slot: 'bottomNav',
+        node: node('BottomNavigation', {
+            items: [
+                { icon: 'home', label: 'Inicio', route: '/home' },
+                { icon: 'favorite', label: 'Guardados', route: '/about' },
+                { icon: 'notifications', label: 'Avisos', route: '/about' },
+                { icon: 'person', label: 'Perfil', route: '/profile' }
+            ],
+            currentIndex: 0,
+            showLabels: true,
+            height: 65,
+            margin: 0
         }, [], 'bottom_navigation')
     }),
     chromePiece({
@@ -129,6 +205,7 @@ export const PIECES = [
         name: 'FAB redondo',
         hint: 'La acción principal de la pantalla, flotando sobre el contenido.',
         icon: 'add_circle',
+        slot: 'fab',
         node: node('FloatingActionButton', { icon: 'add', label: 'Crear' }, [], 'add_circle')
     }),
     chromePiece({
@@ -136,53 +213,64 @@ export const PIECES = [
         name: 'FAB extendido',
         hint: 'La misma acción con texto, cuando el icono solo no alcanza.',
         icon: 'add_box',
+        slot: 'fab',
         node: node('FloatingActionButton', { icon: 'add', label: 'Nuevo pedido', extended: true }, [], 'add_box')
     }),
-    {
-        id: 'drawer',
-        category: 'chrome',
-        chrome: true,
-        insertable: false,
-        name: 'Drawer con items',
-        hint: 'Panel lateral con sus ítems de navegación. Es uno por defecto; los extra salen de su posición.',
-        icon: 'menu_open',
-        code: [
-            "import { Drawer, DrawerItem } from 'flet-box';",
-            '',
-            'Drawer({',
-            '    position: "left",',
-            '    body: [',
-            '        DrawerItem({ icon: "home", label: "Inicio", route: "/home" }),',
-            '        DrawerItem({ icon: "search", label: "Buscar", route: "/search" }),',
-            '        DrawerItem({ icon: "settings", label: "Ajustes", route: "/settings" })',
-            '    ]',
-            '})'
-        ].join('\n'),
-        preview: () => Container({
-            width: 220,
-            padding: 12,
-            borderRadius: 12,
-            backgroundColor: colors.surface,
-            child: Column({
-                gap: 8,
-                width: '100%',
-                children: ['Inicio', 'Buscar', 'Ajustes'].map((label, index) => Row({
-                    width: '100%',
-                    alignItems: 'center',
-                    gap: 12,
-                    padding: 8,
-                    borderRadius: 8,
-                    backgroundColor: index === 0 ? colors.background : 'transparent',
-                    children: [
-                        Icon({ name: ['home', 'search', 'settings'][index], size: 18, color: index === 0 ? colors.primary : colors.textSecondary }),
-                        Text({ text: label, size: 14, weight: index === 0 ? '600' : 'normal', color: index === 0 ? colors.text : colors.textSecondary })
-                    ]
-                }))
-            })
-        })
-    },
     chromePiece({
+        id: 'fab-mini',
+        name: 'FAB mini',
+        hint: 'Acción secundaria compacta con icono.',
+        icon: 'radio_button_unchecked',
+        slot: 'fab',
+        node: node('FloatingActionButton', { icon: 'edit', label: 'Editar', mini: true }, [], 'radio_button_unchecked')
+    }),
+    chromePiece({
+        id: 'fab-speed-dial',
+        name: 'FAB radial',
+        hint: 'Un botón principal que despliega acciones alrededor.',
+        icon: 'apps',
+        slot: 'fab',
+        node: node('FloatingActionButton', {
+            icon: 'grid_view',
+            label: 'Acciones',
+            actions: [
+                { icon: 'edit', label: 'Editar' },
+                { icon: 'share', label: 'Compartir' },
+                { icon: 'delete', label: 'Eliminar' }
+            ]
+        }, [], 'apps')
+    }),
+    drawerPiece({
+        id: 'drawer-left',
+        name: 'Drawer izquierdo',
+        hint: 'Menú lateral de navegación desde la izquierda.',
+        icon: 'dock_to_left',
+        drawerConfig: { position: 'left', width: 280, blur: true, blurIntensity: 4, items: sampleDrawerItems }
+    }),
+    drawerPiece({
+        id: 'drawer-right',
+        name: 'Drawer derecho',
+        hint: 'Menú lateral que entra desde la derecha.',
+        icon: 'dock_to_right',
+        drawerConfig: { position: 'right', width: 280, blur: true, blurIntensity: 4, items: sampleDrawerItems }
+    }),
+    drawerPiece({
+        id: 'drawer-compact',
+        name: 'Drawer compacto',
+        hint: 'Panel angosto con navegación breve.',
+        icon: 'view_sidebar',
+        drawerConfig: { position: 'left', width: 232, blur: false, blurIntensity: 0, items: sampleDrawerItems.slice(0, 3) }
+    }),
+    drawerPiece({
+        id: 'drawer-wide',
+        name: 'Drawer amplio',
+        hint: 'Panel ancho con más espacio para secciones.',
+        icon: 'menu_open',
+        drawerConfig: { position: 'left', width: 320, blur: true, blurIntensity: 8, items: sampleDrawerItems }
+    }),
+    {
         id: 'tabs',
+        category: 'layout',
         name: 'Tabs',
         hint: 'Vistas hermanas en una sola pantalla, sin cambiar de ruta.',
         icon: 'tab',
@@ -190,7 +278,7 @@ export const PIECES = [
             text('Contenido del resumen', { size: 14, color: colors.textSecondary }),
             text('Contenido del detalle', { size: 14, color: colors.textSecondary })
         ], 'tab')
-    }),
+    },
 
     // ---------------------------------------------------------------- bloques
     {
@@ -560,6 +648,11 @@ export const PIECES = [
         node: node('DroppBox', {}, [text('Suelta aquí', { size: 14, color: colors.textSecondary })], 'file_download')
     }
 ];
+
+// Tools queda dedicado a la configuración de página. El resto de las piezas
+// ya no aparece mezclado con AppBar, navbar, FAB y drawer.
+export const PIECES = PIECE_LIBRARY.filter((piece) =>
+    PIECE_CATEGORIES.some((category) => category.id === piece.category));
 
 export const PIECE_COUNT = PIECES.length;
 

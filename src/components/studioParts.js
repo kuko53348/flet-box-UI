@@ -7,15 +7,18 @@ import {
     Container,
     DraggBox,
     DroppBox,
+    Stack,
     Row,
     Text,
     Icon,
     Chip,
     colors,
+    stackPosition,
     useState
 } from 'flet-box';
 import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget } from '../database/widgetPreview.js';
 import { openScreen } from '../database/projects/index.js';
+import { openLeftDrawer } from './layouts/LeftDrawerController.js';
 
 // Widgets que disponen sus hijos en filas. El resto de conjuntos viven en
 // widgetPreview.js para que el lienzo y el serializador no se separen.
@@ -140,6 +143,17 @@ export const widgetTree = (items = []) =>
 const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth = 0, fillHeight = false) => {
     const { onDrop, onSelect, onMove, onReorder, preview = false } = handlers;
     const targetId = String(item.props?._navigationTarget || '');
+    const leadingNode = item.type === 'AppBar' ? item.children?.[0] : null;
+    const leadingProps = leadingNode?.props || {};
+    const opensWidgetDrawer = leadingNode?.type === 'Icon'
+        && ['menu', 'menu_open'].includes(String(leadingProps.name || ''))
+        && !leadingProps.onPress && !leadingProps.onClick && !leadingProps.onclick;
+    const appBarLeading = leadingNode
+        ? createRealWidget(leadingNode.name, {
+            ...leadingProps,
+            ...(opensWidgetDrawer ? { onPress: openLeftDrawer } : {})
+        })
+        : null;
     // Modo prueba: el lienzo es la app de verdad. Sin marcos, sin bordes de
     // selección y sin arrastre; cada widget con destino navega al tocarlo.
     if (preview) {
@@ -150,6 +164,8 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             ? { children : previewChildren }
             : CHILD_TYPES.has(item.type)
                 ? { child : previewChildren.length === 1 ? previewChildren[0] : (previewChildren.length ? Column({ children : previewChildren }): null) }
+                : appBarLeading
+                    ? { leading: appBarLeading }
                 : {};
         return createRealWidget(item.name, {
             ...(item.props || {}),
@@ -166,6 +182,8 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         ? { children }
         : usesChild
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ children }) : null) }
+            : appBarLeading
+                ? { leading: appBarLeading }
             : {};
     const realWidget = createRealWidget(item.name, {
         ...(item.props || {}),
@@ -337,7 +355,139 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
     });
 };
 
-export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false } = {}) => {
+// El chrome de la pantalla tiene su lugar fijo: el AppBar vive arriba y la
+// navbar abajo, como en la app publicada. El lienzo les reserva su banda y el
+// cuerpo queda entre las dos, así que lo que se arma es lo que se exporta.
+export const CHROME_SLOT_TYPES = { appBar: 'AppBar', bottomNav: 'BottomNavigation' };
+
+// Separa el chrome del cuerpo. Un AppBar o una navbar nunca son contenido:
+// aunque el nodo viva en el mismo array del lienzo, se dibujan en su banda.
+export const splitChrome = (items = []) => {
+    const list = Array.isArray(items) ? items : [];
+    return {
+        appBar : list.find((item) => item?.type === CHROME_SLOT_TYPES.appBar) || null,
+        bottomNav : list.find((item) => item?.type === CHROME_SLOT_TYPES.bottomNav) || null,
+        body : list.filter((item) => item?.type !== CHROME_SLOT_TYPES.appBar && item?.type !== CHROME_SLOT_TYPES.bottomNav)
+    };
+};
+
+const CHROME_SLOT_COPY = {
+    appBar : { icon : 'web_asset', label : 'AppBar', hint : 'banda superior' },
+    bottomNav : { icon : 'bottom_navigation', label : 'Navbar', hint : 'banda inferior' }
+};
+
+/**
+ * Una banda del chrome. Con widget dibuja el widget real (seleccionable); sin
+ * widget y en edición deja un hueco que explica qué va ahí y acepta el drop;
+ * en modo prueba, sin chrome no hay banda: la app se ve como se publica.
+ */
+const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, enabled = false, height = 60 }) => {
+    if (!enabled) return null;
+    if (item) {
+        return DroppBox({
+            acceptGroups : ['studio-widgets', 'studio.canvas'],
+            onDrop : (data) => {
+                if (!data) return;
+                if (data.id) handlers.onMove(data.id, null);
+                else handlers.onDrop(data);
+            },
+            width : '100%',
+            height,
+            flexShrink : 0,
+            padding : 0,
+            borderWidth : 0,
+            borderStyle : 'solid',
+            overflow : 'hidden',
+            bgColor : colors.card,
+            activeBgColor : colors.primaryBg,
+            activeBorderColor : colors.primary,
+            activeBorderStyle : 'dashed',
+            activeBorderWidth : 2,
+            showFeedback : true,
+            child : droppedWidgetRow(item, { ...handlers, preview }, preview ? '' : selectedId, false, 0, false)
+        });
+    }
+    if (preview) return null;
+    const copy = CHROME_SLOT_COPY[slot];
+    return DroppBox({
+        acceptGroups : ['studio-widgets', 'studio.canvas'],
+        onDrop : (data) => {
+            if (!data) return;
+            if (data.id) handlers.onMove(data.id, null);
+            else handlers.onDrop(data);
+        },
+        width : '100%',
+        height,
+        flexShrink : 0,
+        boxSizing : 'border-box',
+        display : 'flex',
+        alignItems : 'center',
+        justifyContent : 'center',
+        bgColor : colors.surface,
+        borderColor : colors.border,
+        borderWidth : 1,
+        borderStyle : 'dashed',
+        activeBgColor : colors.primaryBg,
+        activeBorderColor : colors.primary,
+        activeBorderStyle : 'dashed',
+        activeBorderWidth : 2,
+        showFeedback : true,
+        child : Row({
+            gap : 4,
+            alignItems : 'center',
+            justifyContent : 'center',
+            children : [
+                Icon({ name : copy.icon, size : 14, color : colors.textSecondary }),
+                Text({ text : copy.label, size : 12, weight : 600, color : colors.textSecondary }),
+                Text({ text : copy.hint, size : 12, color : colors.textSecondary })
+            ]
+        })
+    });
+};
+
+// La pantalla completa: banda del AppBar, cuerpo y banda de la navbar. El
+// cuerpo se queda con el espacio que sobra, como el `body` del Scaffold.
+const phoneStack = ({ items, handlers, selectedId = '', preview = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false }) => {
+    const { appBar, bottomNav, body } = splitChrome(items);
+    const bodyLayer = dropZone({
+        items : body,
+        onDrop : handlers.onDrop,
+        onSelect : handlers.onSelect,
+        onMove : handlers.onMove,
+        onReorder : handlers.onReorder,
+        fill : true,
+        selectedId,
+        preview
+    });
+    const fabLayer = showFab && fab
+        ? stackPosition(droppedWidgetRow(fab, { ...handlers, preview }, preview ? '' : selectedId, false, 0, false), {
+            position : 'stack',
+            right : 16,
+            bottom : 16
+        })
+        : null;
+    return Column({
+        width : '100%',
+        height : '100%',
+        gap : 0,
+        display : 'flex',
+        flexDirection : 'column',
+        children : [
+            chromeBand({ slot : 'appBar', item : appBar, handlers, selectedId, preview, enabled : showAppBar, height : 60 }),
+            Stack({
+                width : '100%',
+                flex : 1,
+                minHeight : 0,
+                overflow : 'visible',
+                children : [bodyLayer, fabLayer].filter(Boolean)
+            }),
+            chromeBand({ slot : 'bottomNav', item : bottomNav, handlers, selectedId, preview, enabled : showBottomNav, height : 68 })
+        ]
+    });
+};
+
+export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false } = {}) => {
+    const handlers = { onDrop, onSelect, onMove, onReorder };
     // En movil no se simula el telefono: el lienzo es el viewport entero, sin
     // marco ni esquinas redondeadas, y la zona de drop se estira con flex.
     if (fullscreen) {
@@ -357,17 +507,7 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
                 bgColor: colors.card,
                 display: 'flex',
                 flexDirection: 'column',
-                child: dropZone({
-                    items,
-                    onDrop,
-                    onSelect,
-                    onMove,
-                    onReorder,
-                    fill: true,
-                    fillHeight: undefined,
-                    selectedId,
-                    preview
-                })
+                child: phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab })
             })
         });
     }
@@ -396,17 +536,7 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
             bgColor: colors.card,
             display: 'flex',
             flexDirection: 'column',
-            child: dropZone({
-                items,
-                onDrop,
-                onSelect,
-                onMove,
-                onReorder,
-                fill: true,
-                fillHeight: height - 8,
-                selectedId,
-                preview
-            })
+            child: phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab })
         })
     });
 };

@@ -92,6 +92,12 @@ const renderNode = (node, imports, routeByScreen = new Map()) => {
         lines.push(`    ${keyName(key)}: ${printValue(value, 4)},`);
     }
 
+    // AppBar's leading control is a widget slot, represented as a child in the
+    // saved tree so it can be previewed and rebuilt without serializing DOM.
+    if (requested === 'AppBar' && renderedChildren.length) {
+        lines.push(`    leading: ${indentBlock(renderedChildren[0], 4)},`);
+    }
+
     const targetPath = routeByScreen.get(String(props._navigationTarget || ''));
     if (targetPath) {
         imports.add('goTo');
@@ -170,8 +176,20 @@ export const projectModule = (project) => {
     const imports = new Set(['Column', 'Scaffold', 'goTo', 'runApp']);
     const overrideImports = new Set();
     let overrideUsesColors = false;
-    for (const screen of screens) collectTypes(screen?.canvas, imports);
-    if (screens.some(screen => treeHasColor(screen?.canvas))) imports.add('colors');
+    for (const screen of screens) {
+        collectTypes(screen?.canvas, imports);
+        collectTypes([
+            screen?.chrome?.bottomNav,
+            screen?.chrome?.fab
+        ].filter(Boolean), imports);
+    }
+    const sharedAppBar = project?.chrome?.appBar || null;
+    if (sharedAppBar) collectTypes([sharedAppBar], imports);
+    if (treeHasColor(sharedAppBar ? [sharedAppBar] : []) || screens.some(screen =>
+        treeHasColor(screen?.canvas) || treeHasColor([
+            screen?.chrome?.bottomNav,
+            screen?.chrome?.fab
+        ].filter(Boolean)))) imports.add('colors');
 
     const screenNames = screens.map((_, index) => `Screen${index + 1}`);
     const screenBodies = screens.map((screen, index) => {
@@ -205,11 +223,42 @@ export const projectModule = (project) => {
             '});'
         ].join('\n');
     });
-    const routes = screens.map((screen, index) =>
-        `        ${JSON.stringify(screenPath(screen.id))}: { body: ${screenNames[index]}, appBar: false, bottomBar: false }`
-    );
+    const routeConfig = (screen, index, indent = '        ') => {
+        const appBar = screen?.chrome?.showAppBar && sharedAppBar
+            ? `() => ${renderNode(sharedAppBar, imports, routeByScreen)}`
+            : 'false';
+        const bottomNav = screen?.chrome?.showBottomNav && screen?.chrome?.bottomNav
+            ? `() => ${renderNode(screen.chrome.bottomNav, imports, routeByScreen)}`
+            : 'false';
+        const fab = screen?.chrome?.showFab && screen?.chrome?.fab
+            ? `() => ${renderNode(screen.chrome.fab, imports, routeByScreen)}`
+            : 'false';
+        const drawerConfig = screen?.chrome?.showDrawer ? screen?.chrome?.drawer : null;
+        let drawer = 'false';
+        if (drawerConfig) {
+            imports.add('Drawer');
+            imports.add('DrawerItem');
+            const drawerItems = (Array.isArray(drawerConfig.items) ? drawerConfig.items : []).map((item) => {
+                const rawRoute = String(item.screenId || item.route || '').replace(/^\/+/, '').toLowerCase();
+                const nameAlias = ({ inicio: 'home', explorar: 'about', buscar: 'about', perfil: 'profile' })[
+                    String(item.label || '').toLowerCase()
+                ];
+                const targetScreen = screens.find((candidate) =>
+                    String(candidate.id).toLowerCase() === rawRoute ||
+                    screenPath(candidate.id).toLowerCase() === String(item.route || '').toLowerCase() ||
+                    String(candidate.name || '').toLowerCase() === rawRoute ||
+                    String(candidate.name || '').toLowerCase() === nameAlias
+                ) || (rawRoute === 'home' ? screens[0] : rawRoute === 'explore' ? screens[1] : rawRoute === 'profile' ? screens[2] : null);
+                const route = targetScreen ? `, route: ${JSON.stringify(screenPath(targetScreen.id))}` : '';
+                return `DrawerItem({ icon: ${JSON.stringify(item.icon || 'circle')}, label: ${JSON.stringify(item.label || 'Item')}${route} })`;
+            });
+            drawer = `() => Drawer({ position: ${JSON.stringify(drawerConfig.position || 'left')}, width: ${JSON.stringify(drawerConfig.width || 280)}, blur: ${JSON.stringify(drawerConfig.blur ?? true)}, blurIntensity: ${JSON.stringify(drawerConfig.blurIntensity ?? 4)}, body: [${drawerItems.join(', ')}] })`;
+        }
+        return `${indent}${JSON.stringify(screenPath(screen.id))}: { body: ${screenNames[index]}, appBar: ${appBar}, bottomBar: ${bottomNav}, fab: ${fab}, drawer: ${drawer} }`;
+    };
+    const routes = screens.map((screen, index) => routeConfig(screen, index));
     if (screenNames[0]) {
-        routes.unshift(`        "/": { body: ${screenNames[0]}, appBar: false, bottomBar: false }`);
+        routes.unshift(routeConfig(screens[0], 0, '        ').replace(JSON.stringify(screenPath(screens[0].id)), '"/"'));
     }
     const names = new Set([...imports]
         .filter(name => typeof fletbox[name] === 'function')

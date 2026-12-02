@@ -10,7 +10,7 @@ let openPath = '';
 const build = (item) => CodeViewer({
     code: String(item?.code || '// Sin código generado\n'),
     title: `${item?.name || 'Componente'}.js`,
-    showHeader: true,
+    showHeader: false,
     showLineNumbers: true,
     fontSize: 12,
     maxHeight: 520,
@@ -22,12 +22,14 @@ const build = (item) => CodeViewer({
 const getModal = () => {
     if (!codeModal) {
         codeModal = Modal({
-            title: 'Código del componente',
+            ariaLabel: 'Código del componente',
             content: build(null),
             closeOnOverlayClick: true,
             closeOnEsc: true,
+            showCloseButton: false,
             width: 720,
             borderRadius: 16,
+            padding: 8,
             onOpen: () => { openPath = getCurrentPath(); }
         });
         registerStudioModal('marketCode', codeModal);
