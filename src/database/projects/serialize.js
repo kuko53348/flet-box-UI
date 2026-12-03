@@ -346,31 +346,48 @@ export const projectModule = (project, { externalScreens = false, appName = proj
     });
 
     const routeConfig = (screen, index, indent = '        ') => {
-        const appBar = Boolean(sharedAppBar && screen?.chrome?.showAppBar === true);
-        const bottomBar = Boolean(sharedBottomNav && screen?.chrome?.showBottomNav === true);
+        const hasAppBar = screen?.chrome?.showAppBar !== false;
+        const hasBottomBar = screen?.chrome?.showBottomNav !== false;
+
+        const appBar = hasAppBar
+            ? (screen?.chrome?.appBar
+                ? `() => ${renderNode(screen.chrome.appBar, imports, routeByScreen, context)}`
+                : (sharedAppBar ? `() => ${renderNode(sharedAppBar, imports, routeByScreen, context)}` : 'true'))
+            : 'false';
+
+        const bottomBar = hasBottomBar
+            ? (screen?.chrome?.bottomNav
+                ? `() => ${renderNode(screen.chrome.bottomNav, imports, routeByScreen, context)}`
+                : (sharedBottomNav ? `() => ${renderNode(sharedBottomNav, imports, routeByScreen, context)}` : 'true'))
+            : 'false';
+
         const fab = screen?.chrome?.showFab && screen?.chrome?.fab
             ? `() => ${renderNode(screen.chrome.fab, imports, routeByScreen, context)}`
             : 'false';
-        const drawerConfig = screen?.chrome?.showDrawer ? screen?.chrome?.drawer : null;
+        const drawerConfig = screen?.chrome?.showDrawer ? (screen?.chrome?.drawer || project?.chrome?.drawer) : null;
         let drawer = 'false';
         if (drawerConfig) {
-            imports.add('Drawer');
-            imports.add('DrawerItem');
-            const drawerItems = (Array.isArray(drawerConfig.items) ? drawerConfig.items : []).map((item) => {
-                const rawRoute = String(item.screenId || item.route || '').replace(/^\/+/, '').toLowerCase();
-                const nameAlias = ({ inicio: 'home', explorar: 'about', buscar: 'about', perfil: 'profile' })[
-                    String(item.label || '').toLowerCase()
-                ];
-                const targetScreen = screens.find((candidate) =>
-                    String(candidate.id).toLowerCase() === rawRoute ||
-                    screenPath(candidate.id).toLowerCase() === String(item.route || '').toLowerCase() ||
-                    String(candidate.name || '').toLowerCase() === rawRoute ||
-                    String(candidate.name || '').toLowerCase() === nameAlias
-                ) || (rawRoute === 'home' ? screens[0] : rawRoute === 'explore' ? screens[1] : rawRoute === 'profile' ? screens[2] : null);
-                const route = targetScreen ? `, route: ${JSON.stringify(screenPath(targetScreen.id))}` : '';
-                return `DrawerItem({ icon: ${JSON.stringify(item.icon || 'circle')}, label: ${JSON.stringify(item.label || 'Item')}${route} })`;
-            });
-            drawer = `() => Drawer({ position: ${JSON.stringify(drawerConfig.position || 'left')}, width: ${JSON.stringify(drawerConfig.width || 280)}, blur: ${JSON.stringify(drawerConfig.blur ?? true)}, blurIntensity: ${JSON.stringify(drawerConfig.blurIntensity ?? 4)}, body: [${drawerItems.join(', ')}] })`;
+            if (drawerConfig.type) {
+                drawer = `() => ${renderNode(drawerConfig, imports, routeByScreen, context)}`;
+            } else {
+                imports.add('Drawer');
+                imports.add('DrawerItem');
+                const drawerItems = (Array.isArray(drawerConfig.items) ? drawerConfig.items : []).map((item) => {
+                    const rawRoute = String(item.screenId || item.route || '').replace(/^\/+/, '').toLowerCase();
+                    const nameAlias = ({ inicio: 'home', explorar: 'about', buscar: 'about', perfil: 'profile' })[
+                        String(item.label || '').toLowerCase()
+                    ];
+                    const targetScreen = screens.find((candidate) =>
+                        String(candidate.id).toLowerCase() === rawRoute ||
+                        screenPath(candidate.id).toLowerCase() === String(item.route || '').toLowerCase() ||
+                        String(candidate.name || '').toLowerCase() === rawRoute ||
+                        String(candidate.name || '').toLowerCase() === nameAlias
+                    ) || (rawRoute === 'home' ? screens[0] : rawRoute === 'explore' ? screens[1] : rawRoute === 'profile' ? screens[2] : null);
+                    const route = targetScreen ? `, route: ${JSON.stringify(screenPath(targetScreen.id))}` : '';
+                    return `DrawerItem({ icon: ${JSON.stringify(item.icon || 'circle')}, label: ${JSON.stringify(item.label || 'Item')}${route} })`;
+                });
+                drawer = `() => Drawer({ position: ${JSON.stringify(drawerConfig.position || 'left')}, width: ${JSON.stringify(drawerConfig.width || 280)}, blur: ${JSON.stringify(drawerConfig.blur ?? true)}, blurIntensity: ${JSON.stringify(drawerConfig.blurIntensity ?? 4)}, body: [${drawerItems.join(', ')}] })`;
+            }
         }
         return `${indent}${JSON.stringify(screenPath(screen.id))}: { body: ${screenNames[index]}, appBar: ${appBar}, bottomBar: ${bottomBar}, fab: ${fab}, drawer: ${drawer} }`;
     };

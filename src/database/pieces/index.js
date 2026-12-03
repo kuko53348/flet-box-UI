@@ -103,27 +103,27 @@ const sampleDrawerItems = [
 ];
 
 const PIECE_LIBRARY = [
-    // ---------------------------------------------------------------- chrome
+    // ---------------------------------------------------------------- chrome: AppBar
     chromePiece({
         id: 'appbar-basic',
         name: 'AppBar básica',
-        hint: 'La barra superior con su título. Es el chrome que se enciende por pantalla.',
+        hint: 'Barra superior simple con título.',
         icon: 'web_asset',
         slot: 'appBar',
-        node: node('AppBar', { title: 'Mi app' }, [], 'web_asset')
+        node: node('AppBar', { title: 'Mi App' }, [], 'web_asset')
     }),
     chromePiece({
         id: 'appbar-back',
         name: 'AppBar con volver',
-        hint: 'Barra de detalle: la flecha vuelve a la pantalla anterior.',
+        hint: 'Barra de detalle con botón de retroceso.',
         icon: 'arrow_back',
         slot: 'appBar',
         node: node('AppBar', { title: 'Detalle', showBackButton: true }, [], 'arrow_back')
     }),
     chromePiece({
-        id: 'appbar-center',
-        name: 'AppBar centrada',
-        hint: 'Título centrado y en negrita, para pantallas de sección.',
+        id: 'appbar-centered',
+        name: 'AppBar título centrado',
+        hint: 'Título centrado, ideal para pantallas de sección.',
         icon: 'format_align_center',
         slot: 'appBar',
         node: node('AppBar', { title: 'Perfil', centerTitle: true, titleWeight: 'bold' }, [], 'format_align_center')
@@ -131,31 +131,74 @@ const PIECE_LIBRARY = [
     chromePiece({
         id: 'appbar-gradient',
         name: 'AppBar degradada',
-        hint: 'Fondo con gradiente y título claro para destacar la cabecera.',
+        hint: 'Fondo con gradiente y título blanco.',
         icon: 'gradient',
         slot: 'appBar',
         node: node('AppBar', { title: 'Explorar', gradient: 'linear-gradient(120deg, #4338ca, #7c3aed)', titleColor: '#ffffff', iconColor: '#ffffff', elevation: 0 }, [], 'gradient')
     }),
     chromePiece({
-        id: 'appbar-drawer',
-        name: 'AppBar con Drawer',
-        hint: 'Incluye el botón de menú lateral; Scaffold lo conecta al Drawer activo.',
+        id: 'appbar-left-icon',
+        name: 'AppBar icono izquierda',
+        hint: 'Botón de menú a la izquierda, título a la derecha.',
         icon: 'menu',
         slot: 'appBar',
-        node: node('AppBar', { title: 'Mi app' }, [
-            node('Icon', { name: 'menu', size: 24, 'aria-label': 'Abrir menú' }, [], 'menu')
-        ], 'web_asset')
+        node: node('AppBar', { title: 'Mi App' }, [
+            node('Icon', { name: 'menu', size: 24, 'aria-label': 'Abrir menú', slot: 'leading', onPress: () => { /* acción personalizada */ } }, [], 'menu')
+        ], 'menu')
     }),
     chromePiece({
-        id: 'bottom-nav',
-        name: 'Navbar inferior',
-        hint: 'Tres destinos abajo. Cada ítem puede llevar su ruta.',
+        id: 'appbar-left-right',
+        name: 'AppBar dos iconos',
+        hint: 'Botón atrás a la izquierda y acción a la derecha.',
+        icon: 'chevron_left',
+        slot: 'appBar',
+        node: node('AppBar', { title: 'Detalle', centerTitle: true }, [
+            node('Icon', { name: 'arrow_back', size: 24, slot: 'leading', 'aria-label': 'Volver', onPress: () => { /* goBack */ } }, [], 'arrow_back'),
+            node('Icon', { name: 'more_vert', size: 24, slot: 'action', 'aria-label': 'Más opciones', onPress: () => { /* showMenu */ } }, [], 'more_vert')
+        ], 'chevron_left')
+    }),
+    chromePiece({
+        id: 'appbar-search',
+        name: 'AppBar con búsqueda',
+        hint: 'Barra con campo de búsqueda integrado.',
+        icon: 'search',
+        slot: 'appBar',
+        node: node('AppBar', { title: 'Buscar', centerTitle: false }, [
+            node('Icon', { name: 'search', size: 24, slot: 'action', 'aria-label': 'Buscar', onPress: () => { /* openSearch */ } }, [], 'search'),
+            node('Icon', { name: 'tune', size: 24, slot: 'action', 'aria-label': 'Filtros', onPress: () => { /* openFilters */ } }, [], 'tune')
+        ], 'search')
+    }),
+    chromePiece({
+        id: 'appbar-profile',
+        name: 'AppBar perfil',
+        hint: 'Avatar y nombre a la derecha, título centrado.',
+        icon: 'account_circle',
+        slot: 'appBar',
+        node: node('AppBar', { title: 'Perfil', centerTitle: true }, [
+            node('Icon', { name: 'notifications_none', size: 24, slot: 'action', 'aria-label': 'Notificaciones' }, [], 'notifications'),
+            node('Icon', { name: 'account_circle', size: 28, slot: 'action', 'aria-label': 'Mi perfil' }, [], 'account_circle')
+        ], 'account_circle')
+    }),
+    chromePiece({
+        id: 'appbar-tabs',
+        name: 'AppBar con tabs',
+        hint: 'Barra con pestañas integradas para navegación interna.',
+        icon: 'tab',
+        slot: 'appBar',
+        node: node('AppBar', { title: 'Sección', centerTitle: true, bottom: node('Tabs', { tabs: ['Todos', 'Activos', 'Archivados'] }, [], 'tab') }, [], 'tab')
+    }),
+
+    // ---------------------------------------------------------------- chrome: Bottom Navigation
+    chromePiece({
+        id: 'bottom-nav-3',
+        name: 'Navbar 3 destinos',
+        hint: 'Tres secciones principales con etiquetas.',
         icon: 'bottom_navigation',
         slot: 'bottomNav',
         node: node('BottomNavigation', {
             items: [
                 { icon: 'home', label: 'Inicio', route: '/home' },
-                { icon: 'explore', label: 'Buscar', route: '/about' },
+                { icon: 'explore', label: 'Explorar', route: '/explore' },
                 { icon: 'person', label: 'Perfil', route: '/profile' }
             ],
             currentIndex: 0,
@@ -164,46 +207,85 @@ const PIECE_LIBRARY = [
         }, [], 'bottom_navigation')
     }),
     chromePiece({
-        id: 'bottom-nav-icons',
+        id: 'bottom-nav-4',
+        name: 'Navbar 4 destinos',
+        hint: 'Cuatro secciones con etiquetas.',
+        icon: 'apps',
+        slot: 'bottomNav',
+        node: node('BottomNavigation', {
+            items: [
+                { icon: 'home', label: 'Inicio', route: '/home' },
+                { icon: 'favorite', label: 'Guardados', route: '/saved' },
+                { icon: 'notifications', label: 'Avisos', route: '/notifications' },
+                { icon: 'person', label: 'Perfil', route: '/profile' }
+            ],
+            currentIndex: 0,
+            height: 65,
+            margin: 0
+        }, [], 'apps')
+    }),
+    chromePiece({
+        id: 'bottom-nav-5',
+        name: 'Navbar 5 destinos',
+        hint: 'Cinco secciones (máximo recomendado).',
+        icon: 'view_module',
+        slot: 'bottomNav',
+        node: node('BottomNavigation', {
+            items: [
+                { icon: 'home', label: 'Inicio', route: '/home' },
+                { icon: 'search', label: 'Buscar', route: '/search' },
+                { icon: 'add_circle', label: 'Crear', route: '/create' },
+                { icon: 'favorite', label: 'Favoritos', route: '/favorites' },
+                { icon: 'person', label: 'Perfil', route: '/profile' }
+            ],
+            currentIndex: 0,
+            height: 65,
+            margin: 0
+        }, [], 'view_module')
+    }),
+    chromePiece({
+        id: 'bottom-nav-icons-only',
         name: 'Navbar solo iconos',
-        hint: 'Navegación compacta para pantallas con menos espacio.',
+        hint: 'Navegación compacta sin etiquetas.',
         icon: 'more_horiz',
         slot: 'bottomNav',
         node: node('BottomNavigation', {
             items: [
                 { icon: 'home', label: 'Inicio', route: '/home' },
-                { icon: 'search', label: 'Explorar', route: '/about' },
+                { icon: 'explore', label: 'Explorar', route: '/explore' },
+                { icon: 'notifications', label: 'Avisos', route: '/notifications' },
                 { icon: 'person', label: 'Perfil', route: '/profile' }
             ],
             currentIndex: 0,
             showLabels: false,
             height: 65,
             margin: 0
-        }, [], 'bottom_navigation')
+        }, [], 'more_horiz')
     }),
     chromePiece({
-        id: 'bottom-nav-four',
-        name: 'Navbar cuatro destinos',
-        hint: 'Cuatro secciones con etiquetas para una navegación amplia.',
-        icon: 'apps',
+        id: 'bottom-nav-fab-center',
+        name: 'Navbar con FAB central',
+        hint: 'Navegación inferior con acción principal flotante en el centro.',
+        icon: 'add_circle_outline',
         slot: 'bottomNav',
         node: node('BottomNavigation', {
             items: [
                 { icon: 'home', label: 'Inicio', route: '/home' },
-                { icon: 'favorite', label: 'Guardados', route: '/about' },
-                { icon: 'notifications', label: 'Avisos', route: '/about' },
+                { icon: 'explore', label: 'Explorar', route: '/explore' },
+                { icon: 'notifications', label: 'Avisos', route: '/notifications' },
                 { icon: 'person', label: 'Perfil', route: '/profile' }
             ],
             currentIndex: 0,
-            showLabels: true,
             height: 65,
             margin: 0
-        }, [], 'bottom_navigation')
+        }, [], 'add_circle_outline')
     }),
+
+    // ---------------------------------------------------------------- chrome: FAB
     chromePiece({
         id: 'fab',
         name: 'FAB redondo',
-        hint: 'La acción principal de la pantalla, flotando sobre el contenido.',
+        hint: 'La acción principal flotante.',
         icon: 'add_circle',
         slot: 'fab',
         node: node('FloatingActionButton', { icon: 'add', label: 'Crear' }, [], 'add_circle')
@@ -211,7 +293,7 @@ const PIECE_LIBRARY = [
     chromePiece({
         id: 'fab-extended',
         name: 'FAB extendido',
-        hint: 'La misma acción con texto, cuando el icono solo no alcanza.',
+        hint: 'Acción principal con texto.',
         icon: 'add_box',
         slot: 'fab',
         node: node('FloatingActionButton', { icon: 'add', label: 'Nuevo pedido', extended: true }, [], 'add_box')
@@ -219,7 +301,7 @@ const PIECE_LIBRARY = [
     chromePiece({
         id: 'fab-mini',
         name: 'FAB mini',
-        hint: 'Acción secundaria compacta con icono.',
+        hint: 'Acción secundaria compacta.',
         icon: 'radio_button_unchecked',
         slot: 'fab',
         node: node('FloatingActionButton', { icon: 'edit', label: 'Editar', mini: true }, [], 'radio_button_unchecked')
@@ -227,7 +309,7 @@ const PIECE_LIBRARY = [
     chromePiece({
         id: 'fab-speed-dial',
         name: 'FAB radial',
-        hint: 'Un botón principal que despliega acciones alrededor.',
+        hint: 'Botón que despliega acciones alrededor.',
         icon: 'apps',
         slot: 'fab',
         node: node('FloatingActionButton', {
@@ -240,6 +322,8 @@ const PIECE_LIBRARY = [
             ]
         }, [], 'apps')
     }),
+
+    // ---------------------------------------------------------------- chrome: Drawer
     drawerPiece({
         id: 'drawer-left',
         name: 'Drawer izquierdo',

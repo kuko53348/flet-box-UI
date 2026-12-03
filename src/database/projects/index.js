@@ -16,12 +16,14 @@ const makeScreen = (name) => ({
     canvas: [],
     layout: {},
     chrome: {
-        showAppBar: false,
-        showBottomNav: false,
-        showFab: false,
-        showDrawer: false,
+        appBar: { id: newId('widget'), name: 'AppBar', type: 'AppBar', props: { title: name }, children: [] },
+        bottomNav: { id: newId('widget'), name: 'Navbar', type: 'BottomNavigation', props: { items: [] }, children: [] },
         fab: null,
-        drawer: null
+        drawer: null,
+        showAppBar: true,
+        showBottomNav: true,
+        showFab: false,
+        showDrawer: false
     },
     selected: null
 });
@@ -437,8 +439,9 @@ const saveCanvas = () => {
                     canvas: asArray(read(canvas), []).filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
                     chrome: {
                         ...(screen.chrome || {}),
-                        showAppBar: Boolean(read(showAppBar)),
-                        showBottomNav: Boolean(read(showBottomNav))
+                        // Usamos el valor del switch global si el usuario lo tocó, o mantenemos el estado del nodo
+                        showAppBar: read(showAppBar) !== false, // Si es false/undefined, ponemos false
+                        showBottomNav: read(showBottomNav) !== false
                     },
                     selected: read(selected) ?? null
                 }

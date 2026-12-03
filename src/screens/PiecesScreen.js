@@ -100,20 +100,24 @@ export const PiecesScreen = () => {
 
     const toggleChrome = (option, visible) => {
         const current = activeScreenChrome();
-        const currentValue = option.slot === 'appBar'
-            ? current.appBar
-            : option.slot === 'bottomNav'
-                ? current.bottomNav
-                : current[option.slot];
+        // Obtenemos el valor actual del slot correspondiente
+        let currentValue;
+        if (option.slot === 'appBar') {
+            currentValue = current.appBar ? typeof current.appBar === 'boolean' ? current.appBar : true : false;
+        } else if (option.slot === 'bottomNav') {
+            currentValue = current.bottomNav ? typeof current.bottomNav === 'boolean' ? current.bottomNav : true : false;
+        } else {
+            currentValue = current[option.slot];
+        }
+
+        // Lógica: si visible es true y el valor actual es false/inexistente, creamos la configuración por defecto
         if (visible && !currentValue) {
             const defaultPiece = PIECES.find((piece) => piece.slot === option.slot);
-            const config = defaultPiece?.slot === 'drawer' ? defaultPiece.drawerConfig : defaultPiece?.node;
-            if (config && setActiveChromeWidget(option.slot, config)) {
-                // Apply the visibility after the config exists. This keeps the
-                // switch's stored value authoritative through the app rerender.
+            const config = defaultPiece?.slot === 'drawer' ? defaultPiece.drawerConfig : defaultPiece?.node || { type: 'AppBar', props: {}, children: [] };
+            if (setActiveChromeWidget(option.slot, config)) {
                 setActiveChromeVisibility(option.slot, true);
+                return;
             }
-            return;
         }
         setActiveChromeVisibility(option.slot, visible);
     };
