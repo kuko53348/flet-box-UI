@@ -22,7 +22,7 @@ export const AppBarComponent = ({ title, isMobile = false, showBack = false, onB
         centerTitle: false,
         showBackButton: showBack,
         leading: isMobile ? Button({
-            icon: 'menu',
+            icon : 'menu',
             size: 'medium',
             variant: 'text',
             width: 40,

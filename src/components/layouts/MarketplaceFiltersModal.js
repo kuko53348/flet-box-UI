@@ -79,7 +79,7 @@ const build = () => Container({
                                     Text({
                                         text: entry.label,
                                         width: '100%',
-                                        size: 10,
+                                        size: 12,
                                         weight: active ? '600' : '500',
                                         color: active ? colors.onPrimary : colors.textSecondary,
                                         align: 'center',

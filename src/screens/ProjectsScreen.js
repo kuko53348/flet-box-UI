@@ -66,12 +66,12 @@ const ProjectCard = (project, activeId, total) => {
                             width: 48,
                             height: 48,
                             minWidth: 48,
-                            borderRadius: 14,
+                            borderRadius: 12,
                             backgroundColor: isActive ? colors.primaryBg : colors.surface,
                             alignItems: 'center',
                             justifyContent: 'center',
                             child: project.appIcon?.source
-                                ? Image({ src: project.appIcon.source, width: 48, height: 48, fit: 'cover', borderRadius: 14, alt: 'Icono de ' + (project.name || 'proyecto') })
+                                ? Image({ src : project.appIcon.source, width: 48, height: 48, fit: 'cover', borderRadius: 12, alt: 'Icono de ' + (project.name || 'proyecto') })
                                 : Icon({ name: isActive ? 'folder_special' : 'folder', size: 24, color: colors.primary })
                         }),
                         Column({
@@ -81,15 +81,15 @@ const ProjectCard = (project, activeId, total) => {
                             alignItems: 'stretch',
                             children: [
                                 Text({ text: project.name || 'Proyecto', size: 18, weight: 700, color: colors.text }),
-                                Text({ text: isActive ? 'Proyecto activo' : 'Proyecto guardado', size: 13, color: colors.textSecondary })
+                                Text({ text: isActive ? 'Proyecto activo' : 'Proyecto guardado', size: 14, color: colors.textSecondary })
                             ]
                         }),
                         isActive ? Container({
-                            padding: '6px 10px',
+                            padding : '4px 8px',
                             borderRadius: 999,
                             backgroundColor: colors.primaryBg,
                             child: Text({ text: 'Activo', size: 12, weight: 600, color: colors.primary })
-                        }) : null
+                        }): null
                     ].filter(Boolean)
                 }),
                 Row({
@@ -98,28 +98,28 @@ const ProjectCard = (project, activeId, total) => {
                     alignItems: 'center',
                     children: [
                         Container({
-                            padding: '8px 10px',
-                            borderRadius: 10,
+                            padding: '8px 12px',
+                            borderRadius: 8,
                             backgroundColor: colors.surface,
                             child: Row({
-                                gap: 6,
+                                gap: 8,
                                 alignItems: 'center',
                                 children: [
                                     Icon({ name: 'web', size: 16, color: colors.textSecondary }),
-                                    Text({ text: `${screens.length} pantallas`, size: 12, color: colors.textSecondary })
+                                    Text({ text: `${screens.length} pantallas`, size: 14, color: colors.textSecondary })
                                 ]
                             })
                         }),
                         Container({
-                            padding: '8px 10px',
-                            borderRadius: 10,
+                            padding: '8px 12px',
+                            borderRadius: 8,
                             backgroundColor: colors.surface,
                             child: Row({
-                                gap: 6,
+                                gap: 8,
                                 alignItems: 'center',
                                 children: [
                                     Icon({ name: 'widgets', size: 16, color: colors.textSecondary }),
-                                    Text({ text: `${widgetCount} widgets`, size: 12, color: colors.textSecondary })
+                                    Text({ text: `${widgetCount} widgets`, size: 14, color: colors.textSecondary })
                                 ]
                             })
                         })
@@ -144,13 +144,12 @@ const ProjectCard = (project, activeId, total) => {
                             onPress: () => chooseProjectIcon(project)
                         }),
                         project.appIcon?.source ? Button({
-                            icon: 'delete_outline',
+                            icon : 'delete_outline',
                             variant: 'text',
                             color: colors.textSecondary,
                             'aria-label': 'Quitar icono de aplicación',
-                            title: 'Quitar icono',
                             onPress: () => updateProjectIcon(project.id, '')
-                        }) : null,
+                        }): null,
                         Button({
                             text: 'Exportar ZIP',
                             iconLeft: 'download',
@@ -174,7 +173,6 @@ const ProjectCard = (project, activeId, total) => {
                             color: colors.dangerStrong,
                             disabled: total <= 1,
                             'aria-label': `Eliminar ${project.name || 'proyecto'}`,
-                            title: 'Eliminar proyecto',
                             onPress: () => deleteProject(project.id)
                         })
                     ].filter(Boolean)
@@ -193,8 +191,8 @@ export const ProjectsScreen = () => {
     let nameInput = null;
 
     const createProject = () => {
-        const project = addProject(String(nameInput?.getValue?.() || ''));
-        nameInput?.setValue?.('');
+        const project = addProject(String(nameInput?.getValue?. () || ''));
+        nameInput?.setValue?. ('');
         return project;
     };
 
@@ -220,23 +218,23 @@ export const ProjectsScreen = () => {
                     justifyContent: 'space-between',
                     children: [
                         Column({
-                            gap: 6,
+                            gap: 8,
                             alignItems: 'stretch',
                             children: [
                                 Row({
-                                    gap: 10,
+                                    gap: 12,
                                     alignItems: 'center',
                                     children: [
                                         Container({
-                                            width: 42,
-                                            height: 42,
-                                            borderRadius: 13,
+                                            width: 40,
+                                            height: 40,
+                                            borderRadius: 12,
                                             backgroundColor: colors.primaryBg,
                                             alignItems: 'center',
                                             justifyContent: 'center',
-                                            child: Icon({ name: 'dashboard', size: 22, color: colors.primary })
+                                            child: Icon({ name: 'dashboard', size: 24, color: colors.primary })
                                         }),
-                                        Text({ text: 'Proyectos', size: 28, weight: 700, color: colors.text })
+                                        Text({ text: 'Proyectos', size: 24, weight: 700, color: colors.text })
                                     ]
                                 }),
                                 Text({
@@ -263,20 +261,20 @@ export const ProjectsScreen = () => {
                             flex: 1,
                             minWidth: 180,
                             padding: 16,
-                            borderRadius: 14,
+                            borderRadius: 12,
                             border: `1px solid ${colors.border}`,
                             backgroundColor: colors.surface,
                             child: Row({
                                 gap: 12,
                                 alignItems: 'center',
                                 children: [
-                                    Icon({ name: 'folder_open', size: 22, color: colors.primary }),
+                                    Icon({ name: 'folder_open', size: 24, color: colors.primary }),
                                     Column({
-                                        gap: 2,
+                                        gap: 4,
                                         alignItems: 'stretch',
                                         children: [
-                                            Text({ text: String(projects.length), size: 22, weight: 700, color: colors.text }),
-                                            Text({ text: 'Proyectos', size: 12, color: colors.textSecondary })
+                                            Text({ text: String(projects.length), size: 24, weight: 700, color: colors.text }),
+                                            Text({ text: 'Proyectos', size: 14, color: colors.textSecondary })
                                         ]
                                     })
                                 ]
@@ -286,20 +284,20 @@ export const ProjectsScreen = () => {
                             flex: 2,
                             minWidth: 220,
                             padding: 16,
-                            borderRadius: 14,
+                            borderRadius: 12,
                             border: `1px solid ${colors.border}`,
                             backgroundColor: colors.surface,
                             child: Row({
                                 gap: 12,
                                 alignItems: 'center',
                                 children: [
-                                    Icon({ name: 'edit_square', size: 22, color: colors.primary }),
+                                    Icon({ name: 'edit_square', size: 24, color: colors.primary }),
                                     Column({
-                                        gap: 2,
+                                        gap: 4,
                                         alignItems: 'stretch',
                                         children: [
                                             Text({ text: activeProject?.name || 'Sin proyecto', size: 16, weight: 600, color: colors.text }),
-                                            Text({ text: 'Proyecto activo', size: 12, color: colors.textSecondary })
+                                            Text({ text: 'Proyecto activo', size: 14, color: colors.textSecondary })
                                         ]
                                     })
                                 ]
@@ -314,7 +312,7 @@ export const ProjectsScreen = () => {
                     backgroundColor: colors.card,
                     boxShadow: `0 3px 10px ${colors.shadow}`,
                     child: Row({
-                        gap: 10,
+                        gap: 8,
                         wrap: true,
                         alignItems: 'center',
                         children: [
@@ -325,7 +323,7 @@ export const ProjectsScreen = () => {
                                 fullWidth: true,
                                 flex: 1,
                                 minWidth: 200,
-                                borderRadius: 10,
+                                borderRadius: 8,
                                 onEnter: createProject
                             }),
                             Button({
@@ -347,23 +345,23 @@ export const ProjectsScreen = () => {
                             alignItems: 'center',
                             children: [
                                 Text({ text: 'Tus proyectos', size: 18, weight: 700, color: colors.text }),
-                                Text({ text: `${projects.length} total`, size: 12, color: colors.textSecondary })
+                                Text({ text: `${projects.length} total`, size: 14, color: colors.textSecondary })
                             ]
                         }),
                         projects.length
-                            ? Column({ gap: 12, alignItems: 'stretch', children: projects.map(project => ProjectCard(project, activeId, projects.length)) })
+                            ? Column({ gap : 12, alignItems: 'stretch', children: projects.map(project => ProjectCard(project, activeId, projects.length)) })
                             : Container({
-                                padding: 28,
+                                padding: 32,
                                 borderRadius: 16,
                                 border: `1px solid ${colors.border}`,
                                 backgroundColor: colors.surface,
                                 child: Column({
-                                    gap: 8,
+                                    gap: 16,
                                     alignItems: 'center',
                                     children: [
                                         Icon({ name: 'folder_off', size: 32, color: colors.textSecondary }),
-                                        Text({ text: 'Todavía no hay proyectos', size: 16, weight: 600, color: colors.text }),
-                                        Text({ text: 'Crea uno arriba para comenzar.', size: 13, color: colors.textSecondary })
+                                        Text({ text: 'Todavía no hay proyectos', size: 18, weight: 600, color: colors.text }),
+                                        Text({ text: 'Crea uno arriba para comenzar.', size: 14, color: colors.textSecondary })
                                     ]
                                 })
                             })

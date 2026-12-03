@@ -120,8 +120,8 @@ export const PiecesScreen = () => {
 
     const pageSwitch = (option) => {
         return Switch({
+            label: option.label,
             value: option.value,
-            size: 'small',
             onPress: (visible) => {
                 toggleChrome(option, visible);
             }
@@ -145,8 +145,8 @@ export const PiecesScreen = () => {
                     Container({
                         width: '100%',
                         height: '100%',
-                        padding: 4,
-                        borderRadius: 10,
+                        padding: 8,
+                        borderRadius: 8,
                         backgroundColor: colors.background,
                         overflow: 'hidden',
                         display: 'flex',
@@ -157,7 +157,7 @@ export const PiecesScreen = () => {
                     stackPosition(Row({
                         width: 'auto',
                         justifyContent: 'flex-end',
-                        gap: 6,
+                        gap: 8,
                         children: [
                             Chip({
                                 label: 'Código', icon: 'code', size: 12,
@@ -172,7 +172,7 @@ export const PiecesScreen = () => {
                                 onPress: () => useInCanvas(piece)
                             })
                         ]
-                    }), { position: 'stack', top: 4, right: 4 })
+                    }), { position: 'stack', top: 8, right: 8 })
                 ]
             })
         });
@@ -257,13 +257,13 @@ export const PiecesScreen = () => {
                     width: '100%',
                     wrap: false,
                     justifyContent: 'center',
-                    gap: 4,
+                    gap: 8,
                     children: [
                         ...PIECE_CATEGORIES.map((entry) => {
                             const active = selected === entry.id;
                             return Chip({
                                 label: entry.label + ' ' + countOfCategory(entry.id),
-                                size: 10,
+                                size: 12,
                                 variant: active ? 'filled' : 'outlined',
                                 color: active ? colors.primary : colors.textSecondary,
                                 bgColor: active ? colors.primary : undefined,
@@ -275,27 +275,27 @@ export const PiecesScreen = () => {
                     ]
                 }),
                 Row({
-                        width: '100%',
+                    width: '100%',
                     wrap: false,
-                    gap: 4,
-                        children: chromeOptions.map((option) => Container({
-                            flex: 1,
+                    gap: 8,
+                    children: chromeOptions.map((option) => Container({
+                        flex: 1,
                         minWidth: 0,
-                        padding: 6,
-                        borderRadius: 10,
-                            border: `1px solid ${colors.border}`,
-                            backgroundColor: colors.surface,
-                            child: Row({
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                            gap: 3,
-                                children: [
-                                Text({ text: option.label, size: 11, weight: '600', color: colors.text }),
+                        padding: 12,
+                        borderRadius: 8,
+                        border: `1px solid ${colors.border}`,
+                        backgroundColor: colors.surface,
+                        child: Row({
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: 12,
+                            children: [
+                                Text({ text: option.label, size: 14, weight: 600, color: colors.text }),
                                 pageSwitch(option)
-                                ]
-                            })
-                        }))
-                    }),
+                            ]
+                        })
+                    }))
+                }),
                 visible.length
                     ? GridView({
                         width : '100%',
@@ -316,21 +316,21 @@ export const PiecesScreen = () => {
                         backgroundColor: colors.surface,
                         padding: 32,
                         child: Column({
-                            gap: 12,
+                            gap: 16,
                             alignItems: 'center',
                             justifyContent: 'center',
                             children: [
-                                Icon({ name: 'search_off', size: 40, color: colors.textSecondary }),
+                                Icon({ name: 'search_off', size: 48, color: colors.textSecondary }),
                                 Text({
                                     text: 'No hay piezas que coincidan',
-                                    size: 16,
-                                    weight: '600',
+                                    size: 18,
+                                    weight: 600,
                                     color: colors.text,
                                     align: 'center'
                                 }),
                                 Text({
                                     text: 'Prueba con otra búsqueda o vuelve a ver todas las categorías.',
-                                    size: 14,
+                                    size: 16,
                                     color: colors.textSecondary,
                                     align: 'left'
                                 }),

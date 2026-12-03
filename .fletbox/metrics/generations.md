@@ -356,3 +356,9 @@ findings back.
 | 2026-12-01T21:09:10.815Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, OFF_SCALE_SPACING, OFF_SCALE_TYPE |
 | 2026-12-01T21:09:21.506Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, OFF_SCALE_SPACING, OFF_SCALE_TYPE |
 | 2026-12-01T21:09:34.665Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, OFF_SCALE_SPACING, OFF_SCALE_TYPE |
+| 2026-12-03T22:19:09.263Z | flet-box-UI | ✗ | format, api, types | FORMAT_NEEDED, MODULE_NOT_FOUND, TYPE_ERROR |
+| 2026-12-03T22:25:45.005Z | flet-box-UI | ✗ | api, types | MODULE_NOT_FOUND, TYPE_ERROR |
+| 2026-12-03T22:32:43.992Z | flet-box-UI | ✗ | api, types | MODULE_NOT_FOUND, TYPE_ERROR |
+| 2026-12-03T22:49:45.453Z | flet-box-UI | ✗ | format, api, types | FORMAT_NEEDED, MODULE_NOT_FOUND, TYPE_ERROR |
+| 2026-12-03T22:52:19.205Z | flet-box-UI | ✗ | format, api, types | FORMAT_NEEDED, MODULE_NOT_FOUND, TYPE_ERROR |
+| 2026-12-03T22:55:23.130Z | flet-box-UI | ✗ | format, api, types | FORMAT_NEEDED, MODULE_NOT_FOUND, TYPE_ERROR |

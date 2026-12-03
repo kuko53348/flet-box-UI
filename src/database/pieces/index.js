@@ -77,18 +77,18 @@ const drawerPiece = ({ id, name, hint, icon, drawerConfig }) => ({
         borderRadius: 12,
         backgroundColor: colors.surface,
         child: Column({
-            gap: 6,
+            gap: 8,
             width: '100%',
             children: drawerConfig.items.slice(0, 3).map((item, index) => Row({
                 width: '100%',
                 alignItems: 'center',
-                gap: 10,
+                gap: 12,
                 padding: 8,
                 borderRadius: 8,
                 backgroundColor: index === 0 ? colors.background : 'transparent',
                 children: [
                     Icon({ name: item.icon, size: 16, color: index === 0 ? colors.primary : colors.textSecondary }),
-                    Text({ text: item.label, size: 12, color: index === 0 ? colors.text : colors.textSecondary })
+                    Text({ text: item.label, size: 14, color: index === 0 ? colors.text : colors.textSecondary })
                 ]
             }))
         })
@@ -301,9 +301,9 @@ const PIECE_LIBRARY = [
         hint: 'Un número grande con su etiqueta y su variación.',
         icon: 'insights',
         node: node('Card', { padding: 16, borderRadius: 16, elevation: 2 }, [
-            text('Ventas de hoy', { size: 12, color: colors.textSecondary }),
+            text('Ventas de hoy', { size: 14, color: colors.textSecondary }),
             text('$ 48.900', { size: 24, weight: 'bold' }),
-            text('+12% vs ayer', { size: 12, color: colors.success, weight: '600' })
+            text('+12% vs ayer', { size: 14, color: colors.success, weight: '600' })
         ], 'insights')
     },
     {
@@ -316,7 +316,7 @@ const PIECE_LIBRARY = [
             node('Avatar', { name: 'Ana', size: 48 }, [], 'account_circle'),
             node('Column', { gap: 4, flex: 1 }, [
                 text('Ana Torres', { size: 15, weight: '600' }),
-                text('ana@correo.com', { size: 12, color: colors.textSecondary })
+                text('ana@correo.com', { size: 14, color: colors.textSecondary })
             ], 'view_column'),
             node('Button', { text: 'Editar', variant: 'outlined', color: colors.primary }, [], 'smart_button')
         ], 'view_stream')
@@ -388,7 +388,7 @@ const PIECE_LIBRARY = [
         icon: 'view_agenda',
         node: node('Card', { padding: 16, borderRadius: 16, elevation: 2 }, [
             text('Título de la card', { size: 14, weight: '600' }),
-            text('Una línea de apoyo.', { size: 12, color: colors.textSecondary })
+            text('Una línea de apoyo.', { size: 14, color: colors.textSecondary })
         ], 'view_agenda')
     },
     {

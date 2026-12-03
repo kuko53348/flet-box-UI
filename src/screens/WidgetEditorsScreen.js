@@ -26,7 +26,7 @@ export const WidgetEditorsScreen = () => {
         width: '100%',
         height: '100vh',
         overflow: 'auto',
-        padding: 20,
+        padding: 16,
         backgroundColor: colors.background,
         child: Column({
             gap: 16,

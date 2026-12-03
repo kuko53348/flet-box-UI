@@ -169,7 +169,7 @@ export const PositionEditor = ({ position, values, onChange }) => {
                         children: [spacer(), sideField('bottom'), spacer()]
                     }),
                     ...(logicalSides.length ? [Column({
-                        gap : 6,
+                        gap : 8,
                         alignItems: 'stretch',
                         width: '100%',
                         children: [

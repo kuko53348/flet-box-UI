@@ -358,7 +358,7 @@ export const renderNodeWidget = (node, overrides = {}) => {
     const children = (Array.isArray(node.children) ? node.children : [])
         .map((child) => renderNodeWidget(child));
     const childProps = requested === 'AppBar' && children.length
-        ? { leading: children[0] }
+        ? { leading : children[0] }
         : CHILDREN_TYPES.has(requested)
         ? { children }
         : CHILD_TYPES.has(requested)
@@ -429,7 +429,7 @@ const tokenizeWidgetCode = (source) => {
 const widgetTreeFromCode = (source, onDiagnostic = null, reusableComponents = reusableComponentsForCode()) => {
     if (typeof source !== 'string' || !source.trim()) return null;
     const report = (message, index = source.length, severity = 'error') => {
-        onDiagnostic?.({ message, index, severity });
+        onDiagnostic?. ({ message, index, severity });
     };
     const tokens = tokenizeWidgetCode(source);
     const reusableByName = reusableModuleMap(reusableComponents).byName;
@@ -591,7 +591,7 @@ const widgetTreeFromCode = (source, onDiagnostic = null, reusableComponents = re
             skipExpression();
             return undefined;
         }
-        markUnsupported(`«${String(token.value)}» no es un valor literal ni un widget FletBox anidado.` , token, 'warning');
+        markUnsupported(`«${String(token.value)}» no es un valor literal ni un widget FletBox anidado.`, token, 'warning');
         skipExpression();
         return undefined;
     };
@@ -663,7 +663,7 @@ export const parseWidgetTreeFromCode = (source) => {
             family: 'Código',
             props: { ...(node.props || {}) },
             children: (node.children || []).map(toCanvasNode),
-            ...(node.componentId ? { componentId: node.componentId, componentProps: { ...(node.componentProps || {}) } } : {})
+            ...(node.componentId ? { componentId : node.componentId, componentProps: { ...(node.componentProps || {}) } } : {})
         });
         return toCanvasNode(parsed);
     } catch {

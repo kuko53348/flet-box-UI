@@ -154,7 +154,7 @@ const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
     height: 72,
     padding: 8,
     boxSizing: 'border-box',
-    borderRadius: 14,
+    borderRadius: 12,
     border: `1px solid ${colors.border}`,
     backgroundColor: colors.card,
     boxShadow: `0 2px 6px ${colors.shadow}`,
@@ -177,7 +177,7 @@ const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
           overflow: 'hidden',
           whiteSpace: 'normal',
           wordBreak: 'break-word',
-          size: 11,
+          size: 12,
           color: colors.textSecondary,
           align: 'center'
         })

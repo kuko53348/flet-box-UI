@@ -74,7 +74,7 @@ export const getCodeEditorModal = () => {
             padding: 12,
             border: 'none',
             borderRadius: 0,
-            fontSize: 13,
+            fontSize: 14,
             lineNumbers: true,
             backgroundColor: colors.surface,
             color: colors.text,

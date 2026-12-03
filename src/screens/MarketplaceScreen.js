@@ -151,14 +151,14 @@ export const MarketplaceScreen = () => {
             ? renderNodeWidget(item.tree)
             : renderComponentCode(item.code) || Text({
                 text: 'Este componente no tiene una vista previa compatible.',
-                size: 11,
+                size: 12,
                 color: colors.textSecondary
             });
         const previewFrame = Container({
             width: '100%',
             height: '100%',
             backgroundColor: colors.background,
-            borderRadius: 10,
+            borderRadius: 8,
             overflow: 'hidden',
             alignItems: 'center',
             justifyContent: 'center',
@@ -197,7 +197,7 @@ export const MarketplaceScreen = () => {
                     stackPosition(Row({
                         width: 'auto',
                         justifyContent: 'flex-end',
-                        gap: 6,
+                        gap: 8,
                         children: [
                             Chip({
                                 label: 'Ver', icon: 'visibility', size: 12,
@@ -218,7 +218,7 @@ export const MarketplaceScreen = () => {
                                 onPress: () => useInCanvas(item)
                             })
                         ]
-                    }), { position: 'stack', top: 4, right: 4 })
+                    }), { position: 'stack', top: 8, right: 8 })
                 ]
             })
         });

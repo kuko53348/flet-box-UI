@@ -152,14 +152,14 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     const appBarLeading = leadingNode
         ? createRealWidget(leadingNode.name, {
             ...leadingProps,
-            ...(opensWidgetDrawer ? { onPress: openLeftDrawer } : {})
+            ...(opensWidgetDrawer ? { onPress : openLeftDrawer } : {})
         })
         : null;
     // Modo prueba: el lienzo es la app de verdad. Sin marcos, sin bordes de
     // selección y sin arrastre; cada widget con destino navega al tocarlo.
     if (preview) {
         if (isReusable) {
-            return renderNodeWidget(item, targetId ? { onPress: () => openScreen(targetId) } : {});
+            return renderNodeWidget(item, targetId ? { onPress : () => openScreen(targetId) } : {});
         }
         const previewChildren = (item.children || []).map((child) =>
             droppedWidgetRow(child, handlers, '', ROW_TYPES.has(item.type), depth + 1)
@@ -169,7 +169,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             : CHILD_TYPES.has(item.type)
                 ? { child : previewChildren.length === 1 ? previewChildren[0] : (previewChildren.length ? Column({ children : previewChildren }): null) }
                 : appBarLeading
-                    ? { leading: appBarLeading }
+                    ? { leading : appBarLeading }
                 : {};
         return createRealWidget(item.name, {
             ...(item.props || {}),
@@ -187,7 +187,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         : usesChild
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ children }) : null) }
             : appBarLeading
-                ? { leading: appBarLeading }
+                ? { leading : appBarLeading }
             : {};
     const realWidget = isReusable
         ? renderNodeWidget(item)
@@ -381,15 +381,15 @@ export const CHROME_SLOT_TYPES = { appBar: 'AppBar', bottomNav: 'BottomNavigatio
 export const splitChrome = (items = []) => {
     const list = Array.isArray(items) ? items : [];
     return {
-        appBar : list.find((item) => item?.type === CHROME_SLOT_TYPES.appBar) || null,
-        bottomNav : list.find((item) => item?.type === CHROME_SLOT_TYPES.bottomNav) || null,
-        body : list.filter((item) => item?.type !== CHROME_SLOT_TYPES.appBar && item?.type !== CHROME_SLOT_TYPES.bottomNav)
+        appBar: list.find((item) => item?.type === CHROME_SLOT_TYPES.appBar) || null,
+        bottomNav: list.find((item) => item?.type === CHROME_SLOT_TYPES.bottomNav) || null,
+        body: list.filter((item) => item?.type !== CHROME_SLOT_TYPES.appBar && item?.type !== CHROME_SLOT_TYPES.bottomNav)
     };
 };
 
 const CHROME_SLOT_COPY = {
-    appBar : { icon : 'web_asset', label : 'AppBar', hint : 'banda superior' },
-    bottomNav : { icon : 'bottom_navigation', label : 'Navbar', hint : 'banda inferior' }
+    appBar: { icon: 'web_asset', label: 'AppBar', hint: 'banda superior' },
+    bottomNav: { icon: 'bottom_navigation', label: 'Navbar', hint: 'banda inferior' }
 };
 
 /**
@@ -401,61 +401,61 @@ const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, en
     if (!enabled) return null;
     if (item) {
         return DroppBox({
-            acceptGroups : ['studio-widgets', 'studio.canvas'],
-            onDrop : (data) => {
+            acceptGroups: ['studio-widgets', 'studio.canvas'],
+            onDrop: (data) => {
                 if (!data) return;
                 if (data.id) handlers.onMove(data.id, null);
                 else handlers.onDrop(data);
             },
-            width : '100%',
+            width: '100%',
             height,
-            flexShrink : 0,
-            padding : 0,
-            borderWidth : 0,
-            borderStyle : 'solid',
-            overflow : 'hidden',
-            bgColor : colors.card,
-            activeBgColor : colors.primaryBg,
-            activeBorderColor : colors.primary,
-            activeBorderStyle : 'dashed',
-            activeBorderWidth : 2,
-            showFeedback : true,
-            child : droppedWidgetRow(item, { ...handlers, preview }, preview ? '' : selectedId, false, 0, false)
+            flexShrink: 0,
+            padding: 0,
+            borderWidth: 0,
+            borderStyle: 'solid',
+            overflow: 'hidden',
+            bgColor: colors.card,
+            activeBgColor: colors.primaryBg,
+            activeBorderColor: colors.primary,
+            activeBorderStyle: 'dashed',
+            activeBorderWidth: 2,
+            showFeedback: true,
+            child: droppedWidgetRow(item, { ...handlers, preview }, preview ? '' : selectedId, false, 0, false)
         });
     }
     if (preview) return null;
     const copy = CHROME_SLOT_COPY[slot];
     return DroppBox({
-        acceptGroups : ['studio-widgets', 'studio.canvas'],
-        onDrop : (data) => {
+        acceptGroups: ['studio-widgets', 'studio.canvas'],
+        onDrop: (data) => {
             if (!data) return;
             if (data.id) handlers.onMove(data.id, null);
             else handlers.onDrop(data);
         },
-        width : '100%',
+        width: '100%',
         height,
-        flexShrink : 0,
-        boxSizing : 'border-box',
-        display : 'flex',
-        alignItems : 'center',
-        justifyContent : 'center',
-        bgColor : colors.surface,
-        borderColor : colors.border,
-        borderWidth : 1,
-        borderStyle : 'dashed',
-        activeBgColor : colors.primaryBg,
-        activeBorderColor : colors.primary,
-        activeBorderStyle : 'dashed',
-        activeBorderWidth : 2,
-        showFeedback : true,
-        child : Row({
-            gap : 4,
-            alignItems : 'center',
-            justifyContent : 'center',
-            children : [
-                Icon({ name : copy.icon, size : 14, color : colors.textSecondary }),
-                Text({ text : copy.label, size : 12, weight : 600, color : colors.textSecondary }),
-                Text({ text : copy.hint, size : 12, color : colors.textSecondary })
+        flexShrink: 0,
+        boxSizing: 'border-box',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        bgColor: colors.surface,
+        borderColor: colors.border,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        activeBgColor: colors.primaryBg,
+        activeBorderColor: colors.primary,
+        activeBorderStyle: 'dashed',
+        activeBorderWidth: 2,
+        showFeedback: true,
+        child: Row({
+            gap: 4,
+            alignItems: 'center',
+            justifyContent: 'center',
+            children: [
+                Icon({ name: copy.icon, size: 14, color: colors.textSecondary }),
+                Text({ text: copy.label, size: 12, weight: 600, color: colors.textSecondary }),
+                Text({ text: copy.hint, size: 12, color: colors.textSecondary })
             ]
         })
     });
@@ -466,41 +466,41 @@ const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, en
 const phoneStack = ({ items, handlers, selectedId = '', preview = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, screenLayout = {} }) => {
     const { appBar, bottomNav, body } = splitChrome(items);
     const bodyLayer = dropZone({
-        items : body,
-        onDrop : handlers.onDrop,
-        onSelect : handlers.onSelect,
-        onSelectScreen : handlers.onSelectScreen,
-        onMove : handlers.onMove,
-        onReorder : handlers.onReorder,
-        fill : true,
+        items: body,
+        onDrop: handlers.onDrop,
+        onSelect: handlers.onSelect,
+        onSelectScreen: handlers.onSelectScreen,
+        onMove: handlers.onMove,
+        onReorder: handlers.onReorder,
+        fill: true,
         selectedId,
         preview,
-        screenSelected : selectedId === '__screen__',
+        screenSelected: selectedId === '__screen__',
         screenLayout
     });
     const fabLayer = showFab && fab
         ? stackPosition(droppedWidgetRow(fab, { ...handlers, preview }, preview ? '' : selectedId, false, 0, false), {
             position : 'stack',
-            right : 16,
-            bottom : 16
+            right: 16,
+            bottom: 16
         })
         : null;
     return Column({
-        width : '100%',
-        height : '100%',
-        gap : 0,
-        display : 'flex',
-        flexDirection : 'column',
-        children : [
-            chromeBand({ slot : 'appBar', item : appBar, handlers, selectedId, preview, enabled : showAppBar, height : 60 }),
+        width: '100%',
+        height: '100%',
+        gap: 0,
+        display: 'flex',
+        flexDirection: 'column',
+        children: [
+            chromeBand({ slot: 'appBar', item: appBar, handlers, selectedId, preview, enabled: showAppBar, height: 60 }),
             Stack({
-                width : '100%',
-                flex : 1,
-                minHeight : 0,
-                overflow : 'visible',
-                children : [bodyLayer, fabLayer].filter(Boolean)
+                width: '100%',
+                flex: 1,
+                minHeight: 0,
+                overflow: 'visible',
+                children: [bodyLayer, fabLayer].filter(Boolean)
             }),
-            chromeBand({ slot : 'bottomNav', item : bottomNav, handlers, selectedId, preview, enabled : showBottomNav, height : 68 })
+            chromeBand({ slot: 'bottomNav', item: bottomNav, handlers, selectedId, preview, enabled: showBottomNav, height: 68 })
         ]
     });
 };

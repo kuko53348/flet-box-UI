@@ -169,9 +169,7 @@ export const WidgetEditorDeleteAction = () => {
   return Button({
     icon: 'delete',
     'aria-label': 'Eliminar widget',
-    title: 'Eliminar widget',
     variant: 'outlined',
-    size: 'small',
     padding: 8,
     borderRadius: 12,
     color: colors.dangerStrong,
@@ -192,7 +190,7 @@ export const WidgetEditor = () => {
   const list = /** @type {any[]} */ (Array.isArray(items.valueOf()) ? items.valueOf() : []);
   const isScreenSelected = selectedId === SCREEN_SELECTION_ID;
   const current = isScreenSelected
-    ? { id: SCREEN_SELECTION_ID, name: 'Pantalla', type: 'Column', icon: 'phone_iphone', isScreen: true, props: { ...getActiveScreenLayout(), ...(screenLayout.valueOf() || {}) } }
+    ? { id : SCREEN_SELECTION_ID, name: 'Pantalla', type: 'Column', icon: 'phone_iphone', isScreen: true, props: { ...getActiveScreenLayout(), ...(screenLayout.valueOf() || {}) } }
     : findNode(list, selectedId);
   const widgetName = current ? resolveWidgetName(current.type || current.name) : '';
   const reusableDefinition = current?.componentId

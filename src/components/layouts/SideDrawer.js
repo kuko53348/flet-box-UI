@@ -28,7 +28,7 @@ export const SideDrawer = ({ side = 'left', title = '', subtitle = '', actions =
                             Text({ text: title, size: 18, weight: 'bold', color: colors.text }),
                             subtitle
                                 ? typeof subtitle === 'string'
-                                    ? Text({ text: subtitle, size: 12, color: colors.textSecondary })
+                                    ? Text({ text : subtitle, size : 12, color: colors.textSecondary })
                                     : subtitle
                                 : null
                         ].filter(Boolean)

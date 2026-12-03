@@ -94,7 +94,7 @@ export const HomeScreen = () => {
             { icon: 'code', label: 'Ver código screen', onPress: openScreenCode },
             // Ajustes de navegación: AppBar, navbar, FAB y drawer.
             { icon: 'navigation', label: 'Navegación', onPress: () => goTo('/pieces') },
-            ...(selectedNodeForPublish ? [{ icon: 'publish', label: 'Publicar componente', onPress: publishSelectedComponent }] : []),
+            ...(selectedNodeForPublish ? [{ icon : 'publish', label: 'Publicar componente', onPress: publishSelectedComponent }]: []),
             { icon: 'storefront', label: 'Marketplace', onPress: () => goTo('/marketplace') },
             { icon: 'folder_open', label: 'Proyectos', onPress: () => goTo('/projects') }
         ]

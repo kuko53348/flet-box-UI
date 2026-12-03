@@ -115,20 +115,73 @@ const MyApp = () => {
     onBreakpointChange(() => setIsWide(atLeast('md')));
 
     const isMobile = !isWide.valueOf();
+
+    // Estado para configuración de chrome - por defecto valores profesionales
+    const [drawerConfig, setDrawerConfig] = useState({
+        side: 'left',
+        width: 280,
+        title: 'Menú',
+        subtitle: 'Navegación principal',
+        blur: true,
+        blurIntensity: 4
+    });
+
+    const [bottomNavConfig, setBottomNavConfig] = useState({
+        items: [
+            { icon: 'home', label: 'Inicio', route: '/home' },
+            { icon: 'search', label: 'Buscar', route: '/explore' },
+            { icon: 'person', label: 'Perfil', route: '/profile' }
+        ],
+        height: 65,
+        margin: 0,
+        currentIndex: 0
+    });
+
+    const [leftNavConfig, setLeftNavConfig] = useState({
+        items: [
+            { icon: 'home', label: 'Inicio' },
+            { icon: 'explore', label: 'Buscar' },
+            { icon: 'person', label: 'Perfil' }
+        ],
+        height: 56,
+        margin: 0,
+        currentIndex: 0
+    });
+
+    const openLeftDrawer = () => {
+        // Toggle drawer state
+        setDrawerConfig(prev => ({
+            ...prev,
+            side: prev.side === 'left' ? 'right' : 'left'
+        }));
+    };
+
+    const rightDrawerInstance = null;
+
+    const getRightDrawer = () => {
+        if (rightDrawerInstance) rightDrawerInstance.destroy();
+        return SideDrawer({
+            side: drawerConfig.side,
+            title: drawerConfig.title,
+            subtitle: drawerConfig.subtitle,
+            blur: drawerConfig.blur,
+            blurIntensity: drawerConfig.blurIntensity,
+            width: drawerConfig.width,
+            onClose: () => setDrawerConfig(prev => ({ ...prev, side: 'left' }))
+        });
+    };
+
     return Scaffold({
         routes,
-        // En movil el lienzo es la pantalla entera: sin barra superior ni
-        // pestañas, todo el chrome lo da el FAB speed-dial de Home.
         appBar: isMobile ? false : AppBarComponent({
             title: 'FletBox',
             isMobile,
             onMenu: openLeftDrawer,
             onEdit: () => getRightDrawer().open()
         }),
-        // Los drawers viven fuera del Scaffold para que su cleanup no los borre
-        // en cada rerender; el editor se recrea únicamente al abrirlo.
-        drawer: null,
-        bottomBar: null,
+        // Configuración flexible de drawer con props modificables
+        drawer: isMobile ? () => getRightDrawer() : null,
+        // Configuración flexible de navbar horizontal (desktop)
         leftNavBar: !isMobile ? () => SidePanel({
             side : 'left',
             subtitle: Input({

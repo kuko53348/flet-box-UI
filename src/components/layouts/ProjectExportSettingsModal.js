@@ -15,27 +15,29 @@ const build = () => {
         ['repositoryName', useState('export.repositoryName.' + editingProject.id, settings.repositoryName || settings.repository?.split('/')[1] || '')],
         ['version', useState('export.version.' + editingProject.id, settings.version || '1.0.0')]
     ]);
-    const field = (key, label, placeholder, icon) => Input({
-        label,
-        placeholder,
-        iconLeft: icon,
-        value: fields[key].valueOf(),
-        fullWidth: true,
-        onChange: (value) => fields[key][1](String(value || ''))
-    });
+    const field = (key, label, placeholder, icon) => {
+        return Input({
+            label: String(label),
+            placeholder: String(placeholder),
+            iconLeft: icon,
+            value: fields[key].valueOf(),
+            fullWidth: true,
+            onChange: (value) => fields[key][1](String(value || ''))
+        });
+    };
     return Column({
-        gap: 14,
+        gap: 16,
         alignItems: 'stretch',
         children: [
             Text({
                 text: 'Estas opciones se guardan con el proyecto y se aplican al exportar. El código del lienzo se organiza como pantallas y componentes FletBox.',
-                size: 13,
+                size: 14,
                 color: colors.textSecondary
             }),
             field('appName', 'Nombre de la aplicación', 'Mi aplicación', 'apps'),
             field('developer', 'Desarrollador', 'Nombre que aparece en el proyecto', 'person'),
             Row({
-                gap: 10,
+                gap: 16,
                 wrap: true,
                 alignItems: 'stretch',
                 children: [
@@ -43,7 +45,7 @@ const build = () => {
                 ]
             }),
             Row({
-                gap: 10,
+                gap: 16,
                 wrap: true,
                 alignItems: 'stretch',
                 children: [
@@ -54,7 +56,7 @@ const build = () => {
             field('version', 'Versión inicial', '1.0.0', 'sell'),
             Text({
                 text: 'El repositorio configura el destino OTA de GitHub Pages. El dominio, si lo indicas, se usa como dirección de publicación.',
-                size: 12,
+                size: 14,
                 color: colors.textSecondary
             }),
             Row({

@@ -15,7 +15,8 @@ import {
     Switch,
     Tabs,
     colors,
-    toggleTheme
+    toggleTheme,
+    Stepper
 } from 'flet-box';
 
 import {
@@ -212,23 +213,45 @@ const alignIcons = () =>
         )
     });
 
-const propsPane = (items = []) =>
-    Column({
-        width: '100%',
-        gap: 8,
-        paddingTop: 12,
-        children: [
-            sectionLabel('WIDGET SELECCIONADO'),
-            widgetTree(items),
-            Divider({ thickness: 1, color: colors.textSecondary }),
-            propRow('Texto', Input({ value: 'Explora Chile', placeholder: 'Texto', variant: 'filled', width: 120 })),
-            propRow('Tamaño', Input({ value: '18', placeholder: 'Tamaño', variant: 'filled', width: 64 })),
-            propRow('Peso', weightChips()),
-            propRow('Alinear', alignIcons()),
-            propRow('Color', swatches([colors.primary, colors.text, colors.textSecondary, colors.card])),
-            propRow('Visible', Switch({ label: 'Visible', value: true, activeColor: colors.primary }))
-        ]
+const propsPane = (items = []) => {
+    const steps = [
+        // Step 1: Widget selection and basic text
+        {
+            title: 'Widget',
+            children: [
+                sectionLabel('WIDGET SELECCIONADO'),
+                widgetTree(items),
+                Divider({ thickness: 1, color: colors.textSecondary }),
+            ]
+        },
+        // Step 2: Text properties
+        {
+            title: 'Texto',
+            children: [
+                sectionLabel('PROPIEDADES DE TEXTO'),
+                propRow('Texto', Input({ value: 'Explora Chile', placeholder: 'Texto', variant: 'filled', width: 120 })),
+                propRow('Tamaño', Input({ value: '18', placeholder: 'Tamaño', variant: 'filled', width: 64 })),
+                propRow('Peso', weightChips()),
+            ]
+        },
+        // Step 3: Alignment and color
+        {
+            title: 'Estilo',
+            children: [
+                sectionLabel('ESTILO ADICIONAL'),
+                propRow('Alinear', alignIcons()),
+                propRow('Color', swatches([colors.primary, colors.text, colors.textSecondary, colors.card])),
+                propRow('Visible', Switch({ label: 'Visible', value: true, activeColor: colors.primary })),
+            ]
+        }
+    ];
+
+    return Stepper({
+        steps,
+        activeStep: 0,
+        onStepChange: (stepIndex) => {}
     });
+};
 
 const stylePane = () =>
     Column({

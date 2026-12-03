@@ -12,7 +12,7 @@ const build = () => {
     const columns = window.innerWidth < 640 ? 1 : 2;
     const grid = components.length
         ? GridView({
-            width: '100%',
+            width : '100%',
             height: '100%',
             columns,
             itemHeight: 228,
@@ -24,7 +24,7 @@ const build = () => {
                     width: '100%',
                     flex: 1,
                     minHeight: 132,
-                    borderRadius: 10,
+                    borderRadius: 8,
                     backgroundColor: colors.background,
                     overflow: 'hidden',
                     alignItems: 'center',
@@ -41,14 +41,14 @@ const build = () => {
                 const card = Card({
                     width: '100%',
                     height: 220,
-                    padding: 6,
-                    borderRadius: 14,
+                    padding: 8,
+                    borderRadius: 12,
                     backgroundColor: colors.card,
                     border: `1px solid ${colors.border}`,
                     child: Column({
                         width: '100%',
                         height: '100%',
-                        gap: 6,
+                        gap: 8,
                         alignItems: 'stretch',
                         children: [
                             previewFrame,
@@ -60,17 +60,15 @@ const build = () => {
                                 children: [
                                     Column({
                                         flex: 1,
-                                        gap: 2,
+                                        gap: 4,
                                         children: [
-                                            Text({ text: definition.name, size: 13, weight: 700, color: colors.text, lineClamp: 1 }),
-                                            Text({ text: definition.tree?.type || definition.tree?.name || 'Component', size: 11, color: colors.textSecondary })
+                                            Text({ text: definition.name, size: 14, weight: 700, color: colors.text, lineClamp: 1 }),
+                                            Text({ text: definition.tree?.type || definition.tree?.name || 'Component', size: 12, color: colors.textSecondary })
                                         ]
                                     }),
                                     Button({
                                         icon: 'add',
-                                        size: 'small',
                                         'aria-label': `Usar ${definition.name}`,
-                                        title: 'Añadir al lienzo',
                                         onPress: () => {
                                             if (!addReusableComponentInstanceToCanvas(definition.id)) {
                                                 SnackBar({ message: 'No se pudo añadir el componente', type: 'error' }).show();
@@ -92,13 +90,13 @@ const build = () => {
         : Column({
             width: '100%',
             height: '100%',
-            gap: 8,
+            gap: 16,
             alignItems: 'center',
             justifyContent: 'center',
             children: [
-                Icon({ name: 'widgets', size: 30, color: colors.textSecondary }),
-                Text({ text: 'Aún no tienes componentes guardados', size: 15, weight: 600, color: colors.text }),
-                Text({ text: 'Añade un componente desde el marketplace para reutilizarlo en tus pantallas.', size: 12, color: colors.textSecondary, align: 'center' })
+                Icon({ name: 'widgets', size: 48, color: colors.textSecondary }),
+                Text({ text: 'Aún no tienes componentes guardados', size: 18, weight: 600, color: colors.text }),
+                Text({ text: 'Añade un componente desde el marketplace para reutilizarlo en tus pantallas.', size: 14, color: colors.textSecondary, align: 'left' })
             ]
         });
 
@@ -119,10 +117,10 @@ const build = () => {
                 children: [
                     Column({
                         flex: 1,
-                        gap: 2,
+                        gap: 4,
                         children: [
-                            Text({ text: 'Mis componentes', size: 20, weight: 700, color: colors.text }),
-                            Text({ text: `${components.length} componentes guardados en este proyecto`, size: 12, color: colors.textSecondary })
+                            Text({ text: 'Mis componentes', size: 24, weight: 700, color: colors.text }),
+                            Text({ text: `${components.length} componentes guardados en este proyecto`, size: 14, color: colors.textSecondary })
                         ]
                     }),
                     Button({
