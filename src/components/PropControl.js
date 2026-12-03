@@ -42,7 +42,11 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
     });
   }
   if (prop.kind === 'box') {
-    const boxValues = [...value];
+    const boxValues = Array.isArray(value)
+      ? [...value]
+      : typeof value === 'string' && prop.mode === 'css'
+        ? value.trim().split(/\s+/).filter(Boolean)
+        : prop.sides.map((_, index) => value ?? prop.values?.[index] ?? 0);
     const editBox = prop.mode === 'sides'
       ? onEdit
       : patch => {
@@ -57,7 +61,7 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
       label: prop.name,
       sides: prop.sides,
       labels: prop.labels,
-      values: value,
+      values: boxValues,
       displayOrder: prop.displayOrder,
       onChange: editBox
     });

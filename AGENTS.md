@@ -175,6 +175,11 @@ Un proyecto exportado es **una carpeta**, no un archivo suelto:
     igual que si la hubiera escrito a mano.
 11. **Identidad estable.** Rutas, componentes, pantallas y destinos de navegación
     se referencian por id: un id no se regenera al renombrar ni al reordenar.
+12. **El editor de código y el lienzo se mantienen sincronizados.** Mientras se
+    escribe, las llamadas declarativas estáticas completas de FletBox actualizan
+    el lienzo automáticamente; al guardar, esos nodos son la fuente del
+    exportador. Si la pantalla usa expresiones dinámicas que no se pueden
+    previsualizar, se conserva el módulo para exportar y se avisa al usuario.
 
 El chrome editable es **dato, no código a mano**: el proyecto guarda el AppBar
 compartido y cada pantalla guarda su navbar y los switches de visibilidad. El

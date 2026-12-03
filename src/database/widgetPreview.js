@@ -3,48 +3,73 @@
 // de edición como en el lienzo de arrastrar y soltar.
 import * as fletbox from 'flet-box';
 import { Column, Container, Text, colors } from 'flet-box';
+import { WIDGET_PROPS } from './widgetProps.js';
+import { reusableComponentModule } from './projects/reusableModules.js';
 
 let reusableComponentResolver = () => null;
-const INSTANCE_PROP_LABELS = {
-    text: 'Texto',
-    title: 'Título',
-    subtitle: 'Subtítulo',
-    label: 'Etiqueta',
-    placeholder: 'Placeholder',
-    src: 'Imagen (URL)',
-    alt: 'Texto alternativo'
-};
+const NON_INSTANCE_PROPS = new Set([
+    'child', 'children', 'key', 'ref', 'onClick', 'onPress', 'onChange', 'onInput',
+    'onSubmit', 'onFocus', 'onBlur', '_navigationTarget'
+]);
 
 export const registerReusableComponentResolver = (resolver) => {
     reusableComponentResolver = typeof resolver === 'function' ? resolver : () => null;
 };
 
+const reusableComponentsForCode = () => {
+    const components = reusableComponentResolver(null);
+    return Array.isArray(components) ? components : [];
+};
+
+const reusableModuleMap = (components = reusableComponentsForCode()) => {
+    const byName = new Map();
+    const byPath = new Map();
+    for (const [index, component] of components.entries()) {
+        const module = reusableComponentModule(component, index);
+        byName.set(module.exportName, component);
+        byPath.set(`./reusable/${module.fileName}`, module.exportName);
+        byPath.set(`./components/reusable/${module.fileName}`, module.exportName);
+    }
+    return { byName, byPath };
+};
+
 export const reusableComponentFields = (tree) => {
     const fields = [];
     const counts = {};
-    const visit = (node, path = '', depth = 0) => {
+    const visit = (node, path = '') => {
         if (!node || typeof node !== 'object') return;
-        if (depth > 0) {
-            for (const [key, value] of Object.entries(node.props || {})) {
-                if (!(key in INSTANCE_PROP_LABELS) || !['string', 'number'].includes(typeof value)) continue;
-                counts[key] = (counts[key] || 0) + 1;
-                fields.push({
-                    path: `${path}.props.${key}`,
-                    key,
-                    label: `${INSTANCE_PROP_LABELS[key]}${counts[key] > 1 ? ` ${counts[key]}` : ''}`,
-                    value
-                });
-            }
+        const widgetName = resolveWidgetName(node.type || node.name || 'Container');
+        const descriptors = WIDGET_PROPS[widgetName] || [];
+        for (const [key, value] of Object.entries(node.props || {})) {
+            if (NON_INSTANCE_PROPS.has(key) || typeof value === 'function' || value === undefined) continue;
+            const descriptor = descriptors.find((item) =>
+                item.name === key || (item.aliases || []).includes(key));
+            if (!descriptor || descriptor.redundant) continue;
+            if (!['string', 'number', 'boolean'].includes(typeof value) && descriptor.kind !== 'json' && descriptor.kind !== 'box') continue;
+            const fieldKey = `${widgetName}.${descriptor.name}`;
+            counts[fieldKey] = (counts[fieldKey] || 0) + 1;
+            fields.push({
+                path: `${path ? `${path}.` : ''}props.${key}`,
+                key,
+                widgetName,
+                prop: descriptor,
+                label: `${node.name || widgetName} · ${descriptor.name}${counts[fieldKey] > 1 ? ` ${counts[fieldKey]}` : ''}`,
+                value
+            });
         }
         (Array.isArray(node.children) ? node.children : []).forEach((child, index) =>
-            visit(child, `${path ? `${path}.` : ''}children.${index}`, depth + 1));
+            visit(child, `${path ? `${path}.` : ''}children.${index}`));
     };
     visit(tree);
     return fields;
 };
 
 const setNestedNodeProp = (node, parts, value) => {
-    if (!node || parts.length < 4 || parts[0] !== 'children') return node;
+    if (!node || !parts.length) return node;
+    if (parts[0] === 'props' && parts.length === 2) {
+        return { ...node, props: { ...(node.props || {}), [parts[1]]: value } };
+    }
+    if (parts.length < 4 || parts[0] !== 'children') return node;
     const index = Number(parts[1]);
     if (!Number.isInteger(index)) return node;
     const children = Array.isArray(node.children) ? [...node.children] : [];
@@ -373,43 +398,74 @@ const tokenizeWidgetCode = (source) => {
             } else if (value.includes('${')) {
                 value = '';
             }
-            tokens.push({ type: 'string', value });
+            tokens.push({ type: 'string', value, index });
             index += raw.length;
             continue;
         }
         const identifier = rest.match(/^[A-Za-z_$][\w$]*/);
         if (identifier) {
-            tokens.push({ type: 'identifier', value: identifier[0] });
+            tokens.push({ type: 'identifier', value: identifier[0], index });
             index += identifier[0].length;
             continue;
         }
         const number = rest.match(/^-?(?:\d+\.?\d*|\.\d+)/);
         if (number) {
-            tokens.push({ type: 'number', value: Number(number[0]) });
+            tokens.push({ type: 'number', value: Number(number[0]), index });
             index += number[0].length;
             continue;
         }
         const operator = ['...', '=>', '?.', '??'].find((item) => rest.startsWith(item));
         if (operator) {
-            tokens.push({ type: 'punctuation', value: operator });
+            tokens.push({ type: 'punctuation', value: operator, index });
             index += operator.length;
             continue;
         }
-        tokens.push({ type: 'punctuation', value: source[index] });
+        tokens.push({ type: 'punctuation', value: source[index], index });
         index += 1;
     }
     return tokens;
 };
 
-const widgetTreeFromCode = (source) => {
+const widgetTreeFromCode = (source, onDiagnostic = null, reusableComponents = reusableComponentsForCode()) => {
     if (typeof source !== 'string' || !source.trim()) return null;
+    const report = (message, index = source.length, severity = 'error') => {
+        onDiagnostic?.({ message, index, severity });
+    };
     const tokens = tokenizeWidgetCode(source);
+    const reusableByName = reusableModuleMap(reusableComponents).byName;
+    const delimiters = [];
+    const closes = { ')': '(', ']': '[', '}': '{' };
+    for (const token of tokens) {
+        if (token.type !== 'punctuation') continue;
+        if (['(', '[', '{'].includes(token.value)) delimiters.push(token.value);
+        else if (token.value in closes && delimiters.pop() !== closes[token.value]) {
+            report(`El símbolo «${token.value}» no tiene una apertura correspondiente.`, token.index);
+            return null;
+        }
+    }
+    if (delimiters.length) {
+        const opener = delimiters[delimiters.length - 1];
+        report(`Falta cerrar «${opener}» antes del final del código.`, source.length);
+        return null;
+    }
     const defaultExport = tokens.findIndex((token, index) =>
         token.value === 'default' && tokens[index - 1]?.value === 'export');
-    if (defaultExport < 0) return null;
+    if (defaultExport < 0) {
+        report('Falta «export default» para indicar qué pantalla debe mostrar el lienzo.', 0);
+        return null;
+    }
     let cursor = defaultExport + 1;
+    let hasUnsupportedExpression = false;
+    let unsupportedIndex = source.length;
+    const markUnsupported = (message, token = tokens[cursor], severity = 'error') => {
+        hasUnsupportedExpression = true;
+        if (unsupportedIndex === source.length) {
+            unsupportedIndex = token?.index ?? source.length;
+            report(message, unsupportedIndex, severity);
+        }
+    };
     const isWidgetCall = (token, offset = 0) => token?.type === 'identifier'
-        && typeof fletbox[token.value] === 'function'
+        && (typeof fletbox[token.value] === 'function' || reusableByName.has(token.value))
         && tokens[cursor + offset + 1]?.value === '(';
 
     const skipExpression = () => {
@@ -430,16 +486,33 @@ const widgetTreeFromCode = (source) => {
         const object = {};
         cursor += 1;
         while (cursor < tokens.length && tokens[cursor].value !== '}') {
-            if (tokens[cursor].value === ',') { cursor += 1; continue; }
-            if (tokens[cursor].value === '...') { cursor += 1; skipExpression(); continue; }
+            if (tokens[cursor].value === ',' || tokens[cursor].value === ';') { cursor += 1; continue; }
+            if (tokens[cursor].value === '...') {
+                markUnsupported('La expansión «...» no se puede convertir en props editables del lienzo.');
+                cursor += 1;
+                skipExpression();
+                continue;
+            }
             const key = tokens[cursor];
-            if (!['identifier', 'string', 'number'].includes(key.type)) { skipExpression(); break; }
+            if (!['identifier', 'string', 'number'].includes(key.type)) {
+                markUnsupported('La propiedad debe tener un nombre seguido de «: valor».', key);
+                skipExpression();
+                break;
+            }
             cursor += 1;
-            if (tokens[cursor]?.value !== ':') { skipExpression(); continue; }
+            if (tokens[cursor]?.value !== ':') {
+                markUnsupported(`Falta «:» después de la propiedad «${key.value}».`, key);
+                skipExpression();
+                continue;
+            }
             cursor += 1;
             object[String(key.value)] = parseValue();
-            if (tokens[cursor]?.value === ',') cursor += 1;
-            else if (tokens[cursor]?.value !== '}') { skipExpression(); break; }
+            if (tokens[cursor]?.value === ',' || tokens[cursor]?.value === ';') cursor += 1;
+            else if (tokens[cursor]?.value !== '}') {
+                markUnsupported(`Falta una coma después de «${String(key.value)}».`);
+                skipExpression();
+                break;
+            }
         }
         if (tokens[cursor]?.value === '}') cursor += 1;
         return object;
@@ -449,10 +522,14 @@ const widgetTreeFromCode = (source) => {
         const values = [];
         cursor += 1;
         while (cursor < tokens.length && tokens[cursor].value !== ']') {
-            if (tokens[cursor].value === ',') { cursor += 1; continue; }
+            if (tokens[cursor].value === ',' || tokens[cursor].value === ';') { cursor += 1; continue; }
             values.push(parseValue());
-            if (tokens[cursor]?.value === ',') cursor += 1;
-            else if (tokens[cursor]?.value !== ']') { skipExpression(); break; }
+            if (tokens[cursor]?.value === ',' || tokens[cursor]?.value === ';') cursor += 1;
+            else if (tokens[cursor]?.value !== ']') {
+                markUnsupported('Falta una coma entre los widgets de «children».');
+                skipExpression();
+                break;
+            }
         }
         if (tokens[cursor]?.value === ']') cursor += 1;
         return values;
@@ -471,7 +548,7 @@ const widgetTreeFromCode = (source) => {
                 depth -= 1;
             }
         }
-        return { __widget: true, name, props };
+        return { __widget: true, name, props, reusableDefinition: reusableByName.get(name) || null };
     };
 
     const parseValue = () => {
@@ -488,7 +565,11 @@ const widgetTreeFromCode = (source) => {
                 if (tokens[close].value === ')') depth -= 1;
                 close += 1;
             }
-            if (tokens[close]?.value === '=>') { skipExpression(); return undefined; }
+            if (tokens[close]?.value === '=>') {
+                markUnsupported('La función es válida para exportar, pero el lienzo no puede previsualizarla.', token, 'warning');
+                skipExpression();
+                return undefined;
+            }
             cursor += 1;
             const value = parseValue();
             if (tokens[cursor]?.value === ')') cursor += 1;
@@ -501,9 +582,16 @@ const widgetTreeFromCode = (source) => {
         if (token.value === 'colors' && tokens[cursor + 1]?.value === '.') {
             const color = colors[tokens[cursor + 2]?.value];
             cursor += 3;
+            if (color === undefined) markUnsupported(`No existe el color de tema «${tokens[cursor - 1]?.value}».`, token);
             return color;
         }
         if (isWidgetCall(token)) return parseWidget();
+        if (token.type === 'identifier' && /^[A-Z]/.test(token.value) && tokens[cursor + 1]?.value === '(') {
+            markUnsupported(`No existe el widget «${token.value}» en FletBox. Revisa el nombre.`, token);
+            skipExpression();
+            return undefined;
+        }
+        markUnsupported(`«${String(token.value)}» no es un valor literal ni un widget FletBox anidado.` , token, 'warning');
         skipExpression();
         return undefined;
     };
@@ -515,10 +603,33 @@ const widgetTreeFromCode = (source) => {
             break;
         }
     }
-    if (!root) return null;
+    if (!root && !hasUnsupportedExpression) {
+        const unknown = tokens.slice(defaultExport + 1).find((token, index) =>
+            token.type === 'identifier' && /^[A-Z]/.test(token.value) && tokens[defaultExport + 2 + index]?.value === '('
+                && typeof fletbox[token.value] !== 'function');
+        report(unknown
+            ? `No existe el widget «${unknown.value}» en FletBox. Revisa el nombre.`
+            : 'No encontré una llamada a un widget FletBox para dibujar la pantalla.', unknown?.index ?? source.length);
+        return null;
+    }
+    if (!root || hasUnsupportedExpression) return null;
 
     const toNode = (widget) => {
         if (!widget?.__widget) return null;
+        if (widget.reusableDefinition) {
+            const values = { ...(widget.props || {}) };
+            const componentProps = values.__content && typeof values.__content === 'object' ? values.__content : {};
+            delete values.__content;
+            const tree = widget.reusableDefinition.tree || {};
+            return {
+                name: widget.reusableDefinition.name || widget.name,
+                type: resolveWidgetName(tree.type || tree.name || 'Container'),
+                props: values,
+                children: [],
+                componentId: widget.reusableDefinition.id,
+                componentProps
+            };
+        }
         const props = {};
         const children = [];
         for (const [key, value] of Object.entries(widget.props)) {
@@ -537,9 +648,120 @@ const widgetTreeFromCode = (source) => {
     return toNode(root);
 };
 
+// Traduce un módulo declarativo de pantalla al mismo formato de nodos que usa
+// el lienzo. El código no se ejecuta: solo se aceptan llamadas estáticas a
+// widgets exportados por FletBox y valores literales.
+export const parseWidgetTreeFromCode = (source) => {
+    try {
+        const parsed = widgetTreeFromCode(source);
+        if (!parsed) return null;
+        const toCanvasNode = (node) => ({
+            id: `node-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            name: node.name,
+            type: resolveWidgetName(node.type || node.name),
+            icon: 'widgets',
+            family: 'Código',
+            props: { ...(node.props || {}) },
+            children: (node.children || []).map(toCanvasNode),
+            ...(node.componentId ? { componentId: node.componentId, componentProps: { ...(node.componentProps || {}) } } : {})
+        });
+        return toCanvasNode(parsed);
+    } catch {
+        return null;
+    }
+};
+
+export const getWidgetCodeDiagnostic = (source, reusableComponents = reusableComponentsForCode()) => {
+    const code = String(source || '');
+    if (!code.trim()) {
+        return {
+            severity: 'error',
+            message: 'El código está vacío. Escribe una pantalla con «export default» y un widget de FletBox.',
+            index: 0,
+            line: 1,
+            column: 1
+        };
+    }
+    const { byPath } = reusableModuleMap(reusableComponents);
+    const validReusableImports = new Set([...code.matchAll(/\bimport\s+([A-Za-z_$][\w$]*)\s+from\s*(['"])([^'"]+)\2/g)]
+        .filter((match) => byPath.get(match[3]) === match[1])
+        .map((match) => match[3]));
+    const unsupportedImport = [
+        ...code.matchAll(/\bfrom\s*(['"])([^'"]+)\1/g),
+        ...code.matchAll(/\bimport\s*(['"])([^'"]+)\1/g)
+    ].find((match) => match[2] !== 'flet-box' && !validReusableImports.has(match[2]));
+    if (unsupportedImport) {
+        const issue = {
+            severity: 'error',
+            message: `El import «${unsupportedImport[2]}» no está disponible en el proyecto exportado. Usa widgets de «flet-box».`,
+            index: unsupportedImport.index
+        };
+        const before = code.slice(0, issue.index);
+        issue.line = before.split('\n').length;
+        issue.column = before.length - before.lastIndexOf('\n');
+        return issue;
+    }
+    let diagnostic = null;
+    const tree = widgetTreeFromCode(code, (issue) => {
+        if (!diagnostic) diagnostic = issue;
+    }, reusableComponents);
+    if (!diagnostic && tree) {
+        const inspect = (node) => {
+            if (!node || diagnostic) return;
+            if (node.componentId) return;
+            const name = resolveWidgetName(node.type || node.name || 'Container');
+            const descriptors = WIDGET_PROPS[name] || [];
+            const known = new Set(['child', 'children', '_navigationTarget']);
+            for (const descriptor of descriptors) {
+                known.add(descriptor.name);
+                for (const alias of descriptor.aliases || []) known.add(alias);
+            }
+            const invalid = Object.keys(node.props || {}).find((key) => !known.has(key));
+            if (invalid) {
+                const searchFrom = Math.max(0, code.indexOf(`${node.name}(`));
+                const index = code.indexOf(`${invalid}:`, searchFrom);
+                diagnostic = {
+                    severity: 'error',
+                    message: `«${invalid}» no es una prop válida de ${name}. Revisa el nombre o consulta sus props.`,
+                    index: index < 0 ? searchFrom : index
+                };
+                return;
+            }
+            (node.children || []).forEach(inspect);
+        };
+        inspect(tree);
+        if (!diagnostic) {
+            const imported = new Set([...code.matchAll(/import\s*\{([^}]+)\}\s*from\s*['"]flet-box['"]/g)]
+                .flatMap((match) => match[1].split(',').map((name) => name.trim().split(/\s+as\s+/)[0])));
+            const missing = [];
+            const collect = (node) => {
+                if (!node || node.componentId) return;
+                const name = resolveWidgetName(node.type || node.name);
+                if (!imported.has(name) && !missing.includes(name)) missing.push(name);
+                (node.children || []).forEach(collect);
+            };
+            collect(tree);
+            if (missing.length) {
+                const widget = missing[0];
+                const index = code.indexOf(`${widget}(`);
+                diagnostic = {
+                    severity: 'warning',
+                    message: `Falta importar ${missing.join(', ')} desde «flet-box». Al guardar, el editor generará los imports correctos.`,
+                    index: index < 0 ? 0 : index
+                };
+            }
+        }
+    }
+    if (!diagnostic) return null;
+    const before = code.slice(0, diagnostic.index);
+    diagnostic.line = before.split('\n').length;
+    diagnostic.column = before.length - before.lastIndexOf('\n');
+    return diagnostic;
+};
+
 export const renderComponentCode = (source) => {
     try {
-        const tree = widgetTreeFromCode(source);
+        const tree = widgetTreeFromCode(source, null, reusableComponentsForCode());
         return tree ? renderNodeWidget(tree) : null;
     } catch {
         return null;

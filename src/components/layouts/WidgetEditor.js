@@ -2,7 +2,7 @@ import { Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
 import { findNode, reusableComponentFields, resolveWidgetName } from '../../database/widgetPreview.js';
-import { getProjectComponents, getScreens } from '../../database/projects/index.js';
+import { getActiveScreenLayout, getProjectComponents, getScreens, SCREEN_SELECTION_ID, updateActiveScreenLayout } from '../../database/projects/index.js';
 import { PropControl } from '../PropControl.js';
 import { LayoutEditor, layoutSelection } from '../editors/LayoutEditor.js';
 import { PositionEditor, positionSelection } from '../editors/PositionEditor.js';
@@ -33,6 +33,7 @@ const GROUP_ORDER = [
   'Typography', 'Icons', 'Images', 'Transform', 'Animation',
   'Identity', 'Accessibility', 'Custom', 'Advanced'
 ];
+const SCREEN_PROP_NAMES = new Set(['padding', 'backgroundColor', 'alignItems', 'justifyContent', 'gap', 'flexDirection']);
 let inspectorQuery = '';
 let inspectorCategory = 0;
 
@@ -75,14 +76,16 @@ const SelectedWidget = (current, propCount) => Card({
         alignItems: 'stretch',
         children: [
           Text({
-            text: current ? current.name : 'Sin selección',
+            text: current ? (current.isScreen ? 'Pantalla' : current.name) : 'Sin selección',
             size: 16,
             weight: 'bold',
             color: colors.text
           }),
           Text({
             text: current
-              ? `${current.type || resolveWidgetName(current.name)} · ${propCount} props editables`
+              ? current.isScreen
+                ? `Screen · ${propCount} props editables`
+                : `${current.type || resolveWidgetName(current.name)} · ${propCount} props editables`
               : 'Suelta un widget en el teléfono',
             size: 12,
             color: colors.textSecondary
@@ -172,9 +175,9 @@ export const WidgetEditorDeleteAction = () => {
     padding: 8,
     borderRadius: 12,
     color: colors.dangerStrong,
-    disabled: !selectedId,
+    disabled: !selectedId || selectedId === SCREEN_SELECTION_ID,
     onPress: () => {
-      if (!selectedId) return;
+      if (!selectedId || selectedId === SCREEN_SELECTION_ID) return;
       setItems(previous => removeSelected(Array.isArray(previous) ? previous : []));
       setSelected(null);
     }
@@ -184,16 +187,21 @@ export const WidgetEditorDeleteAction = () => {
 export const WidgetEditor = () => {
   const [selected, setSelected] = useState('builder.selected', null);
   const [items, setItems] = useState('builder.canvas', []);
+  const [screenLayout] = useState('builder.screenLayout', {});
   const selectedId = String( /** @type {any} */ (selected.valueOf()) || '');
   const list = /** @type {any[]} */ (Array.isArray(items.valueOf()) ? items.valueOf() : []);
-  const current = findNode(list, selectedId);
-  const widgetName = current ? resolveWidgetName(current.name) : '';
+  const isScreenSelected = selectedId === SCREEN_SELECTION_ID;
+  const current = isScreenSelected
+    ? { id: SCREEN_SELECTION_ID, name: 'Pantalla', type: 'Column', icon: 'phone_iphone', isScreen: true, props: { ...getActiveScreenLayout(), ...(screenLayout.valueOf() || {}) } }
+    : findNode(list, selectedId);
+  const widgetName = current ? resolveWidgetName(current.type || current.name) : '';
   const reusableDefinition = current?.componentId
     ? getProjectComponents().find((component) => component.id === current.componentId)
     : null;
   const reusableFields = reusableDefinition ? reusableComponentFields(reusableDefinition.tree) : [];
   const allDescriptors = WIDGET_PROPS[widgetName] || [];
-  const visibleDescriptors = editablePropsFor(widgetName);
+  const visibleDescriptors = editablePropsFor(widgetName).filter((prop) =>
+    !isScreenSelected || SCREEN_PROP_NAMES.has(prop.name));
   // Las tarjetas Position y Layout poseen sus descriptores: salen del listado
   // genérico para que no haya dos controles escribiendo la misma prop.
   const layout = layoutSelection(visibleDescriptors);
@@ -228,6 +236,13 @@ export const WidgetEditor = () => {
       const descriptor = allDescriptors.find(item => item.name === name || (item.aliases || []).includes(name));
       for (const alias of descriptor?.aliases || [name]) aliases.add(alias);
     }
+    if (current.isScreen) {
+      const nextProps = { ...(current.props || {}) };
+      for (const alias of aliases) delete nextProps[alias];
+      updateActiveScreenLayout({ ...nextProps, ...patch });
+      restoreInspector();
+      return;
+    }
     const patchSelected = (nodes) => (nodes || []).map((item) => {
       if (item.id === selectedId) {
         const nextProps = { ...(item.props || {}) };
@@ -261,17 +276,23 @@ export const WidgetEditor = () => {
   if (reusableFields.length) {
     const rows = reusableFields.map((field) => {
       const value = current.componentProps?.[field.path] ?? field.value;
-      const element = Input({
-        label: field.label,
-        value: String(value ?? ''),
-        type: typeof field.value === 'number' ? 'number' : 'text',
-        variant: 'filled',
-        validation: 'none',
-        showValidationIcon: false,
-        showValidationMessage: false,
-        width: '100%',
-        onChange: (raw) => {
-          const nextValue = typeof field.value === 'number' && raw !== '' ? Number(raw) : raw;
+      const element = PropControl({
+        widgetName: field.widgetName,
+        prop: field.prop,
+        stateKey: `builder.${current.id}.${field.path}`,
+        value,
+        onEdit: (patch) => {
+          let nextValue = patch[field.prop.name];
+          if (field.prop.kind === 'box' && field.prop.mode === 'sides') {
+            const currentValue = current.componentProps?.[field.path] ?? field.value;
+            const values = Array.isArray(currentValue)
+              ? [...currentValue]
+              : field.prop.sides.map((_, index) => currentValue ?? field.prop.values?.[index] ?? 0);
+            field.prop.sides.forEach((side, index) => {
+              if (patch[side] !== undefined) values[index] = patch[side];
+            });
+            nextValue = values.map(value => String(value)).join(' ');
+          }
           const patchSelected = (nodes) => (nodes || []).map((item) => {
             if (item.id === selectedId) {
               return { ...item, componentProps: { ...(item.componentProps || {}), [field.path]: nextValue } };
@@ -281,9 +302,9 @@ export const WidgetEditor = () => {
           setItems(previous => patchSelected(Array.isArray(previous) ? previous : []));
         }
       });
-      return { element, searchText: `${field.label} ${field.key} ${reusableDefinition.name}`.toLowerCase(), category: 'Data' };
+      return { element, searchText: `${field.label} ${field.key} ${reusableDefinition.name} ${field.prop.category} ${field.prop.group}`.toLowerCase(), category: field.prop.category };
     });
-    const componentCard = PropertyCard('Contenido del componente', rows.length, rows.map((row) => row.element));
+    const componentCard = PropertyCard('Props del componente', rows.length, rows.map((row) => row.element));
     controlRows.push(...rows);
     cards.push({ element: componentCard, category: 'Data', rows });
   }
@@ -359,7 +380,7 @@ export const WidgetEditor = () => {
 
   // Cualquier widget puede llevar a otra pantalla: la "permisión" es elegir un
   // destino. Vive en Avanzado porque es un evento, no una prop visual.
-  if (current) {
+  if (current && !current.isScreen) {
     const screens = getScreens();
     const row = Container({
       width: '100%',

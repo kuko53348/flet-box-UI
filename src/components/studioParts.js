@@ -279,7 +279,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     });
 };
 
-const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false }) => {
+const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false, screenSelected = false, screenLayout = {} }) => {
     // Modo prueba: el lienzo no es una zona de drop, es la app. Sin borde
     // discontinuo, sin rejilla y sin capturar el arrastre.
     if (preview) {
@@ -292,15 +292,21 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
             height: fill ? fillHeight : undefined,
             minWidth: 0,
             boxSizing: 'border-box',
-            bgColor: colors.card,
             overflow: 'hidden',
+            padding: screenLayout.padding ?? 8,
+            backgroundColor: screenLayout.backgroundColor || colors.card,
+            justifyContent: screenLayout.justifyContent || 'flex-start',
+            alignItems: screenLayout.alignItems || 'stretch',
             child: items.length === 0
                 ? null
                 : Column({
                     width: '100%',
-                    height: fill && items.length === 1 ? '100%' : undefined,
-                    flex: fill && items.length === 1 ? 1 : undefined,
-                    gap: 4,
+                    height: fill ? '100%' : undefined,
+                    flex: fill ? 1 : undefined,
+                    minHeight: 0,
+                    alignItems: screenLayout.alignItems || 'stretch',
+                    justifyContent: screenLayout.justifyContent || 'flex-start',
+                    gap: screenLayout.gap ?? 4,
                     children: items.map((item) => droppedWidgetRow(
                         item,
                         { onDrop, onSelect, onMove, onReorder, preview },
@@ -330,25 +336,29 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         boxSizing: 'border-box',
         // Un margen interior real: sin el, los widgets tocaban el marco del
         // telefono y su borde se confundia con el de la zona de drop.
-        padding: 8,
-        gap: 4,
+        padding: screenLayout.padding ?? 8,
+        gap: screenLayout.gap ?? 4,
         borderRadius: 12,
-        bgColor: colors.background,
-        borderColor: colors.border,
-        borderWidth: 1,
-        borderStyle: 'dashed',
+        bgColor: screenLayout.backgroundColor || colors.card,
+        borderColor: screenSelected && !preview ? colors.primary : colors.border,
+        borderWidth: screenSelected && !preview ? 2 : 1,
+        borderStyle: screenSelected && !preview ? 'solid' : 'dashed',
         activeBgColor: colors.primaryBg,
         activeBorderColor: colors.primary,
         activeBorderStyle: 'solid',
         activeBorderWidth: 2,
         showFeedback: true,
+        onClick: preview ? undefined : onSelectScreen,
         child: items.length === 0
             ? null
             : Column({
                     width: '100%',
-                    height: fill && items.length === 1 ? '100%' : undefined,
-                    flex: fill && items.length === 1 ? 1 : undefined,
-                    gap: 4,
+                    height: fill ? '100%' : undefined,
+                    flex: fill ? 1 : undefined,
+                    minHeight: 0,
+                    alignItems: screenLayout.alignItems || 'stretch',
+                    justifyContent: screenLayout.justifyContent || 'flex-start',
+                    gap: screenLayout.gap ?? 4,
                     children: items.map((item) => droppedWidgetRow(
                         item,
                         { onDrop, onSelect, onMove, onReorder, preview },
@@ -453,17 +463,20 @@ const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, en
 
 // La pantalla completa: banda del AppBar, cuerpo y banda de la navbar. El
 // cuerpo se queda con el espacio que sobra, como el `body` del Scaffold.
-const phoneStack = ({ items, handlers, selectedId = '', preview = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false }) => {
+const phoneStack = ({ items, handlers, selectedId = '', preview = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, screenLayout = {} }) => {
     const { appBar, bottomNav, body } = splitChrome(items);
     const bodyLayer = dropZone({
         items : body,
         onDrop : handlers.onDrop,
         onSelect : handlers.onSelect,
+        onSelectScreen : handlers.onSelectScreen,
         onMove : handlers.onMove,
         onReorder : handlers.onReorder,
         fill : true,
         selectedId,
-        preview
+        preview,
+        screenSelected : selectedId === '__screen__',
+        screenLayout
     });
     const fabLayer = showFab && fab
         ? stackPosition(droppedWidgetRow(fab, { ...handlers, preview }, preview ? '' : selectedId, false, 0, false), {
@@ -492,8 +505,8 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
     });
 };
 
-export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false } = {}) => {
-    const handlers = { onDrop, onSelect, onMove, onReorder };
+export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, screenLayout = {} } = {}) => {
+    const handlers = { onDrop, onSelect, onSelectScreen, onMove, onReorder };
     // En movil no se simula el telefono: el lienzo es el viewport entero, sin
     // marco ni esquinas redondeadas, y la zona de drop se estira con flex.
     if (fullscreen) {
@@ -513,7 +526,7 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
                 bgColor: colors.card,
                 display: 'flex',
                 flexDirection: 'column',
-                child: phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab })
+                child: phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab, screenLayout })
             })
         });
     }
@@ -542,7 +555,7 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
             bgColor: colors.card,
             display: 'flex',
             flexDirection: 'column',
-            child: phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab })
+            child: phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab, screenLayout })
         })
     });
 };

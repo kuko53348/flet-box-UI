@@ -1,5 +1,25 @@
 # Status
 
+## 2026-12-03 — código editable sincronizado con lienzo
+
+**Done and browser-checked:** al escribir llamadas estáticas completas de FletBox
+en el editor, la vista del lienzo se actualiza automáticamente. Guardar conserva
+AppBar/navbar, selecciona el nuevo root y exporta desde el árbol. Container
+expone props de diseño comunes y los componentes reutilizables muestran props
+declaradas en sus widgets internos.
+
+**Browser-checked:** el módulo de la captura añadía un widget con `);` dentro de
+`children`; el parser ahora acepta ese separador, convierte la pantalla y el
+canvas conserva la tarjeta después de guardar y recargar.
+
+**Dynamic code:** callbacks y expresiones no estáticas se guardan para el
+exportador, con aviso de que no se pueden previsualizar en el lienzo.
+
+**Checked:** módulos editados pasan `node --check`; guardado manual visible en
+`/home`. Full `npm run verify` no fue ejecutado.
+
+**Updated:** 2026-12-03.
+
 ## 2026-12-03 — reusable components and project export
 
 **Done:** Project data now stores composite component definitions once and canvas

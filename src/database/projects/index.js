@@ -3,9 +3,9 @@
 // persistido vive en ../flet-box-UI-server/projects/. Al abrir la app se lee
 // GET /api/state y cada cambio se escribe con PUT /api/state.
 // Un proyecto tiene screens; un screen tiene su propio lienzo y su módulo JS.
-import { goTo, useState } from 'flet-box';
+import { colors, goTo, useState } from 'flet-box';
 import { screenModule, serializeState } from './serialize.js';
-import { findNode, registerReusableComponentResolver } from '../widgetPreview.js';
+import { findNode, getWidgetCodeDiagnostic, parseWidgetTreeFromCode, registerReusableComponentResolver } from '../widgetPreview.js';
 
 const newId = (prefix) =>
     `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -14,6 +14,7 @@ const makeScreen = (name) => ({
     id: newId('screen'),
     name,
     canvas: [],
+    layout: {},
     chrome: {
         showAppBar: false,
         showBottomNav: false,
@@ -39,6 +40,7 @@ const makeProject = (name) => {
 
 const DEFAULT_PROJECTS = [makeProject('Mi app')];
 const API_STATE = '/api/state';
+export const SCREEN_SELECTION_ID = '__screen__';
 
 let store = null;
 let loading = false;
@@ -52,6 +54,7 @@ const getStore = () => {
             active: useState('builder.activeProject', DEFAULT_PROJECTS[0].id),
             canvas: useState('builder.canvas', []),
             selected: useState('builder.selected', null),
+            screenLayout: useState('builder.screenLayout', {}),
             showAppBar: useState('builder.showAppBar', false),
             showBottomNav: useState('builder.showBottomNav', false)
         };
@@ -65,6 +68,35 @@ const getStore = () => {
 // en ese error. El getter funciona igual para la tupla y para el valor reactivo.
 const read = (hook) => hook.value;
 const asArray = (value, fallback) => Array.isArray(value) ? value : fallback;
+
+const normalizeScreenLayout = (layout = {}) => {
+    const next = { ...(layout || {}) };
+    const paddingSides = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'];
+    if (paddingSides.every((side) => next[side] !== undefined) && paddingSides.every((side) => next[side] === next[paddingSides[0]])) {
+        next.padding = next[paddingSides[0]];
+        paddingSides.forEach((side) => delete next[side]);
+    }
+    return next;
+};
+
+const unwrapLegacyScreenRoot = (nodes) => {
+    let result = asArray(nodes, []);
+    let changed = false;
+    while (result.length === 1) {
+        const wrapper = result[0];
+        const props = wrapper?.props || {};
+        const children = asArray(wrapper?.children, []);
+        const isGeneratedShell = (wrapper?.type || wrapper?.name) === 'Column'
+            && Object.keys(props).length === 1
+            && props.gap === 0
+            && children.length === 1
+            && (children[0]?.type || children[0]?.name) === 'Column';
+        if (!isGeneratedShell) break;
+        result = children;
+        changed = true;
+    }
+    return { nodes: result, changed };
+};
 
 const persistCanvasChanges = () => {
     if (loading) return;
@@ -170,6 +202,26 @@ export const getActiveScreen = () => {
     return screens.find((screen) => screen.id === getActiveProject().activeScreen) || screens[0] || null;
 };
 
+const defaultScreenLayout = () => ({
+    width: '100%',
+    height: '100%',
+    gap: 4,
+    padding: 8,
+    alignItems: 'stretch',
+    justifyContent: 'flex-start',
+    backgroundColor: colors.card
+});
+
+export const getActiveScreenLayout = () => normalizeScreenLayout({ ...defaultScreenLayout(), ...(getActiveScreen()?.layout || {}) });
+
+export const updateActiveScreenLayout = (patch = {}) => {
+    const { screenLayout } = getStore();
+    const nextLayout = normalizeScreenLayout({ ...(read(screenLayout) || {}), ...(patch || {}) });
+    screenLayout[1](nextLayout);
+    saveCanvas();
+    return nextLayout;
+};
+
 export const getCanvasFor = (screen) => {
     if (!screen) return [];
     return screen.id === getActiveScreen()?.id
@@ -182,26 +234,81 @@ export const getSelectedId = () => String(read(getStore().selected) || '');
 export const getSelectedNode = () =>
     findNode(asArray(read(getStore().canvas), []), getSelectedId());
 
+const canvasWithScreenCode = (parsedRoot) => {
+    const { canvas, selected, screenLayout } = getStore();
+    const currentCanvas = asArray(read(canvas), []);
+    const chromeNodes = currentCanvas.filter((node) => ['AppBar', 'BottomNavigation'].includes(node?.type || node?.name));
+    const isRootColumn = (parsedRoot?.type || parsedRoot?.name) === 'Column';
+    const nextCanvas = [...chromeNodes, ...(isRootColumn ? asArray(parsedRoot.children, []) : [parsedRoot])];
+    canvas[1](nextCanvas);
+    if (isRootColumn) screenLayout[1](normalizeScreenLayout(parsedRoot.props || {}));
+    selected[1](SCREEN_SELECTION_ID);
+    return nextCanvas;
+};
+
+// Vista previa al escribir: solo reemplaza el canvas mientras el módulo tiene
+// un árbol estático completo. El hook normal persiste el árbol con su debounce.
+export const previewScreenCode = (source) => {
+    const code = String(source || '');
+    if (getWidgetCodeDiagnostic(code)?.severity === 'error') return false;
+    const parsedRoot = parseWidgetTreeFromCode(code);
+    if (!parsedRoot) return false;
+    const nextCanvas = canvasWithScreenCode(parsedRoot);
+    const current = getActiveProject();
+    const { projects } = getStore();
+    projects[1](getProjects().map((project) => project.id === current.id
+        ? {
+            ...project,
+            screens: asArray(project.screens, []).map((screen) => {
+                if (screen.id !== current.activeScreen) return screen;
+                const isRootColumn = (parsedRoot.type || parsedRoot.name) === 'Column';
+                const updated = {
+                    ...screen,
+                    canvas: nextCanvas.filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
+                    layout: isRootColumn ? normalizeScreenLayout(parsedRoot.props || {}) : {},
+                    selected: SCREEN_SELECTION_ID
+                };
+                delete updated.codeOverride;
+                return updated;
+            })
+        }
+        : project));
+    persist();
+    return true;
+};
+
 // A manually edited FletBox screen module travels with the project and takes
 // precedence over generated screen code in the code viewer and project export.
 export const saveScreenCodeOverride = async(source) => {
     const code = String(source || '');
     if (!/(^|\n)\s*export\s+default\b/m.test(code)) return false;
-    const imports = [...code.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((match) => match[1]);
-    if (imports.some((name) => name !== 'flet-box')) return false;
+    if (getWidgetCodeDiagnostic(code)?.severity === 'error') return false;
+    const parsedRoot = parseWidgetTreeFromCode(code);
 
     saveCanvas();
     const { projects } = getStore();
     const current = getActiveProject();
+    const nextCanvas = parsedRoot ? canvasWithScreenCode(parsedRoot) : asArray(read(getStore().canvas), []);
     projects[1](getProjects().map((project) => project.id === current.id
         ? {
             ...project,
-            screens : asArray(project.screens, []).map((screen) => screen.id === current.activeScreen
-                ? { ...screen, codeOverride : code }
-                : screen)
+            screens: asArray(project.screens, []).map((screen) => {
+                if (screen.id !== current.activeScreen) return screen;
+                if (!parsedRoot) return { ...screen, codeOverride: code };
+                const isRootColumn = (parsedRoot.type || parsedRoot.name) === 'Column';
+                const updated = {
+                    ...screen,
+                    canvas: nextCanvas.filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
+                    layout: isRootColumn ? normalizeScreenLayout(parsedRoot.props || {}) : {},
+                    selected: SCREEN_SELECTION_ID
+                };
+                delete updated.codeOverride;
+                return updated;
+            })
         }
         : project));
-    return persist(true);
+    const saved = await persist(true);
+    return { saved, applied: Boolean(parsedRoot) };
 };
 
 export const clearScreenCodeOverride = async() => {
@@ -312,7 +419,7 @@ export const addReusableComponentInstanceToCanvas = (componentId) => {
 // Guarda el lienzo visible dentro del screen activo del proyecto activo antes de
 // cambiar de proyecto o de screen. Sin esto el trabajo anterior se perdería.
 const saveCanvas = () => {
-    const { projects, active, canvas, selected, showAppBar, showBottomNav } = getStore();
+    const { projects, active, canvas, selected, screenLayout, showAppBar, showBottomNav } = getStore();
     const id = String(read(active) || '');
     if (!id) return;
     const next = getProjects().map((project) => project.id === id
@@ -326,6 +433,7 @@ const saveCanvas = () => {
             screens : asArray(project.screens, []).map((screen) => screen.id === project.activeScreen
                 ? {
                     ...screen,
+                    layout: normalizeScreenLayout(read(screenLayout) || {}),
                     canvas : asArray(read(canvas), []).filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
                     chrome: {
                         ...(screen.chrome || {}),
@@ -341,9 +449,13 @@ const saveCanvas = () => {
 };
 
 const loadScreen = (screen) => {
-    const { canvas, selected, showAppBar, showBottomNav, projects } = getStore();
+    const { canvas, selected, screenLayout, showAppBar, showBottomNav, projects } = getStore();
     const activeProject = getActiveProject();
-    const nodes = asArray(screen?.canvas, []);
+    const rawNodes = asArray(screen?.canvas, []);
+    const nodes = rawNodes;
+    const normalized = unwrapLegacyScreenRoot(nodes.filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'));
+    const normalizedLayout = normalizeScreenLayout(screen?.layout || {});
+    const layoutChanged = Boolean(screen?.layout) && JSON.stringify(normalizedLayout) !== JSON.stringify(screen.layout);
     const legacyAppBar = nodes.find((node) => node?.type === 'AppBar') || null;
     const legacyBottomNav = nodes.find((node) => node?.type === 'BottomNavigation') || null;
     const appBar = activeProject.chrome?.appBar || legacyAppBar;
@@ -351,10 +463,14 @@ const loadScreen = (screen) => {
     loading = true;
     canvas[1]([
         ...(appBar ? [appBar] : []),
-        ...nodes.filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
+        ...normalized.nodes,
         ...(bottomNav ? [bottomNav] : [])
     ]);
-    selected[1](screen?.selected ?? null);
+    const storedSelection = screen?.selected ?? null;
+    selected[1](normalized.changed && storedSelection && !findNode(normalized.nodes, String(storedSelection))
+        ? SCREEN_SELECTION_ID
+        : storedSelection);
+    screenLayout[1](normalizeScreenLayout({ ...defaultScreenLayout(), ...(screen?.layout || {}) }));
     showAppBar[1](screen?.chrome?.showAppBar === true);
     showBottomNav[1](screen?.chrome?.showBottomNav === true);
     if (legacyAppBar || legacyBottomNav || !activeProject.chrome) {
@@ -373,6 +489,21 @@ const loadScreen = (screen) => {
             : project));
     }
     loading = false;
+    if (normalized.changed || layoutChanged) {
+        projects[1](getProjects().map((project) => project.id === activeProject.id
+            ? {
+                ...project,
+                screens: asArray(project.screens, []).map((entry) => entry.id === screen?.id
+                    ? {
+                        ...entry,
+                        ...(normalized.changed ? { canvas: normalized.nodes } : {}),
+                        ...(layoutChanged ? { layout: normalizedLayout } : {})
+                    }
+                    : entry)
+            }
+            : project));
+        persist();
+    }
 };
 
 export const setActiveChromeVisibility = (slot, visible) => {
@@ -563,9 +694,12 @@ export const openScreen = (id) => {
     goTo('/home');
 };
 
-registerReusableComponentResolver((componentId) =>
-    getProjectComponents().find((component) => component.id === componentId) || null
-);
+registerReusableComponentResolver((componentId) => {
+    const components = getProjectComponents();
+    return componentId == null
+        ? components
+        : components.find((component) => component.id === componentId) || null;
+});
 
 export const renameScreen = (id, rawName) => {
     const name = String(rawName || '').trim();
@@ -604,7 +738,7 @@ export const deleteScreen = (id) => {
 // componente tenga que acordarse de guardar: cualquier cambio de proyecto,
 // pantalla activa o lienzo termina en un único PUT al servidor.
 const installSync = () => {
-    const { projects, active, canvas, showAppBar, showBottomNav } = getStore();
+    const { projects, active, canvas, screenLayout, showAppBar, showBottomNav } = getStore();
     projects[2](() => { if (!loading) persist(); });
     active[2](() => { if (!loading) persist(); });
     canvas[2](() => {
@@ -613,6 +747,7 @@ const installSync = () => {
     });
     showAppBar[2](() => { if (!loading) saveCanvas(); });
     showBottomNav[2](() => { if (!loading) saveCanvas(); });
+    screenLayout[2](() => { if (!loading) saveCanvas(); });
 };
 
 installSync();

@@ -30,6 +30,7 @@ const getModal = () => {
             width: 720,
             borderRadius: 16,
             padding: 8,
+            overlayColor: 'rgba(0, 0, 0, 0.34)',
             onOpen: () => { openPath = getCurrentPath(); }
         });
         registerStudioModal('marketCode', codeModal);
@@ -46,6 +47,16 @@ export const showComponentCode = (item) => {
     const modal = getModal();
     modal.updateContent(build(item));
     openStudioModal('marketCode');
+    requestAnimationFrame(() => {
+        const dialogs = [...document.querySelectorAll('[role="dialog"][aria-label="Código del componente"]')];
+        const dialog = dialogs.find(item => item.parentElement?.style.visibility === 'visible') || dialogs.at(-1);
+        const overlay = dialog?.parentElement;
+        if (overlay) {
+            overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.34)';
+            overlay.style.backdropFilter = 'blur(12px)';
+            overlay.style.webkitBackdropFilter = 'blur(12px)';
+        }
+    });
     return modal;
 };
 

@@ -3,6 +3,7 @@
 // se guarda en projects/<id>/screens/*.js y se muestra en CodeViewer.
 import * as fletbox from 'flet-box';
 import { CHILD_TYPES, CHILDREN_TYPES, reusableComponentFields } from '../widgetPreview.js';
+import { reusableComponentModule } from './reusableModules.js';
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const colorTokens = Object.entries(fletbox.colors || {})
@@ -77,16 +78,10 @@ const collectTypes = (nodes, imports) => {
 const treeHasColor = (nodes) => (nodes || []).some((node) =>
     hasColor(node?.props) || treeHasColor(node?.children));
 
-const reusableComponentIdentifier = (component, index) => {
-    const words = String(component?.name || 'Component').normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '').match(/[a-zA-Z0-9]+/g) || ['Component'];
-    return `Reusable${words.map((word) => word[0].toUpperCase() + word.slice(1)).join('')}${index + 1}`;
-};
-
-const reusableComponentIndex = (components = []) => new Map((components || []).map((component, index) => [
-    String(component.id),
-    { component, exportName: reusableComponentIdentifier(component, index), fileName: `${reusableComponentIdentifier(component, index)}.js` }
-]));
+const reusableComponentIndex = (components = []) => new Map((components || []).map((component, index) => {
+    const module = reusableComponentModule(component, index);
+    return [String(component.id), { component, ...module }];
+}));
 
 const renderNode = (node, imports, routeByScreen = new Map(), context = {}, rootPropsArgument = false, nodePath = '') => {
     if (node?.componentId) {
@@ -125,7 +120,7 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
 
     for (const [key, value] of Object.entries(props)) {
         if (key.startsWith('_') || !canPrint(value)) continue;
-        const bindingPath = context.contentBindings?.get(`${nodePath}.props.${key}`);
+        const bindingPath = context.contentBindings?.get(`${nodePath ? `${nodePath}.` : ''}props.${key}`);
         const printedValue = bindingPath
             ? `(__content[${JSON.stringify(bindingPath)}] ?? ${printValue(value, 4)})`
             : printValue(value, 4);
@@ -189,12 +184,27 @@ export const screenModule = (screen, projectName = '', projectScreens = [screen]
     const routeByScreen = new Map((projectScreens || []).map(item => [String(item.id), screenPath(item.id)]));
     const customImports = new Map();
     const context = { reusableComponents: reusableComponentIndex(projectComponents), customImports, importPrefix: './reusable/' };
-    collectTypes(canvas, imports);
-    const body = canvas.map((node) => renderNode(node, imports, routeByScreen, context));
+    const root = {
+        name: 'Column',
+        type: 'Column',
+        props: {
+            width: '100%',
+            height: '100%',
+            gap: 4,
+            padding: 8,
+            alignItems: 'stretch',
+            justifyContent: 'flex-start',
+            backgroundColor: fletbox.colors.card,
+            ...(screen?.layout || {})
+        },
+        children: canvas
+    };
+    collectTypes([root], imports);
+    const renderedRoot = renderNode(root, imports, routeByScreen, context);
     const names = [...imports]
         .filter((name) => typeof fletbox[name] === 'function')
         .sort();
-    if (treeHasColor(canvas)) names.push('colors');
+    if (treeHasColor([root])) names.push('colors');
 
     return [
         `// ${projectName || 'Proyecto'} / ${screen?.name || 'Screen'}`,
@@ -202,12 +212,7 @@ export const screenModule = (screen, projectName = '', projectScreens = [screen]
         ...[...customImports].map(([name, path]) => `import ${name} from ${JSON.stringify(path)};`),
         importStatement(names),
         '',
-        'export default () => Column({',
-        '    gap: 0,',
-        '    children: [',
-        ...body.map((node) => `${indentBlock(node, 8)},`),
-        '    ]',
-        '});',
+        `export default () => ${renderedRoot};`,
         ''
     ].join('\n');
 };
@@ -320,15 +325,24 @@ export const projectModule = (project, { externalScreens = false, appName = proj
             return source.replace(/(^|\n)\s*export\s+default\s+/m, `$1const ${screenNames[index]} = `).trim();
         }
         const nodes = Array.isArray(screen?.canvas) ? screen.canvas : [];
-        const body = nodes.map(node => renderNode(node, imports, routeByScreen, context));
-        return [
-            `const ${screenNames[index]} = () => Column({`,
-            '    gap: 0,',
-            '    children: [',
-            ...body.map(node => `${indentBlock(node, 8)},`),
-            '    ]',
-            '});'
-        ].join('\n');
+        const root = {
+            name: 'Column',
+            type: 'Column',
+            props: {
+                width: '100%',
+                height: '100%',
+                gap: 4,
+                padding: 8,
+                alignItems: 'stretch',
+                justifyContent: 'flex-start',
+                backgroundColor: fletbox.colors.card,
+                ...(screen?.layout || {})
+            },
+            children: nodes
+        };
+        collectTypes([root], imports);
+        if (treeHasColor([root])) imports.add('colors');
+        return `const ${screenNames[index]} = () => ${renderNode(root, imports, routeByScreen, context)};`;
     });
 
     const routeConfig = (screen, index, indent = '        ') => {

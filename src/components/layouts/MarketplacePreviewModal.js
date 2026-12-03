@@ -3,7 +3,6 @@
 // tarjetas: se le cambia el contenido con updateContent en vez de apilar uno
 // por componente.
 import {
-    Column,
     Container,
     Modal,
     Text,
@@ -23,38 +22,37 @@ const build = (item) => {
         ? renderNodeWidget(tree)
         : Text({ text: 'Este componente no trae una vista previa guardada.', size: 14, color: colors.textSecondary });
 
-    return Column({
-        gap: 12,
-        children: [
-            Text({
-                text: `${item?.name || 'Componente'} · @${item?.author || 'Anónimo'}`,
-                size: 14,
-                color: colors.textSecondary
-            }),
-            Container({
-                backgroundColor: colors.background,
-                border: `1px solid ${colors.border}`,
-                borderRadius: 12,
-                padding: 24,
-                minHeight: 220,
-                maxHeight: 420,
-                overflow: 'auto',
-                child: preview
-            })
-        ]
+    return Container({
+        width: '100%',
+        height: '100%',
+        minHeight: '100dvh',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 24,
+        boxSizing: 'border-box',
+        overflow: 'auto',
+        child: preview
     });
 };
 
 const getModal = () => {
     if (!previewModal) {
         previewModal = Modal({
-            title: 'Vista previa del componente',
+            ariaLabel: 'Vista previa del componente',
+            showCloseButton: false,
             content: build(null),
             closeOnOverlayClick: true,
             closeOnEsc: true,
-            width: 560,
-            maxHeight: '80vh',
-            borderRadius: 16,
+            width: '100vw',
+            minWidth: 0,
+            maxWidth: '100vw',
+            maxHeight: '100dvh',
+            borderRadius: 0,
+            border: 'none',
+            elevation: 0,
+            padding: 0,
+            backgroundColor: 'transparent',
+            contentBgColor: 'transparent',
             onOpen: () => { openPath = getCurrentPath(); }
         });
         registerStudioModal('marketPreview', previewModal);
@@ -71,6 +69,47 @@ export const showComponentPreview = (item) => {
     const modal = getModal();
     modal.updateContent(build(item));
     openStudioModal('marketPreview');
+    requestAnimationFrame(() => {
+        const dialogs = [...document.querySelectorAll('[role="dialog"][aria-label="Vista previa del componente"]')];
+        const dialog = dialogs.find(item => item.parentElement?.style.visibility === 'visible') || dialogs.at(-1);
+        const overlay = dialog?.parentElement;
+        if (dialog) {
+            if (dialog.__marketPreviewDismiss) {
+                dialog.removeEventListener('click', dialog.__marketPreviewDismiss);
+            }
+            const contentSurface = dialog.firstElementChild?.firstElementChild;
+            dialog.__marketPreviewDismiss = (event) => {
+                if (event.target === dialog || event.target === dialog.firstElementChild || event.target === contentSurface) {
+                    modal.close();
+                }
+            };
+            dialog.addEventListener('click', dialog.__marketPreviewDismiss);
+            Object.assign(dialog.style, {
+                width: '100vw',
+                minWidth: '0',
+                maxWidth: '100vw',
+                height: '100dvh',
+                minHeight: '100dvh',
+                maxHeight: '100dvh',
+                borderRadius: '0',
+                border: '0',
+                boxShadow: 'none',
+                backgroundColor: 'transparent'
+            });
+            const content = dialog.firstElementChild;
+            if (content) {
+                content.style.backgroundColor = 'transparent';
+                content.style.height = '100%';
+                content.style.minHeight = '100%';
+                content.style.padding = '0';
+            }
+        }
+        if (overlay) {
+            overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.34)';
+            overlay.style.backdropFilter = 'blur(12px)';
+            overlay.style.webkitBackdropFilter = 'blur(12px)';
+        }
+    });
     return modal;
 };
 

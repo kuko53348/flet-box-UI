@@ -36,6 +36,7 @@ import { openStudioModal } from '../components/layouts/studioModals.js';
 import { openMarketplaceFiltersModal } from '../components/layouts/MarketplaceFiltersModal.js';
 import { getPublishModal } from '../components/layouts/MarketplacePublishModal.js';
 import { showComponentCode } from '../components/layouts/MarketplaceCodeModal.js';
+import { showComponentPreview } from '../components/layouts/MarketplacePreviewModal.js';
 import { CATEGORIES, categoryOf } from '../database/marketplace/categories.js';
 import { renderComponentCode, renderNodeWidget } from '../database/widgetPreview.js';
 
@@ -146,42 +147,64 @@ export const MarketplaceScreen = () => {
     };
 
     const card = (item) => {
+        const preview = item.tree
+            ? renderNodeWidget(item.tree)
+            : renderComponentCode(item.code) || Text({
+                text: 'Este componente no tiene una vista previa compatible.',
+                size: 11,
+                color: colors.textSecondary
+            });
+        const previewFrame = Container({
+            width: '100%',
+            height: '100%',
+            backgroundColor: colors.background,
+            borderRadius: 10,
+            overflow: 'hidden',
+            alignItems: 'center',
+            justifyContent: 'center',
+            child: Container({
+                width: '100%',
+                height: '100%',
+                minWidth: 0,
+                minHeight: 0,
+                alignItems: 'center',
+                justifyContent: 'center',
+                overflow: 'hidden',
+                child: preview
+            })
+        });
+        requestAnimationFrame(() => {
+            if (!previewFrame.isConnected || !preview.isConnected) return;
+            const frame = previewFrame.getBoundingClientRect();
+            const content = preview.getBoundingClientRect();
+            if (!frame.width || !frame.height || !content.width || !content.height) return;
+            const scale = Math.min(1, (frame.width - 12) / content.width, (frame.height - 12) / content.height);
+            preview.style.transformOrigin = 'center center';
+            preview.style.scale = String(Math.max(0.1, scale));
+        });
         return Card({
             padding: 4,
             borderRadius: 12,
             elevation: 2,
-            height: 142,
+            height: 220,
             backgroundColor: colors.surface,
             child: Stack({
                 width: '100%',
                 height: '100%',
                 overflow: 'hidden',
                 children: [
-                    Container({
-                        width: '100%',
-                        height: '100%',
-                        backgroundColor: colors.background,
-                        padding: 4,
-                        borderRadius: 10,
-                        overflow: 'hidden',
-                        child: Container({
-                            minHeight: '100%',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            child: item.tree
-                                ? renderNodeWidget(item.tree)
-                                : renderComponentCode(item.code) || Text({
-                                    text: 'Este componente no tiene una vista previa compatible.',
-                                    size: 11,
-                                    color: colors.textSecondary
-                                })
-                        })
-                    }),
+                    previewFrame,
                     stackPosition(Row({
                         width: 'auto',
                         justifyContent: 'flex-end',
                         gap: 6,
                         children: [
+                            Chip({
+                                label: 'Ver', icon: 'visibility', size: 12,
+                                variant: 'outlined', color: colors.textSecondary,
+                                textColor: colors.text, borderColor: colors.border,
+                                onPress: () => showComponentPreview(item)
+                            }),
                             Chip({
                                 label: 'Código', icon: 'code', size: 12,
                                 variant: 'outlined', color: colors.textSecondary,
@@ -207,10 +230,10 @@ export const MarketplaceScreen = () => {
         height: '100vh',
         minHeight: '100%',
         overflow: 'hidden',
-        padding: isWide ? 16 : 10,
+        padding: isWide ? 12 : 8,
         backgroundColor: colors.background,
         child: Column({
-            gap: 10,
+            gap: 8,
             height: '100%',
             children: [
                 ...(statusValue === 'offline'
@@ -264,7 +287,7 @@ export const MarketplaceScreen = () => {
                             backgroundColor : colors.surface,
                             border: `1px solid ${colors.border}`,
                             borderRadius: 16,
-                            padding: 32,
+                            padding: isWide ? 24 : 16,
                             child: Column({
                                 gap: 12,
                                 alignItems: 'center',
@@ -295,7 +318,7 @@ export const MarketplaceScreen = () => {
                                 expand: true,
                                 data: filteredAll,
                                 columns: isWide ? 2 : 1,
-                                itemHeight: 150,
+                                itemHeight: 228,
                                 spacing: 8,
                                 bufferSize: 2,
                                 renderItem: (item) => card(item)
@@ -304,7 +327,7 @@ export const MarketplaceScreen = () => {
                                 backgroundColor: colors.surface,
                                 border: `1px solid ${colors.border}`,
                                 borderRadius: 16,
-                                padding: 32,
+                                padding: isWide ? 24 : 16,
                                 child: Column({
                                     gap: 12,
                                     alignItems: 'center',

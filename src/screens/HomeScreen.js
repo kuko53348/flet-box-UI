@@ -9,12 +9,16 @@ import { openCodeEditor } from '../components/layouts/CodeEditorModal.js';
 import { openScreenCode } from '../components/layouts/CodeModal.js';
 import { getScreenManagerModal } from '../components/layouts/ScreenManagerModal.js';
 import { openStudioModal } from '../components/layouts/studioModals.js';
-import { activeScreenChrome, setActiveChromeVisibility } from '../database/projects/index.js';
+import { getPublishModal } from '../components/layouts/MarketplacePublishModal.js';
+import { activeScreenChrome, getActiveScreenLayout, SCREEN_SELECTION_ID, setActiveChromeVisibility } from '../database/projects/index.js';
 import { appendNode, createNode, moveNode, reorderNode } from '../database/widgetPreview.js';
+import { getSelectedNode } from '../database/projects/index.js';
+import { nodeModule } from '../database/projects/serialize.js';
 
 export const HomeScreen = () => {
     const [items, setItems] = useState('builder.canvas', []);
     const [selected, setSelected] = useState('builder.selected', null);
+    const [screenLayout] = useState('builder.screenLayout', {});
     const [device] = useState('builder.device', 'Móvil');
     const [zoom] = useState('builder.zoom', 100);
     const [grid] = useState('builder.grid', true);
@@ -30,6 +34,7 @@ export const HomeScreen = () => {
 
     const stored = /** @type {any} */ (items.valueOf() || []);
     const list = /** @type {any[]} */ (Array.isArray(stored) ? stored : []);
+    const activeScreenLayout = /** @type {any} */ ({ ...getActiveScreenLayout(), ...(screenLayout.valueOf() || {}) });
 
     const addWidget = (data, parentId = null) => {
         const entry = createNode(data);
@@ -45,12 +50,27 @@ export const HomeScreen = () => {
         setSelected(entry.id);
     };
     const selectItem = (item) => setSelected(item.id);
+    const selectScreen = () => setSelected(SCREEN_SELECTION_ID);
     const moveWidget = (sourceId, targetId) => {
         setItems((previous) => moveNode(previous || [], sourceId, targetId));
         setSelected(sourceId);
     };
     const reorderWidgets = (sourceId, targetId) => {
         setItems((previous) => reorderNode(previous || [], sourceId, targetId));
+    };
+
+    const selectedNodeForPublish = selected.valueOf() && String(selected.valueOf()) !== SCREEN_SELECTION_ID
+        ? getSelectedNode()
+        : null;
+    const publishSelectedComponent = () => {
+        if (!selectedNodeForPublish) return;
+        const componentName = selectedNodeForPublish.name || selectedNodeForPublish.type || 'Componente';
+        getPublishModal(undefined, {
+            name: componentName,
+            tree: selectedNodeForPublish,
+            code: nodeModule(selectedNodeForPublish, componentName)
+        });
+        openStudioModal('publish');
     };
 
     const fab = FloatingActionButton({
@@ -74,6 +94,7 @@ export const HomeScreen = () => {
             { icon: 'code', label: 'Ver código screen', onPress: openScreenCode },
             // Ajustes de navegación: AppBar, navbar, FAB y drawer.
             { icon: 'navigation', label: 'Navegación', onPress: () => goTo('/pieces') },
+            ...(selectedNodeForPublish ? [{ icon: 'publish', label: 'Publicar componente', onPress: publishSelectedComponent }] : []),
             { icon: 'storefront', label: 'Marketplace', onPress: () => goTo('/marketplace') },
             { icon: 'folder_open', label: 'Proyectos', onPress: () => goTo('/projects') }
         ]
@@ -99,6 +120,7 @@ export const HomeScreen = () => {
                 items: list,
                 onDrop: addWidget,
                 onSelect: selectItem,
+                onSelectScreen: selectScreen,
                 onMove: moveWidget,
                 onReorder: reorderWidgets,
                 selectedId: String(selected.valueOf() || ''),
@@ -109,7 +131,8 @@ export const HomeScreen = () => {
                 showAppBar: chrome.showAppBar,
                 showBottomNav: chrome.showBottomNav,
                 fab: chrome.fab,
-                showFab: chrome.showFab
+                showFab: chrome.showFab,
+                screenLayout: activeScreenLayout
             })]
         })
     });

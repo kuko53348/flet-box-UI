@@ -1,5 +1,6 @@
 import { CodeEditor, Column, Modal, Text, colors, getCurrentPath, subscribe } from 'flet-box';
-import { getScreenCode, saveScreenCodeOverride, clearScreenCodeOverride } from '../../database/projects/index.js';
+import { getScreenCode, previewScreenCode, saveScreenCodeOverride, clearScreenCodeOverride } from '../../database/projects/index.js';
+import { getWidgetCodeDiagnostic } from '../../database/widgetPreview.js';
 import { openStudioModal, registerStudioModal } from './studioModals.js';
 
 let editorModal = null;
@@ -11,18 +12,24 @@ const validScreenModule = (source) => {
     if (!/(^|\n)\s*export\s+default\b/m.test(source)) {
         return 'El módulo debe conservar una exportación «export default».';
     }
-    const imports = [...source.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map((match) => match[1]);
-    if (imports.some((name) => name !== 'flet-box')) {
-        return 'El proyecto exportado solo admite imports de «flet-box» en esta pantalla.';
-    }
     return '';
 };
 
-const setStatus = (message) => {
+const setStatus = (message, tone = 'info') => {
     if (!status) return;
-    status.update({ text: message });
+    const toneColors = {
+        error: colors.error || '#f87171',
+        warning: colors.warning || '#fbbf24',
+        success: colors.success || colors.primary || '#34d399',
+        info: colors.textSecondary
+    };
+    status.update({ text: message, color: toneColors[tone] || toneColors.info });
     status.style.display = message ? 'block' : 'none';
 };
+
+const formatDiagnostic = (issue) => issue
+    ? `${issue.message} (línea ${issue.line}, columna ${issue.column})`
+    : '';
 
 export const getCodeEditorModal = () => {
     if (!editorModal) {
@@ -35,18 +42,27 @@ export const getCodeEditorModal = () => {
         };
         const saveCode = async() => {
             const source = codeEditor.getValue();
-            const issue = validScreenModule(source);
-            if (issue) {
-                setStatus(issue);
+            const diagnostic = getWidgetCodeDiagnostic(source);
+            if (diagnostic?.severity === 'error') {
+                setStatus(formatDiagnostic(diagnostic), 'error');
                 return;
             }
-            const saved = await saveScreenCodeOverride(source);
-            if (!saved) {
+            const issue = validScreenModule(source);
+            if (issue) {
+                setStatus(issue, 'error');
+                return;
+            }
+            const result = await saveScreenCodeOverride(source);
+            if (!result?.saved) {
                 setStatus('No se pudo confirmar el guardado. El código sigue en esta sesión; intenta guardar de nuevo.');
                 return;
             }
-            setStatus('Código guardado y listo para exportar.');
-            editorModal.close();
+            if (result.applied) {
+                setStatus('Código aplicado al lienzo y listo para exportar.', 'success');
+                editorModal.close();
+                return;
+            }
+            setStatus('Código guardado para exportar. Esta pantalla usa expresiones dinámicas que el lienzo no puede previsualizar.');
         };
         codeEditor = CodeEditor({
             value: '',
@@ -62,7 +78,18 @@ export const getCodeEditorModal = () => {
             lineNumbers: true,
             backgroundColor: colors.surface,
             color: colors.text,
-            onChange: () => setStatus(''),
+            onChange: (source) => {
+                const diagnostic = getWidgetCodeDiagnostic(source);
+                const previewUpdated = previewScreenCode(source);
+                setStatus(diagnostic
+                    ? formatDiagnostic(diagnostic)
+                    : previewUpdated
+                        ? 'Vista previa actualizada en el lienzo.'
+                        : 'Completa una llamada estática de FletBox para actualizar la vista previa.',
+                    diagnostic?.severity === 'error' ? 'error'
+                        : diagnostic?.severity === 'warning' ? 'warning'
+                            : previewUpdated ? 'success' : 'info');
+            },
             onSave: saveCode,
             onRestore: restoreCode
         });
@@ -94,8 +121,11 @@ export const getCodeEditorModal = () => {
             borderRadius: 0,
             onOpen: () => {
                 openPath = getCurrentPath();
-                codeEditor.updateCode(getScreenCode());
-                setStatus('');
+                const source = getScreenCode();
+                codeEditor.updateCode(source);
+                setStatus(previewScreenCode(source)
+                    ? 'Vista previa actualizada en el lienzo.'
+                    : '');
             }
         });
         registerStudioModal('editCode', editorModal);
