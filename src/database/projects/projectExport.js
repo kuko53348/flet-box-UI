@@ -1,0 +1,269 @@
+import { projectComponentFiles, projectModule, projectReusableComponentFiles, projectScreenFiles } from './serialize.js';
+import { prepareProjectForExport } from './index.js';
+
+const encoder = new TextEncoder();
+const crcTable = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n += 1) {
+        let value = n;
+        for (let bit = 0; bit < 8; bit += 1) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+        table[n] = value >>> 0;
+    }
+    return table;
+})();
+const crc32 = (bytes) => {
+    let crc = 0xffffffff;
+    for (const byte of bytes) crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+    return (crc ^ 0xffffffff) >>> 0;
+};
+const join = (chunks) => {
+    const result = new Uint8Array(chunks.reduce((size, chunk) => size + chunk.length, 0));
+    let offset = 0;
+    for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.length; }
+    return result;
+};
+const u16 = (view, offset, value) => view.setUint16(offset, value, true);
+const u32 = (view, offset, value) => view.setUint32(offset, value >>> 0, true);
+
+const makeZip = (files) => {
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    const now = new Date();
+    const time = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+    const date = ((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    for (const [name, content] of files) {
+        const nameBytes = encoder.encode(name);
+        const data = content instanceof Uint8Array ? content : encoder.encode(String(content));
+        const checksum = crc32(data);
+        const local = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(local.buffer);
+        u32(lv, 0, 0x04034b50); u16(lv, 4, 20); u16(lv, 6, 0x0800); u16(lv, 8, 0);
+        u16(lv, 10, time); u16(lv, 12, date); u32(lv, 14, checksum);
+        u32(lv, 18, data.length); u32(lv, 22, data.length); u16(lv, 26, nameBytes.length);
+        local.set(nameBytes, 30);
+        localParts.push(local, data);
+        const central = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(central.buffer);
+        u32(cv, 0, 0x02014b50); u16(cv, 4, 20); u16(cv, 6, 20); u16(cv, 8, 0x0800);
+        u16(cv, 10, 0); u16(cv, 12, time); u16(cv, 14, date); u32(cv, 16, checksum);
+        u32(cv, 20, data.length); u32(cv, 24, data.length); u16(cv, 28, nameBytes.length);
+        u32(cv, 42, offset); central.set(nameBytes, 46); centralParts.push(central);
+        offset += local.length + data.length;
+    }
+    const directory = join(centralParts);
+    const end = new Uint8Array(22);
+    const ev = new DataView(end.buffer);
+    u32(ev, 0, 0x06054b50); u16(ev, 8, files.length); u16(ev, 10, files.length);
+    u32(ev, 12, directory.length); u32(ev, 16, offset);
+    return new Blob([join(localParts), directory, end], { type: 'application/zip' });
+};
+
+const loadImage = (source) => new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('No se pudo abrir la imagen del icono.'));
+    image.src = source;
+});
+const png = (image, size, maskable = false) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (maskable) {
+        ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, size, size);
+        const inset = size * 0.1;
+        ctx.drawImage(image, inset, inset, size - inset * 2, size - inset * 2);
+    } else ctx.drawImage(image, 0, 0, size, size);
+    const encoded = atob(canvas.toDataURL('image/png').split(',')[1]);
+    return Uint8Array.from(encoded, char => char.charCodeAt(0));
+};
+const slug = (value) => String(value || 'proyecto').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'proyecto';
+const download = (blob, filename) => {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = filename; anchor.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+// Contrato obligatorio del ZIP: la generación puede cambiar con el tiempo,
+// pero nunca debe volver a mezclar el scaffold, las pantallas y su contenido.
+export const validateProjectExportStructure = (project, files) => {
+    const fileMap = new Map(files.map(([name, content]) => [
+        name,
+        typeof content === 'string' ? content : ''
+    ]));
+    const fail = (message) => { throw new Error(`Estructura de exportación inválida: ${message}`); };
+    const main = fileMap.get('src/main.js');
+    if (!main || !main.includes('AdaptiveScaffold')) fail('src/main.js debe iniciar la aplicación con AdaptiveScaffold.');
+    if ((main.match(/const appBar =/g) || []).length !== 1 || (main.match(/const bottomBar =/g) || []).length !== 1) {
+        fail('AppBar y BottomNavigation deben declararse una sola vez en el scaffold global.');
+    }
+    if (!/\n\s*appBar,\n/.test(main) || !/\n\s*bottomBar,\n/.test(main)) {
+        fail('AdaptiveScaffold debe recibir las barras globales appBar y bottomBar.');
+    }
+
+    const screens = Array.isArray(project?.screens) ? project.screens : [];
+    const reusableComponents = Array.isArray(project?.components) ? project.components : [];
+    const reusableIds = new Set(reusableComponents.map((component) => String(component?.id || '')));
+    if (reusableIds.size !== reusableComponents.length || reusableIds.has('')) {
+        fail('cada componente reutilizable debe tener un id único.');
+    }
+    const checkReferences = (nodes) => {
+        for (const node of nodes || []) {
+            if (node?.componentId && !reusableIds.has(String(node.componentId))) {
+                fail(`la instancia ${node.name || node.type || 'Component'} referencia un componente que no existe.`);
+            }
+            checkReferences(node?.children);
+        }
+    };
+    for (const screen of screens) checkReferences(screen?.canvas);
+    for (const component of reusableComponents) {
+        if (!component.tree) fail(`el componente ${component.name || component.id} no tiene una definición.`);
+        checkReferences([component.tree]);
+    }
+    const expectedRoutes = screens.length + (screens.length ? 1 : 0);
+    const routeFlags = main.match(/: \{ body: Screen\d+, appBar: (?:true|false), bottomBar: (?:true|false),/g) || [];
+    if (routeFlags.length !== expectedRoutes) {
+        fail('cada ruta debe declarar explícitamente appBar y bottomBar como true o false.');
+    }
+
+    for (const path of fileMap.keys()) {
+        if (!path.startsWith('src/screens/') || !path.endsWith('.js')) continue;
+        const screen = fileMap.get(path) || '';
+        const match = screen.match(/import ScreenContent from '\.\.\/components\/([^']+)';/);
+        if (!match || screen.trim() !== [
+            screen.split('\n')[0],
+            '// Mantén el contenido visual en src/components.',
+            `import ScreenContent from '../components/${match?.[1] || ''}';`,
+            '',
+            'export default () => ScreenContent();',
+            ''
+        ].join('\n').trim()) fail(`${path} debe ser un esqueleto que delegue su contenido a src/components/.`);
+        if (!fileMap.has(`src/components/${match[1]}`)) fail(`${path} referencia un componente que no se exportó.`);
+    }
+
+    if (screens.length && !fileMap.has('src/components/RootContent.js')) {
+        fail('el contenido de la pantalla raíz debe existir en src/components/RootContent.js.');
+    }
+    const resolveImport = (sourcePath, specifier) => {
+        if (!specifier.startsWith('.')) return null;
+        const parts = sourcePath.split('/').slice(0, -1);
+        for (const part of specifier.split('/')) {
+            if (!part || part === '.') continue;
+            if (part === '..') parts.pop();
+            else parts.push(part);
+        }
+        return parts.join('/');
+    };
+    for (const [sourcePath, source] of fileMap) {
+        const isGeneratedAppModule = sourcePath === 'src/app.js' || sourcePath === 'src/main.js' ||
+            sourcePath.startsWith('src/screens/') || sourcePath.startsWith('src/components/');
+        if (!isGeneratedAppModule) continue;
+        for (const match of source.matchAll(/from\s+['"]([^'"]+)['"]/g)) {
+            const target = resolveImport(sourcePath, match[1]);
+            if (target && !fileMap.has(target)) fail(`${sourcePath} importa ${match[1]}, pero ese módulo no está en el ZIP.`);
+        }
+    }
+    if (!fileMap.has('PROJECT_STRUCTURE.md')) fail('falta el documento con las reglas de estructura.');
+    const reusableFileCount = [...fileMap.keys()].filter((path) => path.startsWith('src/components/reusable/') && path.endsWith('.js')).length;
+    if (reusableFileCount !== reusableComponents.length) fail('cada componente reutilizable debe exportarse una sola vez.');
+    return true;
+};
+
+export const exportProjectZip = async(project) => {
+    project = await prepareProjectForExport(project?.id) || project;
+    let image;
+    if (project.appIcon && project.appIcon.source) image = await loadImage(project.appIcon.source);
+    else image = await loadImage(new URL('/src/assets/icon-512.png', window.location.origin).href);
+    const settings = project.exportSettings || {};
+    const response = await fetch('/api/export-scaffold', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            appName: settings.appName || project.name || 'Mi aplicación',
+            developer: settings.developer || '',
+            domain: settings.domain || '',
+            repository: settings.repository || '',
+            version: settings.version || '1.0.0'
+        })
+    });
+    if (!response.ok) throw new Error('No se pudo preparar el scaffold de FletBox.');
+    const scaffold = await response.json();
+    if (scaffold.error) throw new Error(scaffold.error);
+    const files = (scaffold.files || [])
+        .filter((entry) => !entry.path.startsWith('src/') ||
+            entry.path === 'src/database/themes.js' ||
+            entry.path.startsWith('src/assets/fonts/'))
+        .filter((entry) => entry.path !== 'assets/logo.png')
+        .map((entry) => [entry.path, entry.encoding === 'base64'
+            ? Uint8Array.from(atob(entry.content), char => char.charCodeAt(0))
+            : entry.content]);
+    const appName = String(settings.appName || project.name || 'Mi aplicación');
+    const folder = slug(appName);
+    files.push(
+        ['src/app.js', "import './main.js';\n"],
+        ['src/main.js', projectModule(project, { externalScreens: true, appName })],
+        ...projectScreenFiles(project, appName).map((entry) => [entry.path, entry.content]),
+        ...projectComponentFiles(project, appName).map((entry) => [entry.path, entry.content]),
+        ...projectReusableComponentFiles(project).map((entry) => [entry.path, entry.content]),
+        ['PROJECT_STRUCTURE.md', [
+            '# Estructura obligatoria del proyecto',
+            '',
+            'Esta arquitectura es la regla del proyecto exportado.',
+            '',
+            '- `src/main.js` es la única raíz de la app y declara un `AdaptiveScaffold`.',
+            '- `appBar` y `bottomBar` se configuran una sola vez en el scaffold global.',
+            '- Cada ruta declara siempre `appBar: true|false` y `bottomBar: true|false`; no omitas esas opciones.',
+            '- `true` muestra el elemento global en esa pantalla; `false` lo oculta sin eliminarlo del proyecto.',
+            '- `src/screens/` contiene esqueletos de pantalla y enruta a su componente de contenido.',
+            '- El contenido visual vive en `src/components/`; no construyas el lienzo dentro de los módulos de `screens`.',
+            '- Cada componente tomado del marketplace se define una sola vez en `src/components/reusable/`; las pantallas solo guardan instancias con props propias.',
+            '- Usa la galería `Mis componentes` del drawer para insertar una instancia existente en otra pantalla.',
+            '- Al agregar AppBar o BottomNavigation desde Studio se reemplaza el elemento global y se activa en todas las pantallas. Cada pantalla puede ocultarlo cambiando su booleano.',
+            '',
+            'Ejemplo de ruta:',
+            '',
+            '```js',
+            "'/': { body: RootScreen, appBar: false, bottomBar: false },",
+            "'/profile': { body: ProfileScreen, appBar: true, bottomBar: true },",
+            '```',
+            ''
+        ].join('\n')],
+        ['src/assets/icon-192.png', png(image, 192)],
+        ['src/assets/icon-192-maskable.png', png(image, 192, true)],
+        ['src/assets/icon-512.png', png(image, 512)],
+        ['src/assets/icon-512-maskable.png', png(image, 512, true)],
+        ['assets/logo.png', png(image, 1024, true)]
+    );
+    validateProjectExportStructure(project, files);
+    download(makeZip(files), folder + '.zip');
+};
+
+export const optimizeAppIcon = async(file) => {
+    if (!file || !String(file.type || '').startsWith('image/')) throw new Error('Selecciona una imagen.');
+    const bitmap = await createImageBitmap(file);
+    const side = Math.min(bitmap.width, bitmap.height);
+    const sx = Math.floor((bitmap.width - side) / 2);
+    const sy = Math.floor((bitmap.height - side) / 2);
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 512;
+    canvas.getContext('2d').drawImage(bitmap, sx, sy, side, side, 0, 0, 512, 512);
+    bitmap.close();
+    let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.76));
+    if (blob && blob.size > 320_000) blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.58));
+    if (blob && blob.size > 320_000) {
+        const smaller = document.createElement('canvas');
+        smaller.width = 384; smaller.height = 384;
+        smaller.getContext('2d').drawImage(canvas, 0, 0, 384, 384);
+        blob = await new Promise(resolve => smaller.toBlob(resolve, 'image/webp', 0.62));
+    }
+    if (!blob || blob.size > 330_000) throw new Error('La imagen no se pudo reducir lo suficiente. Prueba otra.');
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+        reader.readAsDataURL(blob);
+    });
+};

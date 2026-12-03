@@ -68,8 +68,8 @@ export const PiecesScreen = () => {
     const activeScreen = activeProject?.screens?.find((entry) => entry.id === activeProject.activeScreen);
     const screenChrome = activeScreen?.chrome || {};
     const chromeOptions = [
-        { slot: 'appBar', label: 'AppBar', configured: Boolean(activeProject?.chrome?.appBar), value: screenChrome.showAppBar ?? Boolean(activeProject?.chrome?.appBar) },
-        { slot: 'bottomNav', label: 'Navbar', configured: Boolean(screenChrome.bottomNav), value: screenChrome.showBottomNav ?? Boolean(screenChrome.bottomNav) },
+        { slot: 'appBar', label: 'AppBar', configured: Boolean(activeProject?.chrome?.appBar), value: screenChrome.showAppBar === true },
+        { slot: 'bottomNav', label: 'Navbar', configured: Boolean(activeProject?.chrome?.bottomNav || screenChrome.bottomNav), value: screenChrome.showBottomNav === true },
         { slot: 'fab', label: 'FAB', configured: Boolean(screenChrome.fab), value: screenChrome.showFab ?? Boolean(screenChrome.fab) },
         { slot: 'drawer', label: 'Drawer', configured: Boolean(screenChrome.drawer), value: screenChrome.showDrawer ?? Boolean(screenChrome.drawer) }
     ];

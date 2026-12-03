@@ -16,7 +16,7 @@ import {
     stackPosition,
     useState
 } from 'flet-box';
-import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget } from '../database/widgetPreview.js';
+import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget, renderNodeWidget } from '../database/widgetPreview.js';
 import { openScreen } from '../database/projects/index.js';
 import { openLeftDrawer } from './layouts/LeftDrawerController.js';
 
@@ -142,6 +142,7 @@ export const widgetTree = (items = []) =>
 
 const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth = 0, fillHeight = false) => {
     const { onDrop, onSelect, onMove, onReorder, preview = false } = handlers;
+    const isReusable = Boolean(item.componentId);
     const targetId = String(item.props?._navigationTarget || '');
     const leadingNode = item.type === 'AppBar' ? item.children?.[0] : null;
     const leadingProps = leadingNode?.props || {};
@@ -157,6 +158,9 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // Modo prueba: el lienzo es la app de verdad. Sin marcos, sin bordes de
     // selección y sin arrastre; cada widget con destino navega al tocarlo.
     if (preview) {
+        if (isReusable) {
+            return renderNodeWidget(item, targetId ? { onPress: () => openScreen(targetId) } : {});
+        }
         const previewChildren = (item.children || []).map((child) =>
             droppedWidgetRow(child, handlers, '', ROW_TYPES.has(item.type), depth + 1)
         );
@@ -185,11 +189,13 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             : appBarLeading
                 ? { leading: appBarLeading }
             : {};
-    const realWidget = createRealWidget(item.name, {
-        ...(item.props || {}),
-        ...childProps
-    });
-    const canNest = usesChildren || usesChild;
+    const realWidget = isReusable
+        ? renderNodeWidget(item)
+        : createRealWidget(item.name, {
+            ...(item.props || {}),
+            ...childProps
+        });
+    const canNest = !isReusable && (usesChildren || usesChild);
     const selected = !preview && selectedId === item.id;
     // Contorno permanente por tipo: los que admiten children van en azul, los
     // que admiten un child en verde y el resto en gris. El inset de los

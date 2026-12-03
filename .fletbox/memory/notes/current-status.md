@@ -1,5 +1,23 @@
 # Status
 
+## 2026-12-03 — reusable components and project export
+
+**Done:** Project data now stores composite component definitions once and canvas
+instances reference them by id with per-instance props. The widget drawer opens
+the reusable component gallery; selecting one adds an instance to the active
+screen. Export writes reusable component modules and screen references, while
+project persistence retains these definitions and references. Canvas edits are
+persisted before export so the ZIP uses the latest screen state.
+
+**Checked:** Changed JavaScript files passed `node --check` during implementation;
+`git diff --check` passes. Full `npm run verify` and browser interaction were not
+rerun for this commit.
+
+**Next:** Verify the reusable gallery, editing a component instance, save/reopen,
+and exported ZIP in the app; then run the full project verification.
+
+**Updated:** 2026-12-03.
+
 **Doing:** Home has one draggable, icon-only grid FAB outside the phone. Its radial menu opens the left widget drawer, edits the active screen's FletBox source, shows that screen's code, or opens Marketplace. Saved source overrides are included in the App FletBox and Pantalla exports; live preview and Flet/Flutter/React output still follow the visual canvas.
 
 **Done and verified:** `npm run dev` now starts the real environment. `run.sh`

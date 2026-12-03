@@ -8,6 +8,7 @@ Read this at the start of every session; open the files it points at.
 - [Editor control layout](notes/editor-control-layout.md) — why Input/Dropdown height clips labels and how the editor grid is built
 - [Widget-specific editor props](notes/widget-specific-props.md) — only directly declared props appear for the selected widget
 - [App export architecture](notes/app-export-architecture.md) — HIGH PRIORITY: exported app is a folder: AdaptiveScaffold (export only) + skeleton screens + composite components + database/themes.js, per-screen chrome, no terminal
+- [Reusable project components](notes/reusable-project-components.md) — component definitions live once in project data; screens store reusable instances and export imports them
 - [Widget navigation](notes/widget-navigation.md) — Button/Card destinations are stored by screen id and exported as app routes
 - [Home FAB](notes/home-fab.md) — keep one draggable grid FAB outside the phone with drawer, code and Marketplace actions
 - [Herramientas / piezas](notes/pieces-tools.md) — /pieces: 46 piezas prefabricadas por categoría, nodos reales (preview + usar + código), entrada en el FAB

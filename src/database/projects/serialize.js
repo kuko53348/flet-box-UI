@@ -2,7 +2,7 @@
 // Convierte el árbol de nodos del lienzo en código JS modular. El mismo texto
 // se guarda en projects/<id>/screens/*.js y se muestra en CodeViewer.
 import * as fletbox from 'flet-box';
-import { CHILD_TYPES, CHILDREN_TYPES } from '../widgetPreview.js';
+import { CHILD_TYPES, CHILDREN_TYPES, reusableComponentFields } from '../widgetPreview.js';
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
 const colorTokens = Object.entries(fletbox.colors || {})
@@ -67,6 +67,7 @@ const hasColor = (value) => {
 
 const collectTypes = (nodes, imports) => {
     for (const node of nodes || []) {
+        if (node?.componentId) continue;
         const type = String(node?.type || node?.name || 'Widget');
         imports.add(typeof fletbox[type] === 'function' ? type : 'Container');
         collectTypes(node?.children, imports);
@@ -76,11 +77,46 @@ const collectTypes = (nodes, imports) => {
 const treeHasColor = (nodes) => (nodes || []).some((node) =>
     hasColor(node?.props) || treeHasColor(node?.children));
 
-const renderNode = (node, imports, routeByScreen = new Map()) => {
+const reusableComponentIdentifier = (component, index) => {
+    const words = String(component?.name || 'Component').normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '').match(/[a-zA-Z0-9]+/g) || ['Component'];
+    return `Reusable${words.map((word) => word[0].toUpperCase() + word.slice(1)).join('')}${index + 1}`;
+};
+
+const reusableComponentIndex = (components = []) => new Map((components || []).map((component, index) => [
+    String(component.id),
+    { component, exportName: reusableComponentIdentifier(component, index), fileName: `${reusableComponentIdentifier(component, index)}.js` }
+]));
+
+const renderNode = (node, imports, routeByScreen = new Map(), context = {}, rootPropsArgument = false, nodePath = '') => {
+    if (node?.componentId) {
+        const reusable = context.reusableComponents?.get(String(node.componentId));
+        if (!reusable) {
+            imports.add('Container');
+            return 'Container({})';
+        }
+        context.customImports?.set(reusable.exportName, `${context.importPrefix || './reusable/'}${reusable.fileName}`);
+        const targetPath = routeByScreen.get(String(node.props?._navigationTarget || ''));
+        const instanceProps = { ...(node.props || {}) };
+        delete instanceProps._navigationTarget;
+        if (Object.keys(node.componentProps || {}).length) instanceProps.__content = node.componentProps;
+        if (targetPath) {
+            imports.add('goTo');
+            return `${reusable.exportName}({ ...${printValue(instanceProps, 4)}, onPress: () => goTo(${JSON.stringify(targetPath)}) })`;
+        }
+        return `${reusable.exportName}(${printValue(instanceProps, 4)})`;
+    }
     const requested = String(node?.type || node?.name || 'Widget');
     const type = typeof fletbox[requested] === 'function' ? requested : 'Container';
     const children = Array.isArray(node?.children) ? node.children : [];
-    const renderedChildren = children.map((child) => renderNode(child, imports, routeByScreen));
+    const renderedChildren = children.map((child, index) => renderNode(
+        child,
+        imports,
+        routeByScreen,
+        context,
+        false,
+        `${nodePath ? `${nodePath}.` : ''}children.${index}`
+    ));
     const lines = [`${type}({`];
 
     const props = node?.props && typeof node.props === 'object' ? { ...node.props } : {};
@@ -89,8 +125,13 @@ const renderNode = (node, imports, routeByScreen = new Map()) => {
 
     for (const [key, value] of Object.entries(props)) {
         if (key.startsWith('_') || !canPrint(value)) continue;
-        lines.push(`    ${keyName(key)}: ${printValue(value, 4)},`);
+        const bindingPath = context.contentBindings?.get(`${nodePath}.props.${key}`);
+        const printedValue = bindingPath
+            ? `(__content[${JSON.stringify(bindingPath)}] ?? ${printValue(value, 4)})`
+            : printValue(value, 4);
+        lines.push(`    ${keyName(key)}: ${printedValue},`);
     }
+    if (rootPropsArgument) lines.push('    ...props,');
 
     // AppBar's leading control is a widget slot, represented as a child in the
     // saved tree so it can be previewed and rebuilt without serializing DOM.
@@ -141,13 +182,15 @@ const importStatement = (names) =>
 // árbol real de widgets. No usa DOM ni dependencias fuera de flet-box.
 export const screenPath = (screenId) => `/screens/${encodeURIComponent(String(screenId || ''))}`;
 
-export const screenModule = (screen, projectName = '', projectScreens = [screen]) => {
+export const screenModule = (screen, projectName = '', projectScreens = [screen], projectComponents = []) => {
     if (typeof screen?.codeOverride === 'string') return screen.codeOverride;
     const canvas = Array.isArray(screen?.canvas) ? screen.canvas : [];
     const imports = new Set(['Column']);
     const routeByScreen = new Map((projectScreens || []).map(item => [String(item.id), screenPath(item.id)]));
+    const customImports = new Map();
+    const context = { reusableComponents: reusableComponentIndex(projectComponents), customImports, importPrefix: './reusable/' };
     collectTypes(canvas, imports);
-    const body = canvas.map((node) => renderNode(node, imports, routeByScreen));
+    const body = canvas.map((node) => renderNode(node, imports, routeByScreen, context));
     const names = [...imports]
         .filter((name) => typeof fletbox[name] === 'function')
         .sort();
@@ -156,6 +199,7 @@ export const screenModule = (screen, projectName = '', projectScreens = [screen]
     return [
         `// ${projectName || 'Proyecto'} / ${screen?.name || 'Screen'}`,
         '// Generado por FletBox Studio.',
+        ...[...customImports].map(([name, path]) => `import ${name} from ${JSON.stringify(path)};`),
         importStatement(names),
         '',
         'export default () => Column({',
@@ -170,29 +214,94 @@ export const screenModule = (screen, projectName = '', projectScreens = [screen]
 
 // Export runnable project code: every screen gets a route, and saved button/card
 // destinations become real goTo calls in the generated FletBox app.
-export const projectModule = (project) => {
+const exportSlug = (value) => String(value || 'screen').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'screen';
+
+export const projectScreenFile = (screen, index) => index === 0
+    ? 'RootScreen.js'
+    : exportSlug(screen?.name) + '-' + (index + 1) + '.js';
+
+export const projectComponentFile = (screen, index) => index === 0
+    ? 'RootContent.js'
+    : exportSlug(screen?.name) + '-' + (index + 1) + 'Content.js';
+
+// La estructura exportada es una regla del Studio: screens solo conectan con
+// components; el chrome es global y AdaptiveScaffold gobierna las rutas.
+export const projectScreenFiles = (project, appName = project?.name) => (Array.isArray(project?.screens) ? project.screens : [])
+    .map((screen, index) => ({
+        path: 'src/screens/' + projectScreenFile(screen, index),
+        content: [
+            `// ${appName || 'Proyecto'} / ${screen?.name || 'Screen'} — pantalla física.`,
+            '// Mantén el contenido visual en src/components.',
+            `import ScreenContent from '../components/${projectComponentFile(screen, index)}';`,
+            '',
+            'export default () => ScreenContent();',
+            ''
+        ].join('\n')
+    }));
+
+export const projectComponentFiles = (project, appName = project?.name) => (Array.isArray(project?.screens) ? project.screens : [])
+    .map((screen, index) => ({
+        path: 'src/components/' + projectComponentFile(screen, index),
+        content: screenModule(screen, appName, project?.screens, project?.components)
+    }));
+
+export const projectReusableComponentFiles = (project) => {
+    const components = Array.isArray(project?.components) ? project.components : [];
+    const reusableComponents = reusableComponentIndex(components);
+    const routeByScreen = new Map((project?.screens || []).map((screen) => [String(screen.id), screenPath(screen.id)]));
+    return components.map((definition, index) => {
+        const info = reusableComponents.get(String(definition.id));
+        const imports = new Set();
+        const customImports = new Map();
+        const context = { reusableComponents, customImports, importPrefix: './' };
+        const tree = definition.tree || {};
+        const contentBindings = new Map(reusableComponentFields(tree).map((field) => [field.path, field.path]));
+        Object.assign(context, { contentBindings });
+        collectTypes([tree], imports);
+        const body = renderNode(tree, imports, routeByScreen, context, true);
+        const names = [...imports].filter((name) => typeof fletbox[name] === 'function').sort();
+        if (treeHasColor([tree])) names.push('colors');
+        return {
+            path: `src/components/reusable/${info.fileName}`,
+            content: [
+                `// Componente reutilizable: ${definition.name || `Componente ${index + 1}`}`,
+                '// Se define una vez y se instancia desde las pantallas.',
+                ...[...customImports].map(([name, path]) => `import ${name} from ${JSON.stringify(path)};`),
+                importStatement(names),
+                '',
+                'export default (params = {}) => {',
+                '    const { __content = {}, ...props } = params;',
+                `    return ${indentBlock(body, 4)};`,
+                '};',
+                ''
+            ].join('\n')
+        };
+    });
+};
+
+export const projectModule = (project, { externalScreens = false, appName = project?.name } = {}) => {
     const screens = Array.isArray(project?.screens) ? project.screens : [];
     const routeByScreen = new Map(screens.map(screen => [String(screen.id), screenPath(screen.id)]));
-    const imports = new Set(['Column', 'Scaffold', 'goTo', 'runApp']);
+    const imports = new Set(['Column', 'AdaptiveScaffold', 'goTo', 'runApp']);
     const overrideImports = new Set();
     let overrideUsesColors = false;
-    for (const screen of screens) {
-        collectTypes(screen?.canvas, imports);
-        collectTypes([
-            screen?.chrome?.bottomNav,
-            screen?.chrome?.fab
-        ].filter(Boolean), imports);
-    }
+    const reusableComponents = reusableComponentIndex(project?.components || []);
+    const customImports = new Map();
+    const context = { reusableComponents, customImports, importPrefix: './components/reusable/' };
     const sharedAppBar = project?.chrome?.appBar || null;
-    if (sharedAppBar) collectTypes([sharedAppBar], imports);
-    if (treeHasColor(sharedAppBar ? [sharedAppBar] : []) || screens.some(screen =>
-        treeHasColor(screen?.canvas) || treeHasColor([
-            screen?.chrome?.bottomNav,
-            screen?.chrome?.fab
-        ].filter(Boolean)))) imports.add('colors');
+    const sharedBottomNav = project?.chrome?.bottomNav || screens.find(screen => screen?.chrome?.bottomNav)?.chrome?.bottomNav || null;
+    collectTypes([sharedAppBar, sharedBottomNav].filter(Boolean), imports);
+    if (screens.some(screen => screen?.chrome?.fab)) imports.add('Column');
+    if (treeHasColor([sharedAppBar, sharedBottomNav].filter(Boolean)) || screens.some(screen =>
+        treeHasColor(screen?.canvas) || treeHasColor([screen?.chrome?.fab].filter(Boolean)))) imports.add('colors');
 
     const screenNames = screens.map((_, index) => `Screen${index + 1}`);
     const screenBodies = screens.map((screen, index) => {
+        if (externalScreens) {
+            return `import ${screenNames[index]} from './screens/${projectScreenFile(screen, index)}';`;
+        }
         if (typeof screen?.codeOverride === 'string') {
             let source = screen.codeOverride;
             source = source.replace(/import\s*\{([^}]+)\}\s*from\s*(['"])flet-box\2\s*;?/g, (_, specifiers) => {
@@ -205,15 +314,13 @@ export const projectModule = (project) => {
                 return '';
             });
             for (const name of Object.keys(fletbox)) {
-                if (typeof fletbox[name] === 'function' && new RegExp(`\\b${name}\\b`).test(source)) {
-                    imports.add(name);
-                }
+                if (typeof fletbox[name] === 'function' && new RegExp(`\\b${name}\\b`).test(source)) imports.add(name);
             }
             if (/\bcolors\s*\./.test(source)) overrideUsesColors = true;
             return source.replace(/(^|\n)\s*export\s+default\s+/m, `$1const ${screenNames[index]} = `).trim();
         }
         const nodes = Array.isArray(screen?.canvas) ? screen.canvas : [];
-        const body = nodes.map(node => renderNode(node, imports, routeByScreen));
+        const body = nodes.map(node => renderNode(node, imports, routeByScreen, context));
         return [
             `const ${screenNames[index]} = () => Column({`,
             '    gap: 0,',
@@ -223,15 +330,12 @@ export const projectModule = (project) => {
             '});'
         ].join('\n');
     });
+
     const routeConfig = (screen, index, indent = '        ') => {
-        const appBar = screen?.chrome?.showAppBar && sharedAppBar
-            ? `() => ${renderNode(sharedAppBar, imports, routeByScreen)}`
-            : 'false';
-        const bottomNav = screen?.chrome?.showBottomNav && screen?.chrome?.bottomNav
-            ? `() => ${renderNode(screen.chrome.bottomNav, imports, routeByScreen)}`
-            : 'false';
+        const appBar = Boolean(sharedAppBar && screen?.chrome?.showAppBar === true);
+        const bottomBar = Boolean(sharedBottomNav && screen?.chrome?.showBottomNav === true);
         const fab = screen?.chrome?.showFab && screen?.chrome?.fab
-            ? `() => ${renderNode(screen.chrome.fab, imports, routeByScreen)}`
+            ? `() => ${renderNode(screen.chrome.fab, imports, routeByScreen, context)}`
             : 'false';
         const drawerConfig = screen?.chrome?.showDrawer ? screen?.chrome?.drawer : null;
         let drawer = 'false';
@@ -254,27 +358,31 @@ export const projectModule = (project) => {
             });
             drawer = `() => Drawer({ position: ${JSON.stringify(drawerConfig.position || 'left')}, width: ${JSON.stringify(drawerConfig.width || 280)}, blur: ${JSON.stringify(drawerConfig.blur ?? true)}, blurIntensity: ${JSON.stringify(drawerConfig.blurIntensity ?? 4)}, body: [${drawerItems.join(', ')}] })`;
         }
-        return `${indent}${JSON.stringify(screenPath(screen.id))}: { body: ${screenNames[index]}, appBar: ${appBar}, bottomBar: ${bottomNav}, fab: ${fab}, drawer: ${drawer} }`;
+        return `${indent}${JSON.stringify(screenPath(screen.id))}: { body: ${screenNames[index]}, appBar: ${appBar}, bottomBar: ${bottomBar}, fab: ${fab}, drawer: ${drawer} }`;
     };
     const routes = screens.map((screen, index) => routeConfig(screen, index));
-    if (screenNames[0]) {
-        routes.unshift(routeConfig(screens[0], 0, '        ').replace(JSON.stringify(screenPath(screens[0].id)), '"/"'));
-    }
-    const names = new Set([...imports]
-        .filter(name => typeof fletbox[name] === 'function')
-    );
+    if (screenNames[0]) routes.unshift(routeConfig(screens[0], 0).replace(JSON.stringify(screenPath(screens[0].id)), '"/"'));
+
+    const appBarSource = sharedAppBar ? `() => ${renderNode(sharedAppBar, imports, routeByScreen, context)}` : 'false';
+    const bottomBarSource = sharedBottomNav ? `() => ${renderNode(sharedBottomNav, imports, routeByScreen, context)}` : 'false';
+    const names = new Set([...imports].filter(name => typeof fletbox[name] === 'function'));
     for (const name of overrideImports) names.add(name);
     const sortedNames = [...names].sort();
     if (overrideUsesColors && !sortedNames.includes('colors')) sortedNames.push('colors');
-
     return [
-        `// Aplicación completa: ${project?.name || 'Proyecto'}`,
-        '// Generado por FletBox Studio. Cada pantalla queda registrada como una ruta.',
+        `// Aplicación completa: ${appName || 'Proyecto'}`,
+        '// Estructura obligatoria: chrome global, rutas explícitas y contenido en src/components.',
         importStatement(sortedNames),
+        ...[...customImports].map(([name, path]) => `import ${name} from ${JSON.stringify(path)};`),
         '',
         ...screenBodies,
         '',
-        'const App = () => Scaffold({',
+        `const appBar = ${appBarSource};`,
+        `const bottomBar = ${bottomBarSource};`,
+        '',
+        'const App = () => AdaptiveScaffold({',
+        '    appBar,',
+        '    bottomBar,',
         '    routes: {',
         ...routes.map((route, index) => `${route}${index < routes.length - 1 ? ',' : ''}`),
         '    }',
@@ -1240,7 +1348,7 @@ export const serializeProject = (project) => ({
     ...project,
     screens: (Array.isArray(project?.screens) ? project.screens : []).map((screen) => ({
         ...screen,
-        code: screenModule(screen, project?.name, project?.screens)
+        code: screenModule(screen, project?.name, project?.screens, project?.components)
     }))
 });
 

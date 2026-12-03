@@ -4,6 +4,80 @@
 import * as fletbox from 'flet-box';
 import { Column, Container, Text, colors } from 'flet-box';
 
+let reusableComponentResolver = () => null;
+const INSTANCE_PROP_LABELS = {
+    text: 'Texto',
+    title: 'Título',
+    subtitle: 'Subtítulo',
+    label: 'Etiqueta',
+    placeholder: 'Placeholder',
+    src: 'Imagen (URL)',
+    alt: 'Texto alternativo'
+};
+
+export const registerReusableComponentResolver = (resolver) => {
+    reusableComponentResolver = typeof resolver === 'function' ? resolver : () => null;
+};
+
+export const reusableComponentFields = (tree) => {
+    const fields = [];
+    const counts = {};
+    const visit = (node, path = '', depth = 0) => {
+        if (!node || typeof node !== 'object') return;
+        if (depth > 0) {
+            for (const [key, value] of Object.entries(node.props || {})) {
+                if (!(key in INSTANCE_PROP_LABELS) || !['string', 'number'].includes(typeof value)) continue;
+                counts[key] = (counts[key] || 0) + 1;
+                fields.push({
+                    path: `${path}.props.${key}`,
+                    key,
+                    label: `${INSTANCE_PROP_LABELS[key]}${counts[key] > 1 ? ` ${counts[key]}` : ''}`,
+                    value
+                });
+            }
+        }
+        (Array.isArray(node.children) ? node.children : []).forEach((child, index) =>
+            visit(child, `${path ? `${path}.` : ''}children.${index}`, depth + 1));
+    };
+    visit(tree);
+    return fields;
+};
+
+const setNestedNodeProp = (node, parts, value) => {
+    if (!node || parts.length < 4 || parts[0] !== 'children') return node;
+    const index = Number(parts[1]);
+    if (!Number.isInteger(index)) return node;
+    const children = Array.isArray(node.children) ? [...node.children] : [];
+    if (!children[index]) return node;
+    if (parts[2] === 'props' && parts.length === 4) {
+        children[index] = { ...children[index], props: { ...(children[index].props || {}), [parts[3]]: value } };
+    } else {
+        children[index] = setNestedNodeProp(children[index], parts.slice(2), value);
+    }
+    return { ...node, children };
+};
+
+export const applyReusableComponentProps = (tree, values = {}) => Object.entries(values || {}).reduce(
+    (current, [path, value]) => setNestedNodeProp(current, path.split('.'), value),
+    tree
+);
+
+export const resolveReusableInstanceTree = (instance) => {
+    const definition = reusableComponentResolver(instance?.componentId);
+    const tree = definition?.tree;
+    if (!tree || typeof tree !== 'object') return null;
+    return {
+        ...tree,
+        id: instance.id,
+        name: tree.name || definition.name || 'Component',
+        type: tree.type || tree.name || 'Container',
+        icon: definition.icon || tree.icon || 'widgets',
+        family: 'Mis componentes',
+        props: { ...(tree.props || {}), ...(instance.props || {}) },
+        children: Array.isArray(tree.children) ? tree.children : []
+    };
+};
+
 const label = (text) => Text({ text, size: 14, color: colors.text });
 
 // Los mismos conjuntos que usa el lienzo para decidir si un nodo admite
@@ -243,8 +317,18 @@ export const createRealWidget = (name, overrides = {}) => {
 // los mismos widgets reales que el lienzo. Respeta `children`/`child` según el
 // tipo, igual que el serializador, para que la vista previa coincida con el
 // código generado.
-export const renderNodeWidget = (node) => {
+export const renderNodeWidget = (node, overrides = {}) => {
     if (!node || typeof node !== 'object') return label('Sin vista previa');
+    if (node.componentId) {
+        const tree = resolveReusableInstanceTree(node);
+        if (!tree) return Container({ child: label('Componente reutilizable no disponible') });
+        const withValues = applyReusableComponentProps(tree, node.componentProps);
+        return renderNodeWidget({
+            ...withValues,
+            componentId: null,
+            props: { ...(withValues.props || {}), ...(node.props || {}) }
+        }, overrides);
+    }
     const requested = node.type || node.name || 'Widget';
     const children = (Array.isArray(node.children) ? node.children : [])
         .map((child) => renderNodeWidget(child));
@@ -255,7 +339,7 @@ export const renderNodeWidget = (node) => {
         : CHILD_TYPES.has(requested)
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ gap : 8, children }): null) }
             : {};
-    return createRealWidget(node.name || requested, { ...(node.props || {}), ...childProps });
+    return createRealWidget(node.name || requested, { ...(node.props || {}), ...overrides, ...childProps });
 };
 
 // Marketplace entries imported from older catalogs may only contain source code,

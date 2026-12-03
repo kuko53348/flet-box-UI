@@ -18,7 +18,8 @@ const SWATCHES = [
     ['Card', colors.card],
     ['Primary soft', colors.primaryBg],
     ['On primary', colors.onPrimary],
-    ['Border', colors.border]
+    ['Border', colors.border],
+    ['Transparent', 'transparent']
 ];
 
 export const ColorEditor = ({ stateKey, label, value, onChange }) => {
@@ -82,13 +83,16 @@ export const ColorEditor = ({ stateKey, label, value, onChange }) => {
                 alignItems: 'center',
                 width: '100%',
                 children: SWATCHES.map(([name, color]) => Button({
-                    text: '',
+                    text: color === 'transparent' ? undefined : '',
+                    icon: color === 'transparent' ? 'format_color_reset' : undefined,
+                    variant: color === 'transparent' ? 'outlined' : 'filled',
                     size: 'medium',
                     width: 40,
                     minWidth: 40,
                     height: 40,
                     padding: 0,
                     bgColor: color,
+                    color: color === 'transparent' ? colors.textSecondary : undefined,
                     borderColor: String(current.valueOf()) === String(color) ? colors.primary : colors.border,
                     borderWidth: String(current.valueOf()) === String(color) ? 2 : 1,
                     'aria-label': `${label}: ${name}`,

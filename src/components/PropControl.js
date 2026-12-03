@@ -91,6 +91,18 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
   if (prop.kind === 'color') {
     return ColorEditor({ stateKey: controlKey, label: prop.name, value, onChange: editValue });
   }
+  if (widgetName === 'Image' && prop.name === 'src') {
+    return ValueEditor({
+      stateKey: controlKey,
+      label: 'src',
+      kind: prop.kind,
+      value,
+      inputType: 'url',
+      placeholder: 'https://ejemplo.com/imagen.jpg',
+      hint: 'Admite URLs públicas HTTPS y rutas locales de imagen.',
+      onChange: editValue
+    });
+  }
   if (prop.kind === 'number') {
     return NumberEditor({
       stateKey: controlKey,

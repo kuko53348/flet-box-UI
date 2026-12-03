@@ -25,7 +25,7 @@ import {
     useState
 } from 'flet-box';
 import {
-    addComponentToCanvas,
+    addReusableComponentToCanvas,
     getActiveScreen
 } from '../database/projects/index.js';
 import {
@@ -130,7 +130,12 @@ export const MarketplaceScreen = () => {
     };
 
     const useInCanvas = (item) => {
-        const node = addComponentToCanvas(item.tree);
+        const node = addReusableComponentToCanvas(item.tree, {
+            sourceId: item.id,
+            name: item.name,
+            description: item.description,
+            icon: item.tree?.icon
+        });
         if (!node) {
             notify('Ese componente no trae un árbol usable', 'error');
             return;

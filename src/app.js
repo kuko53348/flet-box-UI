@@ -8,7 +8,7 @@ import { AppBarComponent } from './components/layouts/AppBarComponent.js';
 import { SidePanel } from './components/layouts/SidePanel.js';
 import { SideDrawer } from './components/layouts/SideDrawer.js';
 import { WidgetCatalog } from './components/layouts/WidgetCatalog.js';
-import { WidgetEditor } from './components/layouts/WidgetEditor.js';
+import { WidgetEditor, WidgetEditorDeleteAction } from './components/layouts/WidgetEditor.js';
 import { openLeftDrawer } from './components/layouts/LeftDrawerController.js';
 
 // make sure to export all screens in screens/index.js for easier imports
@@ -20,6 +20,7 @@ import { WidgetEditorsScreen } from './screens/WidgetEditorsScreen.js';
 import { SettingsScreen } from './screens/SettingsScreen.js';
 import { MarketplaceScreen } from './screens/MarketplaceScreen.js';
 import { PiecesScreen } from './screens/PiecesScreen.js';
+import { ProjectsScreen } from './screens/ProjectsScreen.js';
 import { hydrate } from './database/projects/index.js';
 
 
@@ -32,6 +33,14 @@ const routes = {
     '/home': HomeScreen,
     '/about': AboutScreen,
     '/profile': ProfileScreen,
+    '/projects': {
+        body: ProjectsScreen,
+        appBar: false,
+        bottomBar: false,
+        leftNavBar: false,
+        rightNavBar: false,
+        fab: false
+    },
     '/settings': {
         body: SettingsScreen,
         leftNavBar: false,
@@ -89,6 +98,7 @@ const getRightDrawer = () => {
         side: 'right',
         title: 'Properties',
         subtitle: 'Inspector',
+        actions: WidgetEditorDeleteAction(),
         child: WidgetEditor()
     });
     return rightDrawerInstance;
@@ -134,6 +144,7 @@ const MyApp = () => {
             side : 'right',
             title: 'Properties',
             subtitle: 'Inspector',
+            actions: WidgetEditorDeleteAction(),
             child: WidgetEditor()
         }): null,
         leftNavBarWidth: 320,

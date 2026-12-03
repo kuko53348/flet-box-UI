@@ -74,7 +74,8 @@ export const HomeScreen = () => {
             { icon: 'code', label: 'Ver código screen', onPress: openScreenCode },
             // Ajustes de navegación: AppBar, navbar, FAB y drawer.
             { icon: 'navigation', label: 'Navegación', onPress: () => goTo('/pieces') },
-            { icon: 'storefront', label: 'Marketplace', onPress: () => goTo('/marketplace') }
+            { icon: 'storefront', label: 'Marketplace', onPress: () => goTo('/marketplace') },
+            { icon: 'folder_open', label: 'Proyectos', onPress: () => goTo('/projects') }
         ]
     });
     const content = Container({

@@ -1,8 +1,8 @@
 import { Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, useState } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
-import { findNode, resolveWidgetName } from '../../database/widgetPreview.js';
-import { getScreens } from '../../database/projects/index.js';
+import { findNode, reusableComponentFields, resolveWidgetName } from '../../database/widgetPreview.js';
+import { getProjectComponents, getScreens } from '../../database/projects/index.js';
 import { PropControl } from '../PropControl.js';
 import { LayoutEditor, layoutSelection } from '../editors/LayoutEditor.js';
 import { PositionEditor, positionSelection } from '../editors/PositionEditor.js';
@@ -153,6 +153,34 @@ const readBoxValues = (props, prop, descriptors) => {
   });
 };
 
+export const WidgetEditorDeleteAction = () => {
+  const [selected, setSelected] = useState('builder.selected', null);
+  const [items, setItems] = useState('builder.canvas', []);
+  const selectedId = String(selected.valueOf() || '');
+
+  const removeSelected = (nodes) =>
+    (nodes || [])
+      .filter(item => item.id !== selectedId)
+      .map(item => ({ ...item, children: removeSelected(item.children || []) }));
+
+  return Button({
+    icon: 'delete',
+    'aria-label': 'Eliminar widget',
+    title: 'Eliminar widget',
+    variant: 'outlined',
+    size: 'small',
+    padding: 8,
+    borderRadius: 12,
+    color: colors.dangerStrong,
+    disabled: !selectedId,
+    onPress: () => {
+      if (!selectedId) return;
+      setItems(previous => removeSelected(Array.isArray(previous) ? previous : []));
+      setSelected(null);
+    }
+  });
+};
+
 export const WidgetEditor = () => {
   const [selected, setSelected] = useState('builder.selected', null);
   const [items, setItems] = useState('builder.canvas', []);
@@ -160,6 +188,10 @@ export const WidgetEditor = () => {
   const list = /** @type {any[]} */ (Array.isArray(items.valueOf()) ? items.valueOf() : []);
   const current = findNode(list, selectedId);
   const widgetName = current ? resolveWidgetName(current.name) : '';
+  const reusableDefinition = current?.componentId
+    ? getProjectComponents().find((component) => component.id === current.componentId)
+    : null;
+  const reusableFields = reusableDefinition ? reusableComponentFields(reusableDefinition.tree) : [];
   const allDescriptors = WIDGET_PROPS[widgetName] || [];
   const visibleDescriptors = editablePropsFor(widgetName);
   // Las tarjetas Position y Layout poseen sus descriptores: salen del listado
@@ -208,19 +240,6 @@ export const WidgetEditor = () => {
     restoreInspector();
   };
 
-  const removeSelected = (nodes) =>
-    (nodes || [])
-      .filter(item => item.id !== selectedId)
-      .map(item => ({ ...item, children: removeSelected(item.children || []) }));
-
-  const deleteSelected = () => {
-    if (!selectedId) return;
-    rememberInspector();
-    setItems(previous => removeSelected(Array.isArray(previous) ? previous : []));
-    setSelected(null);
-    restoreInspector();
-  };
-
   const updateNavigationTarget = (targetId) => {
     if (!current) return;
     setItems(previous => {
@@ -239,6 +258,35 @@ export const WidgetEditor = () => {
 
   const controlRows = [];
   const cards = [];
+  if (reusableFields.length) {
+    const rows = reusableFields.map((field) => {
+      const value = current.componentProps?.[field.path] ?? field.value;
+      const element = Input({
+        label: field.label,
+        value: String(value ?? ''),
+        type: typeof field.value === 'number' ? 'number' : 'text',
+        variant: 'filled',
+        validation: 'none',
+        showValidationIcon: false,
+        showValidationMessage: false,
+        width: '100%',
+        onChange: (raw) => {
+          const nextValue = typeof field.value === 'number' && raw !== '' ? Number(raw) : raw;
+          const patchSelected = (nodes) => (nodes || []).map((item) => {
+            if (item.id === selectedId) {
+              return { ...item, componentProps: { ...(item.componentProps || {}), [field.path]: nextValue } };
+            }
+            return { ...item, children: patchSelected(item.children || []) };
+          });
+          setItems(previous => patchSelected(Array.isArray(previous) ? previous : []));
+        }
+      });
+      return { element, searchText: `${field.label} ${field.key} ${reusableDefinition.name}`.toLowerCase(), category: 'Data' };
+    });
+    const componentCard = PropertyCard('Contenido del componente', rows.length, rows.map((row) => row.element));
+    controlRows.push(...rows);
+    cards.push({ element: componentCard, category: 'Data', rows });
+  }
   if (position) {
     const positionCard = PropertyCard('Posición', position.keys.size, [
       PositionEditor({
@@ -402,7 +450,12 @@ export const WidgetEditor = () => {
 
   return Container({
     id: 'inspector-root',
+    margin: 8,
     padding: 16,
+    borderRadius: 16,
+    border: `1px solid ${colors.border}`,
+    backgroundColor: colors.surface,
+    boxShadow: `0 2px 6px ${colors.shadow}`,
     overflow: 'visible',
     child: Column({
       gap: 16,
@@ -429,15 +482,7 @@ export const WidgetEditor = () => {
         SelectedWidget(current, visibleDescriptors.length),
         categoryBar,
         matrix,
-        noResults,
-        Button({
-          text: 'Eliminar widget',
-          variant: 'outlined',
-          color: colors.dangerStrong,
-          fullWidth: true,
-          disabled: !current,
-          onPress: deleteSelected
-        })
+        noResults
       ]
     })
   });

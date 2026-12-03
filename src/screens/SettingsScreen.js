@@ -1,4 +1,4 @@
-import { Button, Column, Container, Row, Text, colors, goTo, useState } from 'flet-box';
+import { Button, Column, Container, Row, Switch, Text, colors, getTheme, goTo, setTheme, useState } from 'flet-box';
 import { screenControls } from '../components/studioParts.js';
 import { addScreen, getScreens, setActiveChromeWidget } from '../database/projects/index.js';
 import { createMobileScreenTemplate } from '../database/widgetPreview.js';
@@ -76,6 +76,16 @@ export const SettingsScreen = () => {
                         Button({ text: 'Volver al lienzo', iconLeft: 'arrow_back', variant: 'outlined', onPress: () => goTo('/home') })
                     ]
                 }),
+                SettingsCard(
+                    'Apariencia',
+                    'Elige entre los temas claro y oscuro del framework. La preferencia se recuerda en este dispositivo.',
+                    Switch({
+                        label: 'Modo oscuro',
+                        value: getTheme() === 'dark',
+                        activeColor: colors.primary,
+                        onPress: (enabled) => setTheme(enabled ? 'dark' : 'light')
+                    })
+                ),
                 SettingsCard(
                     'Vista del lienzo',
                     'Dispositivo, zoom, cuadrícula e historial de edición.',

@@ -5,7 +5,7 @@
 // Un proyecto tiene screens; un screen tiene su propio lienzo y su módulo JS.
 import { goTo, useState } from 'flet-box';
 import { screenModule, serializeState } from './serialize.js';
-import { findNode } from '../widgetPreview.js';
+import { findNode, registerReusableComponentResolver } from '../widgetPreview.js';
 
 const newId = (prefix) =>
     `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -19,7 +19,6 @@ const makeScreen = (name) => ({
         showBottomNav: false,
         showFab: false,
         showDrawer: false,
-        bottomNav: null,
         fab: null,
         drawer: null
     },
@@ -32,7 +31,8 @@ const makeProject = (name) => {
         id: newId('project'),
         name,
         screens,
-        chrome: { appBar: null },
+        components: [],
+        chrome: { appBar: null, bottomNav: null },
         activeScreen: screens[0].id
     };
 };
@@ -55,6 +55,7 @@ const getStore = () => {
             showAppBar: useState('builder.showAppBar', false),
             showBottomNav: useState('builder.showBottomNav', false)
         };
+        store.canvas[2](persistCanvasChanges);
     }
     return store;
 };
@@ -64,6 +65,12 @@ const getStore = () => {
 // en ese error. El getter funciona igual para la tupla y para el valor reactivo.
 const read = (hook) => hook.value;
 const asArray = (value, fallback) => Array.isArray(value) ? value : fallback;
+
+const persistCanvasChanges = () => {
+    if (loading) return;
+    saveCanvas();
+    persist();
+};
 
 const snapshot = () => serializeState(getProjects(), getActiveProjectId());
 
@@ -99,6 +106,15 @@ export const persist = (immediate = false) => {
     return writeNow();
 };
 
+// Captura el lienzo actual antes de exportar, incluso si el usuario no cambió
+// de pantalla después de su última edición.
+export const prepareProjectForExport = async(projectId) => {
+    saveCanvas();
+    const project = getProjects().find((entry) => entry.id === projectId) || null;
+    await persist(true);
+    return project;
+};
+
 // Trae del servidor la estructura ya serializada. Si no hay servidor, mantiene
 // los proyectos por defecto en memoria y no rompe la UI.
 export const hydrate = async() => {
@@ -132,7 +148,7 @@ export const isHydrated = () => hydrated;
 
 // Código del screen activo, listo para CodeViewer.
 export const getScreenCode = (screen = getActiveScreen()) =>
-    screenModule(screen, getActiveProject().name, getScreens());
+    screenModule(screen, getActiveProject().name, getScreens(), getProjectComponents());
 
 // Los hooks devuelven el valor reactivo, no la tupla: `tuple.valueOf()` sería el
 // propio array [valor, setter, subscribe] y la UI dibujaría funciones.
@@ -233,6 +249,66 @@ export const addComponentToCanvas = (tree) => {
     return node;
 };
 
+const makeComponentInstance = (definition) => {
+    const root = definition?.tree;
+    if (!root || typeof root !== 'object') return null;
+    return {
+        id: newId('instance'),
+        name: root.name || root.type || definition.name || 'Component',
+        type: root.type || root.name || 'Container',
+        icon: definition.icon || root.icon || 'widgets',
+        family: 'Mis componentes',
+        componentId: definition.id,
+        props: { ...(root.props || {}) },
+        children: []
+    };
+};
+
+export const getProjectComponents = (project = getActiveProject()) => asArray(project?.components, []);
+
+export const addReusableComponentToCanvas = (tree, metadata = {}) => {
+    if (!tree || typeof tree !== 'object') return null;
+    const { projects, active, canvas, selected } = getStore();
+    const projectId = String(read(active) || '');
+    let added = null;
+    projects[1](getProjects().map((project) => {
+        if (project.id !== projectId) return project;
+        const sourceId = String(metadata.sourceId || '');
+        const components = asArray(project.components, []);
+        let definition = sourceId ? components.find((component) => component.sourceId === sourceId) : null;
+        if (!definition) {
+            definition = {
+                id: newId('component'),
+                sourceId: sourceId || null,
+                name: String(metadata.name || tree.name || tree.type || 'Componente'),
+                description: String(metadata.description || ''),
+                icon: String(metadata.icon || tree.icon || 'widgets'),
+                tree: cloneTree(tree),
+                createdAt: Date.now()
+            };
+            project = { ...project, components: [...components, definition] };
+        }
+        added = makeComponentInstance(definition);
+        return project;
+    }));
+    if (!added) return null;
+    canvas[1]([...asArray(read(canvas), []), added]);
+    selected[1](added.id);
+    persist();
+    return added;
+};
+
+export const addReusableComponentInstanceToCanvas = (componentId) => {
+    const definition = getProjectComponents().find((item) => item.id === componentId);
+    const instance = makeComponentInstance(definition);
+    if (!instance) return null;
+    const { canvas, selected } = getStore();
+    canvas[1]([...asArray(read(canvas), []), instance]);
+    selected[1](instance.id);
+    persist();
+    return instance;
+};
+
 // Guarda el lienzo visible dentro del screen activo del proyecto activo antes de
 // cambiar de proyecto o de screen. Sin esto el trabajo anterior se perdería.
 const saveCanvas = () => {
@@ -244,7 +320,8 @@ const saveCanvas = () => {
             ...project,
             chrome: {
                 ...(project.chrome || {}),
-                appBar: asArray(read(canvas), []).find((node) => node?.type === 'AppBar') || null
+                appBar: asArray(read(canvas), []).find((node) => node?.type === 'AppBar') || project.chrome?.appBar || null,
+                bottomNav: asArray(read(canvas), []).find((node) => node?.type === 'BottomNavigation') || project.chrome?.bottomNav || null
             },
             screens : asArray(project.screens, []).map((screen) => screen.id === project.activeScreen
                 ? {
@@ -252,7 +329,6 @@ const saveCanvas = () => {
                     canvas : asArray(read(canvas), []).filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
                     chrome: {
                         ...(screen.chrome || {}),
-                        bottomNav: asArray(read(canvas), []).find((node) => node?.type === 'BottomNavigation') || null,
                         showAppBar: Boolean(read(showAppBar)),
                         showBottomNav: Boolean(read(showBottomNav))
                     },
@@ -271,7 +347,7 @@ const loadScreen = (screen) => {
     const legacyAppBar = nodes.find((node) => node?.type === 'AppBar') || null;
     const legacyBottomNav = nodes.find((node) => node?.type === 'BottomNavigation') || null;
     const appBar = activeProject.chrome?.appBar || legacyAppBar;
-    const bottomNav = screen?.chrome?.bottomNav || legacyBottomNav;
+    const bottomNav = activeProject.chrome?.bottomNav || screen?.chrome?.bottomNav || legacyBottomNav;
     loading = true;
     canvas[1]([
         ...(appBar ? [appBar] : []),
@@ -279,18 +355,18 @@ const loadScreen = (screen) => {
         ...(bottomNav ? [bottomNav] : [])
     ]);
     selected[1](screen?.selected ?? null);
-    showAppBar[1](screen?.chrome?.showAppBar ?? Boolean(appBar));
-    showBottomNav[1](screen?.chrome?.showBottomNav ?? Boolean(bottomNav));
+    showAppBar[1](screen?.chrome?.showAppBar === true);
+    showBottomNav[1](screen?.chrome?.showBottomNav === true);
     if (legacyAppBar || legacyBottomNav || !activeProject.chrome) {
         projects[1](getProjects().map((project) => project.id === activeProject.id
             ? {
                 ...project,
-                chrome: { ...(project.chrome || {}), appBar: appBar || null },
+                chrome: { ...(project.chrome || {}), appBar: appBar || null, bottomNav: bottomNav || null },
                 screens: asArray(project.screens, []).map((entry) => entry.id === screen?.id
                     ? {
                         ...entry,
                         canvas: asArray(entry.canvas, []).filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
-                        chrome: { ...(entry.chrome || {}), bottomNav }
+                        chrome: { ...(entry.chrome || {}), showAppBar: entry.chrome?.showAppBar === true, showBottomNav: entry.chrome?.showBottomNav === true }
                     }
                     : entry)
             }
@@ -337,19 +413,18 @@ export const setActiveChromeWidget = (slot, value) => {
                 ...project,
                 chrome: slot === 'appBar'
                     ? { ...(project.chrome || {}), appBar: value || null }
-                    : { ...(project.chrome || {}) },
+                    : { ...(project.chrome || {}), bottomNav: value || null },
                 screens: asArray(project.screens, []).map((screen) => screen.id === current.activeScreen
                     ? {
                         ...screen,
                         canvas: next.filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
                         chrome: {
                             ...(screen.chrome || {}),
-                            ...(slot === 'bottomNav' ? { bottomNav: value || null } : {}),
                             ...(slot === 'appBar' ? { showAppBar: show } : { showBottomNav: show })
                         },
                         selected: read(selected) ?? null
                     }
-                    : screen)
+                    : { ...screen, chrome: { ...(screen.chrome || {}), [slot === 'appBar' ? 'showAppBar' : 'showBottomNav']: show } })
             }
             : project));
         // Recompose the visible canvas from the just-saved project/screen
@@ -377,14 +452,16 @@ export const setActiveChromeWidget = (slot, value) => {
 
 export const activeScreenChrome = () => {
     const screen = getActiveScreen();
-    const sharedAppBar = getActiveProject().chrome?.appBar || null;
+    const project = getActiveProject();
+    const sharedAppBar = project.chrome?.appBar || null;
+    const sharedBottomNav = project.chrome?.bottomNav || screen?.chrome?.bottomNav || null;
     return {
         appBar: sharedAppBar,
-        bottomNav: screen?.chrome?.bottomNav || null,
+        bottomNav: sharedBottomNav,
         fab: screen?.chrome?.fab || null,
         drawer: screen?.chrome?.drawer || null,
-        showAppBar: screen?.chrome?.showAppBar ?? Boolean(sharedAppBar),
-        showBottomNav: screen?.chrome?.showBottomNav ?? Boolean(screen?.chrome?.bottomNav),
+        showAppBar: screen?.chrome?.showAppBar === true,
+        showBottomNav: screen?.chrome?.showBottomNav === true,
         showFab: screen?.chrome?.showFab ?? Boolean(screen?.chrome?.fab),
         showDrawer: screen?.chrome?.showDrawer ?? Boolean(screen?.chrome?.drawer)
     };
@@ -417,6 +494,30 @@ export const renameProject = (id, rawName) => {
     projects[1](getProjects().map((project) => project.id === id ? { ...project, name } : project));
 };
 
+// El icono original optimizado viaja con el proyecto; las versiones PWA y
+// maskable se generan al exportar para no duplicar imágenes en el estado.
+export const updateProjectIcon = (id, source) => {
+    const { projects } = getStore();
+    const data = String(source || '');
+    if (data && (!/^data:image\/webp;base64,/.test(data) || data.length > 450_000)) return false;
+    projects[1](getProjects().map((project) => project.id === id
+        ? { ...project, appIcon: data ? { source: data } : null }
+        : project));
+    persist();
+    return true;
+};
+
+export const updateProjectExportSettings = (id, settings) => {
+    const { projects } = getStore();
+    const current = getProjects().find((project) => project.id === id);
+    if (!current) return false;
+    projects[1](getProjects().map((project) => project.id === id
+        ? { ...project, exportSettings: { ...(project.exportSettings || {}), ...settings } }
+        : project));
+    persist();
+    return true;
+};
+
 export const deleteProject = (id) => {
     const { projects, active } = getStore();
     const list = getProjects();
@@ -438,6 +539,8 @@ export const addScreen = (rawName = '') => {
     const current = getActiveProject();
     const name = String(rawName || '').trim() || `Screen ${current.screens.length + 1}`;
     const entry = makeScreen(name);
+    entry.chrome.showAppBar = Boolean(current.chrome?.appBar);
+    entry.chrome.showBottomNav = Boolean(current.chrome?.bottomNav || current.screens?.some((screen) => screen?.chrome?.bottomNav));
     projects[1](getProjects().map((project) => project.id === current.id
         ? { ...project, screens : [...asArray(project.screens, []), entry], activeScreen: entry.id }
         : project));
@@ -459,6 +562,10 @@ export const openScreen = (id) => {
     loadScreen(screen);
     goTo('/home');
 };
+
+registerReusableComponentResolver((componentId) =>
+    getProjectComponents().find((component) => component.id === componentId) || null
+);
 
 export const renameScreen = (id, rawName) => {
     const name = String(rawName || '').trim();

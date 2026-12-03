@@ -1,6 +1,7 @@
 // components/layouts/WidgetCatalog.js
-import { Container, DraggBox, Column, Row, Text, Icon, colors, useState } from 'flet-box';
+import { Button, Container, DraggBox, Column, Row, Text, Icon, colors, useState } from 'flet-box';
 import { createNode } from '../../database/widgetPreview.js';
+import { openProjectComponentsModal } from './ProjectComponentsModal.js';
 
 // WidgetCatalog muestra TODOS los widgets disponibles en el framework FletBox,
 // organizados en 10 familias con sus íconos y nombre. Cada familia es una fila
@@ -153,9 +154,10 @@ const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
     height: 72,
     padding: 8,
     boxSizing: 'border-box',
-    borderRadius: 8,
+    borderRadius: 14,
     border: `1px solid ${colors.border}`,
     backgroundColor: colors.card,
+    boxShadow: `0 2px 6px ${colors.shadow}`,
     cursor: 'pointer',
     onClick: () => {
       onAdd(item, family);
@@ -201,7 +203,13 @@ export const WidgetCatalog = ({ onPick = () => {} } = {}) => {
       gap: 16,
       alignItems: 'stretch',
       width: '100%',
-      children: FAMILIES.map((group) => Column({
+      children: [Button({
+        text: 'Mis componentes',
+        iconLeft: 'widgets',
+        variant: 'outlined',
+        fullWidth: true,
+        onPress: openProjectComponentsModal
+      }), ...FAMILIES.map((group) => Column({
         width: '100%',
         gap: 8,
         alignItems: 'stretch',
@@ -216,7 +224,7 @@ export const WidgetCatalog = ({ onPick = () => {} } = {}) => {
             children: group.items.map((item) => WidgetTile(item, addWidget, setDragging, group.title, onPick))
           })
         ]
-      }))
+      }))]
     })
   });
 };

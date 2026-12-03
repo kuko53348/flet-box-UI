@@ -1,10 +1,10 @@
 // components/editors/ValueEditor.js
 // One scalar prop -> a labelled Input. Numbers go back as numbers so the
 // engine's rem contract applies; text and color props go back as strings.
-import { Column, Input, colors, useState } from 'flet-box';
+import { Column, Input, Text, colors, useState } from 'flet-box';
 import { FieldHeader } from './FieldHeader.js';
 
-export const ValueEditor = ({ stateKey, label, kind, value, placeholder, onChange }) => {
+export const ValueEditor = ({ stateKey, label, kind, value, placeholder, inputType = 'text', hint = '', onChange }) => {
     const initial = String(value ?? '');
     const [current, setCurrent] = useState(`${stateKey}.${initial}`, initial);
     const commit = (next) => {
@@ -22,7 +22,7 @@ export const ValueEditor = ({ stateKey, label, kind, value, placeholder, onChang
         children: [
             FieldHeader({ label, value: String(current.valueOf()) }),
             Input({
-                type: 'text',
+                type: inputType,
                 variant: 'filled',
                 validation: kind === 'number' ? 'numbers' : 'none',
                 showValidationIcon: false,
@@ -37,7 +37,8 @@ export const ValueEditor = ({ stateKey, label, kind, value, placeholder, onChang
                 height: 40,
                 borderRadius: 8,
                 borderColor: colors.border
-            })
-        ]
+            }),
+            hint ? Text({ text: hint, size: 12, color: colors.textSecondary }) : null
+        ].filter(Boolean)
     });
 };
