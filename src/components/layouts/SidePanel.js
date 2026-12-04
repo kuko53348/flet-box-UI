@@ -28,7 +28,11 @@ export const SidePanel = ({ side = 'left', title = '', subtitle = '', actions = 
                             gap: 4,
                             alignItems: 'stretch',
                             children: [
-                                Text({ text: title, size: 18, weight: 'bold', color: colors.text }),
+                                title
+                                    ? typeof title === 'string'
+                                        ? Text({ text: title, size: 18, weight: 'bold', color: colors.text })
+                                        : title
+                                    : null,
                                 subtitle
                                     ? typeof subtitle === 'string'
                                         ? Text({ text : subtitle, size : 12, color: colors.textSecondary })

@@ -1,4 +1,4 @@
-import { Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, useState } from 'flet-box';
+import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, useState, goTo, openDrawer, closeDrawer, SnackBar } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
 import { findNode, reusableComponentFields, resolveWidgetName } from '../../database/widgetPreview.js';
@@ -96,37 +96,19 @@ const SelectedWidget = (current, propCount) => Card({
   })
 });
 
-const PropertyCard = (title, count, children) => Card({
-  width: '100%',
-  boxSizing: 'border-box',
-  elevation: 0,
-  padding: 12,
+const PropertyCard = (title, count, children) => Accordion({
+  title: `${title} (${count})`,
+  expanded: false,
+  variant: 'outlined',
   borderRadius: 12,
   bgColor: colors.card,
-  borderColor: colors.border,
-  overflow: 'visible',
-  child: Column({
-    gap: 12,
-    alignItems: 'stretch',
-    children: [
-      Row({
-        gap: 8,
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        width: '100%',
-        children: [
-          Text({ text: title, size: 14, weight: 'bold', color: colors.text }),
-          Container({
-            padding: 4,
-            borderRadius: 999,
-            backgroundColor: colors.primaryBg,
-            child: Text({ text: String(count), size: 12, weight: 600, color: colors.primary })
-          })
-        ]
-      }),
-      Column({ gap: 12, alignItems: 'stretch', children })
-    ]
-  })
+  titleColor: colors.text,
+  titleSize: 14,
+  titleWeight: '600',
+  titlePadding: '10px 12px',
+  contentPadding: '0 12px 12px',
+  iconColor: colors.textSecondary,
+  children: Column({ gap: 12, alignItems: 'stretch', children })
 });
 
 const readPropValue = (props, prop) => {
@@ -376,32 +358,7 @@ export const WidgetEditor = () => {
     cards.push({ element, category: props[0].category, rows });
   }
 
-  // Cualquier widget puede llevar a otra pantalla: la "permisión" es elegir un
-  // destino. Vive en Avanzado porque es un evento, no una prop visual.
-  if (current && !current.isScreen) {
-    const screens = getScreens();
-    const row = Container({
-      width: '100%',
-      child: Dropdown({
-        label: 'Al tocar, ir a',
-        placeholder: 'Selecciona una pantalla',
-        value: String(current.props?._navigationTarget || ''),
-        options: [
-          { label: 'Sin navegación', value: '' },
-          ...screens.map(screen => ({ label: screen.name, value: screen.id }))
-        ],
-        onPress: value => updateNavigationTarget(String(value || ''))
-      })
-    });
-    const navigationCard = PropertyCard('Evento de navegación', 1, [row]);
-    const navigationRow = {
-      element: navigationCard,
-      searchText: 'avanzado evento navegación pantalla destino al tocar cualquier widget onPress goTo goto',
-      category: 'Advanced'
-    };
-    controlRows.push(navigationRow);
-    cards.push({ element: navigationCard, category: 'Advanced', rows: [navigationRow] });
-  }
+
 
   const noResults = Text({
     text: current ? 'Ninguna prop coincide con este filtro' : 'Selecciona un widget para editar sus props',
@@ -425,44 +382,54 @@ export const WidgetEditor = () => {
   };
 
   const categoryButtons = [];
-  // El chip pinta su placa en la fila interior, no en el envoltorio que da el
-  // area tactil. Repintar el envoltorio dejaria un rectangulo detras de la
-  // pildora, asi que el estado activo se escribe en la fila y en su etiqueta.
-  const paintCategory = (chip, active) => {
-    const pill = chip.firstElementChild || chip;
-    pill.style.backgroundColor = active ? colors.primary : 'transparent';
-    pill.style.borderColor = active ? colors.primary : colors.border;
-    const label = pill.querySelector('span');
-    if (label) label.style.color = active ? colors.onPrimary : colors.textSecondary;
-    chip.setAttribute('aria-pressed', active ? 'true' : 'false');
-  };
-  const categoryBar = Container({
-    width: '100%',
-    child: Row({
-      gap: 4,
-      alignItems: 'center',
-      wrap: true,
-      width: '100%',
-      children: CATEGORIES.map((category, index) => {
-        const chip = Chip({
-          label: category.label,
-          size: 12,
-          variant: 'outlined',
-          color: colors.textSecondary,
-          borderColor: colors.border,
-          onPress: () => {
-            inspectorCategory = index;
-            applyFilter();
-            categoryButtons.forEach(([element, buttonIndex]) =>
-              paintCategory(element, buttonIndex === index));
-          }
-        });
-        paintCategory(chip, index === inspectorCategory);
-        categoryButtons.push([chip, index]);
-        return chip;
+  let categoryExpanded = false;
+  const categoryBarHost = Container({ width: '100%' });
+  const renderCategoryBar = () => {
+    categoryButtons.length = 0;
+    const accordion = Accordion({
+      title: `Categorías · ${CATEGORIES[inspectorCategory]?.label || 'Todo'}`,
+      expanded: categoryExpanded,
+      onPress: (expanded) => { categoryExpanded = !!expanded; },
+      variant: 'outlined',
+      borderRadius: 12,
+      bgColor: colors.card,
+      titleColor: colors.text,
+      titleSize: 14,
+      titleWeight: '600',
+      titlePadding: '10px 12px',
+      contentPadding: '0 12px 12px',
+      iconColor: colors.textSecondary,
+      children: Column({
+        gap: 4,
+        alignItems: 'stretch',
+        width: '100%',
+        children: CATEGORIES.map((category, index) => {
+          const active = index === inspectorCategory;
+          const item = Button({
+            text: category.label,
+            variant: active ? 'filled' : 'text',
+            bgColor: active ? colors.primaryBg : 'transparent',
+            color: active ? colors.primary : colors.textSecondary,
+            justifyContent: 'flex-start',
+            fullWidth: true,
+            height: 36,
+            borderRadius: 8,
+            onPress: () => {
+              inspectorCategory = index;
+              categoryExpanded = false;
+              applyFilter();
+              renderCategoryBar();
+            }
+          });
+          categoryButtons.push([item, index]);
+          return item;
+        })
       })
-    })
-  });
+    });
+    categoryBarHost.replaceChildren(accordion);
+  };
+  renderCategoryBar();
+  const categoryBar = categoryBarHost;
 
   const matrix = Column({ gap: 12, alignItems: 'stretch', width: '100%', children: cards.map(card => card.element) });
   applyFilter();

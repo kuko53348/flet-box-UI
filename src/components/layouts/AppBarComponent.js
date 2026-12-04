@@ -42,7 +42,12 @@ export const AppBarComponent = ({ title = 'App', isMobile = false, onMenu = () =
             color: colors.text,
             'aria-label': 'Abrir menú',
             onPress: onMenu
-        }): null);
+        }) : Icon({
+            name: 'widgets',
+            size: 24,
+            color: colors.primary,
+            'aria-label': 'flet-box'
+        }));
 
     // Determinar título
     const titleChild = children.find(c => c.type === 'AppBarTitle' || c.props?.slot === 'title');
@@ -129,6 +134,18 @@ export const AppBarComponent = ({ title = 'App', isMobile = false, onMenu = () =
             })
         }),
         Tooltip({
+            text: 'Acerca de FletBox',
+            position: 'bottom',
+            child: Icon({
+                name: 'info',
+                size: 24,
+                height: 40,
+                color: colors.text,
+                'aria-label': 'Acerca de FletBox',
+                onclick: () => goTo('/about')
+            })
+        }),
+        Tooltip({
             text: 'Configuración',
             position: 'bottom',
             child: Icon({
@@ -151,7 +168,7 @@ export const AppBarComponent = ({ title = 'App', isMobile = false, onMenu = () =
                 'aria-label': isDark ? 'Switch to light' : 'Switch to dark',
                 onclick: () => toggleTheme()
             })
-        )
+        })
     ]: [];
 
     const allActions = [...actions, ...builderActions];

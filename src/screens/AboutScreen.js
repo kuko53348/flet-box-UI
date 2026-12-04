@@ -1,217 +1,207 @@
 // screens/AboutScreen.js
-// Preferences, written the way the rest of the app should be written: state that
-// survives a re-render, a control that names itself, validation that speaks
-// instead of disabling, and one filled button per screen.
+// Pantalla informativa sobre FletBox: framework, npm, JS, CLI, docs y recursos.
 import {
-    Container,
+    Button,
+    Card,
     Column,
+    Container,
+    Divider,
+    Icon,
     Row,
     Text,
-    Button,
-    Input,
-    Dropdown,
-    Switch,
-    Slider,
-    Divider,
-    Tooltip,
-    ThemePicker,
-    Icon,
-    SnackBar,
-    AlertDialog,
-    Storage,
     colors,
-    useState,
-    setTheme,
-    getTheme,
-    setBaseFontSize,
-    getBaseFontSize,
-    listAccents
+    goTo
 } from 'flet-box';
 
-// Key-based RAM keeps a value across re-renders and hot reloads; localStorage is
-// what keeps a choice across sessions. A preferences screen that writes neither
-// is a form that lies, so the size is read back at boot — before the first
-// render, and before the draft below seeds itself from the live value.
-const storedSize = Storage.getData('baseFontSize');
-if (storedSize) setBaseFontSize(storedSize);
+const HIGHLIGHTS = [
+    { icon: 'javascript', title: 'JavaScript vanilla', text: 'ESM, sin JSX, sin Virtual DOM. Los widgets son funciones que devuelven elementos reales del DOM.' },
+    { icon: 'inventory_2', title: 'npm / CLI', text: 'Paquete flet-box en npm. El CLI crea proyectos, ejecuta dev server, build, verificación y utilidades de API.' },
+    { icon: 'widgets', title: '66 widgets', text: 'Catálogo con widgets de layout, formularios, datos, navegación, media, overlays y más, con props verificables.' },
+    { icon: 'devices', title: 'Multiplataforma', text: 'Misma base de código para web, PWA, Android e iOS con el flujo de Capacitor/CLI.' }
+];
 
-const [draftSize, setDraftSize] = useState('prefFontSize', getBaseFontSize());
+const COMMANDS = [
+    { cmd: 'npm install -g flet-box', desc: 'Instalar CLI globalmente (Node >= 20.9)' },
+    { cmd: 'flet-box create my-app', desc: 'Crear un proyecto nuevo' },
+    { cmd: 'npm run dev', desc: 'Servidor de desarrollo con hot reload' },
+    { cmd: 'npm run build', desc: 'Bundle de producción' },
+    { cmd: 'npm run verify', desc: 'Verificación de gates y calidad' },
+    { cmd: 'npm run check -- --props Button', desc: 'Consultar props reales de un widget' }
+];
 
-// The destructive action is built once, at module scope. The dialog puts Cancel
-// first on its own: the way out is the first thing the eye lands on.
-const resetDialog = AlertDialog({
-    title: 'Reset the text size?',
-    message: 'It goes back to 16, the size this browser asks for.',
-    variant: 'danger',
-    confirmText: 'Reset',
-    cancelText: 'Keep it',
-    onConfirm: () => {
-        setDraftSize(16);
-        setBaseFontSize(16);
-        // Resetting is the absence of a preference, not a new one: the key goes
-        // away, so the next boot answers to the browser again.
-        Storage.deleteData('baseFontSize');
-        SnackBar({ message: 'Text size reset', type: 'success' }).show();
-    }
+const LINKS = [
+    { label: 'Docs', icon: 'menu_book', url: 'https://kuko53348.github.io/flet-box-docs/' },
+    { label: 'npm', icon: 'inventory_2', url: 'https://www.npmjs.com/package/flet-box' },
+    { label: 'GitHub', icon: 'code', url: 'https://github.com/kuko53348/flet-box' },
+    { label: 'Widgets', icon: 'widgets', url: 'https://kuko53348.github.io/flet-box-widgets-exemples/' }
+];
+
+const InfoCard = ({ icon, title, text }) => Card({
+    width: '100%',
+    boxSizing: 'border-box',
+    elevation: 0,
+    padding: 16,
+    borderRadius: 16,
+    bgColor: colors.card,
+    borderColor: colors.border,
+    child: Row({
+        gap: 12,
+        alignItems: 'flex-start',
+        children: [
+            Container({
+                width: 40,
+                height: 40,
+                minWidth: 40,
+                borderRadius: 12,
+                backgroundColor: colors.primaryBg,
+                alignItems: 'center',
+                justifyContent: 'center',
+                child: Icon({ name: icon, size: 24, color: colors.primary })
+            }),
+            Column({
+                flex: 1,
+                minWidth: 0,
+                gap: 4,
+                alignItems: 'stretch',
+                children: [
+                    Text({ text: title, size: 16, weight: 600, color: colors.text }),
+                    Text({ text, size: 14, color: colors.textSecondary, lineHeight: 1.5 })
+                ]
+            })
+        ]
+    })
 });
 
-// Validation runs before the action, so the error is a message and never a
-// disabled button the user has to discover.
-const save = (name, region) => {
-    if (name.length === 0) {
-        return SnackBar({ message: 'Give the profile a name first', type: 'error' }).show();
-    }
-    const size = draftSize.valueOf();
-    setBaseFontSize(size);
-    Storage.saveData('baseFontSize', size);
-    Storage.saveData('displayName', name);
-    Storage.saveData('region', region.valueOf());
-    SnackBar({ message: 'Preferences saved', type: 'success' }).show();
-};
+const CommandRow = ({ cmd, desc }) => Container({
+    width: '100%',
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    border: `1px solid ${colors.border}`,
+    child: Column({
+        gap: 4,
+        alignItems: 'stretch',
+        children: [
+            Text({ text: cmd, size: 14, weight: 600, color: colors.text }),
+            Text({ text: desc, size: 12, color: colors.textSecondary })
+        ]
+    })
+});
 
-export const AboutScreen = () => {
-    const [name, setName] = useState('prefName', Storage.getData('displayName') || '');
-    const [region, setRegion] = useState('prefRegion', Storage.getData('region') || '');
-    const isDark = getTheme() === 'dark';
-    const size = draftSize.valueOf();
+export const AboutScreen = () => Container({
+    flex: 1,
+    padding: 24,
+    overflow: 'auto',
+    backgroundColor: colors.background,
+    child: Column({
+        gap: 24,
+        maxWidth: typeof window !== 'undefined' && window.innerWidth >= 1280 ? 1120 : 760,
+        margin: '0 auto',
+        width: '100%',
+        children: [
+            Column({
+                gap: 12,
+                alignItems: 'stretch',
+                children: [
+                    Text({ text: 'Acerca de FletBox', size: 32, weight: 700, color: colors.text }),
+                    Text({
+                        text: 'FletBox 1.1.3 es un framework UI declarativo en JavaScript vanilla para crear interfaces web, PWA, Android e iOS desde una sola base de código, con cero dependencias runtime.',
+                        size: 16,
+                        color: colors.textSecondary,
+                        lineHeight: 1.5
+                    }),
+                    Row({
+                        gap: 12,
+                        wrap: true,
+                        children: [
+                            Button({
+                                text: 'Ir al lienzo',
+                                iconLeft: 'dashboard',
+                                bgColor: colors.primary,
+                                color: colors.onPrimary,
+                                onPress: () => goTo('/home')
+                            }),
+                            Button({
+                                text: 'Gestionar proyectos',
+                                iconLeft: 'folder_open',
+                                variant: 'outlined',
+                                color: colors.primary,
+                                onPress: () => goTo('/projects')
+                            })
+                        ]
+                    })
+                ]
+            }),
 
-    return Container({
-        flex: 1,
-        padding: 24,
-        overflow: 'auto',
-        backgroundColor: colors.background,
-        child: Column({
-            gap: 24,
-            maxWidth: 480,
-            margin: '0 auto',
-            children: [
-                Column({
+            Card({
+                width: '100%',
+                boxSizing: 'border-box',
+                elevation: 0,
+                padding: 16,
+                borderRadius: 16,
+                bgColor: colors.primaryBg,
+                borderColor: colors.border,
+                child: Column({
                     gap: 8,
+                    alignItems: 'stretch',
                     children: [
-                        Text({ text: 'Preferences', size: 32, weight: 'bold', color: colors.text }),
-                        Text({
-                            text: 'Every control writes a real framework value: the slider moves the base font, the whole app rescales, and Save remembers it for the next visit.',
-                            size: 16,
-                            color: colors.textSecondary
-                        })
-                    ]
-                }),
-                Input({
-                    label: 'Display name',
-                    placeholder: 'How the app should greet you',
-                    value: name.valueOf(),
-                    required: true,
-                    onChange: (value) => setName(value)
-                }),
-                Dropdown({
-                    label: 'Region',
-                    options: [
-                        { value: 'cl', label: 'Chile' },
-                        { value: 'es', label: 'Spain' },
-                        { value: 'mx', label: 'Mexico' }
-                    ],
-                    placeholder: 'Where you are',
-                    value: region.valueOf(),
-                    onPress: (value) => setRegion(value)
-                }),
-                Divider(),
-                // A toggle that never says what it switches is a mystery control: the
-                // label is part of the Switch, and the row is the tap target.
-                Switch({
-                    label: 'Dark theme',
-                    value: isDark,
-                    activeColor: colors.primary,
-                    onPress: (value) => setTheme(value ? 'dark' : 'light')
-                }),
-                // The accent is the reader's answer, not the build's. This app opens on
-                // neutral (themes.js applies it at boot) and this row is how they leave it:
-                // one square per family, split diagonally into what the hue wears on a light
-                // page and what it wears on a dark one, with the tick already on the family
-                // painted. A tap repaints every widget on screen and stores the choice, so
-                // this does not wait for the Save button below — that keeps the profile.
-                // Five squares is a decision; `listAccents()` has twelve, so the filter is
-                // the brand's answer to what this app is willing to look like.
-                Column({
-                    gap: 8,
-                    children: [
-                        Text({ text: 'Accent color', size: 16, weight: 'bold', color: colors.text }),
-                        ThemePicker({
-                            label: 'Accent color',
-                            accents: listAccents().filter((family) =>
-                                ['neutral', 'blue', 'teal', 'rose', 'orange'].includes(family.id)
-                            ),
-                            onChange: (id) =>
-                                SnackBar({ message: 'Accent: ' + id, type: 'success' }).show()
-                        })
-                    ]
-                }),
-                Column({
-                    gap: 8,
-                    children: [
-                        Row({
-                            gap: 12,
-                            alignItems: 'center',
-                            children: [
-                                Text({ text: 'Text size', size: 16, weight: 'bold', color: colors.text }),
-                                Text({ text: size + 'px', size: 14, color: colors.textSecondary })
-                            ]
-                        }),
-                        Slider({
-                            min: 14,
-                            max: 22,
-                            step: 1,
-                            value: size,
-                            color: colors.primary,
-                            onPress: (value) => setDraftSize(value)
-                        }),
-                        Text({
-                            text: '16 is what the browser asks for. Anything larger is the reader asking to be readable.',
-                            size: 14,
-                            color: colors.textSecondary
-                        })
-                    ]
-                }),
-                Divider(),
-                Column({
-                    gap: 12,
-                    children: [
-                        // One filled button per screen: it is the thing this screen asks
-                        // for, and it is the only control on the page that stretches —
-                        // a full-width target is a decision, not a layout default.
-                        Button({
-                            text: 'Save preferences',
-                            iconLeft: 'check',
-                            bgColor: colors.primary,
-                            color: colors.onPrimary,
-                            fullWidth: true,
-                            onPress: () => save(name.valueOf(), region.valueOf())
-                        }),
-                        Row({
-                            gap: 12,
-                            alignItems: 'center',
-                            children: [
-                                // A second, quieter action: text variant, danger token,
-                                // and it asks before it destroys.
-                                Button({
-                                    text: 'Reset the size',
-                                    iconLeft: 'restart_alt',
-                                    variant: 'text',
-                                    color: colors.dangerStrong,
-                                    onPress: () => resetDialog.open()
-                                }),
-                                // An icon alone says nothing; the Tooltip is its name.
-                                Tooltip({
-                                    text: 'Resetting the size is not undoable from this screen',
-                                    position: 'right',
-                                    child: Icon({ name: 'help_outline', size: 24, color: colors.textSecondary })
-                                })
-                            ]
-                        })
+                        Row({ gap: 8, alignItems: 'center', children: [Icon({ name: 'bolt', size: 24, color: colors.primary }), Text({ text: 'Principios', size: 16, weight: 600, color: colors.text })] }),
+                        Text({ text: '• DOM real, sin Virtual DOM.', size: 14, color: colors.textSecondary }),
+                        Text({ text: '• API real: no inventar widgets ni props; verificar con cheatsheet/docs.', size: 14, color: colors.textSecondary }),
+                        Text({ text: '• Estado con useState, routing, storage, HTTP, temas y utilidades incluidas.', size: 14, color: colors.textSecondary }),
+                        Text({ text: '• Verificación antes de terminar: check, ui, verify.', size: 14, color: colors.textSecondary })
                     ]
                 })
-            ]
-        })
-    });
-};
+            }),
+
+            Column({
+                gap: 12,
+                alignItems: 'stretch',
+                children: [
+                    Text({ text: 'Lo esencial', size: 24, weight: 700, color: colors.text }),
+                    ...HIGHLIGHTS.map(InfoCard)
+                ]
+            }),
+
+            Divider({ thickness: 1, color: colors.border }),
+
+            Column({
+                gap: 12,
+                alignItems: 'stretch',
+                children: [
+                    Text({ text: 'Comandos npm / CLI', size: 24, weight: 700, color: colors.text }),
+                    ...COMMANDS.map(CommandRow)
+                ]
+            }),
+
+            Divider({ thickness: 1, color: colors.border }),
+
+            Column({
+                gap: 12,
+                alignItems: 'stretch',
+                children: [
+                    Text({ text: 'Documentación y recursos', size: 24, weight: 700, color: colors.text }),
+                    Row({
+                        gap: 8,
+                        wrap: true,
+                        children: LINKS.map((link) => Button({
+                            text: link.label,
+                            iconLeft: link.icon,
+                            variant: 'outlined',
+                            color: colors.primary,
+                            onPress: () => window.open(link.url, '_blank', 'noopener,noreferrer')
+                        }))
+                    }),
+                    Text({
+                        text: 'Referencia local: node_modules/flet-box/docs, .fletbox/api/cheatsheet.md y comandos como flet-box check-api / flet-box unpack.',
+                        size: 12,
+                        color: colors.textSecondary,
+                        lineHeight: 1.5
+                    })
+                ]
+            })
+        ]
+    })
+});
 
 export default AboutScreen;

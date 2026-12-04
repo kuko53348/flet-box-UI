@@ -1,95 +1,84 @@
 // screens/RootScreen.js
-// This screen is a reference implementation of the app's own design contract:
-// colors only from the tokens, spacing/radius/type only from the scale, one
-// filled action per screen. The gate that enforces it is 'npm run ui'.
-import { Container, Column, Text, Button, Icon, colors, goTo } from 'flet-box';
+// Bienvenida a pantalla completa: introducción rápida a FletBox sin menús laterales.
+import { Button, Column, Container, Icon, Row, Text, colors, goTo } from 'flet-box';
 
-export const RootScreen = () => {
-    return Container({
-        flex: 1,
-        justifyContent: 'center',
+export const RootScreen = () => Container({
+    width: '100%',
+    minHeight: '100vh',
+    padding: 24,
+    backgroundColor: colors.background,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    child: Column({
+        width: '100%',
+        maxWidth: 720,
+        gap: 24,
         alignItems: 'center',
-        padding: 24,
-        backgroundColor: colors.background,
-        child: Column({
-            gap: 24,
-            alignItems: 'center',
-            children: [
-                Container({
-                    width: 96,
-                    height: 96,
-                    borderRadius: 16,
-                    backgroundColor: colors.primaryBg,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    child: Icon({ name: 'rocket_launch', size: 48, color: colors.primary })
-                }),
-                Column({
+        children: [
+            Container({
+                width: 96,
+                height: 96,
+                borderRadius: 24,
+                backgroundColor: colors.primaryBg,
+                alignItems: 'center',
+                justifyContent: 'center',
+                child: Icon({ name: 'widgets', size: 48, color: colors.primary })
+            }),
+            Column({
+                gap: 8,
+                alignItems: 'center',
+                children: [
+                    Text({ text: 'Bienvenido a FletBox', size: 40, weight: 700, color: colors.text, align: 'center' }),
+                    Text({
+                        text: 'Crea interfaces en JavaScript vanilla con widgets, estado reactivo y una sola base de código para web, PWA, Android e iOS.',
+                        size: 16,
+                        color: colors.textSecondary,
+                        align: 'center',
+                        lineHeight: 1.5
+                    })
+                ]
+            }),
+            Container({
+                width: '100%',
+                padding: 16,
+                borderRadius: 16,
+                backgroundColor: colors.card,
+                border: `1px solid ${colors.border}`,
+                child: Column({
                     gap: 8,
-                    alignItems: 'center',
-                    children: [
-                        Text({ text: 'FletBox', size: 40, weight: 'bold', color: colors.text }),
-                        // A lead is a sentence, not a paragraph: at desktop width this
-                        // line would sit on 120 characters and no eye can track it.
-                        Text({
-                            text: 'A screen, in plain JavaScript.',
-                            size: 16,
-                            color: colors.textSecondary,
-                            align: 'center'
-                        })
-                    ]
-                }),
-                Column({
-                    gap: 12,
                     alignItems: 'stretch',
-                    maxWidth: 280,
                     children: [
-                        // A filled Button defaults to colors.surface, not to the brand:
-                        // the primary action has to name the fill it wants.
-                        Button({
-                            text: 'Gestionar proyectos',
-                            iconLeft: 'folder_open',
-                            variant: 'outlined',
-                            fullWidth: true,
-                            onPress: () => goTo('/projects')
-                        }),
-                        Button({
-                            text: 'Abrir canvas',
-                            iconRight: 'arrow_forward',
-                            bgColor: colors.primary,
-                            color: colors.onPrimary,
-                            fullWidth: true,
-                            onPress: () => goTo('/home')
-                        }),
-                        // One accent per screen: everything that is not the ask is quiet.
-                        Button({
-                            text: 'Preferences',
-                            variant: 'text',
-                            color: colors.text,
-                            fullWidth: true,
-                            onPress: () => goTo('/about')
-                        }),
-                        Button({
-                            text: 'Editor de propiedades',
-                            icon: 'tune',
-                            variant: 'text',
-                            color: colors.text,
-                            fullWidth: true,
-                            onPress: () => goTo('/editors')
-                        }),
-                        Button({
-                            text: 'Marketplace',
-                            icon: 'storefront',
-                            variant: 'text',
-                            color: colors.text,
-                            fullWidth: true,
-                            onPress: () => goTo('/marketplace')
-                        })
+                        Text({ text: 'Empieza rápido', size: 16, weight: 600, color: colors.text }),
+                        Text({ text: '• Widgets declarativos y DOM real, sin Virtual DOM.', size: 14, color: colors.textSecondary }),
+                        Text({ text: '• Cero dependencias runtime y flujo npm/CLI.', size: 14, color: colors.textSecondary }),
+                        Text({ text: '• Diseña en el lienzo, configura navegación y exporta tu app.', size: 14, color: colors.textSecondary })
                     ]
                 })
-            ]
-        })
-    });
-};
+            }),
+            Row({
+                gap: 12,
+                wrap: true,
+                justifyContent: 'center',
+                children: [
+                    Button({
+                        text: 'Abrir lienzo',
+                        iconLeft: 'dashboard',
+                        bgColor: colors.primary,
+                        color: colors.onPrimary,
+                        onPress: () => goTo('/home')
+                    }),
+                    Button({
+                        text: 'Acerca de FletBox',
+                        iconLeft: 'info',
+                        variant: 'outlined',
+                        color: colors.primary,
+                        onPress: () => goTo('/about')
+                    })
+                ]
+            })
+        ]
+    })
+});
 
 export default RootScreen;

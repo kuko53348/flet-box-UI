@@ -84,17 +84,23 @@ export const getCodeModal = (tab = 0) => {
             showCloseButton: false,
             closeOnOverlayClick: true,
             closeOnEsc: true,
-            width: 960,
-            maxWidth: '94vw',
-            maxHeight: '88vh',
+            width: typeof window !== 'undefined' && window.innerWidth >= 1280 ? '96vw' : 960,
+            maxWidth: '96vw',
+            maxHeight: '92vh',
             padding: 16,
             borderRadius: 16,
+            overlayColor: 'rgba(15, 23, 42, 0.45)',
             footerBorder: false,
             footerPadding: '0 16px 16px',
             onOpen: () => {
                 openPath = getCurrentPath();
                 activeCodeTab = requestedCodeTab;
                 codeModal.updateContent(build());
+                const overlay = codeModal?.parentElement?.classList?.contains('flet-modal-overlay') ? codeModal.parentElement : codeModal;
+                if (overlay?.style) {
+                    overlay.style.backdropFilter = 'blur(8px)';
+                    overlay.style.webkitBackdropFilter = 'blur(8px)';
+                }
             }
         });
         registerStudioModal('code', codeModal);

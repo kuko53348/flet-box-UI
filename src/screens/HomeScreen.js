@@ -36,6 +36,13 @@ export const HomeScreen = () => {
     const list = /** @type {any[]} */ (Array.isArray(stored) ? stored : []);
     const activeScreenLayout = /** @type {any} */ ({ ...getActiveScreenLayout(), ...(screenLayout.valueOf() || {}) });
 
+    const isNavigationNode = (item) => ['AppBar', 'BottomNavigation', 'NavigationBar', 'NavigationDrawer', 'FloatingActionButton', 'NavigationRail', 'Drawer'].includes(String(item?.type || item?.name || ''));
+    const openInspectorFor = (item) => {
+        const win = /** @type {any} */ (window);
+        if (isNavigationNode(item)) win.__openNavigationEditor?.();
+        else win.__openWidgetEditor?.();
+    };
+
     const addWidget = (data, parentId = null) => {
         const entry = createNode(data);
         setItems((previous) => {
@@ -48,9 +55,16 @@ export const HomeScreen = () => {
         if (entry.type === 'AppBar') setActiveChromeVisibility('appBar', true);
         if (entry.type === 'BottomNavigation') setActiveChromeVisibility('bottomNav', true);
         setSelected(entry.id);
+        openInspectorFor(entry);
     };
-    const selectItem = (item) => setSelected(item.id);
-    const selectScreen = () => setSelected(SCREEN_SELECTION_ID);
+    const selectItem = (item) => {
+        setSelected(item.id);
+        openInspectorFor(item);
+    };
+    const selectScreen = () => {
+        setSelected(SCREEN_SELECTION_ID);
+        /** @type {any} */ (window).__openWidgetEditor?.();
+    };
     const moveWidget = (sourceId, targetId) => {
         setItems((previous) => moveNode(previous || [], sourceId, targetId));
         setSelected(sourceId);
@@ -93,7 +107,8 @@ export const HomeScreen = () => {
             { icon: 'library_add', label: 'Screens', onPress: () => { getScreenManagerModal(); openStudioModal('screens'); } },
             { icon: 'code', label: 'Ver código screen', onPress: openScreenCode },
             // Ajustes de navegación: AppBar, navbar, FAB y drawer.
-            { icon: 'navigation', label: 'Navegación', onPress: () => goTo('/pieces') },
+            { icon: 'navigation', label: 'Personalizar navegación', onPress: () => /** @type {any} */ (window).__openNavigationEditor?.() },
+            { icon: 'widgets', label: 'Galería de navegación', onPress: () => goTo('/pieces') },
             ...(selectedNodeForPublish ? [{ icon : 'publish', label: 'Publicar componente', onPress: publishSelectedComponent }]: []),
             { icon: 'storefront', label: 'Marketplace', onPress: () => goTo('/marketplace') },
             { icon: 'folder_open', label: 'Proyectos', onPress: () => goTo('/projects') }
@@ -132,6 +147,8 @@ export const HomeScreen = () => {
                 showBottomNav: chrome.showBottomNav,
                 fab: chrome.fab,
                 showFab: chrome.showFab,
+                drawer: chrome.drawer,
+                showDrawer: chrome.showDrawer,
                 screenLayout: activeScreenLayout
             })]
         })

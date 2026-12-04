@@ -3,6 +3,7 @@
 // widgets y la maqueta del teléfono. Todo usa tokens del tema y un recurso
 // local, así que la pantalla funciona sin red.
 import {
+    Button,
     Column,
     Container,
     DraggBox,
@@ -18,7 +19,6 @@ import {
 } from 'flet-box';
 import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget, renderNodeWidget } from '../database/widgetPreview.js';
 import { openScreen } from '../database/projects/index.js';
-import { openLeftDrawer } from './layouts/LeftDrawerController.js';
 
 // Widgets que disponen sus hijos en filas. El resto de conjuntos viven en
 // widgetPreview.js para que el lienzo y el serializador no se separen.
@@ -152,9 +152,26 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     const appBarLeading = leadingNode
         ? createRealWidget(leadingNode.name, {
             ...leadingProps,
-            ...(opensWidgetDrawer ? { onPress : openLeftDrawer } : {})
+            ...(opensWidgetDrawer && handlers.onOpenDrawer ? { onPress: handlers.onOpenDrawer } : {})
         })
         : null;
+    const rightActions = Array.isArray(item.props?.rightActions) ? item.props.rightActions : [];
+    const appBarActions = item.type === 'AppBar'
+        ? rightActions
+            .filter((action) => action && typeof action === 'object')
+            .map((action) => {
+                const actionValue = String(action.action || action._action?.config?.screenId ? `screen:${action._action?.config?.screenId}` : action.route || '');
+                const screenId = action.screenId || (actionValue.startsWith('screen:') ? actionValue.slice('screen:'.length) : action.route || '');
+                const onPress = screenId ? () => openScreen(screenId) : undefined;
+                return createRealWidget('Icon', {
+                    name: String(action.icon || 'more_vert'),
+                    size: 24,
+                    color: item.props?.iconColor || item.props?.color || colors.onPrimary,
+                    'aria-label': String(action.label || action.icon || 'Acción'),
+                    ...(onPress ? { onPress } : {})
+                });
+            })
+        : [];
     // Modo prueba: el lienzo es la app de verdad. Sin marcos, sin bordes de
     // selección y sin arrastre; cada widget con destino navega al tocarlo.
     if (preview) {
@@ -168,9 +185,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             ? { children : previewChildren }
             : CHILD_TYPES.has(item.type)
                 ? { child : previewChildren.length === 1 ? previewChildren[0] : (previewChildren.length ? Column({ children : previewChildren }): null) }
-                : appBarLeading
-                    ? { leading : appBarLeading }
-                : {};
+                : {
+                    ...(appBarLeading ? { leading: appBarLeading } : {}),
+                    ...(appBarActions.length ? { actions: appBarActions } : {})
+                };
         return createRealWidget(item.name, {
             ...(item.props || {}),
             ...previewChildProps,
@@ -186,9 +204,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         ? { children }
         : usesChild
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ children }) : null) }
-            : appBarLeading
-                ? { leading : appBarLeading }
-            : {};
+            : {
+                ...(appBarLeading ? { leading: appBarLeading } : {}),
+                ...(appBarActions.length ? { actions: appBarActions } : {})
+            };
     const realWidget = isReusable
         ? renderNodeWidget(item)
         : createRealWidget(item.name, {
@@ -463,7 +482,47 @@ const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, en
 
 // La pantalla completa: banda del AppBar, cuerpo y banda de la navbar. El
 // cuerpo se queda con el espacio que sobra, como el `body` del Scaffold.
-const phoneStack = ({ items, handlers, selectedId = '', preview = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, screenLayout = {} }) => {
+const previewDrawer = (drawerConfig, onClose) => {
+    const items = Array.isArray(drawerConfig?.items) ? drawerConfig.items : [];
+    return stackPosition(Container({
+        width: '100%',
+        height: '100%',
+        backgroundColor: 'rgba(0,0,0,0.32)',
+        onClick: (event) => {
+            if (event?.target === event?.currentTarget) onClose?.();
+        },
+        child: Container({
+            width: Math.min(Number(drawerConfig?.width) || 280, 320),
+            height: '100%',
+            backgroundColor: colors.surface,
+            borderRight: `1px solid ${colors.border}`,
+            padding: 16,
+            boxSizing: 'border-box',
+            child: Column({
+                gap: 8,
+                alignItems: 'stretch',
+                children: [
+                    Text({ text: 'Menú', size: 16, weight: 700, color: colors.text }),
+                    ...items.map((item) => Button({
+                        text: String(item.label || 'Item'),
+                        icon: String(item.icon || 'circle'),
+                        variant: 'text',
+                        justifyContent: 'flex-start',
+                        fullWidth: true,
+                        color: colors.text,
+                        onPress: () => {
+                            const target = item.screenId || item.route;
+                            if (target) openScreen(String(target).replace(/^\/+/, ''));
+                            onClose?.();
+                        }
+                    }))
+                ]
+            })
+        })
+    }), { position: 'stack', top: 0, right: 0, bottom: 0, left: 0, zIndex: 40 });
+};
+
+const phoneStack = ({ items, handlers, selectedId = '', preview = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {} }) => {
     const { appBar, bottomNav, body } = splitChrome(items);
     const bodyLayer = dropZone({
         items: body,
@@ -505,8 +564,19 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
     });
 };
 
-export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, screenLayout = {} } = {}) => {
-    const handlers = { onDrop, onSelect, onSelectScreen, onMove, onReorder };
+export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {} } = {}) => {
+    const handlers = { onDrop, onSelect, onSelectScreen, onMove, onReorder, drawerOpen: false };
+    const stackHolder = Stack({ width: '100%', height: '100%', flex: 1, minHeight: 0, overflow: 'hidden' });
+    const renderStack = () => {
+        const drawerOpen = !!(handlers.drawerOpen && showDrawer && drawer);
+        stackHolder.replaceChildren(
+            phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab, drawer, showDrawer, screenLayout }),
+            ...(drawerOpen ? [previewDrawer(drawer, handlers.onCloseDrawer)] : [])
+        );
+    };
+    handlers.onOpenDrawer = () => { handlers.drawerOpen = true; renderStack(); };
+    handlers.onCloseDrawer = () => { handlers.drawerOpen = false; renderStack(); };
+    renderStack();
     // En movil no se simula el telefono: el lienzo es el viewport entero, sin
     // marco ni esquinas redondeadas, y la zona de drop se estira con flex.
     if (fullscreen) {
@@ -526,17 +596,19 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
                 bgColor: colors.card,
                 display: 'flex',
                 flexDirection: 'column',
-                child: phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab, screenLayout })
+                child: stackHolder
             })
         });
     }
     const presets = {
-        'Móvil': [344, 640],
-        'Tablet': [420, 600],
-        'Escritorio': [600, 440]
+        'Móvil': [360, 740],
+        'Tablet': [460, 640],
+        'Escritorio': [640, 460]
     };
     const preset = presets[device] || presets['Móvil'];
-    const scale = Math.max(0.5, Math.min(1.5, (Number(zoom) || 100) / 100));
+    const largeScreen = typeof window !== 'undefined' && window.innerWidth >= 1280;
+    const baseScale = largeScreen ? 1.03 : 1;
+    const scale = Math.max(0.5, Math.min(1.6, ((Number(zoom) || 100) / 100) * baseScale));
     const width = Math.round(preset[0] * scale);
     const height = Math.round(preset[1] * scale);
 
@@ -555,7 +627,7 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
             bgColor: colors.card,
             display: 'flex',
             flexDirection: 'column',
-            child: phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab, screenLayout })
+            child: stackHolder
         })
     });
 };

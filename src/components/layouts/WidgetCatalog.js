@@ -1,5 +1,5 @@
 // components/layouts/WidgetCatalog.js
-import { Button, Container, DraggBox, Column, Row, Text, Icon, colors, useState } from 'flet-box';
+import { Accordion, Button, Container, DraggBox, Column, Row, Text, Icon, colors, useState } from 'flet-box';
 import { createNode } from '../../database/widgetPreview.js';
 import { openProjectComponentsModal } from './ProjectComponentsModal.js';
 
@@ -186,7 +186,7 @@ const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
   })
 });
 
-export const WidgetCatalog = ({ onPick = () => {} } = {}) => {
+export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
   const [, setItems] = useState('builder.canvas', []);
   const [, setSelected] = useState('builder.selected', null);
   const [, setDragging] = useState('builder.dragging', false);
@@ -196,6 +196,12 @@ export const WidgetCatalog = ({ onPick = () => {} } = {}) => {
     setItems((previous) => [...( /** @type {any} */ (previous) || []), entry]);
     setSelected(entry.id);
   };
+
+  const term = String(query || '').trim().toLowerCase();
+  const families = FAMILIES.map((group) => ({
+    ...group,
+    items: term ? group.items.filter((item) => `${item.label} ${item.icon} ${group.title}`.toLowerCase().includes(term)) : group.items
+  })).filter((group) => group.items.length > 0);
 
   return Container({
     padding: 16,
@@ -209,22 +215,27 @@ export const WidgetCatalog = ({ onPick = () => {} } = {}) => {
         variant: 'outlined',
         fullWidth: true,
         onPress: openProjectComponentsModal
-      }), ...FAMILIES.map((group) => Column({
-        width: '100%',
-        gap: 8,
-        alignItems: 'stretch',
-        children: [
-          Text({ text: group.title, size: 12, weight: 'bold', color: colors.textSecondary }),
-          Row({
-            width: '100%',
-            wrap: true,
-            gap: 8,
-            alignItems: 'flex-start',
-            justifyContent: 'center',
-            children: group.items.map((item) => WidgetTile(item, addWidget, setDragging, group.title, onPick))
-          })
-        ]
-      }))]
+      }), ...(families.length ? families.map((group, index) => Accordion({
+        title: group.title,
+        expanded: index === 0,
+        variant: 'outlined',
+        borderRadius: 12,
+        bgColor: colors.card,
+        titleColor: colors.textSecondary,
+        titleSize: 12,
+        titleWeight: '700',
+        titlePadding: '10px 12px',
+        contentPadding: '8px 12px 12px',
+        iconColor: colors.textSecondary,
+        children: Row({
+          width: '100%',
+          wrap: true,
+          gap: 8,
+          alignItems: 'flex-start',
+          justifyContent: 'center',
+          children: group.items.map((item) => WidgetTile(item, addWidget, setDragging, group.title, onPick))
+        })
+      })) : [Text({ text: 'Sin resultados', size: 12, color: colors.textSecondary, align: 'center' })])]
     })
   });
 };

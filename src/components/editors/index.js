@@ -11,3 +11,4 @@ export { SegmentedEditor } from './SegmentedEditor.js';
 export { SelectEditor } from './SelectEditor.js';
 export { SliderEditor } from './SliderEditor.js';
 export { ValueEditor } from './ValueEditor.js';
+export { ActionEditor, generateActionCode, useActionHandler } from './ActionEditor.js';

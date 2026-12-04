@@ -16,10 +16,19 @@ const makeScreen = (name) => ({
     canvas: [],
     layout: {},
     chrome: {
-        appBar: { id: newId('widget'), name: 'AppBar', type: 'AppBar', props: { title: name }, children: [] },
+        appBar: { id: newId('widget'), name: 'AppBar', type: 'AppBar', props: { title: 'flet-box', icon: 'widgets' }, children: [] },
         bottomNav: { id: newId('widget'), name: 'Navbar', type: 'BottomNavigation', props: { items: [] }, children: [] },
         fab: null,
-        drawer: null,
+        drawer: {
+            position: 'left',
+            width: 280,
+            blur: true,
+            blurIntensity: 4,
+            items: [
+                { icon: 'home', label: 'Inicio', route: '/home' },
+                { icon: 'person', label: 'Perfil', route: '/profile' }
+            ]
+        },
         showAppBar: true,
         showBottomNav: true,
         showFab: false,
@@ -40,7 +49,7 @@ const makeProject = (name) => {
     };
 };
 
-const DEFAULT_PROJECTS = [makeProject('Mi app')];
+const DEFAULT_PROJECTS = [makeProject('flet-box')];
 const API_STATE = '/api/state';
 export const SCREEN_SELECTION_ID = '__screen__';
 

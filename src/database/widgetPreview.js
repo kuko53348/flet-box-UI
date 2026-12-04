@@ -9,7 +9,7 @@ import { reusableComponentModule } from './projects/reusableModules.js';
 let reusableComponentResolver = () => null;
 const NON_INSTANCE_PROPS = new Set([
     'child', 'children', 'key', 'ref', 'onClick', 'onPress', 'onChange', 'onInput',
-    'onSubmit', 'onFocus', 'onBlur', '_navigationTarget'
+    'onSubmit', 'onFocus', 'onBlur', '_navigationTarget', '_action', 'rightActions', 'leadingIcon'
 ]);
 
 export const registerReusableComponentResolver = (resolver) => {
@@ -332,7 +332,8 @@ export const createRealWidget = (name, overrides = {}) => {
         return Container({ child: label(`Widget no disponible: ${name}`) });
     }
     try {
-        return make({ ...basePropsFor(name), ...overrides });
+        const { _action, _navigationTarget, rightActions, leadingIcon, ...safeOverrides } = overrides || {};
+        return make({ ...basePropsFor(name), ...safeOverrides });
     } catch (error) {
         return Container({ child: label(`No se pudo crear ${name}`) });
     }
@@ -711,7 +712,7 @@ export const getWidgetCodeDiagnostic = (source, reusableComponents = reusableCom
             if (node.componentId) return;
             const name = resolveWidgetName(node.type || node.name || 'Container');
             const descriptors = WIDGET_PROPS[name] || [];
-            const known = new Set(['child', 'children', '_navigationTarget']);
+            const known = new Set(['child', 'children', '_navigationTarget', '_action', 'rightActions', 'leadingIcon']);
             for (const descriptor of descriptors) {
                 known.add(descriptor.name);
                 for (const alias of descriptor.aliases || []) known.add(alias);
