@@ -7,9 +7,11 @@ import { getScreenManagerModal } from './ScreenManagerModal.js';
 import { openStudioModal } from './studioModals.js';
 import { activeScreenChrome } from '../../database/projects/index.js';
 
-export const AppBarComponent = ({ title = 'App', isMobile = false, onMenu = () => {}, onEdit = () => {} }) => {
+export const AppBarComponent = ({ title = 'App', isMobile = false, useScreenChrome = true, onMenu = () => {}, onEdit = () => {} }) => {
     const isDark = getTheme() === 'dark';
-    const chrome = activeScreenChrome();
+    // El header del Studio es una instancia propia: no debe leer ni reflejar el
+    // AppBar editable del lienzo. Solo el lienzo usa el chrome de la pantalla.
+    const chrome = useScreenChrome ? activeScreenChrome() : null;
     const appBarNode = chrome?.appBar;
 
     // Props por defecto que se pueden sobrescribir

@@ -5343,6 +5343,7 @@ Docs: `docs/widget/Modal.md` · Source: `src/src/widgets/Modal.js`
 | --- | --- | --- | --- | --- |
 | `actions` | `Widget[]` | `actions` |  | default `[]` |
 | `ariaLabel` | `string` | `—` |  |  |
+| `backdropFilter` | `string` | `backdropFilter` |  | default `"blur(8px)"` |
 | `backgroundColor` | `Color` | `backgroundColor` | `bg` `bgColor` | default `colors.surface` |
 | `border` | `string` | `border` |  | default `null` |
 | `borderColor` | `Color` | `borderColor` |  | default `colors.border` |

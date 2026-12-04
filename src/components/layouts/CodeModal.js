@@ -96,11 +96,6 @@ export const getCodeModal = (tab = 0) => {
                 openPath = getCurrentPath();
                 activeCodeTab = requestedCodeTab;
                 codeModal.updateContent(build());
-                const overlay = codeModal?.parentElement?.classList?.contains('flet-modal-overlay') ? codeModal.parentElement : codeModal;
-                if (overlay?.style) {
-                    overlay.style.backdropFilter = 'blur(8px)';
-                    overlay.style.webkitBackdropFilter = 'blur(8px)';
-                }
             }
         });
         registerStudioModal('code', codeModal);

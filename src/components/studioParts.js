@@ -6,8 +6,10 @@ import {
     Button,
     Column,
     Container,
+    Divider,
     DraggBox,
     DroppBox,
+    Image,
     Stack,
     Row,
     Text,
@@ -18,7 +20,8 @@ import {
     useState
 } from 'flet-box';
 import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget, renderNodeWidget } from '../database/widgetPreview.js';
-import { openScreen } from '../database/projects/index.js';
+import { clearActiveScreenCanvas, openScreen } from '../database/projects/index.js';
+import { confirmAction } from './layouts/ConfirmDialog.js';
 
 // Widgets que disponen sus hijos en filas. El resto de conjuntos viven en
 // widgetPreview.js para que el lienzo y el serializador no se separen.
@@ -484,42 +487,134 @@ const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, en
 // cuerpo se queda con el espacio que sobra, como el `body` del Scaffold.
 const previewDrawer = (drawerConfig, onClose) => {
     const items = Array.isArray(drawerConfig?.items) ? drawerConfig.items : [];
+    const position = drawerConfig?.position === 'right' ? 'right' : 'left';
+    const width = Math.min(Number(drawerConfig?.width) || 280, 360);
+    const blur = drawerConfig?.blur !== false;
+    const blurIntensity = Number(drawerConfig?.blurIntensity) || 4;
+    const margin = Number(drawerConfig?.margin) || 0;
+    const radius = Number(drawerConfig?.borderRadius ?? 24);
+    const elevation = Number(drawerConfig?.elevation ?? 4);
+    const radiusStyle = position === 'right'
+        ? `${radius}px 0 0 ${radius}px`
+        : `0 ${radius}px ${radius}px 0`;
+
+    const header = drawerConfig?.header || {};
+    const headerType = ['text', 'image'].includes(header.type) ? header.type : 'none';
+    const headerTitle = String(header.title || '');
+    const headerSubtitle = String(header.subtitle || '');
+    const headerImage = String(header.image || '');
+    const headerBlock = headerType === 'none'
+        ? Text({ text: 'Menú', size: 16, weight: 700, color: colors.text })
+        : Column({
+            gap: 8,
+            alignItems: 'stretch',
+            children: [
+                headerType === 'image'
+                    ? (headerImage
+                        ? Image({
+                            src: headerImage,
+                            alt: headerTitle || 'Header del drawer',
+                            width: '100%',
+                            height: 120,
+                            fit: 'cover',
+                            borderRadius: 12
+                        })
+                        : Container({
+                            height: 96,
+                            borderRadius: 12,
+                            backgroundColor: colors.background,
+                            border: `1px dashed ${colors.border}`,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            child: Icon({ name: 'image', size: 28, color: colors.textSecondary })
+                        }))
+                    : null,
+                headerTitle ? Text({ text: headerTitle, size: 16, weight: 700, color: colors.text }) : null,
+                headerSubtitle ? Text({ text: headerSubtitle, size: 12, color: colors.textSecondary }) : null
+            ].filter(Boolean)
+        });
+
+    const footer = drawerConfig?.footer || {};
+    const footerType = ['text', 'button'].includes(footer.type) ? footer.type : 'none';
+    const footerTarget = String(footer.screenId || '');
+    const footerBlock = footerType === 'none' ? null : Column({
+        gap: 8,
+        alignItems: 'stretch',
+        children: [
+            Divider({ thickness: 1, color: colors.textSecondary }),
+            footerType === 'text'
+                ? Text({ text: String(footer.text || 'Footer'), size: 12, color: colors.textSecondary })
+                : Button({
+                    text: String(footer.label || 'Acción'),
+                    icon: String(footer.icon || 'arrow_forward'),
+                    variant: 'text',
+                    justifyContent: 'flex-start',
+                    fullWidth: true,
+                    color: colors.primary,
+                    onPress: () => {
+                        if (footerTarget) openScreen(footerTarget.replace(/^\/+/, ''));
+                        onClose?.();
+                    }
+                })
+        ]
+    });
+
     return stackPosition(Container({
         width: '100%',
         height: '100%',
-        backgroundColor: 'rgba(0,0,0,0.32)',
+        display: 'flex',
+        justifyContent: position === 'right' ? 'flex-end' : 'flex-start',
+        zIndex: 200,
+        backgroundColor: colors.overlay,
+        backdropFilter: blur ? `blur(${blurIntensity}px)` : 'none',
         onClick: (event) => {
             if (event?.target === event?.currentTarget) onClose?.();
         },
         child: Container({
-            width: Math.min(Number(drawerConfig?.width) || 280, 320),
-            height: '100%',
+            width,
+            height: margin ? `calc(100% - ${margin * 2}px)` : '100%',
+            margin,
             backgroundColor: colors.surface,
-            borderRight: `1px solid ${colors.border}`,
+            borderRadius: radiusStyle,
+            boxShadow: `${position === 'right' ? -elevation : elevation}px 0 ${elevation * 2}px ${colors.shadow}`,
             padding: 16,
             boxSizing: 'border-box',
             child: Column({
-                gap: 8,
+                gap: 12,
+                height: '100%',
                 alignItems: 'stretch',
                 children: [
-                    Text({ text: 'Menú', size: 16, weight: 700, color: colors.text }),
-                    ...items.map((item) => Button({
-                        text: String(item.label || 'Item'),
-                        icon: String(item.icon || 'circle'),
-                        variant: 'text',
-                        justifyContent: 'flex-start',
-                        fullWidth: true,
-                        color: colors.text,
-                        onPress: () => {
-                            const target = item.screenId || item.route;
-                            if (target) openScreen(String(target).replace(/^\/+/, ''));
-                            onClose?.();
-                        }
-                    }))
-                ]
+                    headerBlock,
+                    Container({
+                        flex: 1,
+                        minHeight: 0,
+                        overflow: 'auto',
+                        child: Column({
+                            gap: 8,
+                            alignItems: 'stretch',
+                            children: items.map((item) => Button({
+                                text: String(item.label || 'Item'),
+                                icon: String(item.icon || 'circle'),
+                                variant: 'text',
+                                justifyContent: 'flex-start',
+                                fullWidth: true,
+                                color: colors.text,
+                                onPress: () => {
+                                    const target = item.screenId || item.route;
+                                    if (target) openScreen(String(target).replace(/^\/+/, ''));
+                                    onClose?.();
+                                }
+                            }))
+                        })
+                    }),
+                    footerBlock
+                ].filter(Boolean)
             })
         })
-    }), { position: 'stack', top: 0, right: 0, bottom: 0, left: 0, zIndex: 40 });
+    // El AppBar del framework es sticky con zIndex 100; el overlay del drawer
+    // tiene que quedar por encima para taparlo mientras el menú está abierto.
+    }), { position: 'stack', top: 0, right: 0, bottom: 0, left: 0 });
 };
 
 const phoneStack = ({ items, handlers, selectedId = '', preview = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {} }) => {
@@ -577,9 +672,10 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
     handlers.onOpenDrawer = () => { handlers.drawerOpen = true; renderStack(); };
     handlers.onCloseDrawer = () => { handlers.drawerOpen = false; renderStack(); };
     renderStack();
-    // En movil no se simula el telefono: el lienzo es el viewport entero, sin
-    // marco ni esquinas redondeadas, y la zona de drop se estira con flex.
-    if (fullscreen) {
+    // En móvil no se simula el teléfono: el lienzo es el viewport entero.
+    // En escritorio tampoco: el dispositivo «Escritorio» ocupa todo el panel
+    // central, sin marco ni esquinas redondeadas.
+    if (fullscreen || device === 'Escritorio') {
         return Container({
             width: '100%',
             maxWidth: '100%',
@@ -602,8 +698,8 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
     }
     const presets = {
         'Móvil': [360, 740],
-        'Tablet': [460, 640],
-        'Escritorio': [640, 460]
+        // Tablet más grande que el móvil y con proporción de tableta vertical.
+        'Tablet': [640, 800]
     };
     const preset = presets[device] || presets['Móvil'];
     const largeScreen = typeof window !== 'undefined' && window.innerWidth >= 1280;
@@ -615,6 +711,7 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
     return Container({
         width,
         maxWidth: '100%',
+        maxHeight: '100%',
         padding: 4,
         height,
         borderRadius: 24,
@@ -685,10 +782,19 @@ export const screenControls = ({ onChange = () => {} } = {}) => {
     const commit = () => onChange();
 
     const clearCanvas = () => {
-        setItems([]);
-        setRedoStack([]);
-        setSelected(null);
-        commit();
+        confirmAction({
+            key: 'clear-screen',
+            title: 'Limpiar pantalla',
+            message: 'Vas a limpiar la pantalla. Se quitarán todos los widgets del lienzo y se conservará la navegación. ¿Deseas continuar?',
+            confirmText: 'Limpiar',
+            cancelText: 'Cancelar',
+            variant: 'danger',
+            onConfirm: () => {
+                clearActiveScreenCanvas();
+                setRedoStack([]);
+                commit();
+            }
+        });
     };
     const undo = () => {
         if (!list.length) return;

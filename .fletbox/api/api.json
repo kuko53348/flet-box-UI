@@ -106605,12 +106605,13 @@
         "footerPadding",
         "footerElevation",
         "overlayColor",
+        "backdropFilter",
         "showCloseButton",
         "zIndex",
         "onOpen",
         "onClose"
       ],
-      "readsCount": 34,
+      "readsCount": 35,
       "props": [
         {
           "prop": "actions",
@@ -106644,6 +106645,25 @@
           "default": null,
           "structural": false,
           "sample": "\"ariaLabel\""
+        },
+        {
+          "prop": "backdropFilter",
+          "declared": true,
+          "own": true,
+          "type": "string",
+          "optional": true,
+          "declaredBy": "ModalProps",
+          "engine": {
+            "domProp": "backdropFilter",
+            "kind": "style",
+            "unit": "none",
+            "reactive": true
+          },
+          "aliasOf": [],
+          "read": true,
+          "default": "\"blur(8px)\"",
+          "structural": false,
+          "sample": "\"backdropFilter\""
         },
         {
           "prop": "backgroundColor",

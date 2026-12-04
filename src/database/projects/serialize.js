@@ -83,6 +83,78 @@ const reusableComponentIndex = (components = []) => new Map((components || []).m
     return [String(component.id), { component, ...module }];
 }));
 
+// El drawer del proyecto guarda header/footer como datos simples. El export los
+// reconstruye como widgets reales: Column + Image/Text arriba, Divider + Text o
+// Button abajo. `null` deja el slot vacío en el Drawer del framework.
+const drawerHeaderNode = (header) => {
+    const type = header?.type;
+    if (type !== 'text' && type !== 'image') return null;
+    const title = String(header?.title || '');
+    const subtitle = String(header?.subtitle || '');
+    const image = String(header?.image || '');
+    const children = [];
+    if (type === 'image' && image) {
+        children.push({
+            type: 'Image',
+            name: 'Image',
+            props: {
+                src: image,
+                alt: title || 'Header del drawer',
+                width: '100%',
+                height: 120,
+                fit: 'cover',
+                borderRadius: 12
+            },
+            children: []
+        });
+    }
+    if (title) {
+        children.push({
+            type: 'Text',
+            name: 'Text',
+            props: { text: title, size: 16, weight: 'bold', color: fletbox.colors.text },
+            children: []
+        });
+    }
+    if (subtitle) {
+        children.push({
+            type: 'Text',
+            name: 'Text',
+            props: { text: subtitle, size: 12, color: fletbox.colors.textSecondary },
+            children: []
+        });
+    }
+    if (!children.length) return null;
+    return { type: 'Column', name: 'Column', props: { gap: 8, alignItems: 'stretch' }, children };
+};
+
+const drawerFooterNode = (footer) => {
+    const type = footer?.type;
+    if (type !== 'text' && type !== 'button') return null;
+    const children = [{ type: 'Divider', name: 'Divider', props: { color: fletbox.colors.divider }, children: [] }];
+    if (type === 'text') {
+        if (!footer?.text) return null;
+        children.push({
+            type: 'Text',
+            name: 'Text',
+            props: { text: String(footer.text), size: 12, color: fletbox.colors.textSecondary },
+            children: []
+        });
+    } else {
+        const props = {
+            text: String(footer?.label || 'Acción'),
+            icon: String(footer?.icon || 'arrow_forward'),
+            variant: 'text',
+            fullWidth: true,
+            color: fletbox.colors.primary,
+            justifyContent: 'flex-start'
+        };
+        if (footer?.screenId) props._navigationTarget = String(footer.screenId);
+        children.push({ type: 'Button', name: 'Button', props, children: [] });
+    }
+    return { type: 'Column', name: 'Column', props: { gap: 8, alignItems: 'stretch' }, children };
+};
+
 const renderNode = (node, imports, routeByScreen = new Map(), context = {}, rootPropsArgument = false, nodePath = '') => {
     if (node?.componentId) {
         const reusable = context.reusableComponents?.get(String(node.componentId));
@@ -386,7 +458,18 @@ export const projectModule = (project, { externalScreens = false, appName = proj
                     const route = targetScreen ? `, route: ${JSON.stringify(screenPath(targetScreen.id))}` : '';
                     return `DrawerItem({ icon: ${JSON.stringify(item.icon || 'circle')}, label: ${JSON.stringify(item.label || 'Item')}${route} })`;
                 });
-                drawer = `() => Drawer({ position: ${JSON.stringify(drawerConfig.position || 'left')}, width: ${JSON.stringify(drawerConfig.width || 280)}, blur: ${JSON.stringify(drawerConfig.blur ?? true)}, blurIntensity: ${JSON.stringify(drawerConfig.blurIntensity ?? 4)}, body: [${drawerItems.join(', ')}] })`;
+                const headerNode = drawerHeaderNode(drawerConfig.header);
+                const footerNode = drawerFooterNode(drawerConfig.footer);
+                const drawerSlots = [headerNode, footerNode].filter(Boolean);
+                collectTypes(drawerSlots, imports);
+                if (treeHasColor(drawerSlots)) imports.add('colors');
+                const headerSource = headerNode ? renderNode(headerNode, imports, routeByScreen, context) : 'null';
+                const footerSource = footerNode ? renderNode(footerNode, imports, routeByScreen, context) : 'null';
+                const slots = [
+                    headerNode ? `header: ${headerSource}` : '',
+                    footerNode ? `footer: ${footerSource}` : ''
+                ].filter(Boolean).join(', ');
+                drawer = `() => Drawer({ position: ${JSON.stringify(drawerConfig.position || 'left')}, width: ${JSON.stringify(drawerConfig.width || 280)}, blur: ${JSON.stringify(drawerConfig.blur ?? true)}, blurIntensity: ${JSON.stringify(drawerConfig.blurIntensity ?? 4)}${slots ? `, ${slots}` : ''}, body: [${drawerItems.join(', ')}] })`;
             }
         }
         return `${indent}${JSON.stringify(screenPath(screen.id))}: { body: ${screenNames[index]}, appBar: ${appBar}, bottomBar: ${bottomBar}, fab: ${fab}, drawer: ${drawer} }`;

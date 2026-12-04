@@ -1,5 +1,5 @@
 // app.js - Adaptive template (mobile + desktop)
-import { runApp, Scaffold, Input, Button, Column, Container, Icon, Row, Text, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo } from 'flet-box';
+import { runApp, Scaffold, Input, Button, Column, Container, Row, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
@@ -22,7 +22,8 @@ import { SettingsScreen } from './screens/SettingsScreen.js';
 import { MarketplaceScreen } from './screens/MarketplaceScreen.js';
 import { PiecesScreen } from './screens/PiecesScreen.js';
 import { ProjectsScreen } from './screens/ProjectsScreen.js';
-import { hydrate } from './database/projects/index.js';
+import { hydrate, clearActiveScreenCanvas } from './database/projects/index.js';
+import { confirmAction } from './components/layouts/ConfirmDialog.js';
 
 
 // El FAB y las rutas comparten dos helpers en el objeto global. El cast deja
@@ -101,6 +102,28 @@ const routes = {
 let rightDrawerInstance = null;
 let rightDrawerMode = 'properties';
 
+// Limpiar el lienzo vive junto al título del panel derecho, al lado del botón
+// de eliminar. La acción siempre pasa por un AlertDialog.
+const CanvasClearAction = () => Button({
+    icon: 'delete_sweep',
+    'aria-label': 'Limpiar pantalla',
+    variant: 'outlined',
+    width: 40,
+    height: 40,
+    padding: 0,
+    borderRadius: 12,
+    color: colors.dangerStrong,
+    onPress: () => confirmAction({
+        key: 'clear-screen',
+        title: 'Limpiar pantalla',
+        message: 'Vas a limpiar la pantalla. Se quitarán todos los widgets del lienzo y se conservará la navegación. ¿Deseas continuar?',
+        confirmText: 'Limpiar',
+        cancelText: 'Cancelar',
+        variant: 'danger',
+        onConfirm: () => clearActiveScreenCanvas()
+    })
+});
+
 const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
     let currentMode = mode;
     const content = Container({ width: '100%', height: '100%', overflow: 'auto' });
@@ -132,7 +155,16 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
         navBtn = nextNav;
     };
     const setMode = (next) => {
-        if (currentMode === next) return;
+        // Siempre re-renderiza: en escritorio el panel derecho está cacheado, así
+        // que re-seleccionar el mismo modo (p. ej. Propiedades → Propiedades al
+        // pulsar otro widget del lienzo) debe refrescar el contenido con la nueva
+        // selección en vez de hacer early-return sobre contenido viejo.
+        if (currentMode === next) {
+            rightDrawerMode = next;
+            onModeChange?.(next);
+            renderContent();
+            return;
+        }
         currentMode = next;
         rightDrawerMode = next;
         onModeChange?.(next);
@@ -156,7 +188,7 @@ const getRightDrawer = (mode = rightDrawerMode) => {
         side: 'right',
         title: mode === 'navigation' ? 'Navegación' : 'Properties',
         subtitle: mode === 'navigation' ? 'Pantalla activa' : 'Inspector',
-        actions: mode === 'navigation' ? null : WidgetEditorDeleteAction(),
+        actions: Row({ width: 'auto', marginLeft: 'auto', gap: 8, children: [CanvasClearAction(), WidgetEditorDeleteAction()] }),
         child: buildRightInspector(mode, (next) => {
             // Recreate to update drawer header/actions for the selected mode.
             getRightDrawer(next).open();
@@ -189,7 +221,7 @@ const getDesktopRightPanel = () => {
             side: 'right',
             title: 'Panel',
             subtitle: 'Propiedades y navegación',
-            actions: WidgetEditorDeleteAction(),
+            actions: Row({ width: 'auto', marginLeft: 'auto', gap: 8, children: [CanvasClearAction(), WidgetEditorDeleteAction()] }),
             child: buildRightInspector(rightDrawerMode)
         });
     }
@@ -212,14 +244,6 @@ const getDesktopLeftPanel = () => {
         renderCatalog();
         desktopLeftPanel = SidePanel({
             side: 'left',
-            title: Row({
-                gap: 8,
-                alignItems: 'center',
-                children: [
-                    Icon({ name: 'widgets', size: 20, color: colors.primary }),
-                    Text({ text: 'flet-box-UI-studio', size: 18, weight: 'bold', color: colors.text })
-                ]
-            }),
             subtitle: searchInput,
             footer: '60 widgets · arrastra al teléfono',
             child: catalogHost
@@ -294,6 +318,7 @@ const MyApp = () => {
         appBar: isMobile ? false : AppBarComponent({
             title: 'flet-box-UI-studio',
             isMobile,
+            useScreenChrome: false,
             onMenu: openLeftDrawer,
             onEdit: () => getRightDrawer().open()
         }),

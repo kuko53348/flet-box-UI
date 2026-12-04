@@ -117,7 +117,7 @@ export const HomeScreen = () => {
     const content = Container({
         flex: 1,
         width: '100%',
-        height: isMobile ? '100%' : undefined,
+        height: '100%',
         minHeight: '100%',
         display: 'flex',
         alignItems: isMobile ? 'stretch' : 'center',
@@ -127,7 +127,7 @@ export const HomeScreen = () => {
         bgSize: '16px 16px',
         child: Column({
             width: '100%',
-            height: isMobile ? '100%' : undefined,
+            height: '100%',
             alignItems: isMobile ? 'stretch' : 'center',
             justifyContent: isMobile ? 'flex-start' : 'center',
             gap: isMobile ? 0 : 12,

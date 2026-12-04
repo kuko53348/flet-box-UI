@@ -37,6 +37,16 @@ Cambios compatibles hacia atrás aplicados al framework:
    - `onValueChange` es alias de `onChange`, para nombrar igual el manejador en
      todos los controles de formulario.
 
+6. **`Modal` con scrim blur**
+    - Nuevo prop `backdropFilter` (string CSS, ej. `"blur(8px)"`, default
+      `"blur(8px)"`) en `Modal` y en el overlay interno. El engine ya ruta
+      `backdropFilter` → `backdrop-filter` (con `-webkit-` para Safari 18+); el
+      overlay lo consume como prop, no con asignación post-hoc.
+    - El CodeModal del Studio lo usa por defecto: al abrir «Código» el scrim se
+      ve con blur, leyendo lo que hay detrás (AppBar, canvas, pantallas).
+    - Contratos actualizados: `src/index.d.ts`, `docs/widget/Modal.md`,
+      `api.json`/`cheatsheet` (`flet-box check-api --emit-api`).
+
 Contratos actualizados: `src/index.d.ts`, páginas de docs de `DraggBox`,
 `DroppBox` e `Input`, `api.json`/`cheatsheet`, snippets (los cuatro exports
 nuevos están cubiertos), contador de helpers (123 → 124) y baseline del bundle.

@@ -11,9 +11,11 @@ Read this at the start of every session; open the files it points at.
 - [App export architecture](notes/app-export-architecture.md) — HIGH PRIORITY: exported app is a folder: AdaptiveScaffold (export only) + skeleton screens + composite components + database/themes.js, per-screen chrome, no terminal
 - [Reusable project components](notes/reusable-project-components.md) — component definitions live once in project data; screens store reusable instances and export imports them
 - [Widget navigation](notes/widget-navigation.md) — Button/Card destinations are stored by screen id and exported as app routes
+- [Navigation editor presets](notes/navigation-editor.md) — AppBar/NavBar/Drawer/FAB accordions with presets mirrored from the framework widget gallery
 - [Home FAB](notes/home-fab.md) — keep one draggable grid FAB outside the phone with drawer, code and Marketplace actions
 - [Herramientas / piezas](notes/pieces-tools.md) — /pieces: 46 piezas prefabricadas por categoría, nodos reales (preview + usar + código), entrada en el FAB
 - [Widget Studio](notes/widget-studio.md) — standalone /studio route, its panels, responsive rules and accepted review finding
 - [Project baseline](notes/baseline.md) — template, flet-box version, verified commands
 - [FletBox model in Pi](notes/fletbox-model-in-pi.md) — GGUF afinado usable en Pi vía proveedor fletboxpi + proxy local
 - [Marketplace catalog](notes/marketplace-catalog.md) — clear shared catalog data separately from project/canvas state
+- [Framework improvements](notes/framework-improvements.md) — framework-level changes made in `~/Desktop/framework/flet-box` and consumed via the local npm link

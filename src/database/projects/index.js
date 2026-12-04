@@ -24,6 +24,11 @@ const makeScreen = (name) => ({
             width: 280,
             blur: true,
             blurIntensity: 4,
+            margin: 0,
+            borderRadius: 24,
+            elevation: 4,
+            header: { type: 'text', title: 'flet-box', subtitle: 'Menú principal', image: '' },
+            footer: { type: 'text', text: 'v1.0.0', label: '', icon: '', screenId: '' },
             items: [
                 { icon: 'home', label: 'Inicio', route: '/home' },
                 { icon: 'person', label: 'Perfil', route: '/profile' }
@@ -540,8 +545,19 @@ export const setActiveChromeVisibility = (slot, visible) => {
     return true;
 };
 
-export const setActiveChromeWidget = (slot, value) => {
-    if (!['appBar', 'bottomNav', 'fab', 'drawer'].includes(slot)) return false;
+// Vacía el cuerpo del lienzo y conserva el chrome (AppBar/Navbar). El borrado
+// de una pantalla completa no debe obligar a reconstruir la navegación.
+export const clearActiveScreenCanvas = () => {
+    const { canvas, selected } = getStore();
+    const chromeNodes = asArray(read(canvas), [])
+        .filter((node) => ['AppBar', 'BottomNavigation'].includes(String(node?.type || node?.name || '')));
+    canvas[1](chromeNodes);
+    selected[1](null);
+    persist();
+    return true;
+};
+
+export const setActiveChromeWidget = (slot, value) => {    if (!['appBar', 'bottomNav', 'fab', 'drawer'].includes(slot)) return false;
     if (slot === 'appBar' || slot === 'bottomNav') {
         const { canvas, projects, showAppBar, showBottomNav, selected } = getStore();
         const current = getActiveProject();

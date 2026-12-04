@@ -1,4 +1,4 @@
-import { Container, Icon, Input, Row, Text, colors } from 'flet-box';
+import { Container, Input } from 'flet-box';
 import { SideDrawer } from './SideDrawer.js';
 import { WidgetCatalog } from './WidgetCatalog.js';
 
@@ -12,14 +12,6 @@ const getDrawer = () => {
         renderCatalog();
         drawer = SideDrawer({
             side: 'left',
-            title: Row({
-                gap: 8,
-                alignItems: 'center',
-                children: [
-                    Icon({ name: 'widgets', size: 20, color: colors.primary }),
-                    Text({ text: 'flet-box-UI-studio', size: 18, weight: 'bold', color: colors.text })
-                ]
-            }),
             subtitle: Input({
                 placeholder: 'Search widgets',
                 iconLeft: 'search',

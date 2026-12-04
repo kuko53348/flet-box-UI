@@ -1,10 +1,11 @@
 // components/layouts/NavigationEditor.js
 // Editor dedicado a la navegación del screen activo: AppBar, NavBar,
 // Drawer y FAB. Permite activar cada pieza y personalizar icono, color
-// y acción sin salir del drawer derecho.
+// y acción sin salir del drawer derecho. Los ejemplos salen de la galería
+// real del framework (flet-box-widgets-examples).
 import {
-    Accordion, Button, Card, Column, Container, Dropdown, Icon, Input, Row, Switch, Text,
-    colors, useState
+    Accordion, Button, Card, Column, Container, Dropdown, Input, Row, Switch, Text,
+    colors
 } from 'flet-box';
 import {
     activeScreenChrome,
@@ -15,13 +16,6 @@ import {
 import { ColorEditor } from '../editors/ColorEditor.js';
 
 const newId = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-
-const SECTION_META = [
-    { key: 'appBar', label: 'AppBar', icon: 'web_asset', desc: 'Barra superior de la pantalla' },
-    { key: 'bottomNav', label: 'NavBar', icon: 'bottom_navigation', desc: 'Navegación inferior' },
-    { key: 'drawer', label: 'Drawer', icon: 'menu_open', desc: 'Menú lateral deslizable' },
-    { key: 'fab', label: 'FAB', icon: 'add_circle', desc: 'Botón de acción flotante' }
-];
 
 const DEFAULT_ACTIONS = [
     { value: 'none', label: 'Sin acción' },
@@ -77,7 +71,15 @@ const ensureAppBar = (current) => current?.type === 'AppBar' ? current : ({
     type: 'AppBar',
     icon: 'web_asset',
     family: 'Navegación',
-    props: { title: 'flet-box', icon: 'widgets', bgColor: colors.primary, color: colors.onPrimary },
+    props: {
+        title: 'flet-box',
+        backgroundColor: colors.primary,
+        titleColor: colors.onPrimary,
+        iconColor: colors.onPrimary,
+        elevation: 2,
+        centerTitle: false,
+        showBackButton: false
+    },
     children: []
 });
 
@@ -93,7 +95,9 @@ const ensureBottomNav = (current) => current?.type === 'BottomNavigation' ? curr
             { icon: 'search', label: 'Buscar' },
             { icon: 'person', label: 'Perfil' }
         ],
-        selectedColor: colors.primary
+        selectedColor: colors.primary,
+        showLabels: true,
+        height: 65
     },
     children: []
 });
@@ -104,8 +108,31 @@ const ensureFab = (current) => current?.type === 'FloatingActionButton' ? curren
     type: 'FloatingActionButton',
     icon: 'add_circle',
     family: 'Navegación',
-    props: { icon: 'add', label: 'Acción', bgColor: colors.primary, color: colors.onPrimary },
+    props: {
+        icon: 'add',
+        label: 'Acción',
+        backgroundColor: colors.primary,
+        foregroundColor: colors.onPrimary,
+        elevation: 4,
+        extended: false,
+        mini: false
+    },
     children: []
+});
+
+const normalizeDrawerHeader = (header = {}) => ({
+    type: ['text', 'image'].includes(header?.type) ? header.type : 'none',
+    title: String(header?.title ?? ''),
+    subtitle: String(header?.subtitle ?? ''),
+    image: String(header?.image ?? '')
+});
+
+const normalizeDrawerFooter = (footer = {}) => ({
+    type: ['text', 'button'].includes(footer?.type) ? footer.type : 'none',
+    text: String(footer?.text ?? ''),
+    label: String(footer?.label ?? ''),
+    icon: String(footer?.icon ?? ''),
+    screenId: String(footer?.screenId ?? '')
 });
 
 const ensureDrawer = (current) => {
@@ -115,6 +142,11 @@ const ensureDrawer = (current) => {
             width: current.width ?? 280,
             blur: current.blur ?? true,
             blurIntensity: current.blurIntensity ?? 4,
+            margin: current.margin ?? 0,
+            borderRadius: current.borderRadius ?? 24,
+            elevation: current.elevation ?? 4,
+            header: normalizeDrawerHeader(current.header),
+            footer: normalizeDrawerFooter(current.footer),
             items: Array.isArray(current.items) ? current.items : []
         };
     }
@@ -123,6 +155,11 @@ const ensureDrawer = (current) => {
         width: 280,
         blur: true,
         blurIntensity: 4,
+        margin: 0,
+        borderRadius: 24,
+        elevation: 4,
+        header: { type: 'text', title: 'flet-box', subtitle: 'Menú principal', image: '' },
+        footer: { type: 'text', text: 'v1.0.0', label: '', icon: '', screenId: '' },
         items: [
             { icon: 'home', label: 'Inicio', route: '/home' },
             { icon: 'person', label: 'Perfil', route: '/profile' }
@@ -161,44 +198,111 @@ const sectionCard = (title, description, right, children) => Accordion({
 
 const fieldLabel = (text) => Text({ text, size: 12, weight: 600, color: colors.textSecondary });
 
-const actionDropdown = ({ stateKey, label, value, onChange }) => Column({
-    gap: 4,
+// Secciones internas del drawer: header y footer se pueden plegar por separado
+// para que la lista de ítems siga siendo el centro del panel.
+const subSection = (title, children) => Accordion({
+    title: title,
+    expanded: false,
+    variant: 'outlined',
+    borderRadius: 8,
+    bgColor: colors.surface,
+    titleColor: colors.text,
+    titlePadding: '10px 12px',
+    contentPadding: '0 12px 12px',
+    iconColor: colors.textSecondary,
+    children: Column({
+        gap: 8,
+        alignItems: 'stretch',
+        children: children.filter(Boolean)
+    })
+});
+
+// Ejemplos tomados de la galería del framework: un clic aplica el preset
+// completo sobre el chrome activo.
+const presetChips = (presets) => Column({
+    gap: 8,
     alignItems: 'stretch',
     width: '100%',
     children: [
-        fieldLabel(label),
-        Dropdown({
-            value,
-            options: screenActionOptions(),
-            onPress: onChange,
-            width: '100%'
+        fieldLabel('Ejemplos'),
+        Row({
+            wrap: true,
+            gap: 8,
+            width: '100%',
+            children: presets.map((preset) => Button({
+                text: preset.label,
+                icon: preset.icon,
+                variant: 'outlined',
+                height: 40,
+                color: colors.primary,
+                onPress: preset.onPress
+            }))
         })
     ]
 });
 
-const iconInput = ({ stateKey, label, value, onChange }) => Column({
-    gap: 4,
-    alignItems: 'stretch',
+const actionDropdown = ({ stateKey, label, value, onChange }) => Dropdown({
+    label: label,
+    value,
+    options: screenActionOptions(),
+    onPress: onChange,
+    width: '100%'
+});
+
+const iconInput = ({ stateKey, label, value, onChange }) => Input({
+    label: label,
+    value,
+    placeholder: 'p. ej. home',
+    iconLeft: value || 'edit',
+    variant: 'filled',
+    validation: 'none',
+    showValidationIcon: false,
+    showValidationMessage: false,
     width: '100%',
-    children: [
-        fieldLabel(label),
-        Input({
-            value,
-            placeholder: 'p. ej. home',
-            iconLeft: value || 'edit',
-            variant: 'filled',
-            validation: 'none',
-            showValidationIcon: false,
-            showValidationMessage: false,
-            width: '100%',
-            boxSizing: 'border-box',
-            borderRadius: 8,
-            onChange: (next) => onChange(String(next || ''))
-        })
-    ]
+    boxSizing: 'border-box',
+    borderRadius: 8,
+    onChange: (next) => onChange(String(next || ''))
+});
+
+const textInput = ({ label, value, placeholder, onChange }) => Input({
+    label: label,
+    value,
+    placeholder,
+    variant: 'filled',
+    validation: 'none',
+    showValidationIcon: false,
+    showValidationMessage: false,
+    width: '100%',
+    boxSizing: 'border-box',
+    borderRadius: 8,
+    onChange: (next) => onChange(String(next || ''))
+});
+
+const switchRow = ({ label, value, onChange }) => Switch({
+    label: label,
+    value,
+    activeColor: colors.primary,
+    width: '100%',
+    onPress: onChange
+});
+
+const selectRow = ({ label, value, options, onChange }) => Dropdown({
+    label: label,
+    value: String(value),
+    options,
+    width: '100%',
+    onPress: onChange
 });
 
 const updateNodeProps = (node, patch) => ({ ...node, props: { ...(node?.props || {}), ...patch } });
+
+// Mantiene compatibilidad con proyectos viejos que guardaron bgColor/color.
+const withoutLegacy = (props, canonical = []) => {
+    const next = { ...props };
+    if (canonical.includes('backgroundColor')) delete next.bgColor;
+    if (canonical.includes('titleColor') || canonical.includes('foregroundColor')) delete next.color;
+    return next;
+};
 
 const NavItemEditor = ({ item, index, onChange, onRemove, showRoute = true }) => {
     const routeOptions = [
@@ -209,8 +313,8 @@ const NavItemEditor = ({ item, index, onChange, onRemove, showRoute = true }) =>
         width: '100%',
         boxSizing: 'border-box',
         elevation: 0,
-        padding: 10,
-        borderRadius: 10,
+        padding: 12,
+        borderRadius: 8,
         bgColor: colors.surface,
         borderColor: colors.border,
         child: Column({
@@ -225,8 +329,10 @@ const NavItemEditor = ({ item, index, onChange, onRemove, showRoute = true }) =>
                         Text({ text: `Ítem ${index + 1}`, size: 12, weight: 700, color: colors.text }),
                         Button({
                             icon: 'delete',
-                            variant: 'ghost',
-                            size: 'small',
+                            variant: 'text',
+                            width: 40,
+                            height: 40,
+                            padding: 0,
                             color: colors.dangerStrong,
                             'aria-label': `Eliminar ítem ${index + 1}`,
                             onPress: onRemove
@@ -239,43 +345,23 @@ const NavItemEditor = ({ item, index, onChange, onRemove, showRoute = true }) =>
                     value: String(item.icon || ''),
                     onChange: (icon) => onChange({ ...item, icon })
                 }),
-                Column({
-                    gap: 4,
-                    alignItems: 'stretch',
-                    children: [
-                        fieldLabel('Etiqueta'),
-                        Input({
-                            value: String(item.label || ''),
-                            placeholder: 'Etiqueta',
-                            variant: 'filled',
-                            validation: 'none',
-                            showValidationIcon: false,
-                            showValidationMessage: false,
-                            width: '100%',
-                            boxSizing: 'border-box',
-                            borderRadius: 8,
-                            onChange: (next) => onChange({ ...item, label: String(next || '') })
-                        })
-                    ]
+                textInput({
+                    label: 'Etiqueta',
+                    value: String(item.label || ''),
+                    placeholder: 'Etiqueta',
+                    onChange: (label) => onChange({ ...item, label })
                 }),
-                showRoute ? Column({
-                    gap: 4,
-                    alignItems: 'stretch',
-                    children: [
-                        fieldLabel('Acción / ruta'),
-                        Dropdown({
-                            value: String(item.screenId || item.route || ''),
-                            options: routeOptions,
-                            width: '100%',
-                            onPress: (value) => {
-                                const next = { ...item };
-                                delete next.route;
-                                delete next.screenId;
-                                if (value) next.screenId = value;
-                                onChange(next);
-                            }
-                        })
-                    ]
+                showRoute ? selectRow({
+                    label: 'Acción / ruta',
+                    value: String(item.screenId || item.route || ''),
+                    options: routeOptions,
+                    onChange: (value) => {
+                        const next = { ...item };
+                        delete next.route;
+                        delete next.screenId;
+                        if (value) next.screenId = value;
+                        onChange(next);
+                    }
                 }) : null
             ].filter(Boolean)
         })
@@ -286,9 +372,42 @@ const AppBarEditor = (chrome, refresh) => {
     const node = ensureAppBar(chrome.appBar);
     const props = node.props || {};
     const latestNode = () => ensureAppBar(activeScreenChrome().appBar);
-    const commit = (patch) => setActiveChromeWidget('appBar', updateNodeProps(latestNode(), patch));
+    const commit = (patch, canonical = []) => {
+        const current = latestNode();
+        const nextProps = withoutLegacy({ ...(current.props || {}), ...patch }, canonical);
+        setActiveChromeWidget('appBar', updateNodeProps(current, nextProps));
+    };
+    // Un icono vacío quita el leading y deja el AppBar sin botón a la izquierda,
+    // como las piezas que solo llevan acciones a la derecha.
+    const commitIcon = (icon) => {
+        const current = latestNode();
+        const children = Array.isArray(current.children) ? [...current.children] : [];
+        if (!icon) {
+            setActiveChromeWidget('appBar', { ...updateNodeProps(current, { icon: '' }), children: [] });
+            return;
+        }
+        const leading = children[0]?.type === 'Icon'
+            ? { ...children[0], props: { ...(children[0].props || {}), name: icon } }
+            : { id: newId('widget'), name: 'Icon', type: 'Icon', props: { name: icon, size: 24 }, children: [] };
+        children[0] = leading;
+        setActiveChromeWidget('appBar', { ...updateNodeProps(current, { icon }), children });
+    };
+    // `actions` replica los ejemplos de la galería de piezas: leading + iconos
+    // derechos. `undefined` conserva las acciones actuales; `[]` las vacía.
+    const applyPreset = (patch, icon, actions) => {
+        commit(patch, ['backgroundColor', 'titleColor']);
+        if (icon !== undefined) commitIcon(icon);
+        if (actions !== undefined) {
+            const current = latestNode();
+            setActiveChromeWidget('appBar', updateNodeProps(current, { rightActions: actions }));
+        }
+        refresh?.();
+    };
     const visible = chrome.showAppBar === true;
-    return sectionCard('AppBar', 'Barra superior con título, icono, color y acción', Switch({
+    const titleColor = props.titleColor || props.color || colors.onPrimary;
+    const background = props.backgroundColor || props.bgColor || colors.primary;
+    return sectionCard('AppBar', 'Barra superior con título, icono, color y acción. El icono menu abre el Drawer en el lienzo.', Switch({
+        label: 'Visible',
         value: visible,
         activeColor: colors.primary,
         onPress: () => {
@@ -297,39 +416,132 @@ const AppBarEditor = (chrome, refresh) => {
             refresh?.();
         }
     }), visible ? [
-        Column({
-            gap: 4, alignItems: 'stretch', children: [
-                fieldLabel('Título'),
-                Input({
-                    value: String(props.title || ''),
-                    placeholder: 'Título de la app',
-                    variant: 'filled', validation: 'none', showValidationIcon: false, showValidationMessage: false,
-                    width: '100%', boxSizing: 'border-box', borderRadius: 8,
-                    onChange: (next) => commit({ title: String(next || '') })
+        presetChips([
+            {
+                label: 'Clásica',
+                icon: 'web_asset',
+                onPress: () => applyPreset({
+                    title: 'flet-box',
+                    backgroundColor: colors.primary,
+                    titleColor: colors.onPrimary,
+                    iconColor: colors.onPrimary,
+                    gradient: null,
+                    centerTitle: false,
+                    showBackButton: false,
+                    borderRadius: 0,
+                    margin: 0,
+                    elevation: 2
+                }, 'widgets', [])
+            },
+            {
+                label: 'Centrada',
+                icon: 'format_align_center',
+                onPress: () => applyPreset({ centerTitle: true })
+            },
+            {
+                label: 'Con volver',
+                icon: 'arrow_back',
+                onPress: () => applyPreset({ showBackButton: true }, 'arrow_back')
+            },
+            {
+                label: 'Icono izquierda',
+                icon: 'menu',
+                onPress: () => applyPreset({ centerTitle: false }, 'menu', [])
+            },
+            {
+                label: 'Dos iconos',
+                icon: 'chevron_left',
+                onPress: () => applyPreset({ centerTitle: true }, 'arrow_back', [
+                    { icon: 'more_vert', label: 'Más opciones' }
+                ])
+            },
+            {
+                label: 'Búsqueda',
+                icon: 'search',
+                onPress: () => applyPreset({ centerTitle: false }, '', [
+                    { icon: 'search', label: 'Buscar' },
+                    { icon: 'tune', label: 'Filtros' }
+                ])
+            },
+            {
+                label: 'Perfil',
+                icon: 'account_circle',
+                onPress: () => applyPreset({ centerTitle: true }, '', [
+                    { icon: 'notifications_none', label: 'Notificaciones' },
+                    { icon: 'account_circle', label: 'Mi perfil' }
+                ])
+            },
+            {
+                label: 'Degradado',
+                icon: 'gradient',
+                onPress: () => applyPreset({
+                    gradient: `linear-gradient(90deg, ${colors.primary}, ${colors.secondary})`,
+                    backgroundColor: colors.primary,
+                    titleColor: colors.onPrimary,
+                    iconColor: colors.onPrimary
                 })
-            ]
+            },
+            {
+                label: 'Flotante',
+                icon: 'rounded_corner',
+                onPress: () => applyPreset({
+                    gradient: null,
+                    backgroundColor: colors.surface,
+                    titleColor: colors.text,
+                    iconColor: colors.text,
+                    borderRadius: 12,
+                    margin: 8
+                })
+            },
+            {
+                label: 'Compacta',
+                icon: 'compress',
+                onPress: () => applyPreset({ titleSize: 18, elevation: 0, centerTitle: false })
+            }
+        ]),
+        textInput({
+            label: 'Título',
+            value: String(props.title || ''),
+            placeholder: 'Título de la app',
+            onChange: (title) => commit({ title })
         }),
         iconInput({
             stateKey: 'nav.appbar.icon',
-            label: 'Icono',
+            label: 'Icono izquierdo (vacío = sin icono)',
             value: String(node.children?.[0]?.props?.name || props.icon || props.leadingIcon || 'widgets'),
-            onChange: (icon) => {
-                const current = latestNode();
-                const children = Array.isArray(current.children) ? [...current.children] : [];
-                const leading = children[0]?.type === 'Icon' ? { ...children[0], props: { ...(children[0].props || {}), name: icon } } : { id: newId('widget'), name: 'Icon', type: 'Icon', props: { name: icon, size: 24 }, children: [] };
-                children[0] = leading;
-                setActiveChromeWidget('appBar', { ...updateNodeProps(current, { icon }), children });
-            }
+            onChange: (icon) => commitIcon(icon)
         }),
         ColorEditor({
             stateKey: 'nav.appbar.bgColor',
-            label: 'Color',
-            value: props.bgColor || colors.primary,
-            onChange: (bgColor) => commit({ bgColor })
+            label: 'Fondo',
+            value: background,
+            onChange: (backgroundColor) => commit({ backgroundColor }, ['backgroundColor'])
+        }),
+        ColorEditor({
+            stateKey: 'nav.appbar.titleColor',
+            label: 'Texto e iconos',
+            value: titleColor,
+            onChange: (titleColor) => commit({ titleColor, iconColor: titleColor }, ['titleColor'])
+        }),
+        switchRow({
+            label: 'Centrar título',
+            value: props.centerTitle === true,
+            onChange: () => commit({ centerTitle: !(props.centerTitle === true) })
+        }),
+        switchRow({
+            label: 'Botón volver',
+            value: props.showBackButton === true,
+            onChange: () => commit({ showBackButton: !(props.showBackButton === true) })
+        }),
+        selectRow({
+            label: 'Elevación',
+            value: props.elevation ?? 2,
+            options: [0, 1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: `Nivel ${value}` })),
+            onChange: (value) => commit({ elevation: Number(value) })
         }),
         actionDropdown({
             stateKey: 'nav.appbar.action',
-            label: 'Acción',
+            label: 'Acción del icono',
             value: actionValueFromProps(props),
             onChange: (value) => {
                 const current = latestNode();
@@ -348,8 +560,8 @@ const AppBarEditor = (chrome, refresh) => {
                         width: '100%',
                         boxSizing: 'border-box',
                         elevation: 0,
-                        padding: 10,
-                        borderRadius: 10,
+                        padding: 12,
+                        borderRadius: 8,
                         bgColor: colors.surface,
                         borderColor: colors.border,
                         child: Column({
@@ -364,8 +576,10 @@ const AppBarEditor = (chrome, refresh) => {
                                         Text({ text: `Icono ${index + 1}`, size: 12, weight: 700, color: colors.text }),
                                         Button({
                                             icon: 'delete',
-                                            variant: 'ghost',
-                                            size: 'small',
+                                            variant: 'text',
+                                            width: 40,
+                                            height: 40,
+                                            padding: 0,
                                             color: colors.dangerStrong,
                                             'aria-label': `Eliminar icono derecho ${index + 1}`,
                                             onPress: () => {
@@ -388,24 +602,17 @@ const AppBarEditor = (chrome, refresh) => {
                                         setActiveChromeWidget('appBar', updateNodeProps(current, { rightActions: nextActions }));
                                     }
                                 }),
-                                Column({
-                                    gap: 4,
-                                    alignItems: 'stretch',
-                                    children: [
-                                        fieldLabel('Acción / ruta'),
-                                        Dropdown({
-                                            value: String(action.screenId || ''),
-                                            options: [{ value: '', label: 'Sin acción' }, ...getScreens().map((screen) => ({ value: screen.id, label: `Pantalla: ${screen.name}` }))],
-                                            width: '100%',
-                                            onPress: (value) => {
-                                                const current = latestNode();
-                                                const nextActions = [...(Array.isArray(current.props?.rightActions) ? current.props.rightActions : [])];
-                                                nextActions[index] = { ...nextActions[index], screenId: value || undefined };
-                                                setActiveChromeWidget('appBar', updateNodeProps(current, { rightActions: nextActions }));
-                                                refresh?.();
-                                            }
-                                        })
-                                    ]
+                                selectRow({
+                                    label: 'Acción / ruta',
+                                    value: String(action.screenId || ''),
+                                    options: [{ value: '', label: 'Sin acción' }, ...getScreens().map((screen) => ({ value: screen.id, label: `Pantalla: ${screen.name}` }))],
+                                    onChange: (value) => {
+                                        const current = latestNode();
+                                        const nextActions = [...(Array.isArray(current.props?.rightActions) ? current.props.rightActions : [])];
+                                        nextActions[index] = { ...nextActions[index], screenId: value || undefined };
+                                        setActiveChromeWidget('appBar', updateNodeProps(current, { rightActions: nextActions }));
+                                        refresh?.();
+                                    }
                                 })
                             ]
                         })
@@ -436,11 +643,17 @@ const BottomNavEditor = (chrome, refresh) => {
     const items = Array.isArray(props.items) ? props.items : [];
     const visible = chrome.showBottomNav === true;
     const latestNode = () => ensureBottomNav(activeScreenChrome().bottomNav);
-    const commitItems = (nextItems, shouldRefresh = false) => {
-        setActiveChromeWidget('bottomNav', updateNodeProps(latestNode(), { items: nextItems }));
+    const commit = (patch, shouldRefresh = false) => {
+        setActiveChromeWidget('bottomNav', updateNodeProps(latestNode(), patch));
         if (shouldRefresh) refresh?.();
     };
+    const commitItems = (nextItems, shouldRefresh = false) => commit({ items: nextItems }, shouldRefresh);
+    const applyPreset = (patch, nextItems) => {
+        commit(patch, true);
+        if (nextItems) commitItems(nextItems, true);
+    };
     return sectionCard('NavBar', 'Barra de navegación inferior con ítems personalizables', Switch({
+        label: 'Visible',
         value: visible,
         activeColor: colors.primary,
         onPress: () => {
@@ -449,11 +662,78 @@ const BottomNavEditor = (chrome, refresh) => {
             refresh?.();
         }
     }), visible ? [
+        presetChips([
+            {
+                label: '4 pestañas',
+                icon: 'bottom_navigation',
+                onPress: () => applyPreset(
+                    { showLabels: true, height: 65 },
+                    [
+                        { icon: 'home', label: 'Inicio', route: '/home' },
+                        { icon: 'restaurant', label: 'Carta', route: '/menu' },
+                        { icon: 'receipt_long', label: 'Pedidos', route: '/orders' },
+                        { icon: 'person', label: 'Perfil', route: '/profile' }
+                    ]
+                )
+            },
+            {
+                label: 'Solo iconos',
+                icon: 'apps',
+                onPress: () => applyPreset({ showLabels: false })
+            },
+            {
+                label: 'Píldora',
+                icon: 'rounded_corner',
+                onPress: () => applyPreset({ borderRadius: 999, margin: 8 })
+            },
+            {
+                label: 'Marca',
+                icon: 'palette',
+                onPress: () => applyPreset({
+                    backgroundColor: colors.primary,
+                    selectedColor: colors.onPrimary,
+                    unselectedColor: colors.onPrimary
+                })
+            },
+            {
+                label: 'Compacta',
+                icon: 'compress',
+                onPress: () => applyPreset({ height: 56, iconSize: 22 })
+            },
+            {
+                label: 'Grande',
+                icon: 'expand',
+                onPress: () => applyPreset({ height: 80, iconSize: 30 })
+            }
+        ]),
         ColorEditor({
             stateKey: 'nav.bottomNav.selectedColor',
             label: 'Color activo',
             value: props.selectedColor || colors.primary,
-            onChange: (selectedColor) => setActiveChromeWidget('bottomNav', updateNodeProps(latestNode(), { selectedColor }))
+            onChange: (selectedColor) => commit({ selectedColor })
+        }),
+        ColorEditor({
+            stateKey: 'nav.bottomNav.bgColor',
+            label: 'Fondo',
+            value: props.backgroundColor || props.bgColor || colors.surface,
+            onChange: (backgroundColor) => commit({ backgroundColor })
+        }),
+        switchRow({
+            label: 'Mostrar etiquetas',
+            value: props.showLabels !== false,
+            onChange: () => commit({ showLabels: !(props.showLabels !== false) })
+        }),
+        selectRow({
+            label: 'Altura',
+            value: props.height ?? 65,
+            options: [48, 56, 65, 80].map((value) => ({ value: String(value), label: `${value} px` })),
+            onChange: (value) => commit({ height: Number(value) })
+        }),
+        selectRow({
+            label: 'Radio',
+            value: props.borderRadius ?? 0,
+            options: [0, 8, 12, 16, 999].map((value) => ({ value: String(value), label: value === 999 ? 'Píldora' : `${value} px` })),
+            onChange: (value) => commit({ borderRadius: Number(value) })
         }),
         ...items.map((item, index) => NavItemEditor({
             item,
@@ -485,6 +765,8 @@ const BottomNavEditor = (chrome, refresh) => {
 const DrawerEditor = (chrome, refresh) => {
     const drawer = ensureDrawer(chrome.drawer);
     const items = Array.isArray(drawer.items) ? drawer.items : [];
+    const header = normalizeDrawerHeader(drawer.header);
+    const footer = normalizeDrawerFooter(drawer.footer);
     const visible = chrome.showDrawer === true;
     const latestDrawer = () => ensureDrawer(activeScreenChrome().drawer);
     const commit = (patch, shouldRefresh = false) => {
@@ -492,7 +774,16 @@ const DrawerEditor = (chrome, refresh) => {
         if (shouldRefresh) refresh?.();
     };
     const commitItems = (nextItems, shouldRefresh = false) => commit({ items: nextItems }, shouldRefresh);
+    const commitHeader = (patch, shouldRefresh = false) => {
+        const current = latestDrawer();
+        commit({ header: { ...normalizeDrawerHeader(current.header), ...patch } }, shouldRefresh);
+    };
+    const commitFooter = (patch, shouldRefresh = false) => {
+        const current = latestDrawer();
+        commit({ footer: { ...normalizeDrawerFooter(current.footer), ...patch } }, shouldRefresh);
+    };
     return sectionCard('Drawer', 'Menú lateral con enlaces y acciones', Switch({
+        label: 'Visible',
         value: visible,
         activeColor: colors.primary,
         onPress: () => {
@@ -501,16 +792,97 @@ const DrawerEditor = (chrome, refresh) => {
             refresh?.();
         }
     }), visible ? [
-        Column({
-            gap: 4, alignItems: 'stretch', children: [
-                fieldLabel('Posición'),
-                Dropdown({
-                    value: String(drawer.position || 'left'),
-                    options: [{ value: 'left', label: 'Izquierda' }, { value: 'right', label: 'Derecha' }],
-                    width: '100%',
-                    onPress: (value) => commit({ position: value }, true)
-                })
-            ]
+        presetChips([
+            {
+                label: 'Izquierda',
+                icon: 'menu_open',
+                onPress: () => commit({ position: 'left', width: 280, margin: 0, borderRadius: 24, blur: true, blurIntensity: 4 }, true)
+            },
+            {
+                label: 'Derecha',
+                icon: 'menu_open',
+                onPress: () => commit({ position: 'right' }, true)
+            },
+            {
+                label: 'Ancho',
+                icon: 'swap_horiz',
+                onPress: () => commit({ width: 360 }, true)
+            },
+            {
+                label: 'Difuminado',
+                icon: 'blur_on',
+                onPress: () => commit({ blur: true, blurIntensity: 12 }, true)
+            },
+            {
+                label: 'Flotante',
+                icon: 'rounded_corner',
+                onPress: () => commit({ margin: 16, borderRadius: 16 }, true)
+            }
+        ]),
+        subSection('Header · imagen o texto', [
+            selectRow({
+                label: 'Tipo de header',
+                value: header.type,
+                options: [
+                    { value: 'none', label: 'Sin header' },
+                    { value: 'text', label: 'Texto' },
+                    { value: 'image', label: 'Imagen' }
+                ],
+                onChange: (value) => commitHeader({ type: value }, true)
+            }),
+            header.type !== 'none' ? textInput({
+                label: 'Título',
+                value: header.title,
+                placeholder: 'Mi app',
+                onChange: (title) => commitHeader({ title })
+            }) : null,
+            header.type !== 'none' ? textInput({
+                label: 'Subtítulo',
+                value: header.subtitle,
+                placeholder: 'Menú principal',
+                onChange: (subtitle) => commitHeader({ subtitle })
+            }) : null,
+            header.type === 'image' ? textInput({
+                label: 'URL de la imagen',
+                value: header.image,
+                placeholder: 'https://… o assets/header.png',
+                onChange: (image) => commitHeader({ image })
+            }) : null
+        ]),
+        selectRow({
+            label: 'Posición',
+            value: drawer.position || 'left',
+            options: [{ value: 'left', label: 'Izquierda' }, { value: 'right', label: 'Derecha' }],
+            onChange: (value) => commit({ position: value }, true)
+        }),
+        selectRow({
+            label: 'Ancho',
+            value: drawer.width ?? 280,
+            options: [240, 280, 320, 360].map((value) => ({ value: String(value), label: `${value} px` })),
+            onChange: (value) => commit({ width: Number(value) }, true)
+        }),
+        switchRow({
+            label: 'Difuminar fondo',
+            value: drawer.blur !== false,
+            onChange: () => commit({ blur: !(drawer.blur !== false) }, true)
+        }),
+        selectRow({
+            label: 'Intensidad del blur',
+            value: drawer.blurIntensity ?? 4,
+            options: [4, 8, 12].map((value) => ({ value: String(value), label: `${value} px` })),
+            onChange: (value) => commit({ blurIntensity: Number(value) }, true)
+        }),
+        selectRow({
+            label: 'Margen',
+            value: drawer.margin ?? 0,
+            options: [0, 8, 16].map((value) => ({ value: String(value), label: `${value} px` })),
+            onChange: (value) => commit({ margin: Number(value) }, true)
+        }),
+        selectRow({
+            label: 'Radio',
+            value: drawer.borderRadius ?? 24,
+            options: [0, 8, 16, 24].map((value) => ({ value: String(value), label: `${value} px` })),
+            onChange: (value) => commit({ borderRadius: Number(value) }, true)
         }),
         ...items.map((item, index) => NavItemEditor({
             item,
@@ -538,7 +910,46 @@ const DrawerEditor = (chrome, refresh) => {
                 const currentItems = Array.isArray(latestDrawer().items) ? latestDrawer().items : [];
                 commitItems([...currentItems, { icon: 'circle', label: `Ítem ${currentItems.length + 1}` }], true);
             }
-        })
+        }),
+        subSection('Footer · texto o botón', [
+            selectRow({
+                label: 'Tipo de footer',
+                value: footer.type,
+                options: [
+                    { value: 'none', label: 'Sin footer' },
+                    { value: 'text', label: 'Texto' },
+                    { value: 'button', label: 'Botón' }
+                ],
+                onChange: (value) => commitFooter({ type: value }, true)
+            }),
+            footer.type === 'text' ? textInput({
+                label: 'Texto del footer',
+                value: footer.text,
+                placeholder: 'v1.0.0',
+                onChange: (text) => commitFooter({ text })
+            }) : null,
+            footer.type === 'button' ? textInput({
+                label: 'Etiqueta del botón',
+                value: footer.label,
+                placeholder: 'Cerrar sesión',
+                onChange: (label) => commitFooter({ label })
+            }) : null,
+            footer.type === 'button' ? iconInput({
+                stateKey: 'nav.drawer.footer.icon',
+                label: 'Icono del botón',
+                value: footer.icon || 'arrow_forward',
+                onChange: (icon) => commitFooter({ icon })
+            }) : null,
+            footer.type === 'button' ? selectRow({
+                label: 'Destino',
+                value: footer.screenId,
+                options: [
+                    { value: '', label: 'Sin destino' },
+                    ...getScreens().map((screen) => ({ value: screen.id, label: `Pantalla: ${screen.name}` }))
+                ],
+                onChange: (screenId) => commitFooter({ screenId })
+            }) : null
+        ])
     ] : []);
 };
 
@@ -547,8 +958,19 @@ const FabEditor = (chrome, refresh) => {
     const props = node.props || {};
     const visible = chrome.showFab === true;
     const latestNode = () => ensureFab(activeScreenChrome().fab);
-    const commit = (patch) => setActiveChromeWidget('fab', updateNodeProps(latestNode(), patch));
+    const commit = (patch, canonical = []) => {
+        const current = latestNode();
+        const nextProps = withoutLegacy({ ...(current.props || {}), ...patch }, canonical);
+        setActiveChromeWidget('fab', updateNodeProps(current, nextProps));
+    };
+    const applyPreset = (patch) => {
+        commit(patch, ['backgroundColor', 'foregroundColor']);
+        refresh?.();
+    };
+    const background = props.backgroundColor || props.bgColor || colors.primary;
+    const foreground = props.foregroundColor || props.color || colors.onPrimary;
     return sectionCard('FAB', 'Botón flotante con icono, color y acción', Switch({
+        label: 'Visible',
         value: visible,
         activeColor: colors.primary,
         onPress: () => {
@@ -557,17 +979,80 @@ const FabEditor = (chrome, refresh) => {
             refresh?.();
         }
     }), visible ? [
+        presetChips([
+            {
+                label: 'Clásico',
+                icon: 'add_circle',
+                onPress: () => applyPreset({
+                    icon: 'add',
+                    label: 'Acción',
+                    backgroundColor: colors.primary,
+                    foregroundColor: colors.onPrimary,
+                    extended: false,
+                    mini: false,
+                    elevation: 4
+                })
+            },
+            {
+                label: 'Extendido',
+                icon: 'label',
+                onPress: () => applyPreset({ extended: true, label: 'Crear', icon: 'add' })
+            },
+            {
+                label: 'Mini',
+                icon: 'photo_size_select_small',
+                onPress: () => applyPreset({ mini: true, extended: false })
+            },
+            {
+                label: 'Secundario',
+                icon: 'palette',
+                onPress: () => applyPreset({ backgroundColor: colors.secondary, foregroundColor: colors.onPrimary })
+            },
+            {
+                label: 'Elevado',
+                icon: 'layers',
+                onPress: () => applyPreset({ elevation: 5 })
+            }
+        ]),
         iconInput({
             stateKey: 'nav.fab.icon',
             label: 'Icono',
             value: String(props.icon || 'add'),
             onChange: (icon) => commit({ icon })
         }),
+        textInput({
+            label: 'Etiqueta (modo extendido)',
+            value: String(props.label || ''),
+            placeholder: 'Crear',
+            onChange: (label) => commit({ label })
+        }),
         ColorEditor({
             stateKey: 'nav.fab.bgColor',
-            label: 'Color',
-            value: props.bgColor || colors.primary,
-            onChange: (bgColor) => commit({ bgColor })
+            label: 'Fondo',
+            value: background,
+            onChange: (backgroundColor) => commit({ backgroundColor }, ['backgroundColor'])
+        }),
+        ColorEditor({
+            stateKey: 'nav.fab.foregroundColor',
+            label: 'Icono y texto',
+            value: foreground,
+            onChange: (foregroundColor) => commit({ foregroundColor }, ['foregroundColor'])
+        }),
+        switchRow({
+            label: 'Extendido',
+            value: props.extended === true,
+            onChange: () => commit({ extended: !(props.extended === true) })
+        }),
+        switchRow({
+            label: 'Mini',
+            value: props.mini === true,
+            onChange: () => commit({ mini: !(props.mini === true) })
+        }),
+        selectRow({
+            label: 'Elevación',
+            value: props.elevation ?? 4,
+            options: [0, 1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: `Nivel ${value}` })),
+            onChange: (value) => commit({ elevation: Number(value) })
         }),
         actionDropdown({
             stateKey: 'nav.fab.action',
@@ -602,7 +1087,7 @@ export const NavigationEditor = () => {
                         children: [
                             Text({ text: 'Navegación de la pantalla', size: 14, weight: 700, color: colors.text }),
                             Text({
-                                text: 'Configura AppBar, NavBar, Drawer y FAB. Personaliza icono, color y acción de cada elemento.',
+                                text: 'Configura AppBar, NavBar, Drawer y FAB. Aplica un ejemplo y ajusta icono, color y acción de cada elemento.',
                                 size: 12,
                                 color: colors.textSecondary
                             })

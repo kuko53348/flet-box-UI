@@ -7,6 +7,7 @@ import { PropControl } from '../PropControl.js';
 import { LayoutEditor, layoutSelection } from '../editors/LayoutEditor.js';
 import { PositionEditor, positionSelection } from '../editors/PositionEditor.js';
 import { rememberInspector, restoreInspector } from './inspectorScroll.js';
+import { confirmAction } from './ConfirmDialog.js';
 
 const CATEGORIES = [
   { label: 'Todo', value: 'All' },
@@ -143,23 +144,37 @@ export const WidgetEditorDeleteAction = () => {
   const [items, setItems] = useState('builder.canvas', []);
   const selectedId = String(selected.valueOf() || '');
 
-  const removeSelected = (nodes) =>
+  const removeById = (nodes, id) =>
     (nodes || [])
-      .filter(item => item.id !== selectedId)
-      .map(item => ({ ...item, children: removeSelected(item.children || []) }));
+      .filter(item => item.id !== id)
+      .map(item => ({ ...item, children: removeById(item.children || [], id) }));
 
   return Button({
     icon: 'delete',
     'aria-label': 'Eliminar widget',
     variant: 'outlined',
-    padding: 8,
+    width: 40,
+    height: 40,
+    padding: 0,
     borderRadius: 12,
     color: colors.dangerStrong,
     disabled: !selectedId || selectedId === SCREEN_SELECTION_ID,
     onPress: () => {
       if (!selectedId || selectedId === SCREEN_SELECTION_ID) return;
-      setItems(previous => removeSelected(Array.isArray(previous) ? previous : []));
-      setSelected(null);
+      confirmAction({
+        key: 'delete-widget',
+        title: 'Eliminar widget',
+        message: 'Vas a eliminar el widget seleccionado. ¿Deseas continuar?',
+        confirmText: 'Eliminar',
+        cancelText: 'Cancelar',
+        variant: 'danger',
+        onConfirm: () => {
+          const id = String(selected.valueOf() || '');
+          if (!id || id === SCREEN_SELECTION_ID) return;
+          setItems(previous => removeById(Array.isArray(previous) ? previous : [], id));
+          setSelected(null);
+        }
+      });
     }
   });
 };
