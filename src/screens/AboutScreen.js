@@ -163,7 +163,7 @@ export const AboutScreen = () => Container({
                 ]
             }),
 
-            Divider({ thickness: 1, color: colors.border }),
+            Divider({ thickness: 1, color: colors.textSecondary }),
 
             Column({
                 gap: 12,
@@ -174,7 +174,7 @@ export const AboutScreen = () => Container({
                 ]
             }),
 
-            Divider({ thickness: 1, color: colors.border }),
+            Divider({ thickness: 1, color: colors.textSecondary }),
 
             Column({
                 gap: 12,

@@ -34,7 +34,7 @@ export const RootScreen = () => Container({
                         text: 'Crea interfaces en JavaScript vanilla con widgets, estado reactivo y una sola base de código para web, PWA, Android e iOS.',
                         size: 16,
                         color: colors.textSecondary,
-                        align: 'center',
+                        align: 'left',
                         lineHeight: 1.5
                     })
                 ]

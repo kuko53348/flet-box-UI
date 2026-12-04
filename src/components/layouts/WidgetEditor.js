@@ -427,7 +427,7 @@ export const WidgetEditor = () => {
             color: active ? colors.primary : colors.textSecondary,
             justifyContent: 'flex-start',
             fullWidth: true,
-            height: 36,
+            height: 40,
             borderRadius: 8,
             onPress: () => {
               inspectorCategory = index;

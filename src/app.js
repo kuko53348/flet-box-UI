@@ -135,7 +135,7 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
         bgColor: currentMode === value ? colors.primary : 'transparent',
         color: currentMode === value ? colors.onPrimary : colors.textSecondary,
         borderColor: currentMode === value ? colors.primary : colors.border,
-        height: 36,
+        height: 40,
         borderRadius: 8,
         onPress: () => setMode(value)
     });
