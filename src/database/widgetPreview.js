@@ -6,7 +6,8 @@ import { Column, Container, Text, colors } from 'flet-box';
 import { WIDGET_PROPS } from './widgetProps.js';
 import { reusableComponentModule } from './projects/reusableModules.js';
 
-let reusableComponentResolver = () => null;
+/** @type {(id: string | null | undefined) => any} */
+let reusableComponentResolver = (_id) => null;
 const NON_INSTANCE_PROPS = new Set([
     'child', 'children', 'key', 'ref', 'onClick', 'onPress', 'onChange', 'onInput',
     'onSubmit', 'onFocus', 'onBlur', '_navigationTarget', '_action', 'rightActions', 'leadingIcon'

@@ -35,7 +35,7 @@ import { showComponentCode } from '../components/layouts/MarketplaceCodeModal.js
 let breakpointListenerInstalled = false;
 
 const notify = (message, type = 'success') =>
-    SnackBar({ message, type, duration: 2400 }).show();
+    SnackBar({ message, type: /** @type {any} */ (type), duration: 2400 }).show();
 
 const codeOf = (piece) => piece.code || nodeModule(piece.node, piece.name);
 

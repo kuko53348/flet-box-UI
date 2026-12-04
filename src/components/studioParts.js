@@ -301,7 +301,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     });
 };
 
-const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false, screenSelected = false, screenLayout = {} }) => {
+const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false, screenSelected = false, screenLayout = /** @type {any} */ ({}) }) => {
     // Modo prueba: el lienzo no es una zona de drop, es la app. Sin borde
     // discontinuo, sin rejilla y sin capturar el arrastre.
     if (preview) {
@@ -447,7 +447,7 @@ const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, en
     }
     if (preview) return null;
     const copy = CHROME_SLOT_COPY[slot];
-    return DroppBox({
+    return DroppBox( /** @type {any} */ ({
         acceptGroups: ['studio-widgets', 'studio.canvas'],
         onDrop: (data) => {
             if (!data) return;
@@ -480,7 +480,7 @@ const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, en
                 Text({ text: copy.hint, size: 12, color: colors.textSecondary })
             ]
         })
-    });
+    }));
 };
 
 // La pantalla completa: banda del AppBar, cuerpo y banda de la navbar. El
@@ -545,7 +545,7 @@ const previewDrawer = (drawerConfig, onClose) => {
             Divider({ thickness: 1, color: colors.textSecondary }),
             footerType === 'text'
                 ? Text({ text : String(footer.text || 'Footer'), size: 12, color: colors.textSecondary })
-                : Button({
+                : Button( /** @type {any} */ ({
                     text: String(footer.label || 'Acción'),
                     icon: String(footer.icon || 'arrow_forward'),
                     variant: 'text',
@@ -556,7 +556,7 @@ const previewDrawer = (drawerConfig, onClose) => {
                         if (footerTarget) openScreen(footerTarget.replace(/^\/+/, ''));
                         onClose?. ();
                     }
-                })
+                }))
         ]
     });
 
@@ -593,7 +593,7 @@ const previewDrawer = (drawerConfig, onClose) => {
                         child: Column({
                             gap: 8,
                             alignItems: 'stretch',
-                            children: items.map((item) => Button({
+                            children: items.map((item) => Button( /** @type {any} */ ({
                                 text: String(item.label || 'Item'),
                                 icon: String(item.icon || 'circle'),
                                 variant: 'text',
@@ -605,7 +605,7 @@ const previewDrawer = (drawerConfig, onClose) => {
                                     if (target) openScreen(String(target).replace(/^\/+/, ''));
                                     onClose?. ();
                                 }
-                            }))
+                            })))
                         })
                     }),
                     footerBlock

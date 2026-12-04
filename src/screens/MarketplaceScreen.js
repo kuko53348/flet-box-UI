@@ -65,7 +65,7 @@ export const MarketplaceScreen = () => {
         breakpointListenerInstalled = true;
     }
     if (typeof window !== 'undefined') {
-        window.__openMarketplaceFilters = () => openMarketplaceFiltersModal();
+        /** @type {any} */ (window).__openMarketplaceFilters = () => openMarketplaceFiltersModal();
     }
 
     const isWide = !!wide.valueOf();
@@ -103,7 +103,7 @@ export const MarketplaceScreen = () => {
     };
 
     refreshOnMarketplaceEntry = refresh;
-    if (typeof window !== 'undefined') window.__refreshMarketplace = refresh;
+    if (typeof window !== 'undefined') /** @type {any} */ (window).__refreshMarketplace = refresh;
     if (!routeListenerInstalled) {
         lastRoutePath = getCurrentPath();
         subscribe(() => {

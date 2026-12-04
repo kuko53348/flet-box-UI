@@ -53,7 +53,7 @@ export const getCodeEditorModal = () => {
                 return;
             }
             const result = await saveScreenCodeOverride(source);
-            if (!result?.saved) {
+            if (result === false || !result?.saved) {
                 setStatus('No se pudo confirmar el guardado. El código sigue en esta sesión; intenta guardar de nuevo.');
                 return;
             }

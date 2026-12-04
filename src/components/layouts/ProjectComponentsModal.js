@@ -179,8 +179,8 @@ export const openProjectComponentsModal = () => {
     openStudioModal('project-components');
     requestAnimationFrame(() => {
         const dialogs = [...document.querySelectorAll('[role="dialog"][aria-label="Componentes de este proyecto"]')];
-        const dialog = dialogs.find(item => item.parentElement?.style.visibility === 'visible') || dialogs.at(-1);
-        const overlay = dialog?.parentElement;
+        const dialog = /** @type {any} */ (dialogs.find(item => item.parentElement?.style.visibility === 'visible') || dialogs[dialogs.length - 1]);
+        const overlay = /** @type {HTMLElement | null} */ (dialog?.parentElement);
         if (dialog) {
             if (dialog.__projectComponentsDismiss) {
                 dialog.removeEventListener('click', dialog.__projectComponentsDismiss);
@@ -219,7 +219,7 @@ export const openProjectComponentsModal = () => {
         if (overlay) {
             overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.34)';
             overlay.style.backdropFilter = 'blur(12px)';
-            overlay.style.webkitBackdropFilter = 'blur(12px)';
+            /** @type {any} */ (overlay.style).webkitBackdropFilter = 'blur(12px)';
         }
     });
     return instance;

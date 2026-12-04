@@ -86,7 +86,7 @@ const read = (hook) => hook.value;
 const asArray = (value, fallback) => Array.isArray(value) ? value : fallback;
 
 const normalizeScreenLayout = (layout = {}) => {
-    const next = { ...(layout || {}) };
+    const next = /** @type {any} */ ({ ...(layout || {}) });
     const paddingSides = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'];
     if (paddingSides.every((side) => next[side] !== undefined) && paddingSides.every((side) => next[side] === next[paddingSides[0]])) {
         next.padding = next[paddingSides[0]];

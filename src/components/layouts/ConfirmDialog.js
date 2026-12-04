@@ -8,13 +8,15 @@ import { AlertDialog } from 'flet-box';
 const dialogs = new Map();
 const pending = new Map();
 
+/** @typedef {'danger'|'normal'|'success'|'warning'} ConfirmVariant */
+
 export const confirmAction = ({
     key,
     title,
     message,
     confirmText = 'Continuar',
     cancelText = 'Cancelar',
-    variant = 'danger',
+    variant = /** @type {ConfirmVariant} */ ('danger'),
     onConfirm
 }) => {
     const dialogKey = String(key || 'default');

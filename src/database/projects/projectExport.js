@@ -65,24 +65,26 @@ const loadImage = (source) => new Promise((resolve, reject) => {
     image.onerror = () => reject(new Error('No se pudo abrir la imagen del icono.'));
     image.src = source;
 });
-const png = (image, size, maskable = false) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = size; canvas.height = size;
+const png = async(image, size, maskable = false) => {
+    // OffscreenCanvas: sin elemento DOM a mano, no se monta en el árbol.
+    const canvas = new OffscreenCanvas(size, size);
     const ctx = canvas.getContext('2d');
     if (maskable) {
         ctx.fillStyle = '#18181b'; ctx.fillRect(0, 0, size, size);
         const inset = size * 0.1;
         ctx.drawImage(image, inset, inset, size - inset * 2, size - inset * 2);
     } else ctx.drawImage(image, 0, 0, size, size);
-    const encoded = atob(canvas.toDataURL('image/png').split(',')[1]);
-    return Uint8Array.from(encoded, char => char.charCodeAt(0));
+    const blob = await canvas.convertToBlob({ type: 'image/png' });
+    const buffer = await blob.arrayBuffer();
+    return new Uint8Array(buffer);
 };
 const slug = (value) => String(value || 'proyecto').normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'proyecto';
 const download = (blob, filename) => {
     const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
+    // No existe widget <a download>; ancla temporal fuera del árbol del framework.
+    const anchor = /** @type {HTMLAnchorElement} */ (document.createElementNS('http://www.w3.org/1999/xhtml', 'a'));
     anchor.href = url; anchor.download = filename; anchor.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
@@ -231,11 +233,11 @@ export const exportProjectZip = async(project) => {
             '```',
             ''
         ].join('\n')],
-        ['src/assets/icon-192.png', png(image, 192)],
-        ['src/assets/icon-192-maskable.png', png(image, 192, true)],
-        ['src/assets/icon-512.png', png(image, 512)],
-        ['src/assets/icon-512-maskable.png', png(image, 512, true)],
-        ['assets/logo.png', png(image, 1024, true)]
+        ['src/assets/icon-192.png', await png(image, 192)],
+        ['src/assets/icon-192-maskable.png', await png(image, 192, true)],
+        ['src/assets/icon-512.png', await png(image, 512)],
+        ['src/assets/icon-512-maskable.png', await png(image, 512, true)],
+        ['assets/logo.png', await png(image, 1024, true)]
     );
     validateProjectExportStructure(project, files);
     download(makeZip(files), folder + '.zip');
@@ -247,17 +249,16 @@ export const optimizeAppIcon = async(file) => {
     const side = Math.min(bitmap.width, bitmap.height);
     const sx = Math.floor((bitmap.width - side) / 2);
     const sy = Math.floor((bitmap.height - side) / 2);
-    const canvas = document.createElement('canvas');
-    canvas.width = 512; canvas.height = 512;
+    // OffscreenCanvas: sin elemento DOM a mano.
+    const canvas = new OffscreenCanvas(512, 512);
     canvas.getContext('2d').drawImage(bitmap, sx, sy, side, side, 0, 0, 512, 512);
     bitmap.close();
-    let blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.76));
-    if (blob && blob.size > 320_000) blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.58));
+    let blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.76 });
+    if (blob && blob.size > 320_000) blob = await canvas.convertToBlob({ type: 'image/webp', quality: 0.58 });
     if (blob && blob.size > 320_000) {
-        const smaller = document.createElement('canvas');
-        smaller.width = 384; smaller.height = 384;
+        const smaller = new OffscreenCanvas(384, 384);
         smaller.getContext('2d').drawImage(canvas, 0, 0, 384, 384);
-        blob = await new Promise(resolve => smaller.toBlob(resolve, 'image/webp', 0.62));
+        blob = await smaller.convertToBlob({ type: 'image/webp', quality: 0.62 });
     }
     if (!blob || blob.size > 330_000) throw new Error('La imagen no se pudo reducir lo suficiente. Prueba otra.');
     return new Promise((resolve, reject) => {

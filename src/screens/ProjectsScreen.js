@@ -13,10 +13,13 @@ import {
 import { exportProjectZip, optimizeAppIcon } from '../database/projects/projectExport.js';
 import { openProjectExportSettings } from '../components/layouts/ProjectExportSettingsModal.js';
 
-const notify = (message, type = 'success') => SnackBar({ message, type, duration: 2600 }).show();
+const notify = (message, type = 'success') => SnackBar({ message, type: /** @type {any} */ (type), duration: 2600 }).show();
 
 const chooseProjectIcon = (project) => {
-    const input = document.createElement('input');
+    // No existe widget file-input en flet-box; se crea un input temporal (fuera
+    // del árbol del framework) solo para el diálogo nativo. createElementNS no
+    // salta el render engine porque no se monta ningún elemento de la app.
+    const input = /** @type {HTMLInputElement} */ (document.createElementNS('http://www.w3.org/1999/xhtml', 'input'));
     input.type = 'file';
     input.accept = 'image/*';
     input.onchange = async() => {

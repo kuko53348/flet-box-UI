@@ -49,12 +49,12 @@ export const showComponentCode = (item) => {
     openStudioModal('marketCode');
     requestAnimationFrame(() => {
         const dialogs = [...document.querySelectorAll('[role="dialog"][aria-label="Código del componente"]')];
-        const dialog = dialogs.find(item => item.parentElement?.style.visibility === 'visible') || dialogs.at(-1);
-        const overlay = dialog?.parentElement;
+        const dialog = dialogs.find(item => item.parentElement?.style.visibility === 'visible') || dialogs[dialogs.length - 1];
+        const overlay = /** @type {HTMLElement | null} */ (dialog?.parentElement);
         if (overlay) {
             overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.34)';
             overlay.style.backdropFilter = 'blur(12px)';
-            overlay.style.webkitBackdropFilter = 'blur(12px)';
+            /** @type {any} */ (overlay.style).webkitBackdropFilter = 'blur(12px)';
         }
     });
     return modal;

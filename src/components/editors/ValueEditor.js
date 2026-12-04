@@ -22,7 +22,7 @@ export const ValueEditor = ({ stateKey, label, kind, value, placeholder, inputTy
         children: [
             FieldHeader({ label, value: String(current.valueOf()) }),
             Input({
-                type: inputType,
+                type: /** @type {any} */ (inputType),
                 variant: 'filled',
                 validation: kind === 'number' ? 'numbers' : 'none',
                 showValidationIcon: false,

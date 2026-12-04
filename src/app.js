@@ -259,7 +259,7 @@ const MyApp = () => {
     const isMobile = !isWide.valueOf();
 
     // Estado para configuración de chrome - por defecto valores profesionales
-    const [drawerConfig, setDrawerConfig] = useState({
+    const [drawerConfig, setDrawerConfig] = useState('drawerConfig', {
         side: 'left',
         width: 280,
         title: 'Menú',
@@ -268,7 +268,7 @@ const MyApp = () => {
         blurIntensity: 4
     });
 
-    const [bottomNavConfig, setBottomNavConfig] = useState({
+    const [bottomNavConfig, setBottomNavConfig] = useState('bottomNavConfig', {
         items: [
             { icon: 'home', label: 'Inicio', route: '/home' },
             { icon: 'search', label: 'Buscar', route: '/about' },
@@ -279,7 +279,7 @@ const MyApp = () => {
         currentIndex: 0
     });
 
-    const [leftNavConfig, setLeftNavConfig] = useState({
+    const [leftNavConfig, setLeftNavConfig] = useState('leftNavConfig', {
         items: [
             { icon: 'home', label: 'Inicio' },
             { icon: 'explore', label: 'Buscar' },
@@ -306,10 +306,7 @@ const MyApp = () => {
             side: drawerConfig.side,
             title: drawerConfig.title,
             subtitle: drawerConfig.subtitle,
-            blur: drawerConfig.blur,
-            blurIntensity: drawerConfig.blurIntensity,
-            width: drawerConfig.width,
-            onClose: () => setDrawerConfig(prev => ({ ...prev, side: 'left' }))
+            width: drawerConfig.width
         });
     };
 
@@ -323,7 +320,7 @@ const MyApp = () => {
             onEdit: () => getRightDrawer().open()
         }),
         // Configuración flexible de drawer con props modificables
-        drawer: isMobile ? () => getRightDrawer() : null,
+        drawer: isMobile ? getRightDrawer() : null,
         // Configuración flexible de navbar horizontal (desktop)
         leftNavBar: !isMobile ? () => getDesktopLeftPanel() : null,
         rightNavBar: !isMobile ? () => getDesktopRightPanel() : null,

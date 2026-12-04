@@ -71,8 +71,8 @@ export const showComponentPreview = (item) => {
     openStudioModal('marketPreview');
     requestAnimationFrame(() => {
         const dialogs = [...document.querySelectorAll('[role="dialog"][aria-label="Vista previa del componente"]')];
-        const dialog = dialogs.find(item => item.parentElement?.style.visibility === 'visible') || dialogs.at(-1);
-        const overlay = dialog?.parentElement;
+        const dialog = /** @type {any} */ (dialogs.find(item => item.parentElement?.style.visibility === 'visible') || dialogs[dialogs.length - 1]);
+        const overlay = /** @type {HTMLElement | null} */ (dialog?.parentElement);
         if (dialog) {
             if (dialog.__marketPreviewDismiss) {
                 dialog.removeEventListener('click', dialog.__marketPreviewDismiss);
@@ -96,7 +96,7 @@ export const showComponentPreview = (item) => {
                 boxShadow: 'none',
                 backgroundColor: 'transparent'
             });
-            const content = dialog.firstElementChild;
+            const content = /** @type {HTMLElement | null} */ (dialog.firstElementChild);
             if (content) {
                 content.style.backgroundColor = 'transparent';
                 content.style.height = '100%';
@@ -107,7 +107,7 @@ export const showComponentPreview = (item) => {
         if (overlay) {
             overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.34)';
             overlay.style.backdropFilter = 'blur(12px)';
-            overlay.style.webkitBackdropFilter = 'blur(12px)';
+            /** @type {any} */ (overlay.style).webkitBackdropFilter = 'blur(12px)';
         }
     });
     return modal;

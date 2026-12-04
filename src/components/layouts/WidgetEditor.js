@@ -420,7 +420,7 @@ export const WidgetEditor = () => {
         width: '100%',
         children: CATEGORIES.map((category, index) => {
           const active = index === inspectorCategory;
-          const item = Button({
+          const item = Button( /** @type {any} */ ({
             text: category.label,
             variant: active ? 'filled' : 'text',
             bgColor: active ? colors.primaryBg : 'transparent',
@@ -435,7 +435,7 @@ export const WidgetEditor = () => {
               applyFilter();
               renderCategoryBar();
             }
-          });
+          }));
           categoryButtons.push([item, index]);
           return item;
         })

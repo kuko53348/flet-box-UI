@@ -169,7 +169,7 @@ const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
       justifyContent: 'center',
       children: [
         Icon({ name: item.icon, size: 24, color: colors.textSecondary }),
-        Text({
+        Text( /** @type {any} */ ({
           text: item.label,
           width: '100%',
           maxWidth: 64,
@@ -180,7 +180,7 @@ const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
           size: 12,
           color: colors.textSecondary,
           align: 'center'
-        })
+        }))
       ]
     })
   })
