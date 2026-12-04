@@ -61,7 +61,7 @@ const applyActionToProps = (props = {}, value) => {
         next._action = { type: 'snackbar', config: { message: 'Acción realizada', type: 'success', duration: 3000 } };
         return next;
     }
-    next._action = { type: value, config: value === 'openDrawer' ? { side: 'left' } : {} };
+    next._action = { type: value, config: value === 'openDrawer' ? { side : 'left' } : {} };
     return next;
 };
 
@@ -187,8 +187,8 @@ const sectionCard = (title, description, right, children) => Accordion({
                 justifyContent: 'space-between',
                 width: '100%',
                 children: [
-                    description ? Text({ text: description, size: 12, color: colors.textSecondary, flex: 1 }) : Container({ flex: 1 }),
-                    right ? Container({ onClick: (e) => e?.stopPropagation?.(), child: right }) : null
+                    description ? Text({ text : description, size: 12, color: colors.textSecondary, flex: 1 }): Container({ flex: 1 }),
+                    right ? Container({ onClick : (e) => e?.stopPropagation?. (), child: right }): null
                 ].filter(Boolean)
             }),
             ...(children?.length ? children : [Text({ text: 'Activa esta sección para configurarla.', size: 12, color: colors.textSecondary })])
@@ -352,7 +352,7 @@ const NavItemEditor = ({ item, index, onChange, onRemove, showRoute = true }) =>
                     onChange: (label) => onChange({ ...item, label })
                 }),
                 showRoute ? selectRow({
-                    label: 'Acción / ruta',
+                    label : 'Acción / ruta',
                     value: String(item.screenId || item.route || ''),
                     options: routeOptions,
                     onChange: (value) => {
@@ -362,7 +362,7 @@ const NavItemEditor = ({ item, index, onChange, onRemove, showRoute = true }) =>
                         if (value) next.screenId = value;
                         onChange(next);
                     }
-                }) : null
+                }): null
             ].filter(Boolean)
         })
     });
@@ -387,7 +387,7 @@ const AppBarEditor = (chrome, refresh) => {
             return;
         }
         const leading = children[0]?.type === 'Icon'
-            ? { ...children[0], props: { ...(children[0].props || {}), name: icon } }
+            ? { ...children[0], props : { ...(children[0].props || {}), name: icon } }
             : { id: newId('widget'), name: 'Icon', type: 'Icon', props: { name: icon, size: 24 }, children: [] };
         children[0] = leading;
         setActiveChromeWidget('appBar', { ...updateNodeProps(current, { icon }), children });
@@ -401,24 +401,23 @@ const AppBarEditor = (chrome, refresh) => {
             const current = latestNode();
             setActiveChromeWidget('appBar', updateNodeProps(current, { rightActions: actions }));
         }
-        refresh?.();
+        refresh?. ();
     };
     const visible = chrome.showAppBar === true;
     const titleColor = props.titleColor || props.color || colors.onPrimary;
     const background = props.backgroundColor || props.bgColor || colors.primary;
-    return sectionCard('AppBar', 'Barra superior con título, icono, color y acción. El icono menu abre el Drawer en el lienzo.', Switch({
+    return sectionCard('AppBar', 'Barra superior con título, icono, color y acción. El icono menu abre el Drawer en el lienzo.', switchRow({
         label: 'Visible',
         value: visible,
-        activeColor: colors.primary,
-        onPress: () => {
+        onChange: () => {
             if (!visible) setActiveChromeWidget('appBar', node);
             setActiveChromeVisibility('appBar', !visible);
-            refresh?.();
+            refresh?. ();
         }
     }), visible ? [
         presetChips([
             {
-                label: 'Clásica',
+                label : 'Clásica',
                 icon: 'web_asset',
                 onPress: () => applyPreset({
                     title: 'flet-box',
@@ -546,7 +545,7 @@ const AppBarEditor = (chrome, refresh) => {
             onChange: (value) => {
                 const current = latestNode();
                 setActiveChromeWidget('appBar', updateNodeProps(current, applyActionToProps(current.props || {}, value)));
-                refresh?.();
+                refresh?. ();
             }
         }),
         Container({
@@ -586,7 +585,7 @@ const AppBarEditor = (chrome, refresh) => {
                                                 const current = latestNode();
                                                 const nextActions = (Array.isArray(current.props?.rightActions) ? current.props.rightActions : []).filter((_, i) => i !== index);
                                                 setActiveChromeWidget('appBar', updateNodeProps(current, { rightActions: nextActions }));
-                                                refresh?.();
+                                                refresh?. ();
                                             }
                                         })
                                     ]
@@ -611,7 +610,7 @@ const AppBarEditor = (chrome, refresh) => {
                                         const nextActions = [...(Array.isArray(current.props?.rightActions) ? current.props.rightActions : [])];
                                         nextActions[index] = { ...nextActions[index], screenId: value || undefined };
                                         setActiveChromeWidget('appBar', updateNodeProps(current, { rightActions: nextActions }));
-                                        refresh?.();
+                                        refresh?. ();
                                     }
                                 })
                             ]
@@ -628,13 +627,13 @@ const AppBarEditor = (chrome, refresh) => {
                             const current = latestNode();
                             const nextActions = [...(Array.isArray(current.props?.rightActions) ? current.props.rightActions : []), { icon: 'notifications', screenId: '' }];
                             setActiveChromeWidget('appBar', updateNodeProps(current, { rightActions: nextActions }));
-                            refresh?.();
+                            refresh?. ();
                         }
                     })
                 ]
             })
         })
-    ] : []);
+    ]: []);
 };
 
 const BottomNavEditor = (chrome, refresh) => {
@@ -645,26 +644,25 @@ const BottomNavEditor = (chrome, refresh) => {
     const latestNode = () => ensureBottomNav(activeScreenChrome().bottomNav);
     const commit = (patch, shouldRefresh = false) => {
         setActiveChromeWidget('bottomNav', updateNodeProps(latestNode(), patch));
-        if (shouldRefresh) refresh?.();
+        if (shouldRefresh) refresh?. ();
     };
     const commitItems = (nextItems, shouldRefresh = false) => commit({ items: nextItems }, shouldRefresh);
     const applyPreset = (patch, nextItems) => {
         commit(patch, true);
         if (nextItems) commitItems(nextItems, true);
     };
-    return sectionCard('NavBar', 'Barra de navegación inferior con ítems personalizables', Switch({
+    return sectionCard('NavBar', 'Barra de navegación inferior con ítems personalizables', switchRow({
         label: 'Visible',
         value: visible,
-        activeColor: colors.primary,
-        onPress: () => {
+        onChange: () => {
             if (!visible) setActiveChromeWidget('bottomNav', latestNode());
             setActiveChromeVisibility('bottomNav', !visible);
-            refresh?.();
+            refresh?. ();
         }
     }), visible ? [
         presetChips([
             {
-                label: '4 pestañas',
+                label : '4 pestañas',
                 icon: 'bottom_navigation',
                 onPress: () => applyPreset(
                     { showLabels: true, height: 65 },
@@ -759,7 +757,7 @@ const BottomNavEditor = (chrome, refresh) => {
             height: 40,
             onPress: () => commitItems([...items, { icon: 'circle', label: `Ítem ${items.length + 1}` }], true)
         })
-    ] : []);
+    ]: []);
 };
 
 const DrawerEditor = (chrome, refresh) => {
@@ -771,7 +769,7 @@ const DrawerEditor = (chrome, refresh) => {
     const latestDrawer = () => ensureDrawer(activeScreenChrome().drawer);
     const commit = (patch, shouldRefresh = false) => {
         setActiveChromeWidget('drawer', { ...latestDrawer(), ...patch });
-        if (shouldRefresh) refresh?.();
+        if (shouldRefresh) refresh?. ();
     };
     const commitItems = (nextItems, shouldRefresh = false) => commit({ items: nextItems }, shouldRefresh);
     const commitHeader = (patch, shouldRefresh = false) => {
@@ -782,19 +780,18 @@ const DrawerEditor = (chrome, refresh) => {
         const current = latestDrawer();
         commit({ footer: { ...normalizeDrawerFooter(current.footer), ...patch } }, shouldRefresh);
     };
-    return sectionCard('Drawer', 'Menú lateral con enlaces y acciones', Switch({
+    return sectionCard('Drawer', 'Menú lateral con enlaces y acciones', switchRow({
         label: 'Visible',
         value: visible,
-        activeColor: colors.primary,
-        onPress: () => {
+        onChange: () => {
             if (!visible) setActiveChromeWidget('drawer', latestDrawer());
             setActiveChromeVisibility('drawer', !visible);
-            refresh?.();
+            refresh?. ();
         }
     }), visible ? [
         presetChips([
             {
-                label: 'Izquierda',
+                label : 'Izquierda',
                 icon: 'menu_open',
                 onPress: () => commit({ position: 'left', width: 280, margin: 0, borderRadius: 24, blur: true, blurIntensity: 4 }, true)
             },
@@ -831,23 +828,23 @@ const DrawerEditor = (chrome, refresh) => {
                 onChange: (value) => commitHeader({ type: value }, true)
             }),
             header.type !== 'none' ? textInput({
-                label: 'Título',
+                label : 'Título',
                 value: header.title,
                 placeholder: 'Mi app',
                 onChange: (title) => commitHeader({ title })
-            }) : null,
+            }): null,
             header.type !== 'none' ? textInput({
-                label: 'Subtítulo',
+                label : 'Subtítulo',
                 value: header.subtitle,
                 placeholder: 'Menú principal',
                 onChange: (subtitle) => commitHeader({ subtitle })
-            }) : null,
+            }): null,
             header.type === 'image' ? textInput({
-                label: 'URL de la imagen',
+                label : 'URL de la imagen',
                 value: header.image,
                 placeholder: 'https://… o assets/header.png',
                 onChange: (image) => commitHeader({ image })
-            }) : null
+            }): null
         ]),
         selectRow({
             label: 'Posición',
@@ -923,34 +920,34 @@ const DrawerEditor = (chrome, refresh) => {
                 onChange: (value) => commitFooter({ type: value }, true)
             }),
             footer.type === 'text' ? textInput({
-                label: 'Texto del footer',
+                label : 'Texto del footer',
                 value: footer.text,
                 placeholder: 'v1.0.0',
                 onChange: (text) => commitFooter({ text })
-            }) : null,
+            }): null,
             footer.type === 'button' ? textInput({
-                label: 'Etiqueta del botón',
+                label : 'Etiqueta del botón',
                 value: footer.label,
                 placeholder: 'Cerrar sesión',
                 onChange: (label) => commitFooter({ label })
-            }) : null,
+            }): null,
             footer.type === 'button' ? iconInput({
-                stateKey: 'nav.drawer.footer.icon',
+                stateKey : 'nav.drawer.footer.icon',
                 label: 'Icono del botón',
                 value: footer.icon || 'arrow_forward',
                 onChange: (icon) => commitFooter({ icon })
-            }) : null,
+            }): null,
             footer.type === 'button' ? selectRow({
-                label: 'Destino',
+                label : 'Destino',
                 value: footer.screenId,
                 options: [
                     { value: '', label: 'Sin destino' },
                     ...getScreens().map((screen) => ({ value: screen.id, label: `Pantalla: ${screen.name}` }))
                 ],
                 onChange: (screenId) => commitFooter({ screenId })
-            }) : null
+            }): null
         ])
-    ] : []);
+    ]: []);
 };
 
 const FabEditor = (chrome, refresh) => {
@@ -965,23 +962,22 @@ const FabEditor = (chrome, refresh) => {
     };
     const applyPreset = (patch) => {
         commit(patch, ['backgroundColor', 'foregroundColor']);
-        refresh?.();
+        refresh?. ();
     };
     const background = props.backgroundColor || props.bgColor || colors.primary;
     const foreground = props.foregroundColor || props.color || colors.onPrimary;
-    return sectionCard('FAB', 'Botón flotante con icono, color y acción', Switch({
+    return sectionCard('FAB', 'Botón flotante con icono, color y acción', switchRow({
         label: 'Visible',
         value: visible,
-        activeColor: colors.primary,
-        onPress: () => {
+        onChange: () => {
             if (!visible) setActiveChromeWidget('fab', latestNode());
             setActiveChromeVisibility('fab', !visible);
-            refresh?.();
+            refresh?. ();
         }
     }), visible ? [
         presetChips([
             {
-                label: 'Clásico',
+                label : 'Clásico',
                 icon: 'add_circle',
                 onPress: () => applyPreset({
                     icon: 'add',
@@ -1061,10 +1057,10 @@ const FabEditor = (chrome, refresh) => {
             onChange: (value) => {
                 const current = latestNode();
                 setActiveChromeWidget('fab', updateNodeProps(current, applyActionToProps(current.props || {}, value)));
-                refresh?.();
+                refresh?. ();
             }
         })
-    ] : []);
+    ]: []);
 };
 
 export const NavigationEditor = () => {

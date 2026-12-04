@@ -11,11 +11,9 @@ import {
     Button,
     Divider,
     Input,
-    Slider,
     Switch,
     Tabs,
     colors,
-    toggleTheme,
     Stepper
 } from 'flet-box';
 
@@ -28,6 +26,7 @@ import {
     widgetTile,
     widgetTree
 } from './studioParts.js';
+import { stylePane } from './studioStylePane.js';
 
 export const PAGES = [
     { name: 'Inicio', icon: 'home' },
@@ -217,32 +216,41 @@ const propsPane = (items = []) => {
     const steps = [
         // Step 1: Widget selection and basic text
         {
-            title: 'Widget',
-            children: [
-                sectionLabel('WIDGET SELECCIONADO'),
-                widgetTree(items),
-                Divider({ thickness: 1, color: colors.textSecondary }),
-            ]
+            label: 'Widget',
+            content: Column({
+                gap: 8,
+                children: [
+                    sectionLabel('WIDGET SELECCIONADO'),
+                    widgetTree(items),
+                    Divider({ thickness: 1, color: colors.textSecondary }),
+                ]
+            })
         },
         // Step 2: Text properties
         {
-            title: 'Texto',
-            children: [
-                sectionLabel('PROPIEDADES DE TEXTO'),
-                propRow('Texto', Input({ value: 'Explora Chile', placeholder: 'Texto', variant: 'filled', width: 120 })),
-                propRow('Tamaño', Input({ value: '18', placeholder: 'Tamaño', variant: 'filled', width: 64 })),
-                propRow('Peso', weightChips()),
-            ]
+            label: 'Texto',
+            content: Column({
+                gap: 8,
+                children: [
+                    sectionLabel('PROPIEDADES DE TEXTO'),
+                    propRow('Texto', Input({ value: 'Explora Chile', placeholder: 'Texto', variant: 'filled', width: 120 })),
+                    propRow('Tamaño', Input({ value: '18', placeholder: 'Tamaño', variant: 'filled', width: 64 })),
+                    propRow('Peso', weightChips()),
+                ]
+            })
         },
         // Step 3: Alignment and color
         {
-            title: 'Estilo',
-            children: [
-                sectionLabel('ESTILO ADICIONAL'),
-                propRow('Alinear', alignIcons()),
-                propRow('Color', swatches([colors.primary, colors.text, colors.textSecondary, colors.card])),
-                propRow('Visible', Switch({ label: 'Visible', value: true, activeColor: colors.primary })),
-            ]
+            label: 'Estilo',
+            content: Column({
+                gap: 8,
+                children: [
+                    sectionLabel('ESTILO ADICIONAL'),
+                    propRow('Alinear', alignIcons()),
+                    propRow('Color', swatches([colors.primary, colors.text, colors.textSecondary, colors.card])),
+                    propRow('Visible', Switch({ label: 'Visible', value: true, activeColor: colors.primary })),
+                ]
+            })
         }
     ];
 
@@ -252,74 +260,6 @@ const propsPane = (items = []) => {
         onStepChange: (stepIndex) => {}
     });
 };
-
-const stylePane = () =>
-    Column({
-        width: '100%',
-        gap: 8,
-        paddingTop: 12,
-        children: [
-            sectionLabel('ESTILO'),
-            propRow('Radio', Slider({
-                value: 12,
-                min: 0,
-                max: 32,
-                step: 2,
-                width: 120,
-                thumbColor: colors.primary,
-                showValue: true
-            })),
-            propRow('Padding', Slider({
-                value: 16,
-                min: 0,
-                max: 48,
-                step: 2,
-                width: 120,
-                thumbColor: colors.primary,
-                showValue: true
-            })),
-            propRow('Elevación', Slider({
-                value: 2,
-                min: 0,
-                max: 5,
-                step: 1,
-                width: 120,
-                thumbColor: colors.primary,
-                showValue: true
-            })),
-            propRow('Borde', Switch({ label: 'Borde', value: true, activeColor: colors.primary })),
-            propRow('Modo oscuro', Switch({
-                label: 'Modo oscuro',
-                value: false,
-                activeColor: colors.primary,
-                onPress: () => toggleTheme()
-            })),
-            Divider({ thickness: 1, color: colors.textSecondary }),
-            sectionLabel('PALETA'),
-            Container({
-                width: '100%',
-                padding: 8,
-                gap: 8,
-                borderRadius: 8,
-                border: `1px solid ${colors.border}`,
-                children: [
-                    Text({ text: 'Tema teal', size: 12, weight: 600, color: colors.text }),
-                    swatches([
-                        colors.primary,
-                        colors.secondary,
-                        colors.primaryBg,
-                        colors.border,
-                        colors.background
-                    ]),
-                    Text({
-                        text: 'Acento de FletBox · claro y oscuro',
-                        size: 12,
-                        color: colors.textSecondary
-                    })
-                ]
-            })
-        ]
-    });
 
 const actionsPane = () =>
     Column({
