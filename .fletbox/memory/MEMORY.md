@@ -18,4 +18,5 @@ Read this at the start of every session; open the files it points at.
 - [Project baseline](notes/baseline.md) — template, flet-box version, verified commands
 - [FletBox model in Pi](notes/fletbox-model-in-pi.md) — GGUF afinado usable en Pi vía proveedor fletboxpi + proxy local
 - [Marketplace catalog](notes/marketplace-catalog.md) — clear shared catalog data separately from project/canvas state
+- [CROWDED_FORM refactor](notes/crowded-form-refactor.md) — Stepper API (label+content), ActionEditor 3-step + ActionFields* split, NavigationEditor switchRow, stylePane extraction
 - [Framework improvements](notes/framework-improvements.md) — framework-level changes made in `~/Desktop/framework/flet-box` and consumed via the local npm link
