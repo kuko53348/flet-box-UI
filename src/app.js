@@ -161,13 +161,13 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
         // selección en vez de hacer early-return sobre contenido viejo.
         if (currentMode === next) {
             rightDrawerMode = next;
-            onModeChange?.(next);
+            onModeChange?. (next);
             renderContent();
             return;
         }
         currentMode = next;
         rightDrawerMode = next;
-        onModeChange?.(next);
+        onModeChange?. (next);
         renderContent();
     };
 

@@ -39,8 +39,8 @@ export const HomeScreen = () => {
     const isNavigationNode = (item) => ['AppBar', 'BottomNavigation', 'NavigationBar', 'NavigationDrawer', 'FloatingActionButton', 'NavigationRail', 'Drawer'].includes(String(item?.type || item?.name || ''));
     const openInspectorFor = (item) => {
         const win = /** @type {any} */ (window);
-        if (isNavigationNode(item)) win.__openNavigationEditor?.();
-        else win.__openWidgetEditor?.();
+        if (isNavigationNode(item)) win.__openNavigationEditor?. ();
+        else win.__openWidgetEditor?. ();
     };
 
     const addWidget = (data, parentId = null) => {
@@ -63,7 +63,7 @@ export const HomeScreen = () => {
     };
     const selectScreen = () => {
         setSelected(SCREEN_SELECTION_ID);
-        /** @type {any} */ (window).__openWidgetEditor?.();
+        /** @type {any} */ (window).__openWidgetEditor?. ();
     };
     const moveWidget = (sourceId, targetId) => {
         setItems((previous) => moveNode(previous || [], sourceId, targetId));
@@ -107,7 +107,7 @@ export const HomeScreen = () => {
             { icon: 'library_add', label: 'Screens', onPress: () => { getScreenManagerModal(); openStudioModal('screens'); } },
             { icon: 'code', label: 'Ver código screen', onPress: openScreenCode },
             // Ajustes de navegación: AppBar, navbar, FAB y drawer.
-            { icon: 'navigation', label: 'Personalizar navegación', onPress: () => /** @type {any} */ (window).__openNavigationEditor?.() },
+            { icon: 'navigation', label: 'Personalizar navegación', onPress: () => /** @type {any} */ (window).__openNavigationEditor?. () },
             { icon: 'widgets', label: 'Galería de navegación', onPress: () => goTo('/pieces') },
             ...(selectedNodeForPublish ? [{ icon : 'publish', label: 'Publicar componente', onPress: publishSelectedComponent }]: []),
             { icon: 'storefront', label: 'Marketplace', onPress: () => goTo('/marketplace') },

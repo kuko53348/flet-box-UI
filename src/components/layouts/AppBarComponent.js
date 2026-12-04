@@ -44,7 +44,7 @@ export const AppBarComponent = ({ title = 'App', isMobile = false, useScreenChro
             color: colors.text,
             'aria-label': 'Abrir menú',
             onPress: onMenu
-        }) : Icon({
+        }): Icon({
             name: 'widgets',
             size: 24,
             color: colors.primary,

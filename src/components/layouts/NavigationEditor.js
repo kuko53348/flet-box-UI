@@ -47,7 +47,8 @@ const actionValueFromProps = (props = {}) => {
 };
 
 const applyActionToProps = (props = {}, value) => {
-    const next = { ...props };
+    // props puede llevar claves internas (_action/_navigationTarget) que TS no conoce.
+    const next = /** @type {any} */ ({ ...props });
     delete next._action;
     delete next._navigationTarget;
     if (!value || value === 'none') return next;

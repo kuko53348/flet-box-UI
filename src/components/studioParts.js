@@ -155,7 +155,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     const appBarLeading = leadingNode
         ? createRealWidget(leadingNode.name, {
             ...leadingProps,
-            ...(opensWidgetDrawer && handlers.onOpenDrawer ? { onPress: handlers.onOpenDrawer } : {})
+            ...(opensWidgetDrawer && handlers.onOpenDrawer ? { onPress : handlers.onOpenDrawer } : {})
         })
         : null;
     const rightActions = Array.isArray(item.props?.rightActions) ? item.props.rightActions : [];
@@ -167,7 +167,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 const screenId = action.screenId || (actionValue.startsWith('screen:') ? actionValue.slice('screen:'.length) : action.route || '');
                 const onPress = screenId ? () => openScreen(screenId) : undefined;
                 return createRealWidget('Icon', {
-                    name: String(action.icon || 'more_vert'),
+                    name : String(action.icon || 'more_vert'),
                     size: 24,
                     color: item.props?.iconColor || item.props?.color || colors.onPrimary,
                     'aria-label': String(action.label || action.icon || 'Acción'),
@@ -189,8 +189,8 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             : CHILD_TYPES.has(item.type)
                 ? { child : previewChildren.length === 1 ? previewChildren[0] : (previewChildren.length ? Column({ children : previewChildren }): null) }
                 : {
-                    ...(appBarLeading ? { leading: appBarLeading } : {}),
-                    ...(appBarActions.length ? { actions: appBarActions } : {})
+                    ...(appBarLeading ? { leading : appBarLeading } : {}),
+                    ...(appBarActions.length ? { actions : appBarActions } : {})
                 };
         return createRealWidget(item.name, {
             ...(item.props || {}),
@@ -208,8 +208,8 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         : usesChild
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ children }) : null) }
             : {
-                ...(appBarLeading ? { leading: appBarLeading } : {}),
-                ...(appBarActions.length ? { actions: appBarActions } : {})
+                ...(appBarLeading ? { leading : appBarLeading } : {}),
+                ...(appBarActions.length ? { actions : appBarActions } : {})
             };
     const realWidget = isReusable
         ? renderNodeWidget(item)
@@ -504,7 +504,7 @@ const previewDrawer = (drawerConfig, onClose) => {
     const headerSubtitle = String(header.subtitle || '');
     const headerImage = String(header.image || '');
     const headerBlock = headerType === 'none'
-        ? Text({ text: 'Menú', size: 16, weight: 700, color: colors.text })
+        ? Text({ text : 'Menú', size: 16, weight: 700, color: colors.text })
         : Column({
             gap: 8,
             alignItems: 'stretch',
@@ -512,8 +512,8 @@ const previewDrawer = (drawerConfig, onClose) => {
                 headerType === 'image'
                     ? (headerImage
                         ? Image({
-                            src: headerImage,
-                            alt: headerTitle || 'Header del drawer',
+                            src : headerImage,
+                            alt : headerTitle || 'Header del drawer',
                             width: '100%',
                             height: 120,
                             fit: 'cover',
@@ -530,8 +530,8 @@ const previewDrawer = (drawerConfig, onClose) => {
                             child: Icon({ name: 'image', size: 28, color: colors.textSecondary })
                         }))
                     : null,
-                headerTitle ? Text({ text: headerTitle, size: 16, weight: 700, color: colors.text }) : null,
-                headerSubtitle ? Text({ text: headerSubtitle, size: 12, color: colors.textSecondary }) : null
+                headerTitle ? Text({ text : headerTitle, size: 16, weight: 700, color: colors.text }): null,
+                headerSubtitle ? Text({ text : headerSubtitle, size: 12, color: colors.textSecondary }): null
             ].filter(Boolean)
         });
 
@@ -544,7 +544,7 @@ const previewDrawer = (drawerConfig, onClose) => {
         children: [
             Divider({ thickness: 1, color: colors.textSecondary }),
             footerType === 'text'
-                ? Text({ text: String(footer.text || 'Footer'), size: 12, color: colors.textSecondary })
+                ? Text({ text : String(footer.text || 'Footer'), size: 12, color: colors.textSecondary })
                 : Button({
                     text: String(footer.label || 'Acción'),
                     icon: String(footer.icon || 'arrow_forward'),
@@ -554,7 +554,7 @@ const previewDrawer = (drawerConfig, onClose) => {
                     color: colors.primary,
                     onPress: () => {
                         if (footerTarget) openScreen(footerTarget.replace(/^\/+/, ''));
-                        onClose?.();
+                        onClose?. ();
                     }
                 })
         ]
@@ -569,7 +569,7 @@ const previewDrawer = (drawerConfig, onClose) => {
         backgroundColor: colors.overlay,
         backdropFilter: blur ? `blur(${blurIntensity}px)` : 'none',
         onClick: (event) => {
-            if (event?.target === event?.currentTarget) onClose?.();
+            if (event?.target === event?.currentTarget) onClose?. ();
         },
         child: Container({
             width,
@@ -603,7 +603,7 @@ const previewDrawer = (drawerConfig, onClose) => {
                                 onPress: () => {
                                     const target = item.screenId || item.route;
                                     if (target) openScreen(String(target).replace(/^\/+/, ''));
-                                    onClose?.();
+                                    onClose?. ();
                                 }
                             }))
                         })

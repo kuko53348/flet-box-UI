@@ -557,7 +557,7 @@ export const clearActiveScreenCanvas = () => {
     return true;
 };
 
-export const setActiveChromeWidget = (slot, value) => {    if (!['appBar', 'bottomNav', 'fab', 'drawer'].includes(slot)) return false;
+export const setActiveChromeWidget = (slot, value) => { if (!['appBar', 'bottomNav', 'fab', 'drawer'].includes(slot)) return false;
     if (slot === 'appBar' || slot === 'bottomNav') {
         const { canvas, projects, showAppBar, showBottomNav, selected } = getStore();
         const current = getActiveProject();

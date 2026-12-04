@@ -29,10 +29,10 @@ export const confirmAction = ({
             variant,
             onConfirm: () => {
                 const action = pending.get(dialogKey);
-                pending.delete(dialogKey);
-                action?.();
+                pending.delete (dialogKey);
+                action?. ();
             },
-            onCancel: () => pending.delete(dialogKey)
+            onCancel: () => pending.delete (dialogKey)
         });
         dialogs.set(dialogKey, dialog);
     }

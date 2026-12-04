@@ -27,7 +27,7 @@ export const SideDrawer = ({ side = 'left', title = '', subtitle = '', actions =
                         children: [
                             title
                                 ? typeof title === 'string'
-                                    ? Text({ text: title, size: 18, weight: 'bold', color: colors.text })
+                                    ? Text({ text : title, size : 18, weight: 'bold', color: colors.text })
                                     : title
                                 : null,
                             subtitle
