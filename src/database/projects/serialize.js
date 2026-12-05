@@ -294,7 +294,7 @@ const importStatement = (names) =>
 // árbol real de widgets. No usa DOM ni dependencias fuera de flet-box.
 export const screenPath = (screenId) => `/screens/${encodeURIComponent(String(screenId || ''))}`;
 
-export const screenModule = (screen, projectName = '', projectScreens = [screen], projectComponents = []) => {
+export const screenModule = (screen, projectName = '', projectScreens = [screen], projectComponents = [], projectDatasets = []) => {
     if (typeof screen?.codeOverride === 'string') return screen.codeOverride;
     const canvas = Array.isArray(screen?.canvas) ? screen.canvas : [];
     const imports = new Set(['Column']);
@@ -323,12 +323,26 @@ export const screenModule = (screen, projectName = '', projectScreens = [screen]
         .sort();
     if (treeHasColor([root])) names.push('colors');
 
+    // Un `{{datasets.x}}` del lienzo se imprime como `datasets.x`: el módulo
+    // exportado lleva el snapshot del proyecto para que la expresión exista.
+    const usesDatasets = /\bdatasets\./.test(renderedRoot);
+    const datasetsConst = usesDatasets
+        ? [
+            `const datasets = ${JSON.stringify(Object.fromEntries(
+                (Array.isArray(projectDatasets) ? projectDatasets : [])
+                    .map((entry) => [entry.name, { keys: entry.keys || [], rows: entry.rows || [] }])
+            ))};`,
+            ''
+        ]
+        : [];
+
     return [
         `// ${projectName || 'Proyecto'} / ${screen?.name || 'Screen'}`,
         '// Generado por FletBox Studio.',
         ...[...customImports].map(([name, path]) => `import ${name} from ${JSON.stringify(path)};`),
         importStatement(names),
         '',
+        ...datasetsConst,
         `export default () => ${renderedRoot};`,
         ''
     ].join('\n');
@@ -366,7 +380,7 @@ export const projectScreenFiles = (project, appName = project?.name) => (Array.i
 export const projectComponentFiles = (project, appName = project?.name) => (Array.isArray(project?.screens) ? project.screens : [])
     .map((screen, index) => ({
         path: 'src/components/' + projectComponentFile(screen, index),
-        content: screenModule(screen, appName, project?.screens, project?.components)
+        content: screenModule(screen, appName, project?.screens, project?.components, project?.datasets)
     }));
 
 export const projectReusableComponentFiles = (project) => {

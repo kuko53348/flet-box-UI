@@ -43,7 +43,7 @@ const build = () => {
     const projectName = project.name;
     const examples = [
         projectModule(project),
-        screenModule(screen, projectName, screens),
+        screenModule(screen, projectName, screens, [], project.datasets),
         fletScreenModule(screen, projectName),
         flutterScreenModule(screen, projectName),
         reactScreenModule(screen, projectName)

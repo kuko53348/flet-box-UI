@@ -3,7 +3,7 @@
 // su ejecución real (runActions del framework) y el diccionario de variables
 // que esas acciones producen. Pantalla completa, sin paneles laterales.
 import { Button, Card, Chip, CodeViewer, Column, Container, Dropdown, Input, Row, SnackBar, Text, clearVars, colors, getVars, goTo, interpolate, runActions, useState } from 'flet-box';
-import { getActiveScreen, getCanvasFor, getSelectedNode, updateSelectedNodeProps } from '../database/projects/index.js';
+import { getActiveScreen, getCanvasFor, getProjectDatasets, getSelectedNode, updateSelectedNodeProps } from '../database/projects/index.js';
 
 const ACTION_TYPES = [
     { value: 'request', label: 'Petición HTTP' },
@@ -131,6 +131,15 @@ export const EventScreen = () => {
     const varsJson = JSON.stringify(vars, null, 2);
     const tokens = [
         ...flattenVars(vars),
+        // Los datasets guardados son otra fuente: el chip escribe
+        // {{datasets.x.rows}} y el export los lleva como constante.
+        ...getProjectDatasets().flatMap((dataset) => [
+            { token: `datasets.${dataset.name}.rows`, preview: `${dataset.rows.length} fila(s)` },
+            ...(dataset.keys || []).slice(0, 4).map((key) => ({
+                token: `datasets.${dataset.name}.rows.0.${key}`,
+                preview: String(dataset.rows?.[0]?.[key] ?? '').slice(0, 24)
+            }))
+        ]),
         ...(repeatSource
             ? [
                 { token : "item", preview: "la entrada actual del repeat" },

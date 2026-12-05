@@ -370,9 +370,36 @@ export const reorderNode = (nodes = [], sourceId = '', targetId = '') => {
 // rows: "{{vars.pokemones.results}}" llega al widget como el array real. Un
 // placeholder de cadena entera conserva el tipo (array, objeto, número) y uno
 // incrustado se escribe dentro del texto.
+// Los datasets guardados del proyecto activo, leídos del store (importar la
+// capa de proyectos aquí sería un ciclo: ella ya importa este módulo).
+const activeDatasets = () => {
+    try {
+        const projects = fletbox.getRam('builder.projects') || [];
+        const activeId = fletbox.getRam('builder.activeProject');
+        const project = projects.find((entry) => entry.id === activeId) || projects[0];
+        const map = {};
+        for (const dataset of project?.datasets || []) {
+            map[dataset.name] = { keys: dataset.keys || [], rows: dataset.rows || [] };
+        }
+        return map;
+    } catch (error) {
+        return {};
+    }
+};
+
+const liveScope = (scope = {}) => ({ datasets: activeDatasets(), ...scope });
+
+// El mismo resolvedor para una prop y para la fuente de un repeat: si el
+// repeat leyera con otro scope, `{{datasets.x}}` funcionaría en un Text y no
+// en el bucle que lo repite.
+const resolveLive = (value, scope = {}) =>
+    typeof value === 'string' && value.includes('{{')
+        ? fletbox.interpolate(value, liveScope(scope))
+        : value;
+
 const resolveLiveProps = (value, scope = {}) => {
     if (typeof value === 'string' && value.includes('{{')) {
-        return fletbox.interpolate(value, scope);
+        return resolveLive(value, scope);
     }
     if (Array.isArray(value)) return value.map((entry) => resolveLiveProps(entry, scope));
     if (value && typeof value === 'object' && value.nodeType === undefined) {
@@ -420,9 +447,7 @@ export const renderNodeWidget = (node, overrides = {}, scope = {}, options = {})
     // `{{number}}` is the 1-based position, which is what a sprite URL wants.
     const repeatSource = (node.props || {}).repeat;
     if (repeatSource !== undefined && repeatSource !== null && repeatSource !== '') {
-        const resolved = typeof repeatSource === 'string'
-            ? fletbox.interpolate(repeatSource, scope)
-            : repeatSource;
+        const resolved = resolveLive(repeatSource, scope);
         const list = Array.isArray(resolved) ? resolved : resolved ? [resolved] : [];
         const { repeat, repeatAs, ...restProps } = node.props || {};
         void repeat;
