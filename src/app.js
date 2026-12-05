@@ -360,7 +360,7 @@ const MyApp = () => {
         backgroundColor: colors.background,
         // FAB `Volver` SOLO en /settings (no en /home ni otras).
         // `fab` en esquina inferior derecha; en /settings el route no desactiva fab.
-        fab: () => (getCurrentPath() === '/settings'
+        fab: () => (['/settings', '/dataset'].includes(getCurrentPath())
             ? FloatingActionButton({ icon : 'arrow_back', label: 'Volver', mini: true, margin: 16, onPress: () => goTo('/home') })
             : null)
     });
