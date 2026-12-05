@@ -170,7 +170,9 @@ const ensureDrawer = (current) => {
 
 const sectionCard = (title, description, right, children) => Accordion({
     title: title,
-    expanded: Array.isArray(children) && children.length > 0,
+    // Todos los acordiones pueden estar cerrados; el usuario los abre.
+    // (Antes empezaban abiertos si había contenido.) `subSection` cerradas.
+    expanded: false,
     variant: 'outlined',
     borderRadius: 12,
     bgColor: colors.card,
@@ -1065,8 +1067,36 @@ const FabEditor = (chrome, refresh) => {
 };
 
 export const NavigationEditor = () => {
-    const root = Container({ padding: 12 });
+    const root = Container({ padding: 12, overflow: 'auto' });
+    // FASE UX — al modificar un input NO se resetea el scroll ni se lleva
+    // arriba: `mount` reconstruye, pero guardamos/restauramos scrollTop
+    // (root + contenedor con scroll si lo hay) y, si el caller lo pide,
+    // reabrimos la sección. Sin `window.scrollTo(0,0)`.
+    const scrollHost = () => {
+        if (root.scrollHeight > root.clientHeight + 1) return root;
+        let node = root;
+        while (node && node.parentElement) {
+            node = node.parentElement;
+            if (node.scrollHeight > node.clientHeight + 1) return node;
+        }
+        return root;
+    };
+    const savedScroll = { top: 0, host: null };
+    const rememberScroll = () => {
+        const host = scrollHost();
+        savedScroll.host = host;
+        savedScroll.top = host ? host.scrollTop : 0;
+    };
+    const restoreScroll = () => {
+        const host = savedScroll.host || scrollHost();
+        if (host) {
+            host.scrollTop = savedScroll.top;
+            // re-aplicar tras pintar
+            queueMicrotask(() => { host.scrollTop = savedScroll.top; });
+        }
+    };
     const mount = () => {
+        rememberScroll();
         const chrome = activeScreenChrome();
         const content = Column({
             gap: 12,
@@ -1098,6 +1128,7 @@ export const NavigationEditor = () => {
             ]
         });
         root.replaceChildren(content);
+        restoreScroll();
     };
     mount();
     return root;
