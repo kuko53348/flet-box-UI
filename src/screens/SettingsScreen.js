@@ -1,4 +1,4 @@
-import { Avatar, Button, Column, Container, Row, Switch, Text, colors, getTheme, goTo, setTheme, setBaseFontSize, ThemePicker, useState } from 'flet-box';
+import { Avatar, Button, Column, Container, FloatingActionButton, Row, Switch, Text, colors, getTheme, goTo, setTheme, setBaseFontSize, ThemePicker, useState } from 'flet-box';
 import { screenControls } from '../components/studioParts.js';
 import { addScreen, getScreens, setActiveChromeWidget } from '../database/projects/index.js';
 import { createMobileScreenTemplate } from '../database/widgetPreview.js';
@@ -70,10 +70,11 @@ export const SettingsScreen = () => {
                             gap: 4,
                             children: [
                                 Text({ text: 'Configuración', size: 24, weight: 700, color: colors.text }),
-                                Text({ text: 'Ajusta el lienzo y prepara nuevas pantallas.', size: 14, color: colors.textSecondary })
+                                Text({ text: 'Ajusta la app: tema, fuente, usuario y pantallas.', size: 14, color: colors.textSecondary })
                             ]
                         }),
-                        Button({ text: 'Volver al lienzo', iconLeft: 'arrow_back', variant: 'outlined', onPress: () => goTo('/home') })
+                        // Volver como FAB (flet-box FloatingActionButton), no botón de barra.
+                FloatingActionButton({ icon: 'arrow_back', label: 'Volver', mini: true, margin: 0, onPress: () => goTo('/home') })
                     ]
                 }),
                 // Usuario arriba, con avatar, como una config real.
