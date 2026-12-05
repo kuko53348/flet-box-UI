@@ -956,9 +956,49 @@ const renderFletNode = (node) => {
         return lines.join('\n');
     }
 
+    if (type === 'Radio') {
+        const lines = ['ft.Radio('];
+        const label = readProp(props, ['label']);
+        const value = readProp(props, ['value'], false);
+        const group = readProp(props, ['groupValue', 'name']);
+        if (label !== undefined) lines.push(`    label=${pyValue(label)},`);
+        lines.push(`    value=${pyValue(readProp(props, ['value', 'label'], ''))},`);
+        lines.push(`    # seleccionado=${pyValue(!!value)}, grupo=${pyValue(group)} (revisa)`);
+        lines.push(')');
+        return lines.join('\n');
+    }
+
+    if (type === 'GridView') {
+        const lines = ['ft.GridView(', '    controls=['];
+        for (const rendered of fletChildren(children)) lines.push(`${indentBlock(rendered, 8)},`);
+        lines.push('    ],');
+        const cols = readProp(props, ['crossAxisCount', 'columns'], 2);
+        lines.push(`    runs_count=${numberValue(cols)},  # revisa (crossAxisCount->runs_count)`, ')');
+        return lines.join('\n');
+    }
+
+    // Widget sin mapeo 1:1 en Flet: no emitimos `Tipo no convertido`.
+    // Aproximamos con un Container que conserva hijos renderizados + texto
+    // visible, marcado para revisión. NO es garantía de compilabilidad.
+    const rendered = fletChildren(children);
+    const label = readProp(props, ['text', 'label', 'title', 'value'], type);
+    const note = `    # NOTA "${type}" sin equivalente 1:1 en Flet; revisa (TODO verify)`;
+    if (rendered.length) {
+        return [
+            'ft.Container(',
+            note,
+            '    content=ft.Column(',
+            '        controls=[',
+            ...rendered.map((r) => `            ${String(r).split('\n').join('\n            ')},`),
+            '        ],',
+            '    ),',
+            ')'
+        ].join('\n');
+    }
     return [
         'ft.Container(',
-        `    content=ft.Text(${pyValue(`Tipo no convertido: ${type}`)}),`,
+        note,
+        `    content=ft.Text(${pyValue(String(label))}),`,
         '    padding=8,',
         ')'
     ].join('\n');
@@ -1218,7 +1258,50 @@ const renderFlutterNode = (node) => {
         return lines.join('\n');
     }
 
-    return `Text(${dartValue(`Tipo no convertido: ${type}`)})`;
+    if (type === 'Radio') {
+        const group = readProp(props, ['groupValue', 'name']);
+        const value = readProp(props, ['value', 'label'], '');
+        const checked = readProp(props, ['value'], false) === true;
+        return [
+            'Radio(',
+            `    value: ${dartValue(value)},`,
+            `    groupValue: ${dartValue(group)},`,
+            `    onChanged: (_) {},  // revisa; seleccionado=${checked}`,
+            ')'
+        ].join('\n');
+    }
+
+    if (type === 'GridView') {
+        const cols = numberValue(readProp(props, ['crossAxisCount', 'columns'], 2));
+        const lines = [
+            'GridView.count(',
+            `    crossAxisCount: ${cols},`,
+            '    children: ['
+        ];
+        for (const rendered of flutterChildren(children)) lines.push(`${indentBlock(rendered, 8)},`);
+        lines.push('    ],', ')');
+        return lines.join('\n');
+    }
+
+    // Widget sin mapeo 1:1 en Flutter: no emitimos `Tipo no convertido`.
+    // Aproximamos con Container + hijos renderizados + texto visible,
+    // marcado para revisión. NO es garantía de compilabilidad.
+    const rendered = flutterChildren(children);
+    const label = readProp(props, ['text', 'label', 'title', 'value'], type);
+    const note = `// NOTA "${type}" sin equivalente 1:1 en Flutter; revisa (TODO verify)`;
+    if (rendered.length) {
+        return [
+            note,
+            'Container(',
+            '    child: Column(',
+            '        children: [',
+            ...rendered.map((r) => `            ${String(r).split('\n').join('\n            ')},`),
+            '        ],',
+            '    ),',
+            ')'
+        ].join('\n');
+    }
+    return `${note}\nContainer(child: Text(${dartValue(String(label))}), padding: const EdgeInsets.all(8))`;
 };
 
 export const flutterScreenModule = (screen, projectName = '') => {
@@ -1432,7 +1515,38 @@ const renderReactNode = (node) => {
         ].join('\n');
     }
 
-    return `<div style={${reactStyle(props)}}>Tipo no convertido: {${jsValue(type)}}</div>`;
+    if (type === 'Radio') {
+        const label = String(readProp(props, ['label'], 'Radio'));
+        const value = String(readProp(props, ['value', 'label'], ''));
+        const checked = readProp(props, ['value'], false) === true;
+        return `<input type="radio" style={${reactStyle(props)}} value=${jsValue(value)} defaultChecked={${checked ? 'true' : 'false'}} aria-label=${jsValue(label)} />`;
+    }
+
+    if (type === 'GridView') {
+        const cols = numberValue(readProp(props, ['crossAxisCount', 'columns'], 2));
+        const style = reactStyle(props, ['display: "grid"', `gridTemplateColumns: "repeat(${cols}, 1fr)"`]);
+        return [
+            `<div style={${style}}>`,
+            ...reactChildren(children).flatMap((rendered) => indentedReactLines(rendered, 2)),
+            '</div>'
+        ].join('\n');
+    }
+
+    // Widget sin mapeo 1:1 en React: no emitimos `Tipo no convertido`.
+    // Aproximamos con un <div> que conserva hijos + texto visible,
+    // marcado para revisión. NO es garantía de compilabilidad.
+    const rendered = reactChildren(children);
+    const label = readProp(props, ['text', 'label', 'title', 'value'], type);
+    const note = `{/* NOTA "${type}" sin equivalente 1:1 en React; revisa (TODO verify) */}`;
+    const inner = rendered.length
+        ? rendered.flatMap((r) => indentedReactLines(r, 2))
+        : [`{${jsValue(String(label))}}`];
+    return [
+        `<div style={${reactStyle(props)}}>`,
+        `  ${note}`,
+        ...inner.map((line) => `  ${line}`),
+        '</div>'
+    ].join('\n');
 };
 
 export const reactScreenModule = (screen, projectName = '') => {
@@ -1470,3 +1584,56 @@ export const serializeState = (projects, activeProject) => ({
     activeProject: String(activeProject || ''),
     projects: (Array.isArray(projects) ? projects : []).map(serializeProject)
 });
+
+// ===========================================================================
+// Transpilación a plataformas (Flet / Flutter / React) — lectura, NO render.
+// `flet-box` sigue siendo el único motor que ejecuta la app; esto emite
+// *strings* equivalentes aproximados. Cobertura real != 100% compilable:
+// ver docs/`serializeFrameworkCoverage`. Salida marcada TODO verify donde no
+// hay equivalente 1:1.
+// ===========================================================================
+
+// Tipos `flet-box` que se transpilan explícitamente por plataforma.
+export const TRANSPILED_TYPES = {
+    flet: ['Text', 'Column', 'Row', 'Container', 'Card', 'Input', 'Button', 'FloatingActionButton',
+        'Icon', 'Image', 'Switch', 'Checkbox', 'Radio', 'Slider', 'Dropdown', 'Divider',
+        'ProgressBar', 'ListTile', 'ListView', 'Stack', 'GridView'],
+    flutter: ['Text', 'Column', 'Row', 'Container', 'Card', 'Input', 'Button', 'FloatingActionButton',
+        'Icon', 'Image', 'Switch', 'Checkbox', 'Radio', 'Slider', 'Dropdown', 'Divider',
+        'ProgressBar', 'ListTile', 'ListView', 'Stack', 'GridView'],
+    react: ['Text', 'Column', 'Row', 'Container', 'Card', 'Input', 'Button', 'FloatingActionButton',
+        'Icon', 'Image', 'Switch', 'Checkbox', 'Radio', 'Slider', 'Dropdown', 'Divider',
+        'ProgressBar', 'ListTile', 'ListView', 'Stack', 'GridView']
+};
+
+const walkTypes = (nodes = [], acc = new Set()) => {
+    for (const node of nodes || []) {
+        const type = String(node?.type || node?.name || '');
+        if (type) acc.add(type);
+        walkTypes(node?.children || [], acc);
+    }
+    return acc;
+};
+
+// Cobertura honesta: qué tipos de la pantalla tienen mapeo explícito por
+// plataforma y cuáles caen al fallback genérico (no `Tipo no convertido`,
+// pero tampoco equivalente 1:1 verificado). NO implica salida compilable.
+export const serializeFrameworkCoverage = (screen) => {
+    const canvas = Array.isArray(screen?.canvas) ? screen.canvas : [];
+    const used = [...walkTypes(canvas)].sort();
+    const report = {};
+    for (const platform of ['flet', 'flutter', 'react']) {
+        const known = new Set(TRANSPILED_TYPES[platform]);
+        const explicit = used.filter((t) => known.has(t));
+        const fallback = used.filter((t) => !known.has(t));
+        report[platform] = {
+            totalUsedTypes: used.length,
+            explicitlyTranspiled: explicit,
+            genericFallback: fallback,
+            // "100% transpilado" honesto => fallback vacío Y sin verificación
+            // externa de compilabilidad. Aquí: cobertura, no garantía.
+            hundredPercentTranspiled: fallback.length === 0
+        };
+    }
+    return { usedTypes: used, platforms: report, verifiedRunnable: false };
+};
