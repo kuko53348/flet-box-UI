@@ -235,8 +235,10 @@ const getDesktopRightPanel = () => {
     if (!desktopRightPanel) {
         desktopRightPanel = SidePanel({
             side: 'right',
-            title: 'Panel',
-            subtitle: 'Propiedades y navegación',
+            // En pantalla grande quitamos el texto "Panel / Propiedades y
+            // navegación"; la cabecera solo lleva acciones.
+            title: '',
+            subtitle: '',
             actions: Row({ width: '100%', gap: 8, justifyContent: 'center', alignItems: 'center', children: [CanvasClearAction(), WidgetEditorUndoRedoAction(), WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()] }),
             child: buildRightInspector(rightDrawerMode)
         });
