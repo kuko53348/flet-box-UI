@@ -27,9 +27,12 @@ const parseDataset = (text) => {
         const soleArray = parsed && !Array.isArray(parsed) && typeof parsed === 'object'
             ? Object.values(parsed).filter((value) => Array.isArray(value))
             : [];
+        // One array among the fields is the data, whatever the envelope
+        // calls it: PokeAPI ships { count, next, previous, results }, and
+        // keeping the scalar fields would make the whole answer one row.
         const list = Array.isArray(parsed)
             ? parsed
-            : soleArray.length === 1 && Object.keys(parsed).length === 1
+            : soleArray.length === 1
                 ? soleArray[0]
                 : [parsed];
         const rows = list.map((item) =>
