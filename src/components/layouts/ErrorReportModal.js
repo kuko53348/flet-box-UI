@@ -70,8 +70,7 @@ export const installErrorReportModal = () => {
                         onPress: () => openExternal(
                             `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Error en FletBox Studio')}&body=${encodeURIComponent(report())}`
                         )
-                    }),
-                    Button({ text: 'Cerrar', variant: 'outlined', onPress: () => modal.close() })
+                    })
                 ]
             });
         } else {
