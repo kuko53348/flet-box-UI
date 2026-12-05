@@ -7172,7 +7172,7 @@ Docs: `docs/widget/Text.md` · Source: `src/src/widgets/Text.js`
 | `height` | `Size` | `height` | `h` |  |
 | `id` | `string` | `id` |  |  |
 | `inset` | `Size` | `inset` |  |  |
-| `italic` | `boolean` | `italic` |  |  |
+| `italic` | `boolean` | `italic` |  | default `false` |
 | `left` | `Size` | `left` |  |  |
 | `letterSpacing` | `number \| string` | `letterSpacing` | `letterSpace` |  |
 | `lineClamp` | `number` | `WebkitLineClamp` |  |  |

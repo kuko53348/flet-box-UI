@@ -142090,7 +142090,7 @@
         "disableTransform",
         "pressEffect"
       ],
-      "readsCount": 9,
+      "readsCount": 10,
       "props": [
         {
           "prop": "align",
@@ -143202,8 +143202,8 @@
             "reactive": false
           },
           "aliasOf": [],
-          "read": false,
-          "default": null,
+          "read": true,
+          "default": "false",
           "structural": false,
           "sample": "true"
         },
