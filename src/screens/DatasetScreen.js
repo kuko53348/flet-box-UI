@@ -2,7 +2,7 @@
 // Un dataset es dato, no UI: se pega JSON, la app detecta las claves y los
 // tipos, y desde aquí se guarda en el proyecto o se inserta como tabla en el
 // lienzo. Es lo que hace que una app generada pueda tener datos reales.
-import { Button, Chip, CodeEditor, Column, Container, DataTable, Input, Row, Text, colors, goTo, useState } from 'flet-box';
+import { Button, Chip, CodeEditor, Column, Container, DataTable, Input, Row, Text, colors, goTo, httpGet, useState } from 'flet-box';
 import { addComponentToCanvas, deleteProjectDataset, getProjectDatasets, saveProjectDataset } from '../database/projects/index.js';
 
 const SAMPLE = `[
@@ -21,7 +21,17 @@ const parseDataset = (text) => {
     if (!trimmed) return { rows: [], keys: [], error: null };
     try {
         const parsed = JSON.parse(trimmed);
-        const list = Array.isArray(parsed) ? parsed : [parsed];
+        // A typical API answers with one envelope around the list
+        // ({ data: [...] }, { users: [...] }): unwrap it instead of
+        // turning the whole envelope into a single row.
+        const soleArray = parsed && !Array.isArray(parsed) && typeof parsed === 'object'
+            ? Object.values(parsed).filter((value) => Array.isArray(value))
+            : [];
+        const list = Array.isArray(parsed)
+            ? parsed
+            : soleArray.length === 1 && Object.keys(parsed).length === 1
+                ? soleArray[0]
+                : [parsed];
         const rows = list.map((item) =>
             item && typeof item === 'object' && !Array.isArray(item) ? item : { valor: item }
         );
@@ -60,10 +70,16 @@ const ScreenCard = (title, description, child) => Container({
 export const DatasetScreen = () => {
     const draftHook = useState('dataset.draft', SAMPLE);
     const nameHook = useState('dataset.name', 'ventas');
+    const apiHook = useState('dataset.apiUrl', '');
+    const statusHook = useState('dataset.apiStatus', '');
     const setDraft = draftHook[1];
     const setName = nameHook[1];
+    const setApiUrl = apiHook[1];
+    const setStatus = statusHook[1];
     const draft = draftHook.value;
     const name = nameHook.value;
+    const apiUrl = apiHook.value;
+    const status = statusHook.value;
     const parsed = parseDataset(draft);
     const saved = getProjectDatasets();
     const types = parsed.keys.map((key) => {
@@ -92,6 +108,22 @@ export const DatasetScreen = () => {
     });
 
     const process = () => setDraft(draftText);
+
+    // La fuente puede ser una API: se trae el JSON con el cliente HTTP del
+    // framework y cae en el mismo editor y el mismo procesamiento que pegar a
+    // mano. Una API de otro dominio necesita CORS; el mensaje lo dice.
+    const loadFromApi = async() => {
+        const url = String(apiUrl || '').trim();
+        if (!url) return;
+        setStatus('Cargando…');
+        try {
+            const payload = await httpGet(url, { timeout: 15000 });
+            setDraft(typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2));
+            setStatus(`Cargado desde ${url}`);
+        } catch (error) {
+            setStatus(`No se pudo cargar: ${error?.message || error}. Si la API está en otro dominio, necesita CORS.`);
+        }
+    };
     const save = () => {
         if (saveProjectDataset({ name, keys: parsed.keys, rows: parsed.rows })) {
             setDraft(draft);
@@ -170,6 +202,26 @@ export const DatasetScreen = () => {
                                     })
                                 ]
                             }),
+                            Row({
+                                gap: 12,
+                                wrap: true,
+                                alignItems: 'flex-end',
+                                children: [
+                                    Input({
+                                        id: 'dataset-api-url',
+                                        label: 'URL de la API (HTTP GET)',
+                                        placeholder: 'https://api.ejemplo.com/ventas',
+                                        value: apiUrl,
+                                        onChange: setApiUrl,
+                                        flex: 1,
+                                        minWidth: 260
+                                    }),
+                                    Button({ text: 'Cargar desde API', iconLeft: 'cloud_download', variant: 'outlined', onPress: loadFromApi })
+                                ]
+                            }),
+                            status
+                                ? Text({ text : status, size: 14, color: colors.textSecondary })
+                                : null,
                             editor,
                             parsed.error
                                 ? Text({ text : `JSON inválido: ${parsed.error}`, size: 14, color: colors.dangerStrong })
