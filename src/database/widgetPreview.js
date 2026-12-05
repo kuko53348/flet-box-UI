@@ -120,7 +120,12 @@ export const WIDGET_ALIASES = {
     Chart: 'Chart'
 };
 
-export const PREVIEW_BASE = {
+// Las vistas previas son widgets, y construirlos necesita un DOM. El objeto
+// se arma en el primer acceso en vez de al importar, para que el serializador
+// (y su verificación de código generado) se pueda importar en Node.
+let previewBaseCache = null;
+const buildPreviewBase = () => ({
+
     Accordion: { title: 'Sección', child: label('Contenido') },
     AdMob: { label: 'Vista previa de AdMob' },
     AdSense: { label: 'Vista previa de AdSense' },
@@ -184,7 +189,22 @@ export const PREVIEW_BASE = {
     Tooltip: { message: 'Ayuda', child: label('Pasa el cursor') },
     TreeView: { items: [{ label: 'Nodo' }] },
     Video: { width: '100%', height: 180, controls: true, muted: true, poster: './src/assets/icon-192.png' }
-};
+
+});
+
+export const PREVIEW_BASE = new Proxy(
+    {},
+    {
+        get: (_target, key) =>
+            typeof key === 'string'
+                ? (previewBaseCache ??= buildPreviewBase())[key]
+                : undefined,
+        has: (_target, key) =>
+            typeof key === 'string' && key in (previewBaseCache ??= buildPreviewBase()),
+        ownKeys: () => Reflect.ownKeys((previewBaseCache ??= buildPreviewBase())),
+        getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true })
+    }
+);
 
 export const resolveWidgetName = (name) => WIDGET_ALIASES[name] || name;
 
