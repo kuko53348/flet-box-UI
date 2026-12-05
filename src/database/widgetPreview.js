@@ -368,20 +368,20 @@ export const reorderNode = (nodes = [], sourceId = '', targetId = '') => {
 // rows: "{{vars.pokemones.results}}" llega al widget como el array real. Un
 // placeholder de cadena entera conserva el tipo (array, objeto, número) y uno
 // incrustado se escribe dentro del texto.
-const resolveLiveProps = (value) => {
+const resolveLiveProps = (value, scope = {}) => {
     if (typeof value === 'string' && value.includes('{{')) {
-        return fletbox.interpolate(value);
+        return fletbox.interpolate(value, scope);
     }
-    if (Array.isArray(value)) return value.map(resolveLiveProps);
+    if (Array.isArray(value)) return value.map((entry) => resolveLiveProps(entry, scope));
     if (value && typeof value === 'object' && value.nodeType === undefined) {
-        return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, resolveLiveProps(entry)]));
+        return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, resolveLiveProps(entry, scope)]));
     }
     return value;
 };
 
 // Construye el widget real. Si una entrada del catálogo no se puede crear con
 // sus props base, degrada a un contenedor legible en lugar de romper el lienzo.
-export const createRealWidget = (name, overrides = {}) => {
+export const createRealWidget = (name, overrides = {}, scope = {}) => {
     const resolved = resolveWidgetName(name);
     const make = fletbox[resolved];
     if (typeof make !== 'function') {
@@ -389,7 +389,7 @@ export const createRealWidget = (name, overrides = {}) => {
     }
     try {
         const { _action, _navigationTarget, rightActions, leadingIcon, ...safeOverrides } = overrides || {};
-        return make({ ...basePropsFor(name), ...resolveLiveProps(safeOverrides) });
+        return make({ ...basePropsFor(name), ...resolveLiveProps(safeOverrides, scope) });
     } catch (error) {
         return Container({ child: label(`No se pudo crear ${name}`) });
     }
@@ -399,7 +399,7 @@ export const createRealWidget = (name, overrides = {}) => {
 // los mismos widgets reales que el lienzo. Respeta `children`/`child` según el
 // tipo, igual que el serializador, para que la vista previa coincida con el
 // código generado.
-export const renderNodeWidget = (node, overrides = {}) => {
+export const renderNodeWidget = (node, overrides = {}, scope = {}) => {
     if (!node || typeof node !== 'object') return label('Sin vista previa');
     if (node.componentId) {
         const tree = resolveReusableInstanceTree(node);
@@ -412,8 +412,33 @@ export const renderNodeWidget = (node, overrides = {}) => {
         }, overrides);
     }
     const requested = node.type || node.name || 'Widget';
+
+    // `repeat` is the loop the event manager's data needs: the node renders
+    // once per entry, and inside it `{{item.x}}` and `{{index}}` resolve.
+    // `{{number}}` is the 1-based position, which is what a sprite URL wants.
+    const repeatSource = (node.props || {}).repeat;
+    if (repeatSource !== undefined && repeatSource !== null && repeatSource !== '') {
+        const resolved = typeof repeatSource === 'string'
+            ? fletbox.interpolate(repeatSource, scope)
+            : repeatSource;
+        const list = Array.isArray(resolved) ? resolved : resolved ? [resolved] : [];
+        const { repeat, repeatAs, ...restProps } = node.props || {};
+        void repeat;
+        void repeatAs;
+        return Column({
+            gap: 8,
+            children: list.map((item, index) =>
+                renderNodeWidget(
+                    { ...node, props: restProps },
+                    overrides,
+                    { ...scope, item, index, number: index + 1 }
+                )
+            )
+        });
+    }
+
     const children = (Array.isArray(node.children) ? node.children : [])
-        .map((child) => renderNodeWidget(child));
+        .map((child) => renderNodeWidget(child, {}, scope));
     const childProps = requested === 'AppBar' && children.length
         ? { leading : children[0] }
         : CHILDREN_TYPES.has(requested)
@@ -421,7 +446,7 @@ export const renderNodeWidget = (node, overrides = {}) => {
         : CHILD_TYPES.has(requested)
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ gap : 8, children }): null) }
             : {};
-    return createRealWidget(node.name || requested, { ...(node.props || {}), ...overrides, ...childProps });
+    return createRealWidget(node.name || requested, { ...(node.props || {}), ...overrides, ...childProps }, scope);
 };
 
 // Marketplace entries imported from older catalogs may only contain source code,

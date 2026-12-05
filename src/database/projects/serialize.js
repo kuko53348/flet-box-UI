@@ -28,6 +28,37 @@ const canPrint = (value) =>
 
 const keyName = (key) => IDENTIFIER.test(key) ? key : JSON.stringify(key);
 
+// A prop inside a repeated subtree can name the current entry: "{{item.name}}"
+// becomes a template literal `${item.name}` in the exported code. Everything
+// that could close the literal (a backtick, a `${`) is escaped first.
+const printScoped = (value, indent = 4) => {
+    if (typeof value === 'string' && value.includes('{{')) {
+        const escaped = value
+            .replace(/\\/g, '\\\\')
+            .replace(/`/g, '\\`')
+            .replace(/\$\{/g, '\\${');
+        const body = escaped.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, path) =>
+            '${' + (path.trim() === 'number' ? 'index + 1' : path) + '}');
+        return '`' + body + '`';
+    }
+    if (Array.isArray(value)) return `[${value.map((entry) => printScoped(entry, indent)).join(', ')}]`;
+    if (value && typeof value === 'object') {
+        const entries = Object.entries(value)
+            .filter(([, entry]) => canPrint(entry))
+            .map(([key, entry]) => `${keyName(key)}: ${printScoped(entry, indent)}`);
+        return `{ ${entries.join(', ')} }`;
+    }
+    return printValue(value, indent);
+};
+
+// The source of a repeat is written either as a whole placeholder
+// ("{{vars.rows}}") or as a JS expression already ("getVars().rows").
+const scopeExpression = (value) => {
+    if (typeof value !== 'string') return printValue(value, 4);
+    const whole = /^\{\{\s*([^}]+?)\s*\}\}$/.exec(value);
+    return whole ? whole[1] : printValue(value, 4);
+};
+
 const indentBlock = (text, spaces) =>
     String(text).split('\n').map((line) => `${' '.repeat(spaces)}${line}`).join('\n');
 
@@ -176,11 +207,16 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     const requested = String(node?.type || node?.name || 'Widget');
     const type = typeof fletbox[requested] === 'function' ? requested : 'Container';
     const children = Array.isArray(node?.children) ? node.children : [];
+    // `repeat` opens a scope: every child below it prints its props as template
+    // literals so "{{item.name}}" becomes a real expression in the export.
+    const repeatSource = node?.props?.repeat;
+    const hasRepeat = repeatSource !== undefined && repeatSource !== null && repeatSource !== '';
+    const childContext = hasRepeat ? { ...context, repeatScope : true } : context;
     const renderedChildren = children.map((child, index) => renderNode(
         child,
         imports,
         routeByScreen,
-        context,
+        childContext,
         false,
         `${nodePath ? `${nodePath}.` : ''}children.${index}`
     ));
@@ -189,13 +225,17 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     const props = node?.props && typeof node.props === 'object' ? { ...node.props } : {};
     delete props.child;
     delete props.children;
+    delete props.repeat;
+    delete props.repeatAs;
 
     for (const [key, value] of Object.entries(props)) {
         if (key.startsWith('_') || !canPrint(value)) continue;
         const bindingPath = context.contentBindings?.get(`${nodePath ? `${nodePath}.` : ''}props.${key}`);
         const printedValue = bindingPath
             ? `(__content[${JSON.stringify(bindingPath)}] ?? ${printValue(value, 4)})`
-            : printValue(value, 4);
+            : context.repeatScope
+                ? printScoped(value, 4)
+                : printValue(value, 4);
         lines.push(`    ${keyName(key)}: ${printedValue},`);
     }
     if (rootPropsArgument) lines.push('    ...props,');
@@ -212,7 +252,12 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         lines.push(`    onPress: () => goTo(${JSON.stringify(targetPath)}),`);
     }
 
-    if (CHILDREN_TYPES.has(requested) && renderedChildren.length) {
+    if (CHILDREN_TYPES.has(requested) && hasRepeat) {
+        // One entry per item, flattened into the parent's children list.
+        lines.push(`    children: [...(${scopeExpression(repeatSource)} || []).map((item, index) => [`);
+        for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);
+        lines.push('    ]).flat()],');
+    } else if (CHILDREN_TYPES.has(requested) && renderedChildren.length) {
         lines.push('    children: [');
         for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);
         lines.push('    ],');
