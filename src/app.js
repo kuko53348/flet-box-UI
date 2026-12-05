@@ -346,8 +346,11 @@ const MyApp = () => {
         leftNavBarWidth: 320,
         rightNavBarWidth: 320,
         backgroundColor: colors.background,
-        // FAB real en esquina inferior derecha (Scaffold.fab -> absolute bottom/right z10).
-        fab: () => FloatingActionButton({ icon: 'arrow_back', label: 'Volver', mini: true, margin: 16, onPress: () => goTo('/home') })
+        // FAB `Volver` SOLO en /settings (no en /home ni otras). 
+        // `fab` en esquina inferior derecha; en /settings el route no desactiva fab.
+        fab: () => (getCurrentPath() === '/settings'
+            ? FloatingActionButton({ icon: 'arrow_back', label: 'Volver', mini: true, margin: 16, onPress: () => goTo('/home') })
+            : null)
     });
 };
 

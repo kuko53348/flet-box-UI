@@ -232,6 +232,7 @@ const presetChips = (presets) => Column({
             wrap: true,
             gap: 8,
             width: '100%',
+            justifyContent: 'center',
             children: presets.map((preset) => Button({
                 text: preset.label,
                 icon: preset.icon,
