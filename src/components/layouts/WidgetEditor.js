@@ -48,7 +48,11 @@ const propSearchText = (prop) => [
   prop.group
 ].join(' ').toLowerCase();
 
-const SelectedWidget = (current, propCount) => Card({
+const SelectedWidget = (current, propCount) => {
+  const actionCount = Array.isArray(current?.props?._actions)
+    ? current.props._actions.length
+    : current?.props?._action ? 1 : 0;
+  return Card({
   width: '100%',
   boxSizing: 'border-box',
   elevation: 0,
@@ -93,10 +97,21 @@ const SelectedWidget = (current, propCount) => Card({
             color: colors.textSecondary
           })
         ]
+      }),
+      // El acceso contextual: cada widget tiene eventos, y esta es la puerta
+      // desde el propio inspector (el drawer derecho) a su gestor.
+      Button({
+        text: current && !current.isScreen && actionCount ? `Eventos (${actionCount})` : 'Eventos',
+        iconLeft: 'bolt',
+        variant: 'outlined',
+        size: 'small',
+        disabled: !current || current.isScreen,
+        onPress: () => goTo('/events')
       })
     ]
   })
 });
+};
 
 const PropertyCard = (title, count, children) => Accordion({
   title: `${title} (${count})`,
