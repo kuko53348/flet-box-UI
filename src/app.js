@@ -1,5 +1,5 @@
 // app.js - Adaptive template (mobile + desktop)
-import { runApp, Scaffold, Input, Button, Column, Container, Row, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo } from 'flet-box';
+import { runApp, Scaffold, Input, Button, Column, Container, Row, Tabs, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
@@ -139,20 +139,32 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
         borderRadius: 8,
         onPress: () => setMode(value)
     });
-    let propsBtn = tabButton('Propiedades', 'tune', 'properties');
-    let navBtn = tabButton('Navegación', 'navigation', 'navigation');
-    const tabs = Row({ gap: 8, width: '100%', padding: 12, paddingBottom: 0, children: [propsBtn, navBtn] });
+    // FASE UX — `Propiedades` / `Navegación` como TABS reales (flet-box Tabs),
+    // más intuitivo que dos botones sueltos; `activeIndex` refleja el modo.
+    const tabs = Container({ width: '100%', padding: 12, paddingBottom: 0, child: null });
 
     const renderContent = () => {
         const body = currentMode === 'navigation'
             ? NavigationEditor()
             : WidgetEditor();
         content.replaceChildren(body);
-        const nextProps = tabButton('Propiedades', 'tune', 'properties');
-        const nextNav = tabButton('Navegación', 'navigation', 'navigation');
-        tabs.replaceChildren(nextProps, nextNav);
-        propsBtn = nextProps;
-        navBtn = nextNav;
+        const tabWidget = Tabs({
+            tabs: [
+                { label: 'Propiedades', icon: 'tune' },
+                { label: 'Navegación', icon: 'navigation' }
+            ],
+            activeIndex: currentMode === 'navigation' ? 1 : 0,
+            variant: 'pills',
+            fullWidth: true,
+            width: '100%',
+            color: colors.primary,
+            activeTextColor: colors.onPrimary,
+            textColor: colors.textSecondary,
+            bgColor: colors.surface,
+            onChange: (index) => setMode(Number(index) === 1 ? 'navigation' : 'properties'),
+            children: []
+        });
+        tabs.replaceChildren(tabWidget);
     };
     const setMode = (next) => {
         // Siempre re-renderiza: en escritorio el panel derecho está cacheado, así

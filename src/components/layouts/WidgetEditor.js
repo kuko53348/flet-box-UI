@@ -201,11 +201,11 @@ export const WidgetEditorDuplicateAction = () => {
   const selectedId = String(selected.valueOf() || '');
   return Button({
     icon: 'content_copy',
-    text: 'Duplicar',
     'aria-label': 'Duplicar widget',
     variant: 'outlined',
+    width: 40,
     height: 40,
-    padding: 4,
+    padding: 0,
     borderRadius: 12,
     disabled: !selectedId || selectedId === SCREEN_SELECTION_ID,
     onPress: () => {
