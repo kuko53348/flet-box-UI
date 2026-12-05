@@ -1,4 +1,4 @@
-import { Button, Column, Container, Row, Switch, Text, colors, getTheme, goTo, setTheme, useState } from 'flet-box';
+import { Button, Column, Container, Row, Switch, Text, colors, getTheme, goTo, setTheme, setBaseFontSize, ThemePicker, useState } from 'flet-box';
 import { screenControls } from '../components/studioParts.js';
 import { addScreen, getScreens, setActiveChromeWidget } from '../database/projects/index.js';
 import { createMobileScreenTemplate } from '../database/widgetPreview.js';
@@ -85,6 +85,41 @@ export const SettingsScreen = () => {
                         activeColor: colors.primary,
                         onPress: (enabled) => setTheme(enabled ? 'dark' : 'light')
                     })
+                ),
+                SettingsCard(
+                    'Colores',
+                    'Tema claro/oscuro de la app + acento/paleta.',
+                    Column({
+                        gap: 12,
+                        alignItems: 'stretch',
+                        children: [
+                            Switch({
+                                label: 'Modo oscuro',
+                                value: getTheme() === 'dark',
+                                activeColor: colors.primary,
+                                onPress: (enabled) => setTheme(enabled ? 'dark' : 'light')
+                            }),
+                            ThemePicker({ surfaces: true, showLabels: true, label: 'Acento / paleta' })
+                        ]
+                    })
+                ),
+                SettingsCard(
+                    'Fuente',
+                    'Tamaño base de tipografía de la app.',
+                    Row({
+                        gap: 8,
+                        children: [
+                            Button({ text: '14', variant: 'outlined', onPress: () => setBaseFontSize(14) }),
+                            Button({ text: '16', variant: 'outlined', onPress: () => setBaseFontSize(16) }),
+                            Button({ text: '18', variant: 'outlined', onPress: () => setBaseFontSize(18) }),
+                            Button({ text: '20', variant: 'outlined', onPress: () => setBaseFontSize(20) })
+                        ]
+                    })
+                ),
+                SettingsCard(
+                    'Usuario',
+                    'Tus datos de usuario (app real).',
+                    Text({ text: 'Sin sesión · local', size: 14, color: colors.textSecondary })
                 ),
                 SettingsCard(
                     'Vista del lienzo',
