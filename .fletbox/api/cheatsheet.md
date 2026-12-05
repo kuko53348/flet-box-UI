@@ -1,11 +1,11 @@
 # FletBox API — generated, do not edit
 
 Source of truth: `flet-box@1.1.4` in `node_modules/flet-box`. Regenerate with `flet-box check-api --emit-api`.
-Widgets: 66 · engine props: 671
+Widgets: 73 · engine props: 712
 A prop marked `(deprecated → x)` still works and is not the name to write; `npm run fix` renames the call it can prove.
 
 ## Common props (every widget)
-width? · height? · size? · flex? · minWidth? · maxWidth? · minHeight? · maxHeight? · border? · borderTop? · borderBottom? · borderLeft? · borderRight? · cursor? · display? · boxSizing? · flexDirection? · flexGrow? · flexShrink? · gap? · fontSize? · borderColor? · borderWidth? · padding? · paddingTop? · paddingRight? · paddingBottom? · paddingLeft? · pt? · pr? · pb? · pl? · margin? · marginTop? · marginRight? · marginBottom? · marginLeft? · mt? · mr? · mb? · ml? · bgColor? · backgroundColor? · color? · borderRadius? · elevation? · shadow? · filter? · backdropFilter? · maskImage? · bgImage? · bgSize? · bgPosition? · bgRepeat? · opacity? · transition? · animation? · transform? · boxShadow? · willChange? · gradient? · clipPath? · aspectRatio? · lineClamp? · webkitBoxOrient? · gridTemplateColumns? · gridTemplateRows? · gridAutoFlow? · gapX? · gapY? · backgroundClip? · textFillColor? · visible? · disabled? · onPress? · onClick? · onclick? · alignSelf? · selfAlign? · overflow? · overflowX? · overflowY? · textOverflow? · whiteSpace? · id? · className? · ref? · disableTransform? · pressEffect?
+width? · height? · size? · flex? · minWidth? · maxWidth? · minHeight? · maxHeight? · border? · borderTop? · borderBottom? · borderLeft? · borderRight? · cursor? · display? · boxSizing? · flexDirection? · flexGrow? · flexShrink? · gap? · fontSize? · borderColor? · borderWidth? · padding? · paddingTop? · paddingRight? · paddingBottom? · paddingLeft? · pt? · pr? · pb? · pl? · margin? · marginTop? · marginRight? · marginBottom? · marginLeft? · mt? · mr? · mb? · ml? · bgColor? · backgroundColor? · color? · borderRadius? · elevation? · shadow? · filter? · backdropFilter? · maskImage? · bgImage? · bgSize? · bgPosition? · bgRepeat? · opacity? · transition? · animation? · transform? · translate? · rotate? · scale? · transformOrigin? · fill? · fillOpacity? · stroke? · strokeLinecap? · strokeLinejoin? · strokeDasharray? · stopColor? · stopOpacity? · vectorEffect? · fontVariantNumeric? · fontStretch? · fontStyle? · verticalAlign? · listStyle? · textUnderlineOffset? · textDecorationColor? · textShadow? · overflowWrap? · scrollbarWidth? · mixBlendMode? · isolation? · colorScheme? · appearance? · accentColor? · forcedColorAdjust? · resize? · overscrollBehavior? · boxShadow? · willChange? · gradient? · clipPath? · aspectRatio? · lineClamp? · webkitBoxOrient? · gridTemplateColumns? · gridTemplateRows? · gridAutoFlow? · placeItems? · justifyItems? · placeContent? · justifySelf? · gridColumn? · gridRow? · gridArea? · gridTemplateAreas? · gridAutoColumns? · order? · gapX? · gapY? · backgroundClip? · textFillColor? · visible? · disabled? · onPress? · onClick? · onclick? · alignSelf? · selfAlign? · overflow? · overflowX? · overflowY? · textOverflow? · whiteSpace? · id? · className? · ref? · disableTransform? · pressEffect?
 
 ## Accordion  (24)
 title: string | Widget · children: Widget · expanded?: boolean · onToggle?: (expanded: boolean) => void (deprecated → onPress) · onPress?: (expanded: boolean) => void · variant?: 'contained' | 'outlined' | 'ghost' · borderRadius?: number · bgColor?: Color · expandedColor?: Color · titleColor?: Color · dividerColor?: Color · titleSize?: number · titleWeight?: string · titlePadding?: string · contentPadding?: string · iconCollapsed?: string · iconExpanded?: string · iconColor?: Color · iconSize?: number · divider?: boolean · disabled?: boolean · animate?: boolean · animationDuration?: number · elevation?: number
@@ -29,8 +29,8 @@ src: string · autoplay?: boolean · controls?: boolean · loop?: boolean · mut
 src?: string · name?: string · icon?: string · size?: number · bgColor?: Color · textColor?: Color · shape?: 'circle' | 'rounded' | 'square' · online?: boolean · badgeColor?: Color · onPress?: (event?: Event) => void
 ## Badge  (11)
 value: string | number · child: Widget · bgColor?: Color · color?: Color · size?: number · position?: 'top-right' | 'top-left' | 'bottom-right' |… · offset?: number · borderWidth?: number · borderColor?: Color · showZero?: boolean · max?: number
-## BottomNavigation  (15)
-items: Array<{ icon: string; label?: string; route… · currentIndex?: number · onTabChange?: (index: number) => void · backgroundColor?: Color · selectedColor?: Color · unselectedColor?: Color · showLabels?: boolean · iconSize?: number · height?: number · margin?: Margin · borderRadius?: number · padding?: Padding · shadow?: boolean | string · elevation?: number · useRouter?: boolean
+## BottomNavigation  (17)
+items: Array<{ icon: string; label?: string; route… · currentIndex?: number · onTabChange?: (index: number) => void · backgroundColor?: Color · selectedColor?: Color · unselectedColor?: Color · showLabels?: boolean · iconSize?: number · height?: number · margin?: Margin · borderRadius?: number · padding?: Padding · shadow?: boolean | string · elevation?: number · useRouter?: boolean · indicator?: boolean · safeArea?: boolean
 ## BottomSheet  (28)
 content: Widget · title?: string · actions?: Widget[] · height?: number | string · maxHeight?: number | string · showDragHandle?: boolean · closeOnOverlayClick?: boolean · closeOnDragDown?: boolean · showCloseButton?: boolean · backgroundColor?: Color · overlayColor?: Color · dragHandleColor?: Color · headerTextColor?: Color · headerBorderColor?: Color · actionBorderColor?: Color · borderRadius?: number · shadow?: string · headerPadding?: Padding · contentPadding?: Padding · actionPadding?: Padding · dragHandlePadding?: Padding · dragHandleWidth?: number · dragHandleHeight?: number · animationDuration?: number · zIndex?: number · overlayZIndex?: number · onOpen?: () => void · onClose?: () => void
 ## Button  (19)
@@ -39,8 +39,8 @@ text?: string · onPress?: () => void · variant?: 'filled' | 'outlined' | 'text
 child?: Widget · children?: Widget[] · elevation?: number · padding?: Padding · borderRadius?: number | string · showBorder?: boolean · borderWidth?: number · borderStyle?: 'solid' | 'dashed' | 'dotted' · borderColor?: Color · onPress?: (event?: Event) => void
 ## Carousel  (19)
 items: (Widget | string | { src: string; alt?: str… · autoPlay?: boolean · interval?: number · showArrows?: boolean · showDots?: boolean · infinite?: boolean · height?: number | string · width?: number | string · borderRadius?: number · dotColor?: Color · dotActiveColor?: Color · dotSize?: number · dotActiveSize?: number · buttonBgColor?: Color · buttonIconColor?: Color · buttonSize?: number · buttonIconSize?: number · buttonTop?: number | string · onIndexChange?: (index: number) => void
-## Chart  (24)
-type?: 'bar' | 'line' | 'area' | 'candle' · data: number[] | Array<{ open: number; high: numb… · labels?: string[] · width?: number | string · height?: number · bgColor?: Color · padding?: number | { top: number; right: number; bott… · candleWidth?: number · candleSpacing?: number · barColor?: Color · lineColor?: Color · areaColor?: Color · smooth?: boolean · areaGradient?: boolean · areaGradientColors?: [string, string] · candleUpColor?: Color · candleDownColor?: Color · axisColor?: Color · textColor?: Color · yAxisColor?: Color · showGrid?: boolean · showLabels?: boolean · showValues?: boolean · borderRadius?: number
+## Chart  (25)
+type?: 'bar' | 'line' | 'area' | 'candle' · data: number[] | Array<{ open: number; high: numb… · series?: ChartSeries[] · labels?: string[] · width?: number | string · height?: number · bgColor?: Color · padding?: number | { top: number; right: number; bott… · candleWidth?: number · candleSpacing?: number · barColor?: Color · lineColor?: Color · areaColor?: Color · smooth?: boolean · areaGradient?: boolean · areaGradientColors?: [string, string] · candleUpColor?: Color · candleDownColor?: Color · axisColor?: Color · textColor?: Color · yAxisColor?: Color · showGrid?: boolean · showLabels?: boolean · showValues?: boolean · borderRadius?: number
 ## Checkbox  (8)
 checked?: boolean · onCheck?: (checked: boolean) => void (deprecated → onPress) · onPress?: (checked: boolean) => void · disabled?: boolean · size?: number · activeColor?: Color · label?: string · variant?: 'outlined' | 'filled'
 ## Chip  (12)
@@ -75,6 +75,8 @@ options: (string | DropdownOption)[] · value?: any · placeholder?: string · d
 child: Widget · onDrop?: (data: any, group: string, event: DragEvent… · onDragEnter?: (event: DragEvent) => void · onDragLeave?: (event: DragEvent) => void · onDragOver?: (event: DragEvent) => void · acceptGroups?: string[] · disabled?: boolean · bgColor?: Color · borderRadius?: number · borderWidth?: number · borderStyle?: string · borderColor?: Color · shadow?: string · padding?: Padding · activeBgColor?: Color · activeBorderColor?: Color · activeBorderWidth?: number · activeBorderStyle?: string · activeShadow?: string · validBgColor?: Color · validBorderColor?: Color · invalidBgColor?: Color · invalidBorderColor?: Color · transitionDuration?: string · transitionTiming?: string · showFeedback?: boolean · stopPropagation?: boolean
 ## FloatingActionButton  (13)
 icon?: string | Widget · label?: string · onPress?: () => void · actions?: FloatingActionButtonAction[] · actionRadius?: number · actionLayout?: 'radial' | 'menu' · backgroundColor?: Color · foregroundColor?: Color · elevation?: number · mini?: boolean · extended?: boolean · disabled?: boolean · margin?: number
+## Gauge  (10)
+value?: number · min?: number · max?: number · size?: number · thickness?: number · color?: Color · trackColor?: Color · showValue?: boolean · suffix?: string · label?: string | null
 ## GridView  (4)
 columns?: number · spacing?: number · itemHeight?: number · children?: Widget[] | Widget
 ## Icon  (5)
@@ -87,6 +89,8 @@ value?: string · placeholder?: string · type?: 'text' | 'date' | 'email' | 'pa
 widget: Widget · indent?: number
 ## InstallButton  (9)
 text?: string · icon?: string · variant?: 'filled' | 'outlined' | 'text' · size?: 'small' | 'medium' | 'large' · borderRadius?: number · padding?: Padding · bottom?: number · onInstalled?: () => void · onClick?: () => void
+## KanbanBoard  (6)
+columns?: KanbanColumn[] · renderItem?: (item: any, column: KanbanColumn) => Widget · onMove?: (item: any, from: string, to: string) => void · label?: string · columnWidth?: number · gap?: number
 ## ListTile  (20)
 leftItem?: Widget · title?: string | Widget · subtitle?: string | Widget · description?: string | Widget · titleProps?: Partial<TextProps> · subtitleProps?: Partial<TextProps> · descriptionProps?: Partial<TextProps> · rightItem?: Widget · gap?: number · onPress?: (event?: Event) => void · selected?: boolean · disabled?: boolean · divider?: boolean · paddingHorizontal?: number · paddingVertical?: number · bgColor?: Color · selectedBgColor?: Color · hoverColor?: Color · elevation?: number · borderRadius?: number
 ## ListView  (17)
@@ -97,8 +101,12 @@ center?: LatLng · zoom?: number · minZoom?: number · maxZoom?: number · mark
 text?: string · source?: string · content?: string · children?: string · fontSize?: number · fontFamily?: string · lineHeight?: number · color?: Color · linkColor?: Color · linkHoverColor?: Color · linkUnderline?: boolean · codeBgColor?: Color · codeColor?: Color · codeFontSize?: number · codeFontFamily?: string · codeBorderRadius?: number · codePadding?: Padding · preBgColor?: Color · preBorderRadius?: number · prePadding?: Padding · preMargin?: Padding · blockquoteBorderColor?: Color · blockquoteBorderWidth?: number · blockquoteColor?: Color · blockquotePadding?: Padding · blockquoteMargin?: Padding · tableBorderColor?: Color · tableHeaderBgColor?: Color · tableCellPadding?: Padding · headingColor?: Color · headingMargin?: Padding · listMargin?: Padding · listPadding?: Padding · listItemMargin?: Padding · imageMaxWidth?: string · imageBorderRadius?: number · padding?: Padding · maxHeight?: number · overflow?: 'auto' | 'hidden' | 'visible' | 'scroll' | … · backgroundColor?: Color · borderRadius?: number · allowDangerousHtml?: boolean
 ## Menu  (10)
 items: MenuItem[] · label?: string · icon?: string · width?: number | string · align?: 'start' | 'end' · disabled?: boolean · portal?: boolean · bgColor?: Color · borderRadius?: number · size?: number
+## MiniBars  (9)
+data?: number[] · width?: number · height?: number · gap?: number · color?: Color · highlightColor?: Color | null · radius?: number · max?: number · label?: string | null
 ## Modal  (35)
 title?: string · ariaLabel?: string · content?: Widget | string · actions?: Widget[] · closeOnOverlayClick?: boolean · closeOnEsc?: boolean · width?: number | string · minWidth?: number · maxWidth?: number | string · maxHeight?: number | string · backgroundColor?: Color · borderRadius?: number | string · border?: string · borderColor?: Color · borderWidth?: number · shadow?: string · elevation?: number · padding?: Padding · contentBgColor?: Color · contentElevation?: number · headerBgColor?: Color · headerTextColor?: Color · headerBorder?: string | false · headerPadding?: Padding · headerElevation?: number · footerBgColor?: Color · footerBorder?: string | false · footerPadding?: Padding · footerElevation?: number · overlayColor?: Color · backdropFilter?: string · showCloseButton?: boolean · zIndex?: number · onOpen?: () => void · onClose?: () => void
+## NavigationRail  (11)
+items?: NavigationRailItem[] · selectedIndex?: number · onSelect?: (index: number, item: NavigationRailItem) =… · extended?: boolean · label?: string · width?: number | string · header?: Widget | null · footer?: Widget | null · color?: Color · activeColor?: Color · activeBgColor?: Color
 ## Pagination  (13)
 totalItems: number · pageSize?: number · currentPage?: number · onPageChange: (page: number) => void · showFirstLast?: boolean · showPrevNext?: boolean · maxButtons?: number · variant?: 'outlined' | 'filled' | 'text' · color?: Color · size?: 'small' | 'medium' | 'large' · disabled?: boolean · showTotal?: boolean · label?: string
 ## ParallaxBox  (10)
@@ -111,6 +119,8 @@ value: string · size?: number · bgColor?: Color · fgColor?: Color · errorCor
 selected?: boolean · onSelect?: (selected: boolean) => void (deprecated → onPress) · onPress?: (selected: boolean) => void · disabled?: boolean · size?: number · activeColor?: Color · label?: string · name?: string
 ## Rating  (15)
 value?: number · max?: number · size?: number · allowHalf?: boolean · activeColor?: Color · inactiveColor?: Color · showValue?: boolean · valueColor?: Color · valueSize?: number · readOnly?: boolean · gap?: number · iconActive?: string · iconInactive?: string · iconHalf?: string · onChange?: (value: number) => void
+## Rings  (11)
+data?: RingsItem[] · max?: number · size?: number · thickness?: number · gap?: number · rounded?: boolean · trackColor?: Color · startAngle?: number · defaultColors?: Color[] · centerContent?: string | Widget | null · label?: string | null
 ## Row  (7)
 gap?: number | string · justifyContent?: ContainerProps['justifyContent'] · alignItems?: ContainerProps['alignItems'] · alignContent?: ContainerProps['alignContent'] · wrap?: boolean | 'wrap' | 'nowrap' | 'wrap-reverse' · children?: Widget[] · onPress?: (event?: Event) => void
 ## Scaffold  (16)
@@ -119,6 +129,8 @@ appBar?: Slot · body?: Widget | Record<string, any> · bottomBar?: Slot · fab?
 variant?: 'text' | 'circular' | 'avatar' | 'image' | … · width?: number | string · height?: number | string · borderRadius?: number | string · animation?: 'pulse' | 'wave' | 'none' | (string & {}) · count?: number · gap?: number · bgColor?: Color · highlightColor?: Color · shimmerColor?: Color · pulseDuration?: string · waveDuration?: string
 ## Slider  (25)
 value?: number · min?: number · max?: number · step?: number · disabled?: boolean · width?: number | string · height?: number · thumbSize?: number · color?: Color · thumbColor?: Color · trackColor?: Color · orientation?: 'horizontal' | 'vertical' · inverted?: boolean · showValue?: boolean · valuePrefix?: string · valueSuffix?: string · showMarks?: boolean · marks?: Array<{ value: number; label?: string; colo… · striped?: boolean · animatedStripes?: boolean · stripeColor?: string · glow?: boolean · onPress?: (value: number) => void · onChanged?: (value: number) => void (deprecated → onPress) · onChangeEnd?: (value: number) => void
+## Sparkline  (10)
+data?: number[] · width?: number · height?: number · color?: Color · fillColor?: Color | null · lineWidth?: number · smooth?: boolean · min?: number · max?: number · label?: string | null
 ## Stack  (3)
 children?: Widget[] · position?: 'relative' | 'absolute' | 'stack' · alignment?: 'top-left' | 'top-center' | 'top-right' | '…
 ## Stepper  (20)
@@ -133,10 +145,12 @@ text?: string · value?: string · children?: string · size?: number · color?:
 accents?: Accent[] · size?: number · showLabels?: boolean · surfaces?: boolean · label?: string · disabled?: boolean · onChange?: (id: string) => void
 ## ThemeProvider  (2)
 children: Widget · theme?: 'light' | 'dark'
+## ThemeToggle  (2)
+size?: number · label?: string
 ## Tooltip  (21)
 text: string · child: Widget · position?: 'top' | 'bottom' | 'left' | 'right' · delay?: number · tooltipDelay?: number (deprecated → delay) · bgColor?: Color · textColor?: Color · fontSize?: number · padding?: Padding · borderRadius?: number · offset?: number · showArrow?: boolean · disabled?: boolean · maxWidth?: number · textAlign?: 'left' | 'center' | 'right' · zIndex?: number · animationDuration?: number · arrowSize?: number · borderColor?: Color · borderWidth?: number · shadow?: string
-## TreeView  (30)
-nodes: TreeViewNode[] · onSelect?: (node: TreeViewNode) => void · onPress?: (node: TreeViewNode) => void · onToggle?: (nodeId: string, expanded: boolean) => void · expandedNodes?: string[] · indent?: number · showIcons?: boolean · folderIcon?: string · folderOpenIcon?: string · fileIcon?: string · expandIcon?: string · collapseIcon?: string · defaultExpanded?: boolean · selectable?: boolean · selectedNodeId?: string | null · bgColor?: Color · hoverBgColor?: Color · selectedBgColor?: Color · textColor?: Color · selectedTextColor?: Color · iconColor?: Color · folderIconColor?: Color · borderColor?: Color · nodePadding?: Padding · nodeGap?: number · childrenGap?: number · borderRadius?: number · fontSize?: number · iconSize?: number · transitionDuration?: string
+## TreeView  (32)
+nodes: TreeViewNode[] · onSelect?: (node: TreeViewNode) => void · onPress?: (node: TreeViewNode) => void · onToggle?: (nodeId: string, expanded: boolean) => void · expandedNodes?: string[] · indent?: number · showIcons?: boolean · folderIcon?: string · folderOpenIcon?: string · fileIcon?: string · expandIcon?: string · collapseIcon?: string · defaultExpanded?: boolean · selectable?: boolean · selectedNodeId?: string | null · draggable?: boolean · dragGroup?: string · bgColor?: Color · hoverBgColor?: Color · selectedBgColor?: Color · textColor?: Color · selectedTextColor?: Color · iconColor?: Color · folderIconColor?: Color · borderColor?: Color · nodePadding?: Padding · nodeGap?: number · childrenGap?: number · borderRadius?: number · fontSize?: number · iconSize?: number · transitionDuration?: string
 ## Video  (9)
 src: string · width?: number | string · height?: number | string · autoplay?: boolean · controls?: boolean · loop?: boolean · muted?: boolean · poster?: string · ref?: (video: HTMLVideoElement) => void
 ## Utilities and services

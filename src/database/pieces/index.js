@@ -705,6 +705,82 @@ const PIECE_LIBRARY = [
         icon: 'qr_code',
         node: node('QRCode', { value: 'https://fletbox.dev', size: 96 }, [], 'qr_code')
     },
+    {
+        id: 'sparkline',
+        category: 'data',
+        name: 'Sparkline',
+        hint: 'Una tendencia minúscula para una tarjeta o una tabla.',
+        icon: 'show_chart',
+        node: node('Sparkline', { data: [4, 7, 5, 9, 6, 11, 8], smooth: true, width: 160, height: 40 }, [], 'show_chart')
+    },
+    {
+        id: 'minibars',
+        category: 'data',
+        name: 'MiniBars',
+        hint: 'Barras proporcionales en una tira compacta.',
+        icon: 'bar_chart',
+        node: node('MiniBars', { data: [4, 8, 3, 9, 6], width: 140, height: 36, highlightColor: colors.secondary }, [], 'bar_chart')
+    },
+    {
+        id: 'gauge',
+        category: 'data',
+        name: 'Gauge',
+        hint: 'Un dial de progreso con su valor en el centro.',
+        icon: 'speed',
+        node: node('Gauge', { value: 62, size: 120, suffix: '%', label: 'CPU' }, [], 'speed')
+    },
+    {
+        id: 'rings',
+        category: 'data',
+        name: 'Rings',
+        hint: 'Anillos concéntricos de progreso.',
+        icon: 'donut_large',
+        node: node('Rings', {
+            data: [
+                { value: 55, label: 'A' },
+                { value: 34, label: 'B' },
+                { value: 8, label: 'C' }
+            ],
+            size: 150
+        }, [], 'donut_large')
+    },
+    {
+        id: 'navigationRail',
+        category: 'layout',
+        name: 'NavigationRail',
+        hint: 'Navegación lateral vertical con píldora activa.',
+        icon: 'view_sidebar',
+        node: node('NavigationRail', {
+            items: [
+                { icon: 'home', label: 'Inicio' },
+                { icon: 'payments', label: 'Dinero' },
+                { icon: 'settings', label: 'Ajustes' }
+            ],
+            selectedIndex: 0
+        }, [], 'view_sidebar')
+    },
+    {
+        id: 'kanban',
+        category: 'layout',
+        name: 'KanbanBoard',
+        hint: 'Tablero de columnas conectado: arrastra una tarjeta de una a otra.',
+        icon: 'view_kanban',
+        node: node('KanbanBoard', {
+            columns: [
+                { id: 'in', title: 'Entrada', items: [{ title: 'Pedido #1' }] },
+                { id: 'out', title: 'Entregado', items: [] }
+            ],
+            columnWidth: 200
+        }, [], 'view_kanban')
+    },
+    {
+        id: 'themeToggle',
+        category: 'inputs',
+        name: 'ThemeToggle',
+        hint: 'Interruptor animado de tema claro/oscuro.',
+        icon: 'dark_mode',
+        node: node('ThemeToggle', { size: 40 }, [], 'dark_mode')
+    },
 
     // ------------------------------------------------------------------- media
     {
