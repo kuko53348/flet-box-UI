@@ -294,6 +294,26 @@ export const removeNode = (nodes = [], id = '') =>
         .filter((item) => item.id !== id)
         .map((item) => ({ ...item, children: removeNode(item.children || [], id) }));
 
+// Duplica un nodo (deep clone) con ids nuevos; inserta la copia justo después.
+const freshIds = (node) => ({
+    ...node,
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    props: { ...(node?.props || {}) },
+    children: (Array.isArray(node?.children) ? node.children : []).map(freshIds)
+});
+const cloneNode = (node) => {
+    try { return JSON.parse(JSON.stringify(node)); } catch { return { ...node, props: { ...(node?.props || {}) }, children: [] }; }
+};
+export const duplicateNode = (nodes = [], id = '') => {
+    const current = Array.isArray(nodes) ? nodes : [];
+    const out = [];
+    for (const item of current) {
+        out.push({ ...item, children: duplicateNode(item.children || [], id) });
+        if (item.id === id) out.push(freshIds(cloneNode(item)));
+    }
+    return out;
+};
+
 const containsNode = (nodes = [], ancestorId = '', candidateId = '') => {
     const ancestor = findNode(nodes, ancestorId);
     return ancestor ? !!findNode(ancestor.children || [], candidateId) : false;

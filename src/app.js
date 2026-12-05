@@ -8,7 +8,7 @@ import { AppBarComponent } from './components/layouts/AppBarComponent.js';
 import { SidePanel } from './components/layouts/SidePanel.js';
 import { SideDrawer } from './components/layouts/SideDrawer.js';
 import { WidgetCatalog } from './components/layouts/WidgetCatalog.js';
-import { WidgetEditor, WidgetEditorDeleteAction } from './components/layouts/WidgetEditor.js';
+import { WidgetEditor, WidgetEditorDeleteAction, WidgetEditorDuplicateAction, WidgetEditorUndoRedoAction } from './components/layouts/WidgetEditor.js';
 import { NavigationEditor } from './components/layouts/NavigationEditor.js';
 import { openLeftDrawer } from './components/layouts/LeftDrawerController.js';
 
@@ -188,7 +188,7 @@ const getRightDrawer = (mode = rightDrawerMode) => {
         side: 'right',
         title: mode === 'navigation' ? 'Navegación' : 'Properties',
         subtitle: mode === 'navigation' ? 'Pantalla activa' : 'Inspector',
-        actions: Row({ width: 'auto', marginLeft: 'auto', gap: 8, children: [CanvasClearAction(), WidgetEditorDeleteAction()] }),
+        actions: Row({ width: 'auto', marginLeft: 'auto', gap: 8, children: [CanvasClearAction(), WidgetEditorUndoRedoAction(), WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()] }),
         child: buildRightInspector(mode, (next) => {
             // Recreate to update drawer header/actions for the selected mode.
             getRightDrawer(next).open();
@@ -221,7 +221,7 @@ const getDesktopRightPanel = () => {
             side: 'right',
             title: 'Panel',
             subtitle: 'Propiedades y navegación',
-            actions: Row({ width: 'auto', marginLeft: 'auto', gap: 8, children: [CanvasClearAction(), WidgetEditorDeleteAction()] }),
+            actions: Row({ width: 'auto', marginLeft: 'auto', gap: 8, children: [CanvasClearAction(), WidgetEditorUndoRedoAction(), WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()] }),
             child: buildRightInspector(rightDrawerMode)
         });
     }

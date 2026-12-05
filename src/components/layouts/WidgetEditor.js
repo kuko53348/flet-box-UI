@@ -1,7 +1,8 @@
 import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, useState, goTo, openDrawer, closeDrawer, SnackBar } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
-import { findNode, reusableComponentFields, resolveWidgetName } from '../../database/widgetPreview.js';
+import { findNode, reusableComponentFields, resolveWidgetName, duplicateNode } from '../../database/widgetPreview.js';
+import { recordUndo, undo as historyUndo, redo as historyRedo } from '../../database/projects/history.js';
 import { getActiveScreenLayout, getProjectComponents, getScreens, SCREEN_SELECTION_ID, updateActiveScreenLayout } from '../../database/projects/index.js';
 import { PropControl } from '../PropControl.js';
 import { LayoutEditor, layoutSelection } from '../editors/LayoutEditor.js';
@@ -179,6 +180,42 @@ export const WidgetEditorDeleteAction = () => {
   });
 };
 
+export const WidgetEditorUndoRedoAction = () => {
+  const [, setItems] = useState('builder.canvas', []);
+  const apply = (fn) => setItems(previous => {
+    const result = fn(Array.isArray(previous) ? previous : []);
+    return result ? result.value : (Array.isArray(previous) ? previous : []);
+  });
+  return Row({
+    gap: 4,
+    children: [
+      Button({ icon: 'undo', 'aria-label': 'Deshacer', variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 12, onPress: () => apply(historyUndo) }),
+      Button({ icon: 'redo', 'aria-label': 'Rehacer', variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 12, onPress: () => apply(historyRedo) })
+    ]
+  });
+};
+
+export const WidgetEditorDuplicateAction = () => {
+  const [selected] = useState('builder.selected', null);
+  const [, setItems] = useState('builder.canvas', []);
+  const selectedId = String(selected.valueOf() || '');
+  return Button({
+    icon: 'content_copy',
+    text: 'Duplicar',
+    'aria-label': 'Duplicar widget',
+    variant: 'outlined',
+    height: 40,
+    padding: 4,
+    borderRadius: 12,
+    disabled: !selectedId || selectedId === SCREEN_SELECTION_ID,
+    onPress: () => {
+      const id = String(selected.valueOf() || '');
+      if (!id || id === SCREEN_SELECTION_ID) return;
+      setItems(previous => duplicateNode(Array.isArray(previous) ? previous : [], id));
+    }
+  });
+};
+
 export const WidgetEditor = () => {
   const [selected, setSelected] = useState('builder.selected', null);
   const [items, setItems] = useState('builder.canvas', []);
@@ -246,8 +283,27 @@ export const WidgetEditor = () => {
       }
       return { ...item, children: patchSelected(item.children || []) };
     });
-    setItems(previous => patchSelected(Array.isArray(previous) ? previous : []));
+    setItems(previous => {
+      const base = Array.isArray(previous) ? previous : [];
+      recordUndo(base);
+      return patchSelected(base);
+    });
     restoreInspector();
+  };
+
+  // FASE 2 — Undo/Redo sobre el canvas.
+  const undo = () => {
+    const current = list;
+    setItems(previous => {
+      const result = historyUndo(Array.isArray(previous) ? previous : (current || []));
+      return result ? result.value : (Array.isArray(previous) ? previous : []);
+    });
+  };
+  const redo = () => {
+    setItems(previous => {
+      const result = historyRedo(Array.isArray(previous) ? previous : []);
+      return result ? result.value : (Array.isArray(previous) ? previous : []);
+    });
   };
 
   const updateNavigationTarget = (targetId) => {
@@ -338,6 +394,45 @@ export const WidgetEditor = () => {
   const groups = GROUP_ORDER
     .map(group => [group, groupedDescriptors.filter(prop => prop.group === group)])
     .filter(([, props]) => props.length);
+
+  // FASE 2 — "Frecuentes" al tope: 4-5 props más usadas del widget.
+  const FREQUENT_PROPS = new Set([
+    'text', 'value', 'title', 'label', 'name',
+    'size', 'color', 'weight', 'align', 'textAlign',
+    'backgroundColor', 'bgColor', 'padding', 'width', 'height', 'gap'
+  ]);
+  const frequent = groupedDescriptors.filter(prop => FREQUENT_PROPS.has(prop.name)).slice(0, 5);
+  if (frequent.length) {
+    const currentProps = current?.props || {};
+    const rows = frequent.map((prop) => {
+      const pairedProp = prop.pair ? allDescriptors.find(item => item.name === prop.pair) : null;
+      const element = Container({
+        id: `frequent-${prop.name}`,
+        width: '100%',
+        overflow: 'visible',
+        flexShrink: 0,
+        'aria-label': `${prop.name} property (frecuente)`,
+        child: PropControl({
+          widgetName,
+          stateKey: `builder.${current?.id || 'none'}.frequent.${prop.name}`,
+          prop,
+          value: prop.kind === 'box'
+            ? readBoxValues(currentProps, prop, allDescriptors)
+            : readPropValue(currentProps, prop),
+          pairedProp,
+          pairValue: pairedProp ? readPropValue(currentProps, pairedProp) : null,
+          onEdit: (patch, editedProp = prop) => updateProps(patch, editedProp)
+        })
+      });
+      const row = { element, searchText: propSearchText(prop), category: prop.category };
+      controlRows.push(row);
+      return row;
+    });
+    const element = PropertyCard('Frecuentes', rows.length, rows.map(row => row.element));
+    cards.push({ element, category: 'All', rows });
+    // mostrar "Frecuentes" arriba de las categorías
+    cards.unshift(cards.pop());
+  }
 
   for (const [group, props] of groups) {
     const rows = props.map((prop) => {
