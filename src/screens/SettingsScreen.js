@@ -1,4 +1,4 @@
-import { Button, Column, Container, Row, Switch, Text, colors, getTheme, goTo, setTheme, setBaseFontSize, ThemePicker, useState } from 'flet-box';
+import { Avatar, Button, Column, Container, Row, Switch, Text, colors, getTheme, goTo, setTheme, setBaseFontSize, ThemePicker, useState } from 'flet-box';
 import { screenControls } from '../components/studioParts.js';
 import { addScreen, getScreens, setActiveChromeWidget } from '../database/projects/index.js';
 import { createMobileScreenTemplate } from '../database/widgetPreview.js';
@@ -76,6 +76,35 @@ export const SettingsScreen = () => {
                         Button({ text: 'Volver al lienzo', iconLeft: 'arrow_back', variant: 'outlined', onPress: () => goTo('/home') })
                     ]
                 }),
+                // Usuario arriba, con avatar, como una config real.
+                Container({
+                    width: '100%',
+                    padding: 16,
+                    borderRadius: 16,
+                    border: `1px solid ${colors.border}`,
+                    backgroundColor: colors.card,
+                    child: Row({
+                        gap: 16,
+                        alignItems: 'center',
+                        children: [
+                            // avatar cuadrado 4x4
+                            Container({
+                                width: 64,
+                                height: 64,
+                                borderRadius: 16,
+                                child: Avatar({ name: 'Usuario', size: 64, shape: 'rounded' })
+                            }),
+                            Column({
+                                gap: 4,
+                                children: [
+                                    Text({ text: 'Usuario', size: 18, weight: 600, color: colors.text }),
+                                    Text({ text: 'Tus datos de usuario (app real).', size: 12, color: colors.textSecondary }),
+                                    Text({ text: 'Sin sesión · local', size: 14, color: colors.textSecondary })
+                                ]
+                            })
+                        ]
+                    })
+                }),
                 SettingsCard(
                     'Apariencia',
                     'Elige entre los temas claro y oscuro del framework. La preferencia se recuerda en este dispositivo.',
@@ -115,16 +144,6 @@ export const SettingsScreen = () => {
                             Button({ text: '20', variant: 'outlined', onPress: () => setBaseFontSize(20) })
                         ]
                     })
-                ),
-                SettingsCard(
-                    'Usuario',
-                    'Tus datos de usuario (app real).',
-                    Text({ text: 'Sin sesión · local', size: 14, color: colors.textSecondary })
-                ),
-                SettingsCard(
-                    'Vista del lienzo',
-                    'Dispositivo, zoom, cuadrícula e historial de edición.',
-                    screenControls()
                 ),
                 SettingsCard(
                     'Plantilla móvil',
