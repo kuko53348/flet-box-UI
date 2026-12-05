@@ -677,6 +677,45 @@ export const updateProjectExportSettings = (id, settings) => {
     return true;
 };
 
+export const getProjectDatasets = (project = getActiveProject()) =>
+    asArray(project?.datasets, []);
+
+// Un dataset vive en el proyecto: nombre, las claves detectadas y las filas.
+// Guardar con el mismo nombre lo reemplaza; es la unidad que un widget puede
+// cablear después.
+/**
+ * @param {{ name?: string, keys?: any[], rows?: any[] }} [dataset]
+ */
+export const saveProjectDataset = ({ name, keys = [], rows = [] } = {}) => {
+    const { projects } = getStore();
+    const project = getActiveProject();
+    const cleanName = String(name || '').trim();
+    if (!project || !cleanName || !Array.isArray(rows) || !rows.length) return false;
+    const next = [
+        ...getProjectDatasets(project).filter((entry) => entry.name !== cleanName),
+        { name: cleanName, keys: asArray(keys, []), rows }
+    ];
+    projects[1](getProjects().map((entry) => entry.id === project.id
+        ? { ...entry, datasets : next }
+        : entry));
+    persist();
+    return true;
+};
+
+export const deleteProjectDataset = (name) => {
+    const { projects } = getStore();
+    const project = getActiveProject();
+    if (!project) return false;
+    const key = String(name || '');
+    const rest = getProjectDatasets(project).filter((entry) => entry.name !== key);
+    if (rest.length === getProjectDatasets(project).length) return false;
+    projects[1](getProjects().map((entry) => entry.id === project.id
+        ? { ...entry, datasets : rest }
+        : entry));
+    persist();
+    return true;
+};
+
 export const deleteProject = (id) => {
     const { projects, active } = getStore();
     const list = getProjects();

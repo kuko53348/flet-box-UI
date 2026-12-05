@@ -20,6 +20,7 @@ import { AboutScreen } from './screens/AboutScreen.js';
 import { ProfileScreen } from './screens/ProfileScreen.js';
 import { WidgetEditorsScreen } from './screens/WidgetEditorsScreen.js';
 import { SettingsScreen } from './screens/SettingsScreen.js';
+import { DatasetScreen } from './screens/DatasetScreen.js';
 import { MarketplaceScreen } from './screens/MarketplaceScreen.js';
 import { PiecesScreen } from './screens/PiecesScreen.js';
 import { ProjectsScreen } from './screens/ProjectsScreen.js';
@@ -34,6 +35,7 @@ const appWindow = /** @type {any} */ (globalThis);
 const routes = {
     '/': { body: RootScreen, appBar: false, bottomBar: false, leftNavBar: false, rightNavBar: false, fab: false },
     '/home': HomeScreen,
+    '/dataset': DatasetScreen,
     '/about': {
         body: AboutScreen,
         appBar: false,
@@ -293,6 +295,7 @@ const MyApp = () => {
     const [bottomNavConfig, setBottomNavConfig] = useState('bottomNavConfig', {
         items: [
             { icon: 'home', label: 'Inicio', route: '/home' },
+            { icon: 'storage', label: 'Datasets', route: '/dataset' },
             { icon: 'search', label: 'Buscar', route: '/about' },
             { icon: 'person', label: 'Perfil', route: '/profile' }
         ],
