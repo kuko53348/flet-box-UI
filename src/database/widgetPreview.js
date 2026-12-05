@@ -116,6 +116,8 @@ export const WIDGET_ALIASES = {
     Box: 'Container',
     FAB: 'FloatingActionButton',
     BottomNav: 'BottomNavigation',
+    // El chrome del proyecto guarda la navbar como `Navbar`, no como su widget.
+    Navbar: 'BottomNavigation',
     Sidebar: 'CollapsibleSideBar',
     Chart: 'Chart'
 };
