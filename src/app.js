@@ -1,5 +1,5 @@
 // app.js - Adaptive template (mobile + desktop)
-import { runApp, Scaffold, Input, Button, Column, Container, Row, Tabs, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo } from 'flet-box';
+import { runApp, Scaffold, Input, Button, Column, Container, Row, Tabs, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo, getCurrentPath } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
@@ -53,8 +53,9 @@ const routes = {
     '/settings': {
         body: SettingsScreen,
         leftNavBar: false,
-        rightNavBar: false,
-        fab: false
+        rightNavBar: false
+        // `fab` NO se desactiva: Scaffold renderiza el FAB global `fab`
+        // (Volver) en esta pantalla. (Antes `fab: false`.)
     },
     '/editors': {
         body: WidgetEditorsScreen,
@@ -344,7 +345,9 @@ const MyApp = () => {
         rightNavBar: !isMobile ? () => getDesktopRightPanel() : null,
         leftNavBarWidth: 320,
         rightNavBarWidth: 320,
-        backgroundColor: colors.background
+        backgroundColor: colors.background,
+        // FAB real en esquina inferior derecha (Scaffold.fab -> absolute bottom/right z10).
+        fab: () => FloatingActionButton({ icon: 'arrow_back', label: 'Volver', mini: true, margin: 16, onPress: () => goTo('/home') })
     });
 };
 
