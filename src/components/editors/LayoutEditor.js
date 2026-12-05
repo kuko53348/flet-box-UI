@@ -162,7 +162,11 @@ export const LayoutEditor = ({ layout, values, onChange }) => {
             borderRadius: 8,
             padding: 8,
             boxSizing: 'border-box',
-            direction: 'row',
+            // La celda imita el eje del widget: con un Column el eje principal
+            // es el vertical, así que la celda también es una columna. Si no,
+            // la rejilla quedaba traspuesta: el punto de "arriba a la derecha"
+            // se dibujaba abajo a la izquierda.
+            direction: isColumn ? 'column' : 'row',
             justifyContent: pair.main,
             alignItems: pair.cross,
             backgroundColor: active ? colors.primaryBg : colors.surface,
@@ -189,6 +193,10 @@ export const LayoutEditor = ({ layout, values, onChange }) => {
             gap: 4,
             children: [0, 1, 2].map((row) => Row({
                 gap: 4,
+                width: '100%',
+                // La rejilla ocupa el ancho de la tarjeta; las nueve celdas se
+                // centran dentro de ese ancho en vez de quedarse a la izquierda.
+                justifyContent: 'center',
                 children: [0, 1, 2].map((col) => cell(row, col))
             }))
         })

@@ -39,7 +39,7 @@ export const PIECE_CATEGORIES = [
         id: 'appBar', label: 'AppBar', icon: 'web_asset', hint: 'Tipos de barra superior.'
     },
     {
-        id: 'bottomNav', label: 'Navbar', icon: 'bottom_navigation', hint: 'Tipos de navegación inferior.'
+        id: 'bottomNav', label: 'Navbar', icon: 'dock', hint: 'Tipos de navegación inferior.'
     },
     {
         id: 'fab', label: 'FAB', icon: 'add_circle', hint: 'Tipos de botón de acción flotante.'
@@ -193,7 +193,7 @@ const PIECE_LIBRARY = [
         id: 'bottom-nav-3',
         name: 'Navbar 3 destinos',
         hint: 'Tres secciones principales con etiquetas.',
-        icon: 'bottom_navigation',
+        icon: 'dock',
         slot: 'bottomNav',
         node: node('BottomNavigation', {
             items: [
@@ -204,7 +204,7 @@ const PIECE_LIBRARY = [
             currentIndex: 0,
             height: 65,
             margin: 0
-        }, [], 'bottom_navigation')
+        }, [], 'dock')
     }),
     chromePiece({
         id: 'bottom-nav-4',

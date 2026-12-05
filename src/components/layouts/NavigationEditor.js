@@ -88,7 +88,7 @@ const ensureBottomNav = (current) => current?.type === 'BottomNavigation' ? curr
     id: newId('widget'),
     name: 'BottomNavigation',
     type: 'BottomNavigation',
-    icon: 'bottom_navigation',
+    icon: 'dock',
     family: 'Navegación',
     props: {
         items: [
@@ -667,7 +667,7 @@ const BottomNavEditor = (chrome, refresh) => {
         presetChips([
             {
                 label : '4 pestañas',
-                icon: 'bottom_navigation',
+                icon: 'dock',
                 onPress: () => applyPreset(
                     { showLabels: true, height: 65 },
                     [

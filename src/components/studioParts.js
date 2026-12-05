@@ -411,7 +411,9 @@ export const splitChrome = (items = []) => {
 
 const CHROME_SLOT_COPY = {
     appBar: { icon: 'web_asset', label: 'AppBar', hint: 'banda superior' },
-    bottomNav: { icon: 'bottom_navigation', label: 'Navbar', hint: 'banda inferior' }
+    // `bottom_navigation` no existe en la fuente de Material Icons que carga
+    // el framework: se pintaba como texto de 112px y descentraba la banda.
+    bottomNav: { icon: 'dock', label: 'Navbar', hint: 'banda inferior' }
 };
 
 /**
