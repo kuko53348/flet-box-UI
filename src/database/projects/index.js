@@ -250,6 +250,18 @@ export const getSelectedId = () => String(read(getStore().selected) || '');
 export const getSelectedNode = () =>
     findNode(asArray(read(getStore().canvas), []), getSelectedId());
 
+export const updateSelectedNodeProps = (patch = {}) => {
+    const { canvas } = getStore();
+    const id = getSelectedId();
+    if (!id) return false;
+    const patchTree = (nodes) => asArray(nodes, []).map((node) => {
+        if (node.id === id) return { ...node, props: { ...(node.props || {}), ...patch } };
+        return { ...node, children: patchTree(node.children) };
+    });
+    canvas[1](patchTree(asArray(read(canvas), [])));
+    return true;
+};
+
 const canvasWithScreenCode = (parsedRoot) => {
     const { canvas, selected, screenLayout } = getStore();
     const currentCanvas = asArray(read(canvas), []);

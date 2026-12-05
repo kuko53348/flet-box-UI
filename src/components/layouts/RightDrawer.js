@@ -1,5 +1,5 @@
 // components/layouts/RightDrawer.js
-import { Drawer, Container, Column, Text, Input, colors } from 'flet-box';
+import { Drawer, Container, Column, Row, Text, Input, Icon, colors, goTo } from 'flet-box';
 import { WidgetCatalog } from './WidgetCatalog.js';
 
 // The right drawer is the widget palette: a section header per family and a
@@ -17,7 +17,27 @@ export const RightDrawer = () => {
                 gap: 4,
                 alignItems: 'stretch',
                 children: [
-                    Input({ placeholder: 'Search widgets', iconLeft: 'search', fullWidth: true, borderRadius: 8 })
+                    Input({ placeholder: 'Search widgets', iconLeft: 'search', fullWidth: true, borderRadius: 8 }),
+                    // El gestor de eventos vive en su propia pantalla: aquí solo
+                    // el acceso, porque un panel de 320px no da para editar cadenas.
+                    Container({
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 8,
+                        padding: '8px 12px',
+                        borderRadius: 8,
+                        cursor: 'pointer',
+                        backgroundColor: colors.primaryBg,
+                        onPress: () => goTo('/events'),
+                        child: Row({
+                            gap: 8,
+                            alignItems: 'center',
+                            children: [
+                                Icon({ name: 'bolt', size: 18, color: colors.primary }),
+                                Text({ text: 'Eventos y datos', size: 14, weight: 600, color: colors.primary })
+                            ]
+                        })
+                    })
                 ]
             })
         }),

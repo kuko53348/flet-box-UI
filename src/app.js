@@ -21,6 +21,7 @@ import { ProfileScreen } from './screens/ProfileScreen.js';
 import { WidgetEditorsScreen } from './screens/WidgetEditorsScreen.js';
 import { SettingsScreen } from './screens/SettingsScreen.js';
 import { DatasetScreen } from './screens/DatasetScreen.js';
+import { EventScreen } from './screens/EventScreen.js';
 import { MarketplaceScreen } from './screens/MarketplaceScreen.js';
 import { PiecesScreen } from './screens/PiecesScreen.js';
 import { ProjectsScreen } from './screens/ProjectsScreen.js';
@@ -37,6 +38,13 @@ const routes = {
     '/home': HomeScreen,
     // La pantalla de datos se lee a pantalla completa: el JSON y la tabla
     // necesitan el ancho, no un panel de propiedades al lado.
+    // La pantalla de eventos también es a pantalla completa: se edita una
+    // cadena de acciones y se mira el diccionario de datos al lado.
+    '/events': {
+        body: EventScreen,
+        leftNavBar: false,
+        rightNavBar: false
+    },
     '/dataset': {
         body: DatasetScreen,
         leftNavBar: false,
@@ -360,7 +368,7 @@ const MyApp = () => {
         backgroundColor: colors.background,
         // FAB `Volver` SOLO en /settings (no en /home ni otras).
         // `fab` en esquina inferior derecha; en /settings el route no desactiva fab.
-        fab: () => (['/settings', '/dataset'].includes(getCurrentPath())
+        fab: () => (['/settings', '/dataset', '/events'].includes(getCurrentPath())
             ? FloatingActionButton({ icon : 'arrow_back', label: 'Volver', mini: true, margin: 16, onPress: () => goTo('/home') })
             : null)
     });
