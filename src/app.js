@@ -48,7 +48,9 @@ const routes = {
         bottomBar: false,
         leftNavBar: false,
         rightNavBar: false,
-        fab: false
+        fab: () => (getCurrentPath() === '/projects'
+            ? FloatingActionButton({ icon : 'arrow_back', label: 'Ir al lienzo', mini: true, margin: 16, onPress: () => goTo('/home') })
+            : null)
     },
     '/settings': {
         body: SettingsScreen,
@@ -346,10 +348,10 @@ const MyApp = () => {
         leftNavBarWidth: 320,
         rightNavBarWidth: 320,
         backgroundColor: colors.background,
-        // FAB `Volver` SOLO en /settings (no en /home ni otras). 
+        // FAB `Volver` SOLO en /settings (no en /home ni otras).
         // `fab` en esquina inferior derecha; en /settings el route no desactiva fab.
         fab: () => (getCurrentPath() === '/settings'
-            ? FloatingActionButton({ icon: 'arrow_back', label: 'Volver', mini: true, margin: 16, onPress: () => goTo('/home') })
+            ? FloatingActionButton({ icon : 'arrow_back', label: 'Volver', mini: true, margin: 16, onPress: () => goTo('/home') })
             : null)
     });
 };

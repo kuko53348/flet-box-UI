@@ -366,3 +366,6 @@ findings back.
 | 2026-12-04T19:31:13.027Z | flet-box-UI | ✗ | format, api, types, ui | FORMAT_NEEDED, UNKNOWN_PROP, MODULE_NOT_FOUND, TYPE_ERROR, SMALL_TAP_TARGET, LOW_CONTRAST |
 | 2026-12-05T17:19:09.227Z | flet-box-UI | ✗ | lint, format, api, types | TRAILING_WS, FORMAT_NEEDED, MODULE_NOT_FOUND, TYPE_ERROR |
 | 2026-12-05T17:19:15.053Z | flet-box-UI | ✗ | lint, format, api, types | TRAILING_WS, FORMAT_NEEDED, MODULE_NOT_FOUND, TYPE_ERROR |
+| 2026-12-05T17:19:33.697Z | flet-box-UI | ✗ | lint, format, api, types | TRAILING_WS, FORMAT_NEEDED, MODULE_NOT_FOUND, TYPE_ERROR |
+| 2026-12-05T17:19:48.698Z | flet-box-UI | ✗ | api, types | MODULE_NOT_FOUND, TYPE_ERROR |
+| 2026-12-05T17:46:49.559Z | flet-box-UI | ✗ | api, types | MODULE_NOT_FOUND, TYPE_ERROR |

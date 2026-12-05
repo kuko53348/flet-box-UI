@@ -1,7 +1,7 @@
 # FletBox API — generated, do not edit
 
-Source of truth: `flet-box@1.1.3` in `node_modules/flet-box`. Regenerate with `flet-box check-api --emit-api`.
-Widgets: 66 · engine props: 676
+Source of truth: `flet-box@1.1.4` in `node_modules/flet-box`. Regenerate with `flet-box check-api --emit-api`.
+Widgets: 66 · engine props: 671
 A prop marked `(deprecated → x)` still works and is not the name to write; `npm run fix` renames the call it can prove.
 
 ## Common props (every widget)
@@ -95,8 +95,6 @@ data?: any[] · renderItem?: (item: any, index: number) => Widget · height?: nu
 center?: LatLng · zoom?: number · minZoom?: number · maxZoom?: number · markers?: Array<MapMarker | LatLng> · markerColor?: Color · polylines?: Array<MapPolyline | LatLng[]> · polylineColor?: Color · tileUrl?: string · attribution?: string · showAttribution?: boolean · showZoomControl?: boolean · interactive?: boolean · scrollZoom?: boolean · doubleClickZoom?: boolean · showUserLocation?: boolean · followUser?: boolean · onMapClick?: (point: MapClick, event: PointerEvent) => void · onMarkerClick?: (marker: MapMarker, event: MouseEvent) => void · onMoveEnd?: (state: MapState) => void · onUserUpdate?: (fix: MapFix) => void
 ## Markdown  (42)
 text?: string · source?: string · content?: string · children?: string · fontSize?: number · fontFamily?: string · lineHeight?: number · color?: Color · linkColor?: Color · linkHoverColor?: Color · linkUnderline?: boolean · codeBgColor?: Color · codeColor?: Color · codeFontSize?: number · codeFontFamily?: string · codeBorderRadius?: number · codePadding?: Padding · preBgColor?: Color · preBorderRadius?: number · prePadding?: Padding · preMargin?: Padding · blockquoteBorderColor?: Color · blockquoteBorderWidth?: number · blockquoteColor?: Color · blockquotePadding?: Padding · blockquoteMargin?: Padding · tableBorderColor?: Color · tableHeaderBgColor?: Color · tableCellPadding?: Padding · headingColor?: Color · headingMargin?: Padding · listMargin?: Padding · listPadding?: Padding · listItemMargin?: Padding · imageMaxWidth?: string · imageBorderRadius?: number · padding?: Padding · maxHeight?: number · overflow?: 'auto' | 'hidden' | 'visible' | 'scroll' | … · backgroundColor?: Color · borderRadius?: number · allowDangerousHtml?: boolean
-## MatrixRain  (8)
-chars?: string · fontSize?: number · speed?: number · fadeAmount?: number · resetProbability?: number · useDynamicColor?: boolean · position?: 'fixed' | 'absolute' · zIndex?: number
 ## Menu  (10)
 items: MenuItem[] · label?: string · icon?: string · width?: number | string · align?: 'start' | 'end' · disabled?: boolean · portal?: boolean · bgColor?: Color · borderRadius?: number · size?: number
 ## Modal  (35)
@@ -133,6 +131,8 @@ tabs: (string | { label: string; icon?: string; b… · children: Widget[] · ac
 text?: string · value?: string · children?: string · size?: number · color?: Color · weight?: 'normal' | 'bold' | 'bolder' | 'lighter' | … · align?: 'left' | 'center' | 'right' | 'justify' · italic?: boolean · decoration?: 'underline' | 'line-through' | 'overline' · lineHeight?: number | string · letterSpacing?: number | string · textStroke?: string · paintOrder?: string · type?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'p' · styles?: Array<'bold' | 'italic' | 'underline' | 'st… · onPress?: (event?: Event) => void
 ## ThemePicker  (7)
 accents?: Accent[] · size?: number · showLabels?: boolean · surfaces?: boolean · label?: string · disabled?: boolean · onChange?: (id: string) => void
+## ThemeProvider  (2)
+children: Widget · theme?: 'light' | 'dark'
 ## Tooltip  (21)
 text: string · child: Widget · position?: 'top' | 'bottom' | 'left' | 'right' · delay?: number · tooltipDelay?: number (deprecated → delay) · bgColor?: Color · textColor?: Color · fontSize?: number · padding?: Padding · borderRadius?: number · offset?: number · showArrow?: boolean · disabled?: boolean · maxWidth?: number · textAlign?: 'left' | 'center' | 'right' · zIndex?: number · animationDuration?: number · arrowSize?: number · borderColor?: Color · borderWidth?: number · shadow?: string
 ## TreeView  (30)
