@@ -21,6 +21,7 @@ import {
     interpolate
 } from 'flet-box';
 import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget, renderNodeWidget } from '../database/widgetPreview.js';
+import { getProjectDatasets } from '../database/projects/index.js';
 import { clearActiveScreenCanvas, openScreen } from '../database/projects/index.js';
 import { confirmAction } from './layouts/ConfirmDialog.js';
 
@@ -151,7 +152,12 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // una sola tarjeta con los placeholders sin resolver.
     const repeatSource = item?.props?.repeat;
     if (repeatSource) {
-        const resolved = typeof repeatSource === 'string' ? interpolate(repeatSource, scope || {}) : repeatSource;
+        const datasets = Object.fromEntries(
+            getProjectDatasets().map((entry) => [entry.name, { keys: entry.keys || [], rows: entry.rows || [] }])
+        );
+        const resolved = typeof repeatSource === 'string'
+            ? interpolate(repeatSource, { datasets, ...(scope || {}) })
+            : repeatSource;
         const entries = Array.isArray(resolved) ? resolved : resolved ? [resolved] : [];
         const { repeat, repeatAs, ...restProps } = item.props;
         void repeat;
