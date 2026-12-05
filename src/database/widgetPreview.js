@@ -399,7 +399,7 @@ export const createRealWidget = (name, overrides = {}, scope = {}) => {
 // los mismos widgets reales que el lienzo. Respeta `children`/`child` según el
 // tipo, igual que el serializador, para que la vista previa coincida con el
 // código generado.
-export const renderNodeWidget = (node, overrides = {}, scope = {}) => {
+export const renderNodeWidget = (node, overrides = {}, scope = {}, options = {}) => {
     if (!node || typeof node !== 'object') return label('Sin vista previa');
     if (node.componentId) {
         const tree = resolveReusableInstanceTree(node);
@@ -431,14 +431,15 @@ export const renderNodeWidget = (node, overrides = {}, scope = {}) => {
                 renderNodeWidget(
                     { ...node, props: restProps },
                     overrides,
-                    { ...scope, item, index, number: index + 1 }
+                    { ...scope, item, index, number: index + 1 },
+                    options
                 )
             )
         });
     }
 
     const children = (Array.isArray(node.children) ? node.children : [])
-        .map((child) => renderNodeWidget(child, {}, scope));
+        .map((child) => renderNodeWidget(child, {}, scope, options));
     const childProps = requested === 'AppBar' && children.length
         ? { leading : children[0] }
         : CHILDREN_TYPES.has(requested)
@@ -446,7 +447,23 @@ export const renderNodeWidget = (node, overrides = {}, scope = {}) => {
         : CHILD_TYPES.has(requested)
             ? { child : children.length === 1 ? children[0] : (children.length ? Column({ gap : 8, children }): null) }
             : {};
-    return createRealWidget(node.name || requested, { ...(node.props || {}), ...overrides, ...childProps }, scope);
+    // In the app preview, a widget's saved event chain runs on press with the
+    // repeat scope in context, so a pressed row knows which item it is.
+    const actions = Array.isArray(node.props?._actions)
+        ? node.props._actions
+        : node.props?._action ? [node.props._action] : [];
+    const actionProps = options.runActions && actions.length
+        ? {
+            onPress : () => {
+                fletbox.runActions(actions, {
+                    onNavigate: (path) => fletbox.goTo(path),
+                    onSnack: (message) => fletbox.SnackBar({ message }).show(),
+                    context: scope
+                });
+            }
+        }
+        : {};
+    return createRealWidget(node.name || requested, { ...(node.props || {}), ...overrides, ...childProps, ...actionProps }, scope);
 };
 
 // Marketplace entries imported from older catalogs may only contain source code,

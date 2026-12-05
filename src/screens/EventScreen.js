@@ -2,8 +2,8 @@
 // El gestor de eventos y datos: la cadena de acciones del widget seleccionado,
 // su ejecución real (runActions del framework) y el diccionario de variables
 // que esas acciones producen. Pantalla completa, sin paneles laterales.
-import { Button, Card, Chip, CodeViewer, Column, Container, Dropdown, Input, Row, SnackBar, Text, clearVars, colors, getVars, goTo, runActions, useState } from 'flet-box';
-import { getSelectedNode, updateSelectedNodeProps } from '../database/projects/index.js';
+import { Button, Card, Chip, CodeViewer, Column, Container, Dropdown, Input, Row, SnackBar, Text, clearVars, colors, getVars, goTo, interpolate, runActions, useState } from 'flet-box';
+import { getActiveScreen, getCanvasFor, getSelectedNode, updateSelectedNodeProps } from '../database/projects/index.js';
 
 const ACTION_TYPES = [
     { value: 'request', label: 'Petición HTTP' },
@@ -65,6 +65,34 @@ export const EventScreen = () => {
     const quickSave = saveHook.value;
 
     const selected = getSelectedNode();
+
+    // La repetición más cercana decide qué nombres puede usar una acción:
+    // dentro de un repeat existen item/index/number.
+    const nearestRepeat = (nodes, id, inherited = null) => {
+        for (const node of nodes || []) {
+            const repeat = node?.props?.repeat ?? inherited;
+            if (node?.id === id) return repeat;
+            const found = nearestRepeat(node?.children, id, repeat);
+            if (found) return found;
+        }
+        return null;
+    };
+    const repeatSource = nearestRepeat(getCanvasFor(getActiveScreen()), selected?.id);
+    let repeatItem = null;
+    if (repeatSource) {
+        const resolved = typeof repeatSource === 'string' ? interpolate(repeatSource) : repeatSource;
+        repeatItem = Array.isArray(resolved) ? resolved[0] : resolved;
+    }
+    const itemFields = repeatSource
+        ? [
+            { value : '{{item}}', label: 'el elemento completo' },
+            ...(repeatItem && typeof repeatItem === 'object'
+                ? Object.keys(repeatItem).map((key) => ({ value : `{{item.${key}}}`, label: `item.${key}` }))
+                : []),
+            { value: '{{index}}', label: 'index (posición)' },
+            { value: '{{number}}', label: 'number (posición + 1)' }
+        ]
+        : [];
     const legacy = selected?.props?._action;
     const actions = Array.isArray(selected?.props?._actions)
         ? selected.props._actions
@@ -138,7 +166,15 @@ export const EventScreen = () => {
                         ]
                     }),
                     ...(ACTION_FIELDS[type] || []).map((field) =>
-                        Input({
+                        type === 'setVar' && field.key === 'value' && itemFields.length
+                            ? Dropdown({
+                                label : 'Qué guardar en la variable',
+                                options: itemFields,
+                                value: config.value ?? '',
+                                onPress: (value) => changeField('value', value),
+                                fullWidth: true
+                            })
+                            : Input({
                             id: `event-${index}-${field.key}`,
                             label: field.label,
                             placeholder: field.placeholder,

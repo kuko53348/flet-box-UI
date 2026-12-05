@@ -179,7 +179,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // selección y sin arrastre; cada widget con destino navega al tocarlo.
     if (preview) {
         if (isReusable) {
-            return renderNodeWidget(item, targetId ? { onPress : () => openScreen(targetId) } : {});
+            return renderNodeWidget(item, targetId ? { onPress : () => openScreen(targetId) } : {}, {}, { runActions: true });
         }
         const previewChildren = (item.children || []).map((child) =>
             droppedWidgetRow(child, handlers, '', ROW_TYPES.has(item.type), depth + 1)
