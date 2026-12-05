@@ -211,7 +211,11 @@ export const WidgetEditorDuplicateAction = () => {
     onPress: () => {
       const id = String(selected.valueOf() || '');
       if (!id || id === SCREEN_SELECTION_ID) return;
-      setItems(previous => duplicateNode(Array.isArray(previous) ? previous : [], id));
+      setItems(previous => {
+        const base = Array.isArray(previous) ? previous : [];
+        recordUndo(base);
+        return duplicateNode(base, id);
+      });
     }
   });
 };
