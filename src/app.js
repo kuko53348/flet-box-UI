@@ -141,8 +141,8 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
     });
     // FASE UX — `Propiedades` / `Navegación` como TABS reales (flet-box Tabs),
     // más intuitivo que dos botones sueltos; `activeIndex` refleja el modo.
-    // Menos altura en el strip de tabs.
-    const tabs = Container({ width: '100%', padding: 8, paddingBottom: 0, child: null });
+    // Menos altura y menos padding: wrapper con padding pequeño arriba/abajo.
+    const tabs = Container({ width: '100%', padding: 4, paddingBottom: 0, child: null });
 
     const renderContent = () => {
         const body = currentMode === 'navigation'
