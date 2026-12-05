@@ -28,6 +28,29 @@ const ACTION_FIELDS = {
     snackbar: [{ key: 'message', label: 'Mensaje', placeholder: 'Datos cargados' }]
 };
 
+// Recorre el diccionario y devuelve cada hoja como token (`vars.a.b`), con su
+// valor en texto: el chip dice qué vas a leer y qué hay ahí ahora mismo.
+const flattenVars = (value, prefix = "vars", depth = 0, out = []) => {
+    if (out.length >= 24 || depth > 4) return out;
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+        for (const [key, entry] of Object.entries(value)) {
+            flattenVars(entry, `${prefix}.${key}`, depth + 1, out);
+        }
+        return out;
+    }
+    if (Array.isArray(value)) {
+        out.push({ token: prefix, preview: `${value.length} item(s)` });
+        if (value[0] && typeof value[0] === "object") {
+            for (const key of Object.keys(value[0]).slice(0, 6)) {
+                out.push({ token: `${prefix}.0.${key}`, preview: String(value[0][key]).slice(0, 32) });
+            }
+        }
+        return out;
+    }
+    out.push({ token: prefix, preview: String(value).slice(0, 40) });
+    return out;
+};
+
 const Panel = (title, description, child) => Card({
     width: '100%',
     padding: 16,
@@ -106,6 +129,49 @@ export const EventScreen = () => {
     void tick;
     const vars = getVars();
     const varsJson = JSON.stringify(vars, null, 2);
+    const tokens = [
+        ...flattenVars(vars),
+        ...(repeatSource
+            ? [
+                { token : "item", preview: "la entrada actual del repeat" },
+                ...(repeatItem && typeof repeatItem === "object"
+                    ? Object.keys(repeatItem).slice(0, 8).map((key) => ({
+                        token : `item.${key}`,
+                        preview: String(repeatItem[key]).slice(0, 32)
+                    }))
+                    : []),
+                { token: "index", preview: "posición 0-based" },
+                { token: "number", preview: "posición + 1" }
+            ]
+            : [])
+    ];
+
+    // El chip no pide escribir llaves: inserta {{token}} en el campo enfocado,
+    // en el cursor, y dispara el mismo evento que escribir a mano.
+    const insertToken = (token) => {
+        /** @type {HTMLInputElement|null} */
+        const el = document.activeElement instanceof HTMLInputElement ? document.activeElement : null;
+        if (!el || !/^event-\d+-/.test(el.id || "")) return;
+        const start = el.selectionStart ?? el.value.length;
+        const end = el.selectionEnd ?? start;
+        el.value = `${el.value.slice(0, start)}{{${token}}}${el.value.slice(end)}`;
+        el.dispatchEvent(new Event("input", { bubbles: true }));
+        el.focus();
+        try { el.setSelectionRange(start + token.length + 4, start + token.length + 4); } catch (e) {}
+    };
+
+    const tokenRow = () =>
+        tokens.length
+            ? Row({
+                gap : 8,
+                wrap: true,
+                alignItems: "center",
+                children: tokens.flatMap((entry) => [
+                    Chip({ label: entry.token, size: 10, onPress: () => insertToken(entry.token) }),
+                    Text({ text: entry.preview, size: 12, color: colors.textSecondary })
+                ])
+            })
+            : null;
 
     const run = async(list) => {
         const result = await runActions(list, {
@@ -182,7 +248,8 @@ export const EventScreen = () => {
                             onChange: (value) => changeField(field.key, value),
                             fullWidth: true
                         })
-                    )
+                    ),
+                    tokenRow()
                 ]
             })
         });
