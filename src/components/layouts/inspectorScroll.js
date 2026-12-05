@@ -31,7 +31,11 @@ export const rememberInspector = () => {
     const isField = active instanceof HTMLInputElement && scroller && scroller.contains(active);
     savedFocus = isField
         ? {
-            key : active.getAttribute('aria-label') || active.getAttribute('placeholder') || '',
+            // The id is the only unique identity: two JSON fields can share the
+            // same aria-label ("[]") and the key alone focused the first one,
+            // which is the input above the one being edited.
+            id : active.id || '',
+            key: active.getAttribute('aria-label') || active.getAttribute('placeholder') || '',
             start: active.selectionStart,
             end: active.selectionEnd
         }
@@ -43,8 +47,15 @@ const apply = () => {
     if (!scroller) return false;
     if (savedTop && scroller.scrollTop !== savedTop) scroller.scrollTop = savedTop;
     if (!savedFocus) return true;
-    const target = [...scroller.querySelectorAll('input')].find((input) =>
+    /** @type {HTMLInputElement|null} */
+    const byId = savedFocus.id
+        ? /** @type {HTMLInputElement|null} */ (scroller.querySelector(`#${CSS.escape(savedFocus.id)}`))
+        : null;
+    const byKey = [...scroller.querySelectorAll('input')].filter((input) =>
         (input.getAttribute('aria-label') || input.getAttribute('placeholder') || '') === savedFocus.key);
+    // An ambiguous key is worse than no restore: it moves the caret to a
+    // different field. Only a unique match is trusted.
+    const target = byId || (byKey.length === 1 ? byKey[0] : null);
     if (!target) return true;
     target.focus({ preventScroll: true });
     if (savedFocus.start !== null && savedFocus.start !== undefined) {
