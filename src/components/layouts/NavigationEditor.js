@@ -1075,6 +1075,9 @@ export const NavigationEditor = () => {
     // reabrimos la sección. Sin `window.scrollTo(0,0)`.
     const scrollHost = () => {
         if (root.scrollHeight > root.clientHeight + 1) return root;
+        // `root` is a factory instance, but the walk goes up through plain
+        // ancestors: the annotation is what lets `node` become an HTMLElement.
+        /** @type {HTMLElement} */
         let node = root;
         while (node && node.parentElement) {
             node = node.parentElement;
