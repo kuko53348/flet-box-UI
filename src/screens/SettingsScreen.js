@@ -38,7 +38,7 @@ const ErrorReportCard = () => {
     const report = () => formatErrorReport({ app: 'FletBox Studio' });
     return SettingsCard(
         'Errores y soporte',
-        'Lo que la app detecta se puede copiar y enviar para analizarlo con la IA.',
+        'Lo que la app detecta se puede copiar y enviar como issue.',
         Column({
             gap: 12,
             alignItems: 'stretch',
@@ -84,7 +84,7 @@ const ErrorReportCard = () => {
                         Column({
                             gap: 8,
                             children: [
-                        Button({ text: 'Copiar informe', iconLeft: 'content_copy', onPress: () => clipboard.copy(report()) }),
+                        Button({ text: 'Copiar issue', iconLeft: 'content_copy', onPress: () => clipboard.copy(report()) }),
                         Button({ text: 'WhatsApp', variant: 'outlined', iconLeft: 'chat', onPress: () => openExternal(SUPPORT_WHATSAPP) }),
                         Button({
                             text: 'Email',

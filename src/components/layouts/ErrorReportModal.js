@@ -1,6 +1,6 @@
 // components/layouts/ErrorReportModal.js
 // Un error detectado abre este modal con las acciones para reportarlo: copiar
-// el informe (para la IA), el grupo de WhatsApp o el correo.
+// el issue, el grupo de WhatsApp o el correo.
 import { Button, Column, Modal, Text, clipboard, colors, formatErrorReport, subscribeErrors } from 'flet-box';
 
 const SUPPORT_WHATSAPP = 'https://chat.whatsapp.com/Jqo7fxMOXXj5bcXpVd8SIE?mode=gi_t';
@@ -22,7 +22,7 @@ const content = (entry) => Column({
             color: colors.textSecondary
         }),
         Text({
-            text: 'Copia el informe y envíalo por WhatsApp o email para analizarlo con la IA.',
+            text: 'Copia el issue y envíalo por WhatsApp o email.',
             size: 14,
             color: colors.textSecondary
         })
@@ -48,12 +48,12 @@ export const installErrorReportModal = () => {
 
         if (!modal) {
             modal = Modal({
-                title: 'Se produjo un error',
+                title: 'Reportar issue',
                 ariaLabel: 'Reportar error',
                 content: content(entry),
                 actions: [
                     Button({
-                        text: 'Copiar informe',
+                        text: 'Copiar issue',
                         iconLeft: 'content_copy',
                         onPress: () => clipboard.copy(report())
                     }),
