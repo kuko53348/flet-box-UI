@@ -10,6 +10,7 @@ import { SideDrawer } from './components/layouts/SideDrawer.js';
 import { WidgetCatalog } from './components/layouts/WidgetCatalog.js';
 import { WidgetEditor, WidgetEditorDeleteAction, WidgetEditorDuplicateAction, WidgetEditorUndoRedoAction } from './components/layouts/WidgetEditor.js';
 import { NavigationEditor } from './components/layouts/NavigationEditor.js';
+import { installErrorReportModal } from './components/layouts/ErrorReportModal.js';
 import { openLeftDrawer } from './components/layouts/LeftDrawerController.js';
 
 // make sure to export all screens in screens/index.js for easier imports
@@ -359,5 +360,8 @@ const MyApp = () => {
 // Los proyectos se leen del servidor aparte (flet-box-UI-server). Si no está
 // levantado, la app sigue con los proyectos por defecto en memoria.
 hydrate();
+
+// Cualquier excepción que el framework detecte abre el modal de reporte.
+installErrorReportModal();
 
 runApp(MyApp, 'root');

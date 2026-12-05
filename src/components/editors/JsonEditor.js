@@ -57,6 +57,7 @@ export const JsonEditor = ({ stateKey, label, value, onChange }) => {
                 })
             }),
             Input({
+                id: `json-${String(stateKey || 'field').replace(/[^A-Za-z0-9_-]/g, '-')}`,
                 type: 'text',
                 variant: 'filled',
                 validation: 'none',

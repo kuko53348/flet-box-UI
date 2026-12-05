@@ -92,6 +92,7 @@ export const NumberEditor = ({ stateKey, label, value, onChange, step = 1, scale
                         onPress: () => shift(-1)
                     }),
                     Input({
+                        id: `num-${String(stateKey || 'field').replace(/[^A-Za-z0-9_-]/g, '-')}`,
                         type: 'text',
                         variant: 'filled',
                         validation: 'numbers',

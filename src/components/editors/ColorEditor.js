@@ -61,6 +61,7 @@ export const ColorEditor = ({ stateKey, label, value, onChange }) => {
                 })
             }),
             Input({
+                id: `color-${String(stateKey || 'field').replace(/[^A-Za-z0-9_-]/g, '-')}`,
                 type: 'text',
                 variant: 'filled',
                 validation: 'none',
