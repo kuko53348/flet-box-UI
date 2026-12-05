@@ -141,7 +141,8 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
     });
     // FASE UX — `Propiedades` / `Navegación` como TABS reales (flet-box Tabs),
     // más intuitivo que dos botones sueltos; `activeIndex` refleja el modo.
-    const tabs = Container({ width: '100%', padding: 12, paddingBottom: 0, child: null });
+    // Menos altura en el strip de tabs.
+    const tabs = Container({ width: '100%', padding: 8, paddingBottom: 0, child: null });
 
     const renderContent = () => {
         const body = currentMode === 'navigation'
@@ -155,6 +156,7 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
             ],
             activeIndex: currentMode === 'navigation' ? 1 : 0,
             variant: 'pills',
+            size: 'small',
             fullWidth: true,
             width: '100%',
             color: colors.primary,
@@ -198,9 +200,11 @@ const getRightDrawer = (mode = rightDrawerMode) => {
     rightDrawerMode = mode;
     rightDrawerInstance = SideDrawer({
         side: 'right',
-        title: mode === 'navigation' ? 'Navegación' : 'Properties',
-        subtitle: mode === 'navigation' ? 'Pantalla activa' : 'Inspector',
-        actions: Row({ width: 'auto', marginLeft: 'auto', gap: 8, children: [CanvasClearAction(), WidgetEditorUndoRedoAction(), WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()] }),
+        // Sin título "Properties Inspector": la cabecera solo lleva acciones,
+        // para que los botones se expandan correctamente.
+        title: '',
+        subtitle: '',
+        actions: Row({ width: '100%', gap: 8, justifyContent: 'center', alignItems: 'center', children: [CanvasClearAction(), WidgetEditorUndoRedoAction(), WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()] }),
         child: buildRightInspector(mode, (next) => {
             // Recreate to update drawer header/actions for the selected mode.
             getRightDrawer(next).open();
@@ -233,7 +237,7 @@ const getDesktopRightPanel = () => {
             side: 'right',
             title: 'Panel',
             subtitle: 'Propiedades y navegación',
-            actions: Row({ width: 'auto', marginLeft: 'auto', gap: 8, children: [CanvasClearAction(), WidgetEditorUndoRedoAction(), WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()] }),
+            actions: Row({ width: '100%', gap: 8, justifyContent: 'center', alignItems: 'center', children: [CanvasClearAction(), WidgetEditorUndoRedoAction(), WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()] }),
             child: buildRightInspector(rightDrawerMode)
         });
     }
