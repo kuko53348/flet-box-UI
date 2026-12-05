@@ -1,4 +1,4 @@
-import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, useState, goTo, openDrawer, closeDrawer, SnackBar } from 'flet-box';
+import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, getVars, useState, goTo, openDrawer, closeDrawer, SnackBar } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
 import { findNode, reusableComponentFields, resolveWidgetName, duplicateNode } from '../../database/widgetPreview.js';
@@ -560,6 +560,42 @@ export const WidgetEditor = () => {
   renderCategoryBar();
   const categoryBar = categoryBarHost;
 
+  // Repetición: un nodo se dibuja una vez por entrada de la lista y dentro
+  // puede usar {{item}}, {{index}} y {{number}}. Sin este control la función
+  // existía pero había que escribir la prop a mano.
+  const repeatValue = String(current?.props?.repeat || '');
+  const repeatCard = current && !current.isScreen
+    ? PropertyCard('Repetición', 1, [
+      Input({
+        id : 'repeat-source',
+        label: 'Repetir sobre',
+        placeholder: '{{vars.lista}}',
+        value: repeatValue,
+        onChange: (value) => updateProps({ repeat: String(value || '') }, { name: 'repeat' }),
+        fullWidth: true
+      }),
+      Text({
+        text: 'Dentro del nodo puedes usar {{item}}, {{index}} y {{number}}.',
+        size: 12,
+        color: colors.textSecondary
+      }),
+      ...(Object.keys(getVars()).length
+        ? [
+          Text({ text : 'Variables disponibles:', size: 12, color: colors.textSecondary }),
+          Row({
+            gap: 8,
+            wrap: true,
+            children: Object.keys(getVars()).map((name) => Chip({
+              label: name,
+              size: 10,
+              onPress: () => updateProps({ repeat: `{{vars.${name}}}` }, { name: 'repeat' })
+            }))
+          })
+        ]
+        : [])
+    ])
+    : null;
+
   const matrix = Column({ gap: 12, alignItems: 'stretch', width: '100%', children: cards.map(card => card.element) });
   applyFilter();
 
@@ -595,6 +631,7 @@ export const WidgetEditor = () => {
           borderRadius: 8
         }),
         SelectedWidget(current, visibleDescriptors.length),
+        repeatCard,
         categoryBar,
         matrix,
         noResults
