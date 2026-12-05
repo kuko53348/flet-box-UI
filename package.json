@@ -28,7 +28,8 @@
     "ios:sync": "npm run build && cap sync ios && npm run ios:icons",
     "ios:icons": "node scripts/sync-ios-assets.mjs",
     "ios:open": "cap open ios",
-    "ios:run": "cap run ios"
+    "ios:run": "cap run ios",
+    "verify-transpile": "node scripts/transpile-verify.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
