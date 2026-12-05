@@ -1,4 +1,4 @@
-import { Avatar, Button, Column, Container, FloatingActionButton, Row, Switch, Text, colors, getTheme, goTo, setTheme, setBaseFontSize, ThemePicker, useState } from 'flet-box';
+import { Avatar, Button, Column, Container, QRCode, Row, Switch, Text, clipboard, colors, formatErrorReport, getErrors, getTheme, goTo, setTheme, setBaseFontSize, ThemePicker, useState } from 'flet-box';
 import { screenControls } from '../components/studioParts.js';
 import { addScreen, getScreens, setActiveChromeWidget } from '../database/projects/index.js';
 import { createMobileScreenTemplate } from '../database/widgetPreview.js';
@@ -24,6 +24,84 @@ const SettingsCard = (title, description, child) => Container({
         ]
     })
 });
+
+const SUPPORT_WHATSAPP = 'https://chat.whatsapp.com/Jqo7fxMOXXj5bcXpVd8SIE?mode=gi_t';
+const SUPPORT_EMAIL = 'fletboxstudio@gmail.com';
+
+const openExternal = (url) => {
+    if (typeof window !== 'undefined') window.open(url, '_blank', 'noopener');
+};
+
+const ErrorReportCard = () => {
+    const errors = getErrors();
+    const latest = errors.slice(-5).reverse();
+    const report = () => formatErrorReport({ app: 'FletBox Studio' });
+    return SettingsCard(
+        'Errores y soporte',
+        'Lo que la app detecta se puede copiar y enviar para analizarlo con la IA.',
+        Column({
+            gap: 12,
+            alignItems: 'stretch',
+            children: [
+                Text({
+                    text: errors.length
+                        ? `${errors.length} error(es) registrados en esta sesión`
+                        : 'Sin errores registrados en esta sesión',
+                    size: 14,
+                    weight: 600,
+                    color: errors.length ? colors.dangerStrong : colors.textSecondary
+                }),
+                ...latest.map((error) => Container({
+                    padding: 8,
+                    borderRadius: 8,
+                    backgroundColor: colors.gray100,
+                    child: Column({
+                        gap: 4,
+                        children: [
+                            Text({ text: error.message, size: 12, weight: 600, color: colors.text }),
+                            Text({
+                                text: `${error.phase}${error.widgetName ? ` · ${error.widgetName}` : ''} · ${error.when}`,
+                                size: 12,
+                                color: colors.textSecondary
+                            })
+                        ]
+                    })
+                })),
+                Row({
+                    gap: 16,
+                    wrap: true,
+                    alignItems: 'center',
+                    children: [
+                        // El QR del grupo: se genera desde la URL, no es un asset.
+                        Column({
+                            gap: 8,
+                            alignItems: 'center',
+                            children: [
+                                QRCode({ value: SUPPORT_WHATSAPP, size: 112 }),
+                                Text({ text: 'Escanea para reportar', size: 12, color: colors.textSecondary })
+                            ]
+                        }),
+                        Column({
+                            gap: 8,
+                            children: [
+                        Button({ text: 'Copiar informe', iconLeft: 'content_copy', onPress: () => clipboard.copy(report()) }),
+                        Button({ text: 'WhatsApp', variant: 'outlined', iconLeft: 'chat', onPress: () => openExternal(SUPPORT_WHATSAPP) }),
+                        Button({
+                            text: 'Email',
+                            variant: 'outlined',
+                            iconLeft: 'mail',
+                            onPress: () => openExternal(
+                                `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Error en FletBox Studio')}&body=${encodeURIComponent(report())}`
+                            )
+                        })
+                            ]
+                        })
+                    ]
+                })
+            ]
+        })
+    );
+};
 
 export const SettingsScreen = () => {
     const [items, setItems] = useState('builder.canvas', []);
@@ -135,6 +213,7 @@ export const SettingsScreen = () => {
                         ]
                     })
                 ),
+                ErrorReportCard(),
                 SettingsCard(
                     'Plantilla móvil',
                     'Crea una pantalla completa con encabezado, contenido y navegación inferior. Si el lienzo actual ya tiene widgets, se conserva en otra pantalla.',

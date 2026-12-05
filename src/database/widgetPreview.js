@@ -151,7 +151,7 @@ const buildPreviewBase = () => ({
     CollapsibleSideBar: { child: label('Sidebar') },
     Column: { gap: 8, children: [label('Uno'), label('Dos')] },
     Container: { padding: 16, borderRadius: 16, child: label('Container') },
-    DataTable: { columns: ['A', 'B'], rows: [['1', '2']] },
+    DataTable: { columns: ['A', 'B'], rows: [{ A: '1', B: '2' }] },
     Divider: {},
     DraggBox: { child: label('Arrastra') },
     Drawer: { title: 'Drawer' },
