@@ -35,7 +35,13 @@ const appWindow = /** @type {any} */ (globalThis);
 const routes = {
     '/': { body: RootScreen, appBar: false, bottomBar: false, leftNavBar: false, rightNavBar: false, fab: false },
     '/home': HomeScreen,
-    '/dataset': DatasetScreen,
+    // La pantalla de datos se lee a pantalla completa: el JSON y la tabla
+    // necesitan el ancho, no un panel de propiedades al lado.
+    '/dataset': {
+        body: DatasetScreen,
+        leftNavBar: false,
+        rightNavBar: false
+    },
     '/about': {
         body: AboutScreen,
         appBar: false,
