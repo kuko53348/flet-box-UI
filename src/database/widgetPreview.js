@@ -364,6 +364,21 @@ export const reorderNode = (nodes = [], sourceId = '', targetId = '') => {
     return current.map((item) => ({ ...item, children: reorderNode(item.children || [], sourceId, targetId) }));
 };
 
+// Una prop puede leer el diccionario de variables del gestor de eventos:
+// rows: "{{vars.pokemones.results}}" llega al widget como el array real. Un
+// placeholder de cadena entera conserva el tipo (array, objeto, número) y uno
+// incrustado se escribe dentro del texto.
+const resolveLiveProps = (value) => {
+    if (typeof value === 'string' && value.includes('{{')) {
+        return fletbox.interpolate(value);
+    }
+    if (Array.isArray(value)) return value.map(resolveLiveProps);
+    if (value && typeof value === 'object' && value.nodeType === undefined) {
+        return Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, resolveLiveProps(entry)]));
+    }
+    return value;
+};
+
 // Construye el widget real. Si una entrada del catálogo no se puede crear con
 // sus props base, degrada a un contenedor legible en lugar de romper el lienzo.
 export const createRealWidget = (name, overrides = {}) => {
@@ -374,7 +389,7 @@ export const createRealWidget = (name, overrides = {}) => {
     }
     try {
         const { _action, _navigationTarget, rightActions, leadingIcon, ...safeOverrides } = overrides || {};
-        return make({ ...basePropsFor(name), ...safeOverrides });
+        return make({ ...basePropsFor(name), ...resolveLiveProps(safeOverrides) });
     } catch (error) {
         return Container({ child: label(`No se pudo crear ${name}`) });
     }
