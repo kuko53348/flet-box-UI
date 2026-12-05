@@ -17,7 +17,8 @@ import {
     Chip,
     colors,
     stackPosition,
-    useState
+    useState,
+    interpolate
 } from 'flet-box';
 import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget, renderNodeWidget } from '../database/widgetPreview.js';
 import { clearActiveScreenCanvas, openScreen } from '../database/projects/index.js';
@@ -143,7 +144,33 @@ export const widgetTree = (items = []) =>
         ]
     });
 
-const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth = 0, fillHeight = false) => {
+const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth = 0, fillHeight = false, scope = null) => {
+    // `repeat` en el lienzo de edición: se dibuja una copia por entrada y dentro
+    // de cada una las props pueden leer {{item}}, {{index}} y {{number}}. La
+    // vista previa ya lo hacía en renderNodeWidget; sin esto, editar mostraba
+    // una sola tarjeta con los placeholders sin resolver.
+    const repeatSource = item?.props?.repeat;
+    if (repeatSource) {
+        const resolved = typeof repeatSource === 'string' ? interpolate(repeatSource, scope || {}) : repeatSource;
+        const entries = Array.isArray(resolved) ? resolved : resolved ? [resolved] : [];
+        const { repeat, repeatAs, ...restProps } = item.props;
+        void repeat;
+        void repeatAs;
+        return Column({
+            gap: 8,
+            children: entries.map((entry, index) =>
+                droppedWidgetRow(
+                    { ...item, props: restProps },
+                    handlers,
+                    selectedId,
+                    inline,
+                    depth,
+                    fillHeight,
+                    { ...(scope || {}), item: entry, index, number: index + 1 }
+                )
+            )
+        });
+    }
     const { onDrop, onSelect, onMove, onReorder, preview = false } = handlers;
     const isReusable = Boolean(item.componentId);
     const targetId = String(item.props?._navigationTarget || '');
@@ -179,10 +206,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // selección y sin arrastre; cada widget con destino navega al tocarlo.
     if (preview) {
         if (isReusable) {
-            return renderNodeWidget(item, targetId ? { onPress : () => openScreen(targetId) } : {}, {}, { runActions: true });
+            return renderNodeWidget(item, targetId ? { onPress : () => openScreen(targetId) } : {}, scope || {}, { runActions: true, onOpenScreen: openScreen });
         }
         const previewChildren = (item.children || []).map((child) =>
-            droppedWidgetRow(child, handlers, '', ROW_TYPES.has(item.type), depth + 1)
+            droppedWidgetRow(child, handlers, '', ROW_TYPES.has(item.type), depth + 1, false, scope)
         );
         const previewChildProps = CHILDREN_TYPES.has(item.type)
             ? { children : previewChildren }
@@ -199,7 +226,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         });
     }
     const children = (item.children || []).map((child) =>
-        droppedWidgetRow(child, handlers, selectedId, ROW_TYPES.has(item.type), depth + 1)
+        droppedWidgetRow(child, handlers, selectedId, ROW_TYPES.has(item.type), depth + 1, false, scope)
     );
     const usesChildren = CHILDREN_TYPES.has(item.type);
     const usesChild = CHILD_TYPES.has(item.type);
@@ -216,7 +243,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         : createRealWidget(item.name, {
             ...(item.props || {}),
             ...childProps
-        });
+        }, scope || {});
     const canNest = !isReusable && (usesChildren || usesChild);
     const selected = !preview && selectedId === item.id;
     // Contorno permanente por tipo: los que admiten children van en azul, los
