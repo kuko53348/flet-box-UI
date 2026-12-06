@@ -1,4 +1,4 @@
-import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, getVars, interpolate, useState, goTo, openDrawer, closeDrawer, SnackBar } from 'flet-box';
+import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, getVars, interpolate, useState, goTo, openDrawer, closeDrawer, SnackBar, Slider, ButtonGroup } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { t } from '../../database/i18n.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
@@ -128,9 +128,20 @@ const GROUP_KEYS = {
 };
 const trGroup = ( /** @type {string} */label) => (GROUP_KEYS[label] ? t(GROUP_KEYS[label]) : label);
 
+// El shell se repinta entero en cada edicion y las tarjetas nacian siempre
+// cerradas: tocar cualquier control echaba al usuario de la seccion que
+// estaba usando. Las abiertas se recuerdan por titulo y renacen abiertas;
+// "Categorias" usa la misma memoria (su boton la cierra a proposito).
+const openPropertyCards = new Set();
+let inspectorCategoryExpanded = false;
+
 const PropertyCard = (title, count, children) => Accordion({
   title: `${trGroup(title)} (${count})`,
-  expanded: false,
+  expanded: openPropertyCards.has(title),
+  onPress: (expanded) => {
+    if (expanded) openPropertyCards.add(title);
+    else openPropertyCards.delete (title);
+  },
   variant: 'outlined',
   borderRadius: 16,
         borderColor: colors.border,
@@ -535,14 +546,13 @@ export const WidgetEditor = () => {
   };
 
   const categoryButtons = [];
-  let categoryExpanded = false;
   const categoryBarHost = Container({ width: '100%' });
   const renderCategoryBar = () => {
     categoryButtons.length = 0;
     const accordion = Accordion({
       title: `${t('weCategories')} · ${CATEGORIES[inspectorCategory]?.label || t('weCatAll')}`,
-      expanded: categoryExpanded,
-      onPress: (expanded) => { categoryExpanded = !!expanded; },
+      expanded: inspectorCategoryExpanded,
+      onPress: (expanded) => { inspectorCategoryExpanded = !!expanded; },
       variant: 'outlined',
       borderRadius: 16,
       borderColor: colors.border,
@@ -570,7 +580,7 @@ export const WidgetEditor = () => {
             borderRadius: 8,
             onPress: () => {
               inspectorCategory = index;
-              categoryExpanded = false;
+              inspectorCategoryExpanded = false;
               applyFilter();
               renderCategoryBar();
             }
@@ -667,40 +677,138 @@ export const WidgetEditor = () => {
     ])
     : null;
 
-  // Tamaño con presets, como en los editores de diseño: un botón por medida en
-  // vez de un número que hay que recordar. Se escribe en las props planas.
-  const sizePreset = (label, patch, active) => Button({
-    text: label,
-    size: 'small',
-    variant: active ? 'filled' : 'outlined',
-    onPress: () => updateProps(patch, { name: Object.keys(patch)[0] || 'width' })
-  });
+  // Tamaño como en los editores de diseño (M3E): slider con valor y
+  // presets unidos por dimensión. Se escribe en las props planas.
   const currentWidth = String(current?.props?.width ?? '');
   const currentHeight = Number(current?.props?.height);
+  const widthSliderValue = Number.parseFloat(currentWidth) || 120;
+  const heightSliderValue = Number.isFinite(currentHeight) && currentHeight > 0 ? currentHeight : 44;
+  const widthChipLabel = currentWidth && currentWidth !== 'auto' && currentWidth !== '50%' && currentWidth !== '' && currentWidth !== '100%' ? currentWidth : String(Math.round(widthSliderValue));
+  const widthChipText = Text({ text: widthChipLabel, size: 12, color: colors.text });
+  const heightChipText = Text({ text: String(Math.round(heightSliderValue)), size: 12, color: colors.text });
+  const valueChip = ( /** @type {any} */label) => Container({
+    padding: '4px 12px',
+    bgColor: colors.surface,
+    border: `1px solid ${colors.border}`,
+    borderRadius: 999,
+    child: label
+  });
+  // El slider no escribe en cada movimiento: cada escritura repinta el shell
+  // entero y el arrastre se cortaba al primer paso (el nodo bajo el cursor
+  // desaparecía). Mover solo actualiza el chip; el valor se guarda al soltar.
+  // El Slider también anuncia el fin con el teclado, y un clic sin mover no
+  // lo anuncia: por eso el alta vive en el primer movimiento y el alta se
+  // cobra una sola vez, venga de donde venga primero.
+  /** @type {any} */
+  let pendingSize = null;
+  let sizeReleaseListening = false;
+  let sizeJustCommitted = false;
+  const commitPendingSize = () => {
+    if (!pendingSize) return;
+    const pending = pendingSize;
+    pendingSize = null;
+    sizeJustCommitted = true;
+    sizeReleaseListening = false;
+    document.removeEventListener('mouseup', commitPendingSize);
+    document.removeEventListener('touchend', commitPendingSize);
+    updateProps(pending.patch, pending.prop);
+  };
+  const watchSizeRelease = () => {
+    if (sizeReleaseListening) return;
+    sizeReleaseListening = true;
+    document.addEventListener('mouseup', commitPendingSize);
+    document.addEventListener('touchend', commitPendingSize);
+  };
+  const sizeSliderHandlers = ( /** @type {string} */dim, /** @type {any} */chipText) => {
+    const stage = ( /** @type {any} */value) => {
+      const rounded = Math.round(Number(value));
+      chipText.textContent = String(rounded);
+      pendingSize = dim === 'width'
+        ? { patch : { width: String(rounded) }, prop: { name: 'width' } }
+        : { patch: { height: rounded }, prop: { name: 'height' } };
+    };
+    return {
+      onPress: ( /** @type {any} */value) => {
+        sizeJustCommitted = false;
+        stage(value);
+        watchSizeRelease();
+      },
+      onChangeEnd: ( /** @type {any} */value) => {
+        if (sizeJustCommitted) {
+          sizeJustCommitted = false;
+          return;
+        }
+        stage(value);
+        commitPendingSize();
+      }
+    };
+  };
   const sizeCard = current && !current.isScreen
     ? PropertyCard('Tamaño', 2, [
-      Text({ text : t('weWidth'), size: 12, color: colors.textSecondary }),
       Row({
-        gap: 8,
-        wrap: true,
+        gap : 8,
+        alignItems: 'center',
         children: [
-          sizePreset(t('weAuto'), { width: 'auto' }, currentWidth === 'auto'),
-          sizePreset(t('weHalf'), { width: '50%' }, currentWidth === '50%'),
-          sizePreset(t('weStandardSize'), { width: '' }, currentWidth === ''),
-          sizePreset(t('weFull'), { width: '100%' }, currentWidth === '100%')
+          Icon({ name: 'swap_horiz', size: 18, color: colors.textSecondary }),
+          Container({
+            flex: 1,
+            minWidth: 0,
+            child: Slider({
+              value: widthSliderValue,
+              thumbSize: 16,
+              min: 44,
+              max: 412,
+              step: 1,
+              width: '100%',
+              ...sizeSliderHandlers('width', widthChipText)
+            })
+          }),
+          valueChip(widthChipText)
         ]
       }),
-      Text({ text: t('weHeight'), size: 12, color: colors.textSecondary }),
+      ButtonGroup({
+        joined: true,
+        value: currentWidth,
+        items: [
+          { value: 'auto', label: t('weAuto') },
+          { value: '50%', label: t('weHalf') },
+          { value: '', label: t('weStandardSize') },
+          { value: '100%', label: t('weFull') }
+        ],
+        onChange: ( /** @type {any} */value) => updateProps({ width: value }, { name: 'width' })
+      }),
       Row({
         gap: 8,
-        wrap: true,
+        alignItems: 'center',
         children: [
-          sizePreset('XS', { height: 40 }, currentHeight === 40),
-          sizePreset('S', { height: 120 }, currentHeight === 120),
-          sizePreset('M', { height: 240 }, currentHeight === 240),
-          sizePreset('L', { height: 400 }, currentHeight === 400),
-          sizePreset('XL', { height: 600 }, currentHeight === 600)
+          Icon({ name: 'swap_vert', size: 18, color: colors.textSecondary }),
+          Container({
+            flex: 1,
+            minWidth: 0,
+            child: Slider({
+              value: heightSliderValue,
+              thumbSize: 16,
+              min: 32,
+              max: 600,
+              step: 1,
+              width: '100%',
+              ...sizeSliderHandlers('height', heightChipText)
+            })
+          }),
+          valueChip(heightChipText)
         ]
+      }),
+      ButtonGroup({
+        joined: true,
+        value: Number.isFinite(currentHeight) ? String(currentHeight) : '',
+        items: [
+          { value: '40', label: 'XS' },
+          { value: '120', label: 'S' },
+          { value: '240', label: 'M' },
+          { value: '400', label: 'L' },
+          { value: '600', label: 'XL' }
+        ],
+        onChange: ( /** @type {any} */value) => updateProps({ height: Number(value) }, { name: 'height' })
       })
     ])
     : null;
