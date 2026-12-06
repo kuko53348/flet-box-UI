@@ -187,7 +187,7 @@ export const WidgetEditorDeleteAction = () => {
     width: 40,
     height: 40,
     padding: 0,
-    borderRadius: '16px 999px 999px 16px',
+    borderRadius: '8px 20px 20px 8px',
     color: colors.dangerStrong,
     disabled: !selectedId || selectedId === SCREEN_SELECTION_ID,
     onPress: () => {
@@ -220,12 +220,12 @@ const useHistoryApply = () => {
 
 export const WidgetEditorUndoAction = () => {
   const apply = useHistoryApply();
-  return Button({ icon: 'undo', 'aria-label': t('weUndo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 16, onPress: () => apply(historyUndo) });
+  return Button({ icon: 'undo', 'aria-label': t('weUndo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 8, onPress: () => apply(historyUndo) });
 };
 
 export const WidgetEditorRedoAction = () => {
   const apply = useHistoryApply();
-  return Button({ icon: 'redo', 'aria-label': t('weRedo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: '16px 999px 999px 16px', onPress: () => apply(historyRedo) });
+  return Button({ icon: 'redo', 'aria-label': t('weRedo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: '8px 20px 20px 8px', onPress: () => apply(historyRedo) });
 };
 
 export const WidgetEditorUndoRedoAction = () => Row({
@@ -244,7 +244,7 @@ export const WidgetEditorDuplicateAction = () => {
     width: 40,
     height: 40,
     padding: 0,
-    borderRadius: '999px 16px 16px 999px',
+    borderRadius: '20px 8px 8px 20px',
     disabled: !selectedId || selectedId === SCREEN_SELECTION_ID,
     onPress: () => {
       const id = String(selected.valueOf() || '');

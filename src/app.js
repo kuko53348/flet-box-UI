@@ -130,7 +130,7 @@ const CanvasClearAction = () => Button({
     width: 40,
     height: 40,
     padding: 0,
-    borderRadius: '999px 16px 16px 999px',
+    borderRadius: '20px 8px 8px 20px',
     color: colors.dangerStrong,
     onPress: () => confirmAction({
         key: 'clear-screen',
@@ -245,12 +245,12 @@ const rightPanelActions = () => Row({
     alignItems: 'center',
     children: [
         Row({
-            gap: '0.125rem',
+            gap: '0.1875rem',
             alignItems: 'center',
             children: [CanvasClearAction(), WidgetEditorUndoAction(), WidgetEditorRedoAction()]
         }),
         Row({
-            gap: '0.125rem',
+            gap: '0.1875rem',
             alignItems: 'center',
             children: [WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()]
         })
