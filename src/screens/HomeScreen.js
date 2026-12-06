@@ -23,6 +23,11 @@ export const HomeScreen = () => {
     const [zoom] = useState('builder.zoom', 100);
     const [grid] = useState('builder.grid', true);
     const [preview, setPreview] = useState('builder.preview', false);
+    // El lienzo lee los flags de pausa de repeat con getRam durante el
+    // render; sin suscripción aquí, alternar la pausa no lo repintaba.
+    // Este contador es la señal: /WidgetEditor lo sube en cada toggle.
+    const [repeatVersion] = useState('builder.repeatVersion', 0);
+    void repeatVersion.valueOf();
     const [fabPosition, setFabPosition] = useState('builder.homeFabPosition', null);
     const [wide, setWide] = useState('home.wide', atLeast('md'));
     onBreakpointChange(() => setWide(atLeast('md')));
