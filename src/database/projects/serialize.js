@@ -121,6 +121,16 @@ const scopeExpression = (value, level = -1) => {
     return whole ? translateTokenPath(whole[1], level) : printValue(value, 4);
 };
 
+// Las cadenas guardan el ID de la pantalla destino (como el editor);
+// al exportar se convierte a la ruta real de la app (`/screens/<id>`),
+// que es lo que goTo espera en runtime. Valores que ya son rutas se quedan.
+const withRouteTargets = (chain, routeByScreen) => (Array.isArray(chain) ? chain : []).map((action) => {
+    if (action?.type !== 'navigate') return action;
+    const target = action.config?.screenId;
+    const route = target ? routeByScreen?.get(String(target)) : null;
+    return route ? { ...action, config : { ...action.config, screenId: route } } : action;
+});
+
 const indentBlock = (text, spaces) =>
     String(text).split('\n').map((line) => `${' '.repeat(spaces)}${line}`).join('\n');
 
@@ -269,7 +279,7 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
             imports.add('runActions');
             imports.add('goTo');
             imports.add('SnackBar');
-            const chainCode = printValue(instanceChain, 4);
+            const chainCode = printValue(withRouteTargets(instanceChain, routeByScreen), 4);
             const contextEntries = [];
             if (/\bdatasets\./.test(chainCode)) contextEntries.push('datasets');
             contextEntries.push(...iterationContextEntries(context.repeatLevel ?? -1));
@@ -347,7 +357,7 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         imports.add('runActions');
         imports.add('goTo');
         imports.add('SnackBar');
-        const chainCode = printValue(actionChain, 4);
+        const chainCode = printValue(withRouteTargets(actionChain, routeByScreen), 4);
         const contextEntries = [];
         if (/\bdatasets\./.test(chainCode)) contextEntries.push('datasets');
         contextEntries.push(...iterationContextEntries(level));

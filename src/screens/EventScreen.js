@@ -4,7 +4,7 @@
 // que esas acciones producen. Pantalla completa, sin paneles laterales.
 import { Button, Card, Chip, CodeViewer, Column, Container, Dropdown, Input, Row, SnackBar, Text, clearVars, colors, getVars, goTo, interpolate, runActions, useState } from 'flet-box';
 import { t } from '../database/i18n.js';
-import { getActiveScreen, getCanvasFor, getProjectDatasets, getSelectedNode, updateSelectedNodeProps } from '../database/projects/index.js';
+import { getActiveScreen, getCanvasFor, getProjectDatasets, getScreens, getSelectedNode, openScreen, updateSelectedNodeProps } from '../database/projects/index.js';
 
 const ACTION_TYPES = [
     { value: 'request', label: t('evHttpRequest') },
@@ -220,7 +220,13 @@ export const EventScreen = () => {
             getProjectDatasets().map((dataset) => [dataset.name, { keys: dataset.keys || [], rows: dataset.rows || [] }])
         );
         const result = await runActions(list, {
-            onNavigate: (path) => goTo(path),
+            // screenId guarda el id de la pantalla (como el editor del
+            // inspector): si coincide con una del proyecto se abre como
+            // pantalla del Studio; si es una ruta tecleada, goTo directo.
+            onNavigate: (target) => {
+                if (getScreens().some((screen) => screen.id === target)) openScreen(target);
+                else goTo(target);
+            },
             onSnack: (message) => SnackBar({ message, type: 'info' }).show(),
             context: {
                 datasets,
@@ -305,6 +311,14 @@ export const EventScreen = () => {
                                 options: itemFields,
                                 value: config.value ?? '',
                                 onPress: (value) => changeField('value', value),
+                                fullWidth: true
+                            })
+                            : type === 'navigate' && field.key === 'screenId'
+                            ? Dropdown({
+                                label : field.label,
+                                options: getScreens().map((screen) => ({ label: screen.name, value: screen.id })),
+                                value: config.screenId || '',
+                                onPress: (value) => changeField('screenId', value),
                                 fullWidth: true
                             })
                             : Input({

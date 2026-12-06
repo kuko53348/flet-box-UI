@@ -4,7 +4,7 @@
 // Los campos de configuración viven en módulos propios (ActionFieldsFlow /
 // ActionFieldsData) para mantener este shell en un solo campo (CROWDED_FORM).
 import { Column, Container, Dropdown, Text, colors, useState, goTo, openDrawer, closeDrawer, SnackBar, Stepper } from 'flet-box';
-import { getScreens } from '../../database/projects/index.js';
+import { getScreens, openScreen } from '../../database/projects/index.js';
 import { ACTION_TYPES, getDefaultConfig } from './ActionFieldsMeta.js';
 import { ActionFieldsFlow } from './ActionFieldsFlow.js';
 import { ActionFieldsData } from './ActionFieldsData.js';
@@ -145,7 +145,10 @@ export const useActionHandler = (action) => {
         try {
             switch (type) {
                 case 'navigate':
-                    if (cfg.screenId) goTo(cfg.screenId);
+                    if (cfg.screenId) {
+                        if (getScreens().some((screen) => screen.id === cfg.screenId)) openScreen(cfg.screenId);
+                        else goTo(cfg.screenId);
+                    }
                     break;
                 case 'back':
                     // goBack no existe expuesto, usar history.back()
