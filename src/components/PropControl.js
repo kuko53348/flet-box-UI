@@ -1,4 +1,4 @@
-import { Column, Row } from 'flet-box';
+import { Chip, Column, Row } from 'flet-box';
 import {
   BoxEditor,
   BoolEditor,
@@ -11,7 +11,38 @@ import {
   ValueEditor
 } from './editors/index.js';
 
-const PairedValueEditor = ({ stateKey, fields, onChange }) => Row({
+// Escribe {{token}} en el input del campo, en el cursor, y dispara el
+// mismo evento que teclearlo: quien no sabe la sintaxis pulsa un chip.
+const insertTokenIntoField = ( /** @type {any} */fieldKey, /** @type {any} */token) => {
+    const id = `value-${String(fieldKey || 'field').replace(/[^A-Za-z0-9_-]/g, '-')}`;
+    // El Input del framework pone el id en su raíz y deja el <input> real
+    // con el sufijo -input: se busca en los dos sitios.
+    const byId = document.getElementById(id);
+    const byInputId = document.getElementById(`${id}-input`);
+    /** @type {HTMLInputElement|null} */
+    const el = byInputId instanceof HTMLInputElement ? byInputId : byId instanceof HTMLInputElement ? byId : null;
+    if (!el) return;
+    const start = el.selectionStart ?? el.value.length;
+    const end = el.selectionEnd ?? start;
+    el.value = `${el.value.slice(0, start)}{{${token}}}${el.value.slice(end)}`;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.focus();
+    try { el.setSelectionRange(start + token.length + 4, start + token.length + 4); } catch (e) {}
+};
+
+const tokenChips = ( /** @type {any} */fieldKey, /** @type {any} */tokens) => tokens.length
+    ? Row({
+        gap : 4,
+        wrap: true,
+        children: tokens.slice(0, 8).map(( /** @type {any} */token) => Chip({
+            label: token,
+            size: 10,
+            onPress: () => insertTokenIntoField(fieldKey, token)
+        }))
+    })
+    : null;
+
+const PairedValueEditor = ({ stateKey, fields, onChange, tokens = [] }) => Row({
   gap: 8,
   alignItems: 'stretch',
   width: '100%',
@@ -26,17 +57,18 @@ const PairedValueEditor = ({ stateKey, fields, onChange }) => Row({
       value: field.value,
       placeholder: '',
       onChange: next => onChange(field, next)
-    })]
+    }), ...(tokens.length ? [tokenChips(`${stateKey}.${field.prop.name}`, tokens)] : [])]
   }))
 });
 
-export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairValue = null, onEdit, stateKey = null }) => {
+export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairValue = null, onEdit, stateKey = null, tokens = [] }) => {
   const controlKey = stateKey || `kit.${widgetName}.${prop.name}`;
   const editValue = (next) => onEdit({ [prop.name]: next });
 
   if (prop.pair && pairedProp) {
     return PairedValueEditor({
       stateKey: controlKey,
+      tokens,
       fields: [{ prop, value }, { prop: pairedProp, value: pairValue }],
       onChange: (field, next) => onEdit({ [field.prop.name]: next }, field.prop)
     });
@@ -96,15 +128,20 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
     return ColorEditor({ stateKey: controlKey, label: prop.name, value, onChange: editValue });
   }
   if (widgetName === 'Image' && prop.name === 'src') {
-    return ValueEditor({
-      stateKey: controlKey,
-      label: 'src',
-      kind: prop.kind,
-      value,
-      inputType: 'url',
-      placeholder: 'https://ejemplo.com/imagen.jpg',
-      hint: 'Admite URLs públicas HTTPS y rutas locales de imagen.',
-      onChange: editValue
+    return Column({
+      gap: 4,
+      width: '100%',
+      alignItems: 'stretch',
+      children: [ValueEditor({
+        stateKey: controlKey,
+        label: 'src',
+        kind: prop.kind,
+        value,
+        inputType: 'url',
+        placeholder: 'https://ejemplo.com/imagen.jpg',
+        hint: 'Admite URLs públicas HTTPS y rutas locales de imagen.',
+        onChange: editValue
+      }), ...(tokens.length ? [tokenChips(controlKey, tokens)] : [])]
     });
   }
   if (prop.kind === 'number') {
@@ -116,12 +153,17 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
       onChange: editValue
     });
   }
-  return ValueEditor({
-    stateKey: controlKey,
-    label: prop.name,
-    kind: prop.kind,
-    value,
-    placeholder: '',
-    onChange: editValue
+  return Column({
+    gap: 4,
+    width: '100%',
+    alignItems: 'stretch',
+    children: [ValueEditor({
+      stateKey: controlKey,
+      label: prop.name,
+      kind: prop.kind,
+      value,
+      placeholder: '',
+      onChange: editValue
+    }), ...(tokens.length ? [tokenChips(controlKey, tokens)] : [])]
   });
 };

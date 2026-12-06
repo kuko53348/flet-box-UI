@@ -281,6 +281,60 @@ export const WidgetEditor = () => {
     ? { id : SCREEN_SELECTION_ID, name: 'Pantalla', type: 'Column', icon: 'phone_iphone', isScreen: true, props: { ...getActiveScreenLayout(), ...(screenLayout.valueOf() || {}) } }
     : findNode(list, selectedId);
   const widgetName = current ? resolveWidgetName(current.type || current.name) : '';
+  // Tokens que los campos de texto pueden insertar con un clic: los de la
+  // iteración cuando el nodo vive dentro de un repeat ({{item.name}} lee
+  // la entrada actual), las variables con el primer elemento expandido
+  // ({{vars.pokemon.results.0.name}}) y los datasets del proyecto.
+  const datasetScopeForTokens = Object.fromEntries(
+    getProjectDatasets().map((entry) => [entry.name, { keys: entry.keys || [], rows: entry.rows || [] }])
+  );
+  const findRepeatFor = ( /** @type {any} */nodes, /** @type {any} */id, /** @type {any} */inherited = null) => {
+    for (const node of nodes || []) {
+      const repeat = node?.props?.repeat ?? inherited;
+      if (node?.id === id) return repeat;
+      const found = findRepeatFor(node?.children, id, repeat);
+      if (found) return found;
+    }
+    return null;
+  };
+  const ancestorRepeat = current && !current.isScreen ? findRepeatFor(list, current.id) : null;
+  const iterationTokens = [];
+  if (ancestorRepeat) {
+    const resolvedRepeat = typeof ancestorRepeat === 'string'
+      ? interpolate(ancestorRepeat, { datasets : datasetScopeForTokens })
+      : ancestorRepeat;
+    const firstEntry = Array.isArray(resolvedRepeat) ? resolvedRepeat[0] : resolvedRepeat;
+    iterationTokens.push('item');
+    if (firstEntry && typeof firstEntry === 'object') {
+      iterationTokens.push(...Object.keys(firstEntry).slice(0, 6).map((key) => `item.${key}`));
+    }
+    iterationTokens.push('index', 'number');
+  }
+  const flattenVarTokens = ( /** @type {any} */value, /** @type {any} */prefix = 'vars', /** @type {any} */depth = 0, /** @type {any} */out = []) => {
+    if (out.length >= 8 || depth > 3) return out;
+    if (Array.isArray(value)) {
+      out.push(prefix);
+      const first = value[0];
+      if (first && typeof first === 'object') {
+        for (const key of Object.keys(first).slice(0, 4)) out.push(`${prefix}.0.${key}`);
+      }
+      return out;
+    }
+    if (value && typeof value === 'object') {
+      for (const [key, entry] of Object.entries(value)) flattenVarTokens(entry, `${prefix}.${key}`, depth + 1, out);
+      return out;
+    }
+    out.push(prefix);
+    return out;
+  };
+  const textTokens = [
+    ...iterationTokens,
+    ...flattenVarTokens(getVars()),
+    ...getProjectDatasets().flatMap((entry) => [
+      `datasets.${entry.name}.rows`,
+      ...(entry.keys || []).slice(0, 3).map((key) => `datasets.${entry.name}.rows.0.${key}`)
+    ])
+  ].slice(0, 10);
   const reusableDefinition = current?.componentId
     ? getProjectComponents().find((component) => component.id === current.componentId)
     : null;
@@ -386,6 +440,7 @@ export const WidgetEditor = () => {
         prop: field.prop,
         stateKey: `builder.${current.id}.${field.path}`,
         value,
+        tokens: textTokens,
         onEdit: (patch) => {
           let nextValue = patch[field.prop.name];
           if (field.prop.kind === 'box' && field.prop.mode === 'sides') {
@@ -475,6 +530,7 @@ export const WidgetEditor = () => {
             : readPropValue(currentProps, prop),
           pairedProp,
           pairValue: pairedProp ? readPropValue(currentProps, pairedProp) : null,
+          tokens: textTokens,
           onEdit: (patch, editedProp = prop) => updateProps(patch, editedProp)
         })
       });
@@ -507,6 +563,7 @@ export const WidgetEditor = () => {
             : readPropValue(currentProps, prop),
           pairedProp,
           pairValue: pairedProp ? readPropValue(currentProps, pairedProp) : null,
+          tokens: textTokens,
           onEdit: (patch, editedProp = prop) => updateProps(patch, editedProp)
         })
       });
