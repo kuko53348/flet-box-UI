@@ -7,6 +7,8 @@ import {
     CodeViewer,
     Column,
     Container,
+    DraggBox,
+    DroppBox,
     Icon,
     Input,
     Row,
@@ -27,7 +29,7 @@ import { WidgetCatalog } from './WidgetCatalog.js';
 import { SidePanel } from './SidePanel.js';
 import { getCodeModal } from './CodeModal.js';
 import { openStudioModal } from './studioModals.js';
-import { countNodes } from '../../database/widgetPreview.js';
+import { countNodes, reorderNode } from '../../database/widgetPreview.js';
 import { projectPrompt } from '../../database/projects/prompt.js';
 import { exportProjectZip } from '../../database/projects/projectExport.js';
 import {
@@ -40,7 +42,8 @@ import {
     getScreens,
     getSelectedId,
     openScreen,
-    renameScreen
+    renameScreen,
+    setNodeLocked
 } from '../../database/projects/index.js';
 
 let renamingScreen = false;
@@ -255,35 +258,82 @@ const screensPanel = (onRefresh = () => {}) => {
     });
 };
 
-const layerRow = (node, depth, selectedId) => Container({
-    width: '100%',
-    padding: 4,
-    paddingLeft: 8 + depth * 12,
-    gap: 8,
-    borderRadius: 8,
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    cursor: 'pointer',
-    bgColor: node.id === selectedId ? colors.primaryBg : 'transparent',
-    onClick: () => selectNode(node),
-    children: [
-        Icon({
-            name: String(node.icon || (node.componentId ? 'widgets' : 'crop_square')),
-            size: 16,
-            color: node.id === selectedId ? colors.primary : colors.textSecondary
-        }),
-        Text({
-            text: String(node.name || node.type || 'Widget'),
-            size: 12,
-            weight: node.id === selectedId ? 600 : 400,
-            color: node.id === selectedId ? colors.primary : colors.text,
-            overflow: 'hidden',
-            whiteSpace: 'nowrap',
-            flex: 1
+// Reordenar desde Capas: soltar una fila sobre otra la mueve junto a ella.
+const reorderLayer = (sourceId, targetId) => {
+    const hook = useState('builder.canvas', []);
+    const current = /** @type {any[]} */ (hook[0].valueOf() || []);
+    hook[1](reorderNode(current, sourceId, targetId));
+};
+
+// Fila estilo M3E: asa de arrastre, icono del widget, nombre y candado.
+// Soltar una fila sobre otra reordena; el candado bloquea el widget en el
+// lienzo (sin arrastre ni selección) hasta desbloquearlo aquí.
+const layerRow = (node, depth, selectedId) => {
+    const locked = Boolean(node.props?._locked);
+    const selected = node.id === selectedId;
+    return Container({
+        width: '100%',
+        paddingLeft: depth * 16,
+        child: DraggBox({
+            group: 'studio.canvas',
+            data: { id: node.id, name: node.name, icon: node.icon },
+            cloneOnDrag: false,
+            opacity: 0.4,
+            dragBorderColor: colors.primary,
+            dragOverlayColor: colors.primaryBg,
+            child: DroppBox({
+                acceptGroups: ['studio.canvas'],
+                onDrop: (data) => {
+                    if (data?.id && data.id !== node.id) reorderLayer(data.id, node.id);
+                },
+                width: '100%',
+                bgColor: selected ? colors.primaryBg : colors.surface,
+                borderRadius: 12,
+                cursor: 'pointer',
+                onClick: () => selectNode(node),
+                child: Container({
+                    width: '100%',
+                    height: 40,
+                    display: 'flex',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '0 8px 0 4px',
+                    boxSizing: 'border-box',
+                    children: [
+                        Icon({ name: 'drag_indicator', size: 18, color: colors.textSecondary }),
+                        Icon({
+                            name: String(node.icon || (node.componentId ? 'widgets' : 'crop_square')),
+                            size: 18,
+                            color: colors.primary
+                        }),
+                        Text({
+                            text: String(node.name || node.type || 'Widget'),
+                            size: 12,
+                            weight: 600,
+                            color: colors.text,
+                            overflow: 'hidden',
+                            whiteSpace: 'nowrap',
+                            flex: 1
+                        }),
+                        Button({
+                            icon: locked ? 'lock' : 'lock_open',
+                            variant: 'text',
+                            width: 40,
+                            height: 40,
+                            padding: 0,
+                            borderRadius: 999,
+                            color: colors.textSecondary,
+                            'aria-label': locked ? 'Desbloquear' : 'Bloquear',
+                            'aria-pressed': locked ? 'true' : 'false',
+                            onPress: () => setNodeLocked(node.id, !locked)
+                        })
+                    ]
+                })
+            })
         })
-    ]
-});
+    });
+};
 
 const layersPanel = () => {
     const canvas = /** @type {any[]} */ (useState('builder.canvas', [])[0].valueOf() || []);
@@ -299,26 +349,28 @@ const layersPanel = () => {
     };
     walk(items, 0);
     return Column({
-        gap: 4,
+        gap: 8,
         alignItems: 'stretch',
         children: [
             Container({
-                padding: 8,
+                width: '100%',
+                height: 40,
+                padding: '0 8px',
+                boxSizing: 'border-box',
                 gap: 8,
-                borderRadius: 8,
+                borderRadius: 12,
                 display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',
                 cursor: 'pointer',
                 bgColor: selectedId === SCREEN_SELECTION_ID ? colors.primaryBg : colors.surface,
-                border: `1px solid ${colors.border}`,
                 onClick: () => {
                     useState('builder.selected', null)[1](SCREEN_SELECTION_ID);
                     /** @type {any} */ (window).__openWidgetEditor?. ();
                 },
                 children: [
-                    Icon({ name: 'smartphone', size: 16, color: colors.textSecondary }),
-                    Text({ text: `Pantalla · ${active?.name || ''}`, size: 12, weight: 600, color: colors.text })
+                    Icon({ name: 'smartphone', size: 18, color: colors.primary }),
+                    Text({ text: `Pantalla · ${active?.name || ''}`, size: 12, weight: 600, color: colors.text, flex: 1 })
                 ]
             }),
             ...(items.length ? rows : [Container({

@@ -262,6 +262,19 @@ export const updateSelectedNodeProps = (patch = {}) => {
     return true;
 };
 
+// Bloqueo desde el panel Capas: el nodo guarda `_locked` en sus props; el
+// lienzo lo dibuja sin arrastre ni selección mientras dura el bloqueo.
+export const setNodeLocked = (id, locked) => {
+    const { canvas } = getStore();
+    if (!id) return false;
+    const patchTree = (nodes) => asArray(nodes, []).map((node) => {
+        if (node.id === id) return { ...node, props: { ...(node.props || {}), _locked: Boolean(locked) } };
+        return { ...node, children: patchTree(node.children) };
+    });
+    canvas[1](patchTree(asArray(read(canvas), [])));
+    return true;
+};
+
 const canvasWithScreenCode = (parsedRoot) => {
     const { canvas, selected, screenLayout } = getStore();
     const currentCanvas = asArray(read(canvas), []);

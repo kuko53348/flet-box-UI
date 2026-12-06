@@ -263,6 +263,12 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 ? colors.success
                 : colors.gray300;
 
+    // Bloqueado desde Capas: en edición se dibuja como en la app publicada,
+    // sin DraggBox ni selección. Se desbloquea desde el panel Capas.
+    if (item.props?._locked) {
+        return renderNodeWidget(item, {}, scope || {});
+    }
+
     return DraggBox({
         group: 'studio.canvas',
         data: { id: item.id, name: item.name, icon: item.icon },
