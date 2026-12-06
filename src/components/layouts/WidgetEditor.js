@@ -133,6 +133,9 @@ const trGroup = ( /** @type {string} */label) => (GROUP_KEYS[label] ? t(GROUP_KE
 // estaba usando. Las abiertas se recuerdan por titulo y renacen abiertas;
 // "Categorias" usa la misma memoria (su boton la cierra a proposito).
 const openPropertyCards = new Set();
+// Borradores sin aplicar del campo de fuente del repeat, por nodo:
+// sobreviven a los repintados del panel sin escribir estado.
+const repeatDrafts = new Map();
 let inspectorCategoryExpanded = false;
 
 const PropertyCard = (title, count, children) => Accordion({
@@ -692,17 +695,23 @@ export const WidgetEditor = () => {
   // La fuente se teclea como borrador LOCAL (sin estado): teclear no
   // escribe en Ram, así que ningún repintado por tecla resucita valores
   // viejos ni pierde el foco a mitad del token. Se aplica al salir del
-  // campo o con Enter, como el editor de Datasets.
-  let repeatDraftText = repeatValue;
-  const commitRepeat = ( /** @type {any} */value) => updateProps({ repeat: String(value || '') }, { name: 'repeat' });
+  // campo o con Enter, como el editor de Datasets. El borrador vive en
+  // un mapa del módulo para sobrevivir a los repintados del panel: si
+  // el campo se recrea a mitad de edición, renace con lo tecleado (y lo
+  // borrado sigue borrado), no con el último valor aplicado.
+  let repeatDraftText = repeatDrafts.get(current?.id) ?? repeatValue;
+  const commitRepeat = ( /** @type {any} */value) => {
+    repeatDrafts.delete (current?.id);
+    updateProps({ repeat: String(value || '') }, { name: 'repeat' });
+  };
   const repeatCard = current && !current.isScreen
     ? PropertyCard('Repetición', 1, [
       Input({
         id : 'repeat-source',
         label: t('weRepeatOn'),
         placeholder: '{{vars.lista}}',
-        value: repeatValue,
-        onChange: (value) => { repeatDraftText = String(value || ''); },
+        value: repeatDraftText,
+        onChange: (value) => { repeatDraftText = String(value || ''); repeatDrafts.set(current?.id, repeatDraftText); },
         onEnter: (value) => commitRepeat(value),
         onBlur: () => commitRepeat(repeatDraftText),
         fullWidth: true
@@ -724,7 +733,7 @@ export const WidgetEditor = () => {
               return Chip({
                 label: source,
                 size: 10,
-                onPress: () => updateProps({ repeat: `{{${path}}}` }, { name: 'repeat' })
+                onPress: () => commitRepeat(`{{${path}}}`)
               });
             })
           })
