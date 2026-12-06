@@ -16,8 +16,7 @@ export const IMAGE_CATEGORIES = [
     { id: 'negocios', label: 'Negocios' },
     { id: 'games', label: 'Gaming' },
     { id: 'interiores', label: 'Interiores' },
-    { id: 'abstracto', label: 'Abstracto y gaming' },
-    { id: 'pokemon', label: 'Pokémon · Demo' }
+    { id: 'abstracto', label: 'Abstracto y gaming' }
 ];
 
 const unsplash = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
@@ -68,13 +67,6 @@ export const IMAGE_LIBRARY = [
     { url: unsplash('photo-1541701494587-cb58502866ab'), title: 'Pintura abstracta', category: 'abstracto', tags: 'abstracto pintura color fondo' },
     { url: unsplash('photo-1550745165-9bc0b252726f'), title: 'Neón retro gaming', category: 'abstracto', tags: 'retro gaming neón arcade' },
 
-    // Pokémon: artwork oficial (sprites de PokeAPI) para demos temáticas.
-    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png', title: 'Pikachu', category: 'pokemon', tags: 'pokemon pikachu demo artwork' },
-    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png', title: 'Bulbasaur', category: 'pokemon', tags: 'pokemon bulbasaur demo artwork' },
-    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png', title: 'Charmander', category: 'pokemon', tags: 'pokemon charmander demo artwork' },
-    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png', title: 'Squirtle', category: 'pokemon', tags: 'pokemon squirtle demo artwork' },
-    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png', title: 'Jigglypuff', category: 'pokemon', tags: 'pokemon jigglypuff demo artwork' },
-
     // Gaming: fotografía real de setups, mandos y arenas para demos de juegos.
     { url: unsplash('photo-1542751371-adc38448a05e'), title: 'Arena esports', category: 'games', tags: 'esports torneo arena gaming' },
     { url: unsplash('photo-1511512578047-dfb367046420'), title: 'Sala arcade neón', category: 'games', tags: 'arcade neón retro gaming sala' },
@@ -114,10 +106,5 @@ export const IMAGE_LIBRARY = [
     { url: unsplash('photo-1505118380757-91f5f5632de0'), title: 'Luz bajo el agua', category: 'naturaleza', tags: 'agua submarino luz azul' },
     { url: unsplash('photo-1469854523086-cc02fe5d8800'), title: 'Ruta en furgoneta', category: 'naturaleza', tags: 'ruta viaje carretera furgoneta' },
     { url: unsplash('photo-1543466835-00a7907e9de1'), title: 'Perro sonriendo', category: 'naturaleza', tags: 'perro mascota sonrisa' },
-    { url: unsplash('photo-1514888286974-6c03e2ca1dba'), title: 'Gato curioso', category: 'naturaleza', tags: 'gato mascota primer plano' },
-
-    // Pokémon: clásicos del artwork oficial para demos temáticas.
-    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png', title: 'Mewtwo', category: 'pokemon', tags: 'pokemon mewtwo demo artwork' },
-    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png', title: 'Gengar', category: 'pokemon', tags: 'pokemon gengar demo artwork' },
-    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png', title: 'Eevee', category: 'pokemon', tags: 'pokemon eevee demo artwork' }
+    { url: unsplash('photo-1514888286974-6c03e2ca1dba'), title: 'Gato curioso', category: 'naturaleza', tags: 'gato mascota primer plano' }
 ];
