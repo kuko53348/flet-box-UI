@@ -527,9 +527,10 @@ export const WidgetEditor = () => {
   const FREQUENT_PROPS = new Set([
     'text', 'value', 'title', 'label', 'name',
     'size', 'color', 'weight', 'align', 'textAlign',
-    'backgroundColor', 'bgColor', 'padding', 'width', 'height', 'gap'
+    'backgroundColor', 'bgColor', 'padding', 'width', 'height', 'gap',
+    'borderRadius', 'borderColor', 'borderWidth'
   ]);
-  const frequent = groupedDescriptors.filter(prop => FREQUENT_PROPS.has(prop.name)).slice(0, 5);
+  const frequent = groupedDescriptors.filter(prop => FREQUENT_PROPS.has(prop.name)).slice(0, 6);
   if (frequent.length) {
     const currentProps = current?.props || {};
     const rows = frequent.map((prop) => {
@@ -735,6 +736,8 @@ export const WidgetEditor = () => {
       commitRepeat(repeatDrafts.get(current?.id) ?? repeatDraftText);
     }, 500));
   };
+  const [repeatPaused, setRepeatPaused] = useState(`builder.${current?.id || 'none'}.repeatPaused`, true);
+  const [repeatVersion, setRepeatVersion] = useState('builder.repeatVersion', 0);
   const repeatCard = current && !current.isScreen
     ? PropertyCard('Repetición', 1, [
       Input({
@@ -747,6 +750,23 @@ export const WidgetEditor = () => {
         onBlur: () => commitRepeat(repeatDraftText),
         fullWidth: true
       }),
+      Button({
+        text: repeatPaused.valueOf() ? 'Reanudar iteración' : 'Pausar iteración para editar',
+        iconLeft: repeatPaused.valueOf() ? 'play_arrow' : 'pause',
+        variant: repeatPaused.valueOf() ? 'filled' : 'outlined',
+        size: 'small',
+        onPress: () => {
+          setRepeatPaused(!repeatPaused.valueOf());
+          setRepeatVersion((Number(repeatVersion.valueOf()) || 0) + 1);
+        }
+      }),
+      ...(repeatPaused.valueOf() && Array.isArray(repeatData)
+        ? [Text({
+            text : `Iteración pausada: en el lienzo se muestra 1 de ${repeatData.length} (la vista previa y la app llevan todos)`,
+            size: 12,
+            color: colors.textSecondary
+          })]
+        : []),
       Text({
         text: t('weRepeatHint'),
         size: 12,

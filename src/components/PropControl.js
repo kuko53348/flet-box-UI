@@ -79,8 +79,19 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
       : typeof value === 'string' && prop.mode === 'css'
         ? value.trim().split(/\s+/).filter(Boolean)
         : prop.sides.map((_, index) => value ?? prop.values?.[index] ?? 0);
+    // borderRadius con las leyes: como padding/margin en presentación
+    // (caja con enlace), pero cada lado se ajusta a la escala legal de
+    // radios (0, 4, 8, 12, 16, 20, 24, 999) al escribirlo.
+    const RADIUS_SCALE = [0, 4, 8, 12, 16, 20, 24, 999];
+    const snapRadius = ( /** @type {any} */v) => {
+      if (typeof v !== 'number' || !Number.isFinite(v)) return v;
+      return RADIUS_SCALE.reduce((best, candidate) => (Math.abs(candidate - v) < Math.abs(best - v) ? candidate : best), RADIUS_SCALE[0]);
+    };
+    const editSides = prop.name === 'borderRadius'
+      ? ( /** @type {any} */patch) => onEdit(Object.fromEntries(Object.entries(patch).map(([key, value]) => [key, snapRadius(value)])))
+      : onEdit;
     const editBox = prop.mode === 'sides'
-      ? onEdit
+      ? editSides
       : patch => {
           const next = prop.sides.map((side, index) =>
             patch[side] ?? boxValues[index] ?? prop.values[index] ?? 0
