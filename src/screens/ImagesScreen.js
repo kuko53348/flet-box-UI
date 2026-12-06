@@ -2,11 +2,18 @@
 // Se abre desde la sección Imagen del inspector (deja un destino marcado y
 // al elegir se escribe la dirección en ese widget) o directa: sin destino,
 // pulsar una imagen copia su dirección al portapapeles.
-import { Button, Card, Chip, Column, Container, Divider, Image, Input, Row, SnackBar, Text, colors, getRam, goTo, saveRam, useState } from 'flet-box';
+import { Button, Card, Chip, Column, Container, Image, Input, Row, SnackBar, Text, colors, getRam, goTo, saveRam, useState } from 'flet-box';
 import { IMAGE_CATEGORIES, IMAGE_LIBRARY } from '../database/imageGallery.js';
 import { t } from '../database/i18n.js';
 
 const TARGET_KEY = 'builder.imageGalleryTarget';
+
+// La dirección visible se recorta sin parámetros: una URL larga sin cortes
+// forzaba el ancho de la tarjeta y deformaba la fila en pantallas pequeñas.
+const displayUrl = (url) => {
+    const shown = String(url || '').replace('https://', '').split('?')[0];
+    return shown.length > 44 ? shown.slice(0, 44) + '…' : shown;
+};
 
 export const ImagesScreen = () => {
     const [query, setQuery] = useState('builder.imagesQuery', '');
@@ -14,6 +21,9 @@ export const ImagesScreen = () => {
     const queryText = String(query.valueOf() || '');
     const activeCategory = String(category.valueOf() || 'all');
     const target = /** @type {any} */ (getRam(TARGET_KEY));
+    // Puente para el FAB de categorías de la ruta (mismo patrón que el
+    // marketplace): el menú del FAB cambia la categoría activa de la galería.
+    /** @type {any} */ (window).__setImageCategory = ( /** @type {string} */id) => setCategory(id);
 
     const categoryLabel = (id) => IMAGE_CATEGORIES.find((entry) => entry.id === id)?.label || id;
 
@@ -66,6 +76,8 @@ export const ImagesScreen = () => {
         borderRadius: 16,
         flexGrow: 1,
         flexBasis: 0,
+        minWidth: 0,
+        overflow: 'hidden',
         child: Column({
             gap: 8,
             children: [
@@ -73,13 +85,13 @@ export const ImagesScreen = () => {
                     src: image.url,
                     alt: image.title,
                     width: '100%',
-                    height: 180,
+                    aspectRatio: '4 / 3',
                     fit: 'cover',
                     borderRadius: 12,
                     onPress: () => choose(image.url)
                 }),
                 Text({ text: image.title, size: 16, weight: '600' }),
-                Text({ text: image.url.replace('https://', '').split('?')[0], size: 12, color: colors.textSecondary }),
+                Text({ text: displayUrl(image.url), size: 12, color: colors.textSecondary }),
                 Row({
                     gap: 8,
                     alignItems: 'center',
@@ -106,9 +118,8 @@ export const ImagesScreen = () => {
                 gap : 8,
                 alignItems: 'center',
                 children: [
-                    Text({ text: section.entry.label, size: 18, weight: '700' }),
-                    Chip({ label: String(section.items.length) }),
-                    Divider({ flexGrow: 1 })
+                    Text({ text: section.entry.label, size: 18, weight: '700', flexGrow: 1, minWidth: 0 }),
+                    Chip({ label: String(section.items.length) })
                 ]
             })]: []),
             ...section.items.reduce((rows, _image, index) => {
@@ -142,30 +153,6 @@ export const ImagesScreen = () => {
                         gap: 16,
                         alignItems: 'stretch',
                         children: [
-                            Row({
-                                gap: 12,
-                                alignItems: 'center',
-                                children: [
-                                    Button({
-                                        icon: 'arrow_back',
-                                        variant: 'text',
-                                        width: 40,
-                                        height: 40,
-                                        padding: 0,
-                                        'aria-label': t('backToCanvas'),
-                                        onPress: () => goTo('/home')
-                                    }),
-                                    Column({
-                                        gap: 4,
-                                        flexGrow: 1,
-                                        children: [
-                                            Text({ text: t('imageGalleryTitle'), size: 24, weight: '700' }),
-                                            Text({ text: target?.nodeId ? t('imageGalleryHint') : t('imageGalleryHint'), size: 14, color: colors.textSecondary })
-                                        ]
-                                    }),
-                                    ...(target?.nodeId ? [Chip({ label : t('imageGalleryTargetActive'), color: colors.primary })]: [])
-                                ]
-                            }),
                             Input({
                                 placeholder: t('imageGallerySearch'),
                                 iconLeft: 'search',
