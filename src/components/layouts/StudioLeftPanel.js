@@ -555,6 +555,7 @@ export const StudioLeftPanel = () => {
                     toggleTheme();
                     renderRail();
                 }),
+                Container({ flex: 1 }),
                 Tooltip({
                     text: 'Idioma',
                     position: 'right',
