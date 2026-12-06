@@ -25,7 +25,6 @@ import {
 } from 'flet-box';
 import { WidgetCatalog } from './WidgetCatalog.js';
 import { SidePanel } from './SidePanel.js';
-import { getScreenManagerModal } from './ScreenManagerModal.js';
 import { getCodeModal } from './CodeModal.js';
 import { openStudioModal } from './studioModals.js';
 import { countNodes } from '../../database/widgetPreview.js';
@@ -34,13 +33,18 @@ import { exportProjectZip } from '../../database/projects/projectExport.js';
 import {
     SCREEN_SELECTION_ID,
     addScreen,
+    deleteScreen,
     getActiveProject,
     getActiveScreen,
     getCanvasFor,
     getScreens,
     getSelectedId,
-    openScreen
+    openScreen,
+    renameScreen
 } from '../../database/projects/index.js';
+
+let renamingScreen = false;
+let renameInput = null;
 
 const RAIL_WIDTH = 56;
 const PANEL_WIDTH = 320;
@@ -88,7 +92,7 @@ const selectNode = (node) => {
     else win.__openWidgetEditor?. ();
 };
 
-const screenRow = (screen, activeId) => Container({
+const screenRow = (screen, activeId, isRoot) => Container({
     width: '100%',
     padding: 8,
     gap: 8,
@@ -123,14 +127,22 @@ const screenRow = (screen, activeId) => Container({
                 Text({ text: `${countNodes(getCanvasFor(screen))} widgets`, size: 12, color: colors.textSecondary })
             ]
         }),
-        Icon({ name: 'chevron_right', size: 16, color: colors.textSecondary })
+        isRoot
+            ? Text({ text : 'Root', size: 12, weight: 600, color: colors.primary })
+            : Icon({ name: 'chevron_right', size: 16, color: colors.textSecondary })
     ]
 });
 
-const screensPanel = () => {
+const screensPanel = (onRefresh = () => {}) => {
     const project = getActiveProject();
     const screens = getScreens();
     const active = getActiveScreen();
+    const saveRename = () => {
+        const name = String(renameInput?.getValue?. () || '').trim();
+        if (active && name) renameScreen(active.id, name);
+        renamingScreen = false;
+        onRefresh();
+    };
     return Column({
         gap: 12,
         alignItems: 'stretch',
@@ -148,20 +160,90 @@ const screensPanel = () => {
                     ]
                 })
             }),
-            ...screens.map((screen) => screenRow(screen, active?.id || '')),
+            ...screens.map((screen, index) => screenRow(screen, active?.id || '', index === 0)),
             Button({
                 text: 'Nueva pantalla',
                 iconLeft: 'add',
                 width: '100%',
                 onPress: () => addScreen()
             }),
-            Button({
-                text: 'Gestionar pantallas',
-                iconLeft: 'dashboard',
-                variant: 'outlined',
-                width: '100%',
-                onPress: () => { getScreenManagerModal(); openStudioModal('screens'); }
+            // La root no se borra: es la ruta "/" de la app exportada. Las demás
+            // sí, y el botón actúa sobre la pantalla abierta.
+            Tooltip({
+                text: 'La pantalla root no se elimina',
+                disabled: Boolean(active) && active.id !== screens[0]?.id,
+                child: Button({
+                    text: 'Eliminar pantalla',
+                    iconLeft: 'delete',
+                    variant: 'outlined',
+                    width: '100%',
+                    color: colors.dangerStrong,
+                    disabled: !active || active.id === screens[0]?.id,
+                    onPress: () => active && deleteScreen(active.id)
+                })
             }),
+            renamingScreen
+                ? Row({
+                    gap : 8,
+                    alignItems: 'center',
+                    children: [
+                        Container({
+                            flex: 1,
+                            minWidth: 0,
+                            child: Input({
+                                value: active?.name || '',
+                                placeholder: 'Nombre de la pantalla',
+                                borderRadius: 8,
+                                fullWidth: true,
+                                ref: (instance) => {
+                                    renameInput = instance;
+                                    // Selecciona el nombre actual para que
+                                    // escribir lo reemplace, no lo alargue.
+                                    queueMicrotask(() => {
+                                        instance.focus?. ();
+                                        const field = instance.querySelector?. ('input');
+                                        if (field instanceof HTMLInputElement) field.select();
+                                    });
+                                },
+                                onEnter: saveRename
+                            })
+                        }),
+                        Button({
+                            icon: 'check',
+                            'aria-label': 'Guardar nombre',
+                            variant: 'outlined',
+                            width: 40,
+                            height: 40,
+                            padding: 0,
+                            borderRadius: 8,
+                            onPress: saveRename
+                        }),
+                        Button({
+                            icon: 'close',
+                            'aria-label': 'Cancelar',
+                            variant: 'text',
+                            width: 40,
+                            height: 40,
+                            padding: 0,
+                            borderRadius: 8,
+                            onPress: () => {
+                                renamingScreen = false;
+                                onRefresh();
+                            }
+                        })
+                    ]
+                })
+                : Button({
+                    text: 'Renombrar pantalla',
+                    iconLeft: 'edit',
+                    variant: 'text',
+                    width: '100%',
+                    disabled: !active,
+                    onPress: () => {
+                        renamingScreen = true;
+                        onRefresh();
+                    }
+                }),
             Button({
                 text: 'Todos los proyectos',
                 iconLeft: 'folder_open',
@@ -326,13 +408,13 @@ const exportPanel = () => Column({
     ]
 });
 
-const panelFor = (mode) => {
+const panelFor = (mode, onRefresh = () => {}) => {
     if (mode === 'screens') {
         return {
             title: 'Pantallas',
             subtitle: Text({ text: 'Cada pantalla guarda su propio lienzo', size: 12, color: colors.textSecondary }),
             footer: 'Abre una para trabajar en ella',
-            child: screensPanel()
+            child: screensPanel(onRefresh)
         };
     }
     if (mode === 'layers') {
@@ -452,7 +534,7 @@ export const StudioLeftPanel = () => {
             }));
             return;
         }
-        const config = panelFor(mode);
+        const config = panelFor(mode, renderPanel);
         if (!config) return;
         panelHost.replaceChildren(Container({
             width: PANEL_WIDTH,

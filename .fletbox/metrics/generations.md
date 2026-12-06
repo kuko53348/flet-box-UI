@@ -369,3 +369,61 @@ findings back.
 | 2026-12-05T17:19:33.697Z | flet-box-UI | ✗ | lint, format, api, types | TRAILING_WS, FORMAT_NEEDED, MODULE_NOT_FOUND, TYPE_ERROR |
 | 2026-12-05T17:19:48.698Z | flet-box-UI | ✗ | api, types | MODULE_NOT_FOUND, TYPE_ERROR |
 | 2026-12-05T17:46:49.559Z | flet-box-UI | ✗ | api, types | MODULE_NOT_FOUND, TYPE_ERROR |
+| 2026-12-05T17:49:35.903Z | flet-box-UI | ✗ | api, types | MODULE_NOT_FOUND, TYPE_ERROR |
+| 2026-12-05T19:53:40.505Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-05T19:54:09.860Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T20:49:13.997Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T21:13:45.750Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T21:23:19.654Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T21:38:08.609Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T21:42:29.069Z | flet-box-UI | ✗ | format, types | FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-05T21:42:38.787Z | flet-box-UI | ✗ | format, types | FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-05T21:42:47.111Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T21:47:31.454Z | flet-box-UI | ✗ | format, types | FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-05T21:47:39.461Z | flet-box-UI | ✗ | format, types | FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-05T21:48:14.185Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T21:48:26.490Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T21:52:51.434Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T21:53:42.064Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T21:54:18.489Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T21:59:18.628Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T22:13:47.508Z | flet-box-UI | ✗ | format | FORMAT_NEEDED |
+| 2026-12-05T22:14:15.140Z | flet-box-UI | ✗ | format | FORMAT_NEEDED |
+| 2026-12-05T22:14:18.665Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T22:18:10.983Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-12-05T22:18:20.729Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-12-05T22:18:30.417Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-12-05T22:18:44.720Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T22:21:08.988Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T22:26:18.471Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T22:32:28.434Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T22:35:54.192Z | flet-box-UI | ✗ | format | FORMAT_NEEDED |
+| 2026-12-05T22:36:03.767Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T22:44:23.809Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T22:58:35.406Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T23:04:34.311Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T23:09:19.770Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-05T23:09:28.017Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-05T23:09:37.620Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T23:14:16.089Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T23:26:28.347Z | flet-box-UI | ✓ | — | — |
+| 2026-12-05T23:36:43.676Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T00:13:50.008Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T01:50:52.377Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T11:49:40.642Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T11:50:15.905Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T11:51:26.777Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T12:04:24.662Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T12:12:45.915Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T12:37:45.623Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, OFF_SCALE_SPACING, OFF_SCALE_RADIUS, UNLABELED_FIELD |
+| 2026-12-06T12:37:52.691Z | flet-box-UI | ✗ | format, types, ui | FORMAT_NEEDED, TYPE_ERROR, OFF_SCALE_SPACING, OFF_SCALE_RADIUS, UNLABELED_FIELD |
+| 2026-12-06T12:37:59.861Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, OFF_SCALE_SPACING, OFF_SCALE_RADIUS, UNLABELED_FIELD |
+| 2026-12-06T12:38:29.742Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T12:46:48.172Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T12:51:08.989Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T12:51:23.344Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T12:52:24.297Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T12:53:14.841Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T12:53:19.748Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T12:53:24.525Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T12:53:41.956Z | flet-box-UI | ✓ | — | — |

@@ -797,20 +797,18 @@ export const deleteScreen = (id) => {
     const { projects } = getStore();
     const current = getActiveProject();
     const screens = asArray(current.screens, []);
-    if (screens.length <= 1 || !screens.some((screen) => screen.id === id)) return;
-    if (id === current.activeScreen) {
-        saveCanvas();
-        const fresh = getActiveProject();
-        const rest = asArray(fresh.screens, []).filter((screen) => screen.id !== id);
-        projects[1](getProjects().map((project) => project.id === fresh.id
-            ? { ...project, screens : rest, activeScreen: rest[0].id }
-            : project));
-        loadScreen(rest[0]);
-    } else {
-        projects[1](getProjects().map((project) => project.id === current.id
-            ? { ...project, screens : screens.filter((screen) => screen.id !== id) }
-            : project));
-    }
+    // La primera pantalla es la root: es la ruta "/" de la app exportada, así
+    // que se conserva siempre. Las demás se pueden borrar aunque quede sola.
+    const root = screens[0];
+    if (!root || !id || id === root.id || !screens.some((screen) => screen.id === id)) return;
+    saveCanvas();
+    const fresh = getActiveProject();
+    const rest = asArray(fresh.screens, []).filter((screen) => screen.id !== id);
+    const nextActive = rest.find((screen) => screen.id === fresh.activeScreen) || rest[0];
+    projects[1](getProjects().map((project) => project.id === fresh.id
+        ? { ...project, screens : rest, activeScreen: nextActive?.id || '' }
+        : project));
+    if (id === fresh.activeScreen) loadScreen(nextActive);
 };
 
 // La copia de trabajo y el disco se mantienen sincronizados sin que cada

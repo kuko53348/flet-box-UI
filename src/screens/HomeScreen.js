@@ -7,7 +7,6 @@ import { phoneScreen } from '../components/studioParts.js';
 import { openLeftDrawer } from '../components/layouts/LeftDrawerController.js';
 import { openCodeEditor } from '../components/layouts/CodeEditorModal.js';
 import { openScreenCode } from '../components/layouts/CodeModal.js';
-import { getScreenManagerModal } from '../components/layouts/ScreenManagerModal.js';
 import { openStudioModal } from '../components/layouts/studioModals.js';
 import { getPublishModal } from '../components/layouts/MarketplacePublishModal.js';
 import { activeScreenChrome, getActiveScreenLayout, SCREEN_SELECTION_ID, setActiveChromeVisibility } from '../database/projects/index.js';
@@ -104,7 +103,6 @@ export const HomeScreen = () => {
                 onPress: () => /** @type {any} */ (window).__openWidgetEditor?. ()
             },
             { icon: 'edit', label: 'Editar código', onPress: openCodeEditor },
-            { icon: 'library_add', label: 'Screens', onPress: () => { getScreenManagerModal(); openStudioModal('screens'); } },
             { icon: 'code', label: 'Ver código screen', onPress: openScreenCode },
             // Ajustes de navegación: AppBar, navbar, FAB y drawer.
             { icon: 'navigation', label: 'Personalizar navegación', onPress: () => /** @type {any} */ (window).__openNavigationEditor?. () },
