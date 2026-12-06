@@ -133,13 +133,19 @@ const trGroup = ( /** @type {string} */label) => (GROUP_KEYS[label] ? t(GROUP_KE
 // estaba usando. Las abiertas se recuerdan por titulo y renacen abiertas;
 // "Categorias" usa la misma memoria (su boton la cierra a proposito).
 const openPropertyCards = new Set();
+// Every card title ever built, so "Expandir todo" can open the whole
+// inspector at once (the early Studio showed every editor at once;
+// the focused redesign collapsed them into cards).
+const allPropertyCardTitles = new Set();
 // Borradores sin aplicar del campo de fuente del repeat, por nodo:
 // sobreviven a los repintados del panel sin escribir estado.
 const repeatDrafts = new Map();
 const repeatCommitTimers = new Map();
 let inspectorCategoryExpanded = false;
 
-const PropertyCard = (title, count, children) => Accordion({
+const PropertyCard = (title, count, children) => {
+  allPropertyCardTitles.add(title);
+  return Accordion({
   title: `${trGroup(title)} (${count})`,
   expanded: openPropertyCards.has(title),
   onPress: (expanded) => {
@@ -157,7 +163,8 @@ const PropertyCard = (title, count, children) => Accordion({
   contentPadding: '0 12px 12px',
   iconColor: colors.textSecondary,
   children: Column({ gap: 12, alignItems: 'stretch', children })
-});
+  });
+};
 
 const readPropValue = (props, prop) => {
   for (const name of prop.aliases || [prop.name]) {
@@ -738,6 +745,8 @@ export const WidgetEditor = () => {
   };
   const [repeatPaused, setRepeatPaused] = useState(`builder.${current?.id || 'none'}.repeatPaused`, true);
   const [repeatVersion, setRepeatVersion] = useState('builder.repeatVersion', 0);
+  const [expandVersion, setExpandVersion] = useState('builder.inspectorExpandVersion', 0);
+  void expandVersion.valueOf();
   const repeatCard = current && !current.isScreen
     ? PropertyCard('Repetición', 1, [
       Input({
@@ -977,6 +986,24 @@ export const WidgetEditor = () => {
           borderRadius: 8
         }),
         SelectedWidget(current, visibleDescriptors.length),
+        Row({
+          justifyContent: 'flex-end',
+          width: '100%',
+          children: [Button({
+            text: [...allPropertyCardTitles].every((title) => openPropertyCards.has(title)) && allPropertyCardTitles.size ? 'Contraer todo' : 'Expandir todo',
+            iconLeft: [...allPropertyCardTitles].every((title) => openPropertyCards.has(title)) && allPropertyCardTitles.size ? 'unfold_less' : 'unfold_more',
+            variant: 'text',
+            size: 'small',
+            onPress: () => {
+              const allOpen = allPropertyCardTitles.size > 0 && [...allPropertyCardTitles].every((title) => openPropertyCards.has(title));
+              allPropertyCardTitles.forEach((title) => {
+                if (allOpen) openPropertyCards.delete (title);
+                else openPropertyCards.add(title);
+              });
+              setExpandVersion((Number(expandVersion.valueOf()) || 0) + 1);
+            }
+          })]
+        }),
         Column({
           gap: '0.1875rem',
           alignItems: 'stretch',

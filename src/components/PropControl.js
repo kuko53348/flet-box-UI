@@ -106,6 +106,7 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
       labels: prop.labels,
       values: boxValues,
       displayOrder: prop.displayOrder,
+      startUnlinked: prop.name === 'borderRadius',
       onChange: editBox
     });
   }
