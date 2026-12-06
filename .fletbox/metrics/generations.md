@@ -503,3 +503,6 @@ findings back.
 | 2026-12-06T16:41:53.131Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T16:43:05.757Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T16:43:25.910Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T16:46:40.736Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T16:46:51.328Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T16:47:07.774Z | flet-box-UI | ✓ | — | — |

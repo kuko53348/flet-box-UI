@@ -1105,17 +1105,19 @@ export const ProjectsScreen = () => {
         });
 
         const row2 = Row({
-            gap: 12,
+            gap: '0.1875rem',
             alignItems: 'center',
             children: [
                 Container({
                     flex: 1,
                     minWidth: 0,
+                    borderRadius: '999px 8px 8px 999px',
+                    overflow: 'hidden',
                     child: Input({
                         placeholder: s.search,
                         iconLeft: 'search',
                         fullWidth: true,
-                        borderRadius: 999,
+                        borderRadius: 0,
                         ref: (instance) => { searchInput = instance; },
                         onChange: applySearch
                     })
@@ -1125,7 +1127,7 @@ export const ProjectsScreen = () => {
                     icon: 'auto_awesome',
                     variant: 'outlined',
                     height: 40,
-                    borderRadius: 999,
+                    borderRadius: '8px 999px 999px 8px',
                     'aria-label': s.promptIa,
                     onPress: openPromptIa
                 })
