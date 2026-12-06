@@ -1,4 +1,4 @@
-import { Chip, Column, Row } from 'flet-box';
+import { Button, Column, Row, colors } from 'flet-box';
 import {
   BoxEditor,
   BoolEditor,
@@ -12,8 +12,8 @@ import {
 } from './editors/index.js';
 
 // Escribe {{token}} en el input del campo, en el cursor, y dispara el
-// mismo evento que teclearlo: quien no sabe la sintaxis pulsa un chip.
-const insertTokenIntoField = ( /** @type {any} */fieldKey, /** @type {any} */token) => {
+// mismo evento que teclearlo: quien no sabe la sintaxis elige del modal.
+export const insertTokenIntoField = ( /** @type {any} */fieldKey, /** @type {any} */token) => {
     const id = `value-${String(fieldKey || 'field').replace(/[^A-Za-z0-9_-]/g, '-')}`;
     // El Input del framework pone el id en su raíz y deja el <input> real
     // con el sufijo -input: se busca en los dos sitios.
@@ -30,16 +30,19 @@ const insertTokenIntoField = ( /** @type {any} */fieldKey, /** @type {any} */tok
     try { el.setSelectionRange(start + token.length + 4, start + token.length + 4); } catch (e) {}
 };
 
-const tokenChips = ( /** @type {any} */fieldKey, /** @type {any} */tokens) => tokens.length
-    ? Row({
-        gap : 4,
-        wrap: true,
-        children: tokens.slice(0, 8).map(( /** @type {any} */token) => Chip({
-            label: token,
-            size: 10,
-            onPress: () => insertTokenIntoField(fieldKey, token)
-        }))
-    })
+// Un solo botón por campo: abre el modal de tokens del inspector
+// (agrupados Iteración/Variables/Datasets) en vez de pintar la ristra
+// de chips bajo cada campo, que ensuciaba todo el panel.
+const tokenPickerButton = ( /** @type {any} */fieldKey, /** @type {any} */tokens) => tokens.length
+    ? Button( /** @type {any} */ ({
+        text : 'Variables',
+        iconLeft: 'data_object',
+        variant: 'text',
+        size: 'small',
+        color: colors.textSecondary,
+        justifyContent: 'flex-start',
+        onPress: () => window.dispatchEvent(new CustomEvent('fb:open-token-picker', { detail: { fieldKey, tokens } }))
+    }))
     : null;
 
 const PairedValueEditor = ({ stateKey, fields, onChange, tokens = [] }) => Row({
@@ -57,7 +60,7 @@ const PairedValueEditor = ({ stateKey, fields, onChange, tokens = [] }) => Row({
       value: field.value,
       placeholder: '',
       onChange: next => onChange(field, next)
-    }), ...(tokens.length ? [tokenChips(`${stateKey}.${field.prop.name}`, tokens)] : [])]
+    }), ...(tokens.length ? [tokenPickerButton(`${stateKey}.${field.prop.name}`, tokens)] : [])]
   }))
 });
 
@@ -153,7 +156,7 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
         placeholder: 'https://ejemplo.com/imagen.jpg',
         hint: 'Admite URLs públicas HTTPS y rutas locales de imagen.',
         onChange: editValue
-      }), ...(tokens.length ? [tokenChips(controlKey, tokens)] : [])]
+      }), ...(tokens.length ? [tokenPickerButton(controlKey, tokens)] : [])]
     });
   }
   if (prop.kind === 'number') {
@@ -176,6 +179,6 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
       value,
       placeholder: '',
       onChange: editValue
-    }), ...(tokens.length ? [tokenChips(controlKey, tokens)] : [])]
+    }), ...(tokens.length ? [tokenPickerButton(controlKey, tokens)] : [])]
   });
 };

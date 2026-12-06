@@ -1,11 +1,11 @@
-import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, getVars, interpolate, useState, goTo, openDrawer, closeDrawer, SnackBar, Slider, ButtonGroup } from 'flet-box';
+import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Modal, Row, Text, colors, getVars, interpolate, saveRam, useState, goTo, openDrawer, closeDrawer, SnackBar, Slider, ButtonGroup } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { t } from '../../database/i18n.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
 import { findNode, reusableComponentFields, resolveWidgetName, duplicateNode } from '../../database/widgetPreview.js';
 import { recordUndo, undo as historyUndo, redo as historyRedo } from '../../database/projects/history.js';
 import { getActiveScreenLayout, getProjectComponents, getProjectDatasets, getScreens, SCREEN_SELECTION_ID, updateActiveScreenLayout } from '../../database/projects/index.js';
-import { PropControl } from '../PropControl.js';
+import { PropControl, insertTokenIntoField } from '../PropControl.js';
 import { LayoutEditor, layoutSelection } from '../editors/LayoutEditor.js';
 import { PositionEditor, positionSelection } from '../editors/PositionEditor.js';
 import { rememberInspector, restoreInspector } from './inspectorScroll.js';
@@ -126,6 +126,74 @@ const allPropertyCardTitles = new Set();
 // sobreviven a los repintados del panel sin escribir estado.
 const repeatDrafts = new Map();
 const repeatCommitTimers = new Map();
+// Modal de tokens: los campos de texto avisan por evento y este único
+// listener (registrado una vez) abre el selector como un singleton
+// imperativo, igual que CodeModal maneja el suyo.
+let tokenPickerModal = null;
+let tokenPickerListenerRegistered = false;
+const ensureTokenPickerListener = () => {
+  if (tokenPickerListenerRegistered || typeof window === 'undefined') return;
+  tokenPickerListenerRegistered = true;
+  window.addEventListener('fb:open-token-picker', (event) => {
+    const detail = /** @type {any} */ (event).detail || {};
+    const fieldKey = detail.fieldKey || '';
+    const tokens = Array.isArray(detail.tokens) ? detail.tokens : [];
+    const close = () => saveRam('builder.tokenPicker', null);
+    const sections = /** @type {any[]} */ ([
+      ['Iteración', ( /** @type {any} */t) => /^(item|nested|subnested|index|number|nestedIndex|nestedNumber|subnestedIndex|subnestedNumber)(\.|$)/.test(t)],
+      ['Variables', ( /** @type {any} */t) => t.startsWith('vars.')],
+      ['Datasets', ( /** @type {any} */t) => t.startsWith('datasets.')],
+      ['Otros', ( /** @type {any} */t) => !/^(item|nested|subnested|index|number|nestedIndex|nestedNumber|subnestedIndex|subnestedNumber)(\.|$)/.test(t) && !t.startsWith('vars.') && !t.startsWith('datasets.')]
+    ]);
+    const content = Column({
+      gap: 12,
+      width: '100%',
+      maxHeight: '60vh',
+      overflowY: 'auto',
+      children: sections.map(([label, test]) => {
+        const groupTokens = tokens.filter(test);
+        return groupTokens.length ? Column({
+          gap : 4,
+          alignItems: 'stretch',
+          width: '100%',
+          children: [
+            Text({ text: label, size: 12, weight: '600', color: colors.textSecondary }),
+            ...groupTokens.map(( /** @type {any} */token) => Button( /** @type {any} */ ({
+              text: token,
+              variant: 'text',
+              justifyContent: 'flex-start',
+              fullWidth: true,
+              height: 40,
+              onPress: () => {
+                insertTokenIntoField(fieldKey, token);
+                tokenPickerModal?.close();
+              }
+            })))
+          ]
+        }): null;
+      }).filter(Boolean)
+    });
+    if (!tokenPickerModal) {
+      tokenPickerModal = Modal({
+        title: 'Elige una variable',
+        content,
+        showCloseButton: true,
+        closeOnOverlayClick: true,
+        closeOnEsc: true,
+        width: 420,
+        maxWidth: '92vw',
+        maxHeight: '85vh',
+        padding: 16,
+        borderRadius: 16,
+        onClose: close
+      });
+    } else {
+      tokenPickerModal.updateContent(content);
+    }
+    saveRam('builder.tokenPicker', { fieldKey });
+    tokenPickerModal.open();
+  });
+};
 
 const PropertyCard = (title, count, children) => {
   allPropertyCardTitles.add(title);
@@ -717,6 +785,7 @@ export const WidgetEditor = () => {
   const [repeatVersion, setRepeatVersion] = useState('builder.repeatVersion', 0);
   const [expandVersion, setExpandVersion] = useState('builder.inspectorExpandVersion', 0);
   void expandVersion.valueOf();
+  ensureTokenPickerListener();
   const repeatCard = current && !current.isScreen
     ? PropertyCard('Repetición', 1, [
       Input({
@@ -919,6 +988,7 @@ export const WidgetEditor = () => {
     ])
     : null;
   applyFilter();
+
 
   return Container({
     id: 'inspector-root',

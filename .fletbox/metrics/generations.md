@@ -552,3 +552,6 @@ findings back.
 | 2026-12-06T20:52:00.458Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T20:52:24.635Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T20:55:00.341Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T20:59:42.955Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T21:00:33.342Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T21:00:55.180Z | flet-box-UI | ✓ | — | — |
