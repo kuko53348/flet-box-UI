@@ -225,6 +225,50 @@ const fetchText = async(path) => {
     }
 };
 
+// Lockfile transposed from the installed framework's own lock: root =
+// this app's template deps, the flet-box entry pinned to the installed
+// version, plus its real runtime subtree (chokidar/ws/readdirp) with
+// registry resolutions intact. The Capacitor/Sharp subtrees are completed
+// by the first npm install; shipping the lock is what makes `npm audit`
+// work in the exported folder at all (ENOLOCK otherwise). Neither the
+// server scaffold (flet-box create) nor the fallback ships one, so the
+// exporter synthesizes it for both paths.
+const synthesizeLockfile = async(appName, fletVersion) => {
+    const fwLockText = await fetchText('node_modules/flet-box/package-lock.json');
+    if (!fwLockText) return null;
+    try {
+        const fwLock = JSON.parse(fwLockText);
+        const fwDeps = fwLock.packages?.['']?.dependencies || {};
+        const packages = {
+            '': {
+                name: slug(appName),
+                version: '1.0.0',
+                dependencies: { '@capacitor/android': '^7.0.0', '@capacitor/core': '^7.0.0', '@capacitor/ios': '^7.0.0', 'flet-box': fletVersion },
+                devDependencies: { '@capacitor/cli': '^7.0.0', sharp: '^0.35.5' },
+                engines: { node: '>=20.9.0' }
+            },
+            'node_modules/flet-box': { version: fletVersion, dependencies: fwDeps }
+        };
+        const wanted = new Set(Object.keys(fwDeps));
+        const queue = [...wanted];
+        while (queue.length) {
+            const name = queue.shift();
+            const entry = fwLock.packages?.[`node_modules/${name}`];
+            if (!entry) continue;
+            packages[`node_modules/${name}`] = entry;
+            for (const dep of Object.keys(entry.dependencies || {})) {
+                if (!wanted.has(dep)) {
+                    wanted.add(dep);
+                    queue.push(dep);
+                }
+            }
+        }
+        return JSON.stringify({ name: slug(appName), version: '1.0.0', lockfileVersion: 3, requires: true, packages }, null, 2);
+    } catch {
+        return null;
+    }
+};
+
 // The scaffold normally comes from the server endpoint, but that endpoint
 // does not exist on every deployment (a static serve answers the SPA
 // fallback HTML instead). Fall back to assembling the same shell from the
@@ -403,49 +447,8 @@ const loadScaffold = async(settings) => {
         content: metricsLog ? metricsLog.split('\n').slice(0, 6).join('\n') + '\n' : '# Generations\n'
     });
 
-    // Lockfile transposed from the installed framework's own lock: root =
-    // this app's template deps, the flet-box entry pinned to the installed
-    // version, plus its real runtime subtree (chokidar/ws/readdirp) with
-    // registry resolutions intact. The Capacitor/Sharp subtrees are
-    // completed by the first npm install; shipping the lock is what makes
-    // `npm audit` work in the exported folder at all (ENOLOCK otherwise).
-    const fwLockText = await fetchText('node_modules/flet-box/package-lock.json');
-    if (fwLockText) {
-        try {
-            const fwLock = JSON.parse(fwLockText);
-            const fwDeps = fwLock.packages?.['']?.dependencies || {};
-            const packages = {
-                '': {
-                    name: slug(appName),
-                    version: '1.0.0',
-                    dependencies: templateDependencies,
-                    devDependencies: templateDevDependencies,
-                    engines: { node: '>=20.9.0' }
-                },
-                'node_modules/flet-box': { version: fletVersion, dependencies: fwDeps }
-            };
-            const wanted = new Set(Object.keys(fwDeps));
-            const queue = [...wanted];
-            while (queue.length) {
-                const name = queue.shift();
-                const entry = fwLock.packages?.[`node_modules/${name}`];
-                if (!entry) continue;
-                packages[`node_modules/${name}`] = entry;
-                for (const dep of Object.keys(entry.dependencies || {})) {
-                    if (!wanted.has(dep)) {
-                        wanted.add(dep);
-                        queue.push(dep);
-                    }
-                }
-            }
-            files.push({
-                path: 'package-lock.json',
-                content: JSON.stringify({ name: slug(appName), version: '1.0.0', lockfileVersion: 3, requires: true, packages }, null, 2)
-            });
-        } catch {
-            // Sin lock legible el ZIP sale igual; npm lo genera al instalar.
-        }
-    }
+    const lockContent = await synthesizeLockfile(appName, fletVersion);
+    if (lockContent) files.push({ path: 'package-lock.json', content: lockContent });
     return files;
 };
 
@@ -462,6 +465,36 @@ export const exportProjectZip = async(project) => {
         repository: settings.repository || '',
         version: settings.version || '1.0.0'
     });
+    // Both scaffold sources (server endpoint and assembled fallback) get
+    // the same guarantees: flet-box pinned to the installed version (a
+    // template range installs a published framework that may lack exports
+    // the generated code uses), no dev-server HMR injection, and a <base>
+    // so relative assets resolve from nested routes, not /screens/assets/…
+    let installedVersion = null;
+    try {
+        installedVersion = JSON.parse((await fetchText('node_modules/flet-box/package.json')) || '{}').version || null;
+    } catch {
+        // Sin framework legible: se conserva la versión del scaffold.
+    }
+    const normalizeScaffoldEntry = ([path, content]) => {
+        if (typeof content !== 'string') return [path, content];
+        if (path === 'package.json' && installedVersion) {
+            try {
+                const pkg = JSON.parse(content);
+                pkg.dependencies = { ...(pkg.dependencies || {}), 'flet-box': installedVersion };
+                return [path, JSON.stringify(pkg, null, 2) + '\n'];
+            } catch {
+                return [path, content];
+            }
+        }
+        if (path === 'index.html') {
+            const based = /<base[\s>]/i.test(content)
+                ? content
+                : content.replace(/<head([^>]*)>/i, '<head$1>\n    <base href="./">');
+            return [path, based.replace(/<script type="module">[\s\S]*?initHMR\(\)[\s\S]*?<\/script>/g, '')];
+        }
+        return [path, content];
+    };
     const files = scaffoldFiles
         .filter((entry) => !entry.path.startsWith('src/') ||
             entry.path === 'src/database/themes.js' ||
@@ -469,10 +502,17 @@ export const exportProjectZip = async(project) => {
         .filter((entry) => entry.path !== 'assets/logo.png')
         .map((entry) => [entry.path, entry.encoding === 'base64'
             ? Uint8Array.from(atob(entry.content), char => char.charCodeAt(0))
-            : entry.content]);
+            : entry.content])
+        .map(normalizeScaffoldEntry);
     const appName = String(settings.appName || project.name || 'Mi aplicación');
     const folder = slug(appName);
     const assetFiles = await loadProjectAssets(project);
+    // The server scaffold (flet-box create) ships no lockfile either; add
+    // the synthesized one so npm audit works in the exported folder.
+    if (!scaffoldFiles.some((entry) => entry.path === 'package-lock.json')) {
+        const lockContent = await synthesizeLockfile(appName, installedVersion || '1.1.4');
+        if (lockContent) files.push(['package-lock.json', lockContent]);
+    }
     files.push(
         ['src/app.js', "import './main.js';\n"],
         ['src/main.js', projectModule(project, { externalScreens: true, appName })],
