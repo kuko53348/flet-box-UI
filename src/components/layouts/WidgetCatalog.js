@@ -140,6 +140,11 @@ const FAMILIES = [
 const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
   group: 'studio-widgets',
   data: { name: item.label, icon: item.icon, family: family || '' },
+  // En táctil el tile agarra al mover (sin esperar el long-press) y no
+  // cede el gesto al scroll del panel: al levantar, onPick cierra el
+  // cajón y el lienzo queda a la vista para soltar.
+  longPressMs: 0,
+  touchAction: 'none',
   cloneOnDrag: true,
   opacity: 0.5,
   dragBorderColor: colors.primary,
