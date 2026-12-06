@@ -545,7 +545,24 @@ export const WidgetEditor = () => {
           setItems(previous => patchSelected(Array.isArray(previous) ? previous : []));
         }
       });
-      return { element, searchText: `${field.label} ${field.key} ${reusableDefinition.name} ${field.prop.category} ${field.prop.group}`.toLowerCase(), category: field.prop.category };
+      const isFieldImageSrc = field.widgetName === 'Image' && field.prop.name === 'src';
+      const wrappedElement = isFieldImageSrc ? Column({
+        gap : 8,
+        children: [
+          element,
+          Button({
+            text: t('imageGalleryOpen'),
+            iconLeft: 'photo_library',
+            variant: 'outlined',
+            fullWidth: true,
+            onPress: () => {
+              saveRam('builder.imageGalleryTarget', { nodeId: current.id, fieldPath: field.path });
+              goTo('/images');
+            }
+          })
+        ]
+      }): element;
+      return { element: wrappedElement, searchText: `${field.label} ${field.key} ${reusableDefinition.name} ${field.prop.category} ${field.prop.group}`.toLowerCase(), category: field.prop.category };
     });
     const componentCard = PropertyCard('Props del componente', rows.length, rows.map((row) => row.element));
     controlRows.push(...rows);
@@ -654,24 +671,41 @@ export const WidgetEditor = () => {
     const rows = props.map((prop) => {
       const currentProps = current?.props || {};
       const pairedProp = prop.pair ? allDescriptors.find(item => item.name === prop.pair) : null;
+      const control = PropControl({
+        widgetName,
+        stateKey: `builder.${current?.id || 'none'}.${prop.name}`,
+        prop,
+        value: prop.kind === 'box'
+          ? readBoxValues(currentProps, prop, allDescriptors)
+          : readPropValue(currentProps, prop),
+        pairedProp,
+        pairValue: pairedProp ? readPropValue(currentProps, pairedProp) : null,
+        tokens: textTokens,
+        onEdit: (patch, editedProp = prop) => updateProps(patch, editedProp)
+      });
+      const isImageSrc = widgetName === 'Image' && prop.name === 'src';
       const element = Container({
         id: `property-${prop.name}`,
         width: '100%',
         overflow: 'visible',
         flexShrink: 0,
         'aria-label': pairedProp ? `${prop.name} ${pairedProp.name} properties` : `${prop.name} property`,
-        child: PropControl({
-          widgetName,
-          stateKey: `builder.${current?.id || 'none'}.${prop.name}`,
-          prop,
-          value: prop.kind === 'box'
-            ? readBoxValues(currentProps, prop, allDescriptors)
-            : readPropValue(currentProps, prop),
-          pairedProp,
-          pairValue: pairedProp ? readPropValue(currentProps, pairedProp) : null,
-          tokens: textTokens,
-          onEdit: (patch, editedProp = prop) => updateProps(patch, editedProp)
-        })
+        child: isImageSrc ? Column({
+          gap : 8,
+          children: [
+            control,
+            Button({
+              text: t('imageGalleryOpen'),
+              iconLeft: 'photo_library',
+              variant: 'outlined',
+              fullWidth: true,
+              onPress: () => {
+                saveRam('builder.imageGalleryTarget', { nodeId: current.id, prop: 'src' });
+                goTo('/images');
+              }
+            })
+          ]
+        }): control
       });
       const row = {
         element,

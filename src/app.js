@@ -24,6 +24,7 @@ import { DatasetScreen } from './screens/DatasetScreen.js';
 import { EventScreen } from './screens/EventScreen.js';
 import { MarketplaceScreen } from './screens/MarketplaceScreen.js';
 import { PiecesScreen } from './screens/PiecesScreen.js';
+import { ImagesScreen } from './screens/ImagesScreen.js';
 import { ProjectsScreen } from './screens/ProjectsScreen.js';
 import { hydrate, clearActiveScreenCanvas } from './database/projects/index.js';
 import { confirmAction } from './components/layouts/ConfirmDialog.js';
@@ -89,6 +90,16 @@ const routes = {
     // buscador, así que no lleva el chrome de la app.
     '/pieces': {
         body: PiecesScreen,
+        appBar: false,
+        bottomBar: false,
+        leftNavBar: false,
+        rightNavBar: false,
+        fab: false
+    },
+    // La galería de imágenes de internet: se abre desde la sección Imagen
+    // del inspector (con destino marcado) o directa para copiar direcciones.
+    '/images': {
+        body: ImagesScreen,
         appBar: false,
         bottomBar: false,
         leftNavBar: false,

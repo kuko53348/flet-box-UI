@@ -587,3 +587,9 @@ findings back.
 | 2026-12-06T23:08:47.276Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T23:14:43.526Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T23:16:20.952Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T23:24:03.200Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T23:29:52.124Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T23:35:24.491Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, OFF_SCALE_SPACING, OFF_SCALE_TYPE |
+| 2026-12-06T23:35:34.526Z | flet-box-UI | ✗ | ui | OFF_SCALE_TYPE |
+| 2026-12-06T23:35:40.926Z | flet-box-UI | ✗ | ui | OFF_SCALE_TYPE |
+| 2026-12-06T23:35:50.361Z | flet-box-UI | ✓ | — | — |
