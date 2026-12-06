@@ -28,24 +28,86 @@ const canPrint = (value) =>
 
 const keyName = (key) => IDENTIFIER.test(key) ? key : JSON.stringify(key);
 
+// Iteration levels are named by absolute depth in the generated code
+// (level 0 -> item/index, level 1 -> nested/nestedIndex, level 2 ->
+// subnested/subnestedIndex), matching the Studio scopes where item is
+// the innermost entry, nested its parent and subnested its grandparent.
+// A token at level L therefore translates by relative position:
+// {{nested.name}} inside level 1 is the level-0 entry (param `item`).
+const LEVEL_ENTRY = ['item', 'nested', 'subnested', 'subsubnested', 'subsubsubnested'];
+const LEVEL_INDEX = ['index', 'nestedIndex', 'subnestedIndex', 'subsubnestedIndex', 'subsubsubnestedIndex'];
+const LEVEL_NUMBER = ['number', 'nestedNumber', 'subnestedNumber', 'subsubnestedNumber', 'subsubsubnestedNumber'];
+const entryParam = (level) => LEVEL_ENTRY[level] || LEVEL_ENTRY[LEVEL_ENTRY.length - 1];
+const indexParam = (level) => LEVEL_INDEX[level] || LEVEL_INDEX[LEVEL_INDEX.length - 1];
+
+const translateTokenPath = (path, level) => {
+    const trimmed = path.trim();
+    if (level < 0) return trimmed;
+    const dot = trimmed.indexOf('.');
+    const head = dot === -1 ? trimmed : trimmed.slice(0, dot);
+    const rest = dot === -1 ? '' : trimmed.slice(dot);
+    const entryRel = LEVEL_ENTRY.indexOf(head);
+    if (entryRel >= 0) {
+        const abs = level - entryRel;
+        return abs >= 0 ? entryParam(abs) + rest : trimmed;
+    }
+    const indexRel = LEVEL_INDEX.indexOf(head);
+    if (indexRel >= 0) {
+        const abs = level - indexRel;
+        return abs >= 0 ? indexParam(abs) + rest : trimmed;
+    }
+    const numberRel = LEVEL_NUMBER.indexOf(head);
+    if (numberRel >= 0) {
+        const abs = level - numberRel;
+        return abs >= 0 ? `${indexParam(abs)} + 1${rest}` : trimmed;
+    }
+    return trimmed;
+};
+
+// runActions context for a chain living at `level`: keys keep the Studio
+// names (item/nested/subnested…), values are the generated identifiers.
+const iterationContextEntries = (level) => {
+    if (level < 0) return [];
+    const pairs = [
+        ['item', entryParam(level)],
+        ['index', indexParam(level)],
+        ['number', `${indexParam(level)} + 1`]
+    ];
+    if (level >= 1) {
+        pairs.push(
+            ['nested', entryParam(level - 1)],
+            ['nestedIndex', indexParam(level - 1)],
+            ['nestedNumber', `${indexParam(level - 1)} + 1`]
+        );
+    }
+    if (level >= 2) {
+        pairs.push(
+            ['subnested', entryParam(level - 2)],
+            ['subnestedIndex', indexParam(level - 2)],
+            ['subnestedNumber', `${indexParam(level - 2)} + 1`]
+        );
+    }
+    return pairs.map(([key, expr]) => (key === expr ? key : `${key}: ${expr}`));
+};
+
 // A prop inside a repeated subtree can name the current entry: "{{item.name}}"
 // becomes a template literal `${item.name}` in the exported code. Everything
 // that could close the literal (a backtick, a `${`) is escaped first.
-const printScoped = (value, indent = 4) => {
+const printScoped = (value, indent = 4, level = -1) => {
     if (typeof value === 'string' && value.includes('{{')) {
         const escaped = value
             .replace(/\\/g, '\\\\')
             .replace(/`/g, '\\`')
             .replace(/\$\{/g, '\\${');
         const body = escaped.replace(/\{\{\s*([^}]+?)\s*\}\}/g, (_, path) =>
-            '${' + (path.trim() === 'number' ? 'index + 1' : path) + '}');
+            '${' + translateTokenPath(path, level) + '}');
         return '`' + body + '`';
     }
-    if (Array.isArray(value)) return `[${value.map((entry) => printScoped(entry, indent)).join(', ')}]`;
+    if (Array.isArray(value)) return `[${value.map((entry) => printScoped(entry, indent, level)).join(', ')}]`;
     if (value && typeof value === 'object') {
         const entries = Object.entries(value)
             .filter(([, entry]) => canPrint(entry))
-            .map(([key, entry]) => `${keyName(key)}: ${printScoped(entry, indent)}`);
+            .map(([key, entry]) => `${keyName(key)}: ${printScoped(entry, indent, level)}`);
         return `{ ${entries.join(', ')} }`;
     }
     return printValue(value, indent);
@@ -53,10 +115,10 @@ const printScoped = (value, indent = 4) => {
 
 // The source of a repeat is written either as a whole placeholder
 // ("{{vars.rows}}") or as a JS expression already ("getVars().rows").
-const scopeExpression = (value) => {
+const scopeExpression = (value, level = -1) => {
     if (typeof value !== 'string') return printValue(value, 4);
     const whole = /^\{\{\s*([^}]+?)\s*\}\}$/.exec(value);
-    return whole ? whole[1] : printValue(value, 4);
+    return whole ? translateTokenPath(whole[1], level) : printValue(value, 4);
 };
 
 const indentBlock = (text, spaces) =>
@@ -210,7 +272,7 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
             const chainCode = printValue(instanceChain, 4);
             const contextEntries = [];
             if (/\bdatasets\./.test(chainCode)) contextEntries.push('datasets');
-            if (context.repeatScope) contextEntries.push('item', 'index', 'number: index + 1');
+            contextEntries.push(...iterationContextEntries(context.repeatLevel ?? -1));
             const contextCode = contextEntries.length ? `, context: { ${contextEntries.join(', ')} }` : '';
             return `${reusable.exportName}({ ...${printValue(instanceProps, 4)}, onPress: () => runActions(${chainCode}, { onNavigate: goTo, onSnack: (message, type) => SnackBar({ message, type }).show()${contextCode} }) })`;
         }
@@ -227,7 +289,8 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     // literals so "{{item.name}}" becomes a real expression in the export.
     const repeatSource = node?.props?.repeat;
     const hasRepeat = repeatSource !== undefined && repeatSource !== null && repeatSource !== '';
-    const childContext = hasRepeat ? { ...context, repeatScope : true } : context;
+    const level = context.repeatLevel ?? -1;
+    const childContext = hasRepeat ? { ...context, repeatScope : true, repeatLevel: level + 1 } : context;
     const renderedChildren = children.map((child, index) => renderNode(
         child,
         imports,
@@ -250,7 +313,7 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         const printedValue = bindingPath
             ? `(__content[${JSON.stringify(bindingPath)}] ?? ${printValue(value, 4)})`
             : context.repeatScope
-                ? printScoped(value, 4)
+                ? printScoped(value, 4, level)
                 : printValue(value, 4);
         lines.push(`    ${keyName(key)}: ${printedValue},`);
     }
@@ -276,7 +339,7 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         const chainCode = printValue(actionChain, 4);
         const contextEntries = [];
         if (/\bdatasets\./.test(chainCode)) contextEntries.push('datasets');
-        if (context.repeatScope) contextEntries.push('item', 'index', 'number: index + 1');
+        contextEntries.push(...iterationContextEntries(level));
         const contextCode = contextEntries.length ? `, context: { ${contextEntries.join(', ')} }` : '';
         lines.push(`    onPress: () => runActions(${chainCode}, { onNavigate: goTo, onSnack: (message, type) => SnackBar({ message, type }).show()${contextCode} }),`);
     } else if (targetPath) {
@@ -286,7 +349,7 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
 
     if (CHILDREN_TYPES.has(requested) && hasRepeat) {
         // One entry per item, flattened into the parent's children list.
-        lines.push(`    children: [...(${scopeExpression(repeatSource)} || []).map((item, index) => [`);
+        lines.push(`    children: [...(${scopeExpression(repeatSource, level)} || []).map((${entryParam(level + 1)}, ${indexParam(level + 1)}) => [`);
         for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);
         lines.push('    ]).flat()],');
     } else if (CHILDREN_TYPES.has(requested) && renderedChildren.length) {

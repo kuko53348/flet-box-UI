@@ -454,14 +454,29 @@ export const renderNodeWidget = (node, overrides = {}, scope = {}, options = {})
         void repeatAs;
         return Column({
             gap: 8,
-            children: list.map((item, index) =>
-                renderNodeWidget(
+            children: list.map((item, index) => {
+                // Iteration levels like nested loops: item is the current
+                // entry, nested the parent repeat's, subnested the
+                // grandparent's. Entering a level shifts every name down.
+                const parentScope = scope || {};
+                return renderNodeWidget(
                     { ...node, props: restProps },
                     overrides,
-                    { ...scope, item, index, number: index + 1 },
+                    {
+                        ...parentScope,
+                        subnested: parentScope.nested,
+                        nested: parentScope.item,
+                        item,
+                        subnestedIndex: parentScope.nestedIndex,
+                        nestedIndex: parentScope.index,
+                        index,
+                        subnestedNumber: parentScope.nestedNumber,
+                        nestedNumber: parentScope.number,
+                        number: index + 1
+                    },
                     options
-                )
-            )
+                );
+            })
         });
     }
 

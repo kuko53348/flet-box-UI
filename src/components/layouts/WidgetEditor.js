@@ -291,27 +291,42 @@ export const WidgetEditor = () => {
   const datasetScopeForTokens = Object.fromEntries(
     getProjectDatasets().map((entry) => [entry.name, { keys: entry.keys || [], rows: entry.rows || [] }])
   );
-  const findRepeatFor = ( /** @type {any} */nodes, /** @type {any} */id, /** @type {any} */inherited = null) => {
+  const findRepeatsFor = ( /** @type {any} */nodes, /** @type {any} */id, /** @type {any} */inherited = []) => {
     for (const node of nodes || []) {
-      const repeat = node?.props?.repeat ?? inherited;
-      if (node?.id === id) return repeat;
-      const found = findRepeatFor(node?.children, id, repeat);
+      const chain = node?.props?.repeat ? [...inherited, node.props.repeat] : inherited;
+      if (node?.id === id) return chain;
+      const found = findRepeatsFor(node?.children, id, chain);
       if (found) return found;
     }
     return null;
   };
-  const ancestorRepeat = current && !current.isScreen ? findRepeatFor(list, current.id) : null;
+  // Bucles anidados como for x / for y in x / for d in y: la cadena va de
+  // fuera a dentro; los nombres salen del nivel más interno hacia fuera
+  // (item, nested, subnested), cada uno con su index/number.
+  const repeatChain = current && !current.isScreen ? (findRepeatsFor(list, current.id) || []) : [];
   const iterationTokens = [];
-  if (ancestorRepeat) {
-    const resolvedRepeat = typeof ancestorRepeat === 'string'
-      ? interpolate(ancestorRepeat, { datasets : datasetScopeForTokens })
-      : ancestorRepeat;
-    const firstEntry = Array.isArray(resolvedRepeat) ? resolvedRepeat[0] : resolvedRepeat;
-    iterationTokens.push('item');
-    if (firstEntry && typeof firstEntry === 'object') {
-      iterationTokens.push(...Object.keys(firstEntry).slice(0, 6).map((key) => `item.${key}`));
-    }
-    iterationTokens.push('index', 'number');
+  if (repeatChain.length) {
+    let chainScope = { datasets: datasetScopeForTokens };
+    const levelFirstEntries = repeatChain.map((source) => {
+      const resolved = typeof source === 'string'
+        ? interpolate(source, chainScope)
+        : source;
+      const first = Array.isArray(resolved) ? resolved[0] : resolved;
+      chainScope = { ...chainScope, item: first };
+      return first;
+    });
+    const ENTRY_NAMES = ['item', 'nested', 'subnested'];
+    const INDEX_NAMES = ['index', 'nestedIndex', 'subnestedIndex'];
+    const NUMBER_NAMES = ['number', 'nestedNumber', 'subnestedNumber'];
+    [...levelFirstEntries].reverse().forEach((first, level) => {
+      const entryName = ENTRY_NAMES[level];
+      if (!entryName) return;
+      iterationTokens.push(entryName);
+      if (first && typeof first === 'object') {
+        iterationTokens.push(...Object.keys(first).slice(0, 5).map((key) => `${entryName}.${key}`));
+      }
+      iterationTokens.push(INDEX_NAMES[level], NUMBER_NAMES[level]);
+    });
   }
   const flattenVarTokens = ( /** @type {any} */value, /** @type {any} */prefix = 'vars', /** @type {any} */depth = 0, /** @type {any} */out = []) => {
     if (out.length >= 8 || depth > 3) return out;

@@ -173,17 +173,33 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         return Column({
             gap: 8,
             children: [
-                ...visible.map((entry, index) =>
-                    droppedWidgetRow(
+                ...visible.map((entry, index) => {
+                    // Niveles de iteración como bucles anidados: item es la
+                    // entrada actual, nested la del repeat padre y
+                    // subnested la del abuelo (for x / for y in x / for d in y).
+                    // Al entrar un nivel, cada nombre baja uno.
+                    const parentScope = scope || {};
+                    return droppedWidgetRow(
                         { ...item, props: restProps },
                         handlers,
                         selectedId,
                         inline,
                         depth,
                         fillHeight,
-                        { ...(scope || {}), item: entry, index, number: index + 1 }
-                    )
-                ),
+                        {
+                            ...parentScope,
+                            subnested: parentScope.nested,
+                            nested: parentScope.item,
+                            item: entry,
+                            subnestedIndex: parentScope.nestedIndex,
+                            nestedIndex: parentScope.index,
+                            index,
+                            subnestedNumber: parentScope.nestedNumber,
+                            nestedNumber: parentScope.number,
+                            number: index + 1
+                        }
+                    );
+                }),
                 ...(entries.length > EDIT_REPEAT_LIMIT
                     ? [Text({
                         text : `…y ${entries.length - EDIT_REPEAT_LIMIT} más (en la app se verán todos)`,
