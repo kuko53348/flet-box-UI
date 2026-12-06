@@ -246,8 +246,18 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         lines.push(`    leading: ${indentBlock(renderedChildren[0], 4)},`);
     }
 
+    // Una cadena de acciones es el onPress real: se exporta entera y el
+    // runtime del framework la ejecuta igual que en el Studio (pedir, guardar
+    // variables, navegar). Sin ella, lo que se veía funcionar no salía del editor.
+    const actionChain = Array.isArray(props._actions)
+        ? props._actions
+        : props._action ? [props._action] : [];
     const targetPath = routeByScreen.get(String(props._navigationTarget || ''));
-    if (targetPath) {
+    if (actionChain.length) {
+        imports.add('runActions');
+        imports.add('goTo');
+        lines.push(`    onPress: () => runActions(${printValue(actionChain, 4)}, { onNavigate: goTo }),`);
+    } else if (targetPath) {
         imports.add('goTo');
         lines.push(`    onPress: () => goTo(${JSON.stringify(targetPath)}),`);
     }
