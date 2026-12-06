@@ -150,7 +150,7 @@ export const validateProjectExportStructure = (project, files) => {
             '// Mantén el contenido visual en src/components.',
             `import ScreenContent from '../components/${match?.[1] || ''}';`,
             '',
-            'export default () => ScreenContent();',
+            'export default() => ScreenContent();',
             ''
         ].join('\n').trim()) fail(`${path} debe ser un esqueleto que delegue su contenido a src/components/.`);
         if (!fileMap.has(`src/components/${match[1]}`)) fail(`${path} referencia un componente que no se exportó.`);
@@ -246,7 +246,20 @@ const loadScaffold = async(settings) => {
     const appName = settings.appName || 'Mi aplicación';
     const files = [];
     const index = await fetchText('index.html');
-    if (index) files.push({ path: 'index.html', content: index.replace('<title>flet-box-UI</title>', `<title>${appName}</title>`) });
+    if (index) {
+        // The dev server injects an initHMR() module into the HTML it
+        // serves; in the published app that WebSocket does not exist and
+        // the client retries against it 30 times. Strip it on export.
+        const content = index
+            .replace('<title>flet-box-UI</title>', `<title>${appName}</title>`)
+            .replace(/<script type="module">[\s\S]*?initHMR\(\)[\s\S]*?<\/script>/g, '')
+            // Relative assets (assets/…) must resolve against the app root,
+            // not the current route: after router pushState to
+            // /screens/<id> they would 404 under /screens/assets/…
+            // `./` keeps subpath deployments (GitHub Pages) working.
+            .replace(/<head([^>]*)>/i, (head, attrs) => /<base[\s>]/i.test(index) ? head : `<head${attrs}>\n    <base href="./">`);
+        files.push({ path: 'index.html', content });
+    }
     const manifestText = await fetchText('manifest.json');
     if (manifestText) {
         let content = manifestText;
@@ -254,15 +267,47 @@ const loadScaffold = async(settings) => {
             const manifest = JSON.parse(manifestText);
             manifest.name = appName;
             manifest.short_name = appName;
+            manifest.description = `${appName} built with Flet-Box`;
             content = JSON.stringify(manifest, null, 2);
         } catch {
             // Un manifest no-JSON se copia tal cual.
         }
         files.push({ path: 'manifest.json', content });
     }
-    for (const path of ['service-worker.js', 'src/database/themes.js', 'package.json']) {
-        const content = await fetchText(path);
-        if (content) files.push({ path, content });
+    const serviceWorker = await fetchText('service-worker.js');
+    if (serviceWorker) {
+        // loader.js/config.json belong to the builder's OTA system and are
+        // not shipped; precaching them only logs 404s on worker install.
+        const content = serviceWorker
+            .replace(/BASE \+ '(?:loader\.js|config\.json)',\s*/g, '')
+            .replace(/['"]\.\/(?:loader\.js|config\.json)['"],?\s*/g, '');
+        files.push({ path: 'service-worker.js', content });
+    }
+    const themes = await fetchText('src/database/themes.js');
+    if (themes) files.push({ path: 'src/database/themes.js', content: themes });
+    const packageText = await fetchText('package.json');
+    if (packageText) {
+        let content = packageText;
+        try {
+            const pkg = JSON.parse(packageText);
+            pkg.name = slug(appName);
+            // Pin the version the builder actually runs against (often a
+            // linked local framework ahead of the declared range): a stale
+            // pin installs a framework that lacks exports the generated
+            // code uses, and the exported project's own verify fails.
+            let installedVersion = null;
+            try {
+                installedVersion = JSON.parse((await fetchText('node_modules/flet-box/package.json')) || '{}').version || null;
+            } catch {
+                // Sin framework legible: se conserva la versión declarada.
+            }
+            pkg.dependencies = { ...(pkg.dependencies || {}), 'flet-box': installedVersion || pkg.dependencies?.['flet-box'] || '1.1.3' };
+            pkg.scripts = { dev: 'flet-box run --hot', start: 'flet-box run --hot' };
+            content = JSON.stringify(pkg, null, 2);
+        } catch {
+            // Un package.json no-JSON se copia tal cual.
+        }
+        files.push({ path: 'package.json', content });
     }
     const iconsCss = await fetchText('src/assets/fonts/icons.css');
     if (iconsCss) files.push({ path: 'src/assets/fonts/icons.css', content: iconsCss });

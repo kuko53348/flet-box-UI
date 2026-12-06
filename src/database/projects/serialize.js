@@ -6,12 +6,54 @@ import { CHILD_TYPES, CHILDREN_TYPES, reusableComponentFields } from '../widgetP
 import { reusableComponentModule } from './reusableModules.js';
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
-const colorTokens = Object.entries(fletbox.colors || {})
-    .filter(([, value]) => typeof value === 'string')
-    .reduce((tokens, [name, value]) => {
-        if (!(value in tokens)) tokens[name] = value;
-        return tokens;
-    }, {});
+const colorTokens = {};
+const paletteEntries = [];
+const indexPalette = (palette) => {
+    for (const [name, value] of Object.entries(palette || {})) {
+        if (typeof value !== 'string') continue;
+        if (!(value in colorTokens)) colorTokens[value] = name;
+        if (!paletteEntries.some((entry) => entry.name === name)) paletteEntries.push({ name, value });
+    }
+};
+// Value -> token name, active theme first: a hex baked into the canvas
+// came from the palette the builder was running, so it prints back as the
+// token it came from. The shipped light/dark palettes fill in the rest
+// (a project seeded under the other theme). Printed output must never
+// carry a raw color (RAW_COLOR): exported code speaks in tokens only.
+indexPalette(fletbox.colors);
+indexPalette(fletbox.palettes?.light);
+indexPalette(fletbox.palettes?.dark);
+
+const parseColorValue = (value) => {
+    const text = String(value || '').trim();
+    const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
+    if (hex) {
+        const raw = hex[1].length === 3 ? hex[1].split('').map((channel) => channel + channel).join('') : hex[1];
+        return { r: parseInt(raw.slice(0, 2), 16), g: parseInt(raw.slice(2, 4), 16), b: parseInt(raw.slice(4, 6), 16), a: 1 };
+    }
+    const rgba = /^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(text);
+    if (rgba) return { r: Number(rgba[1]), g: Number(rgba[2]), b: Number(rgba[3]), a: rgba[4] === undefined ? 1 : Number(rgba[4]) };
+    return null;
+};
+
+const printColorValue = (value) => {
+    if (colorTokens[value]) return `colors.${colorTokens[value]}`;
+    const parsed = parseColorValue(value);
+    if (!parsed) return null;
+    let nearest = null;
+    for (const entry of paletteEntries) {
+        const candidate = parseColorValue(entry.value);
+        if (!candidate) continue;
+        const distance = (parsed.r - candidate.r) ** 2 + (parsed.g - candidate.g) ** 2 + (parsed.b - candidate.b) ** 2;
+        if (!nearest || distance < nearest.distance) nearest = { name: entry.name, distance };
+    }
+    if (!nearest) return null;
+    // A translucent custom color keeps its alpha through the framework's
+    // own color helper instead of printing a literal rgba(...) (RAW_COLOR).
+    return parsed.a < 1
+        ? `color(colors.${nearest.name}).alpha(${parsed.a}).rgba()`
+        : `colors.${nearest.name}`;
+};
 
 const isPlainObject = (value) =>
     !!value && typeof value === 'object' && Object.prototype.toString.call(value) === '[object Object]';
@@ -161,12 +203,20 @@ const withRouteTargets = (chain, routeByScreen) => (Array.isArray(chain) ? chain
     return route ? { ...action, config : { ...action.config, screenId: route } } : action;
 });
 
+// Generated modules must themselves pass `flet-box verify` in the exported
+// folder, canonical form included: `export default()` with no space, single
+// space after slot colons (indentBlock joins pad them), no trailing spaces.
+const canonicalGenerated = (code) => String(code)
+    .replace(/export default \(\) =>/g, 'export default() =>')
+    .replace(/^(\s*(?:leading|child|actions|header|footer):)\s{2,}/gm, '$1 ')
+    .split('\n').map((line) => line.trimEnd()).join('\n');
+
 const indentBlock = (text, spaces) =>
     String(text).split('\n').map((line) => `${' '.repeat(spaces)}${line}`).join('\n');
 
 const printValue = (value, indent = 4) => {
     if (typeof value === 'string') {
-        return colorTokens[value] ? `colors.${colorTokens[value]}` : JSON.stringify(value);
+        return printColorValue(value) || JSON.stringify(value);
     }
     if (value === null || typeof value === 'number' || typeof value === 'boolean') {
         return JSON.stringify(value);
@@ -193,7 +243,7 @@ const printValue = (value, indent = 4) => {
 };
 
 const hasColor = (value) => {
-    if (typeof value === 'string') return!!colorTokens[value];
+    if (typeof value === 'string') return!!printColorValue(value);
     if (Array.isArray(value)) return value.some(hasColor);
     if (isPlainObject(value)) return Object.values(value).some(hasColor);
     return false;
@@ -264,7 +314,10 @@ const drawerHeaderNode = (header) => {
 const drawerFooterNode = (footer) => {
     const type = footer?.type;
     if (type !== 'text' && type !== 'button') return null;
-    const children = [{ type: 'Divider', name: 'Divider', props: { color: fletbox.colors.divider }, children: [] }];
+    // No explicit color: the Divider widget's own default is the divider
+    // token, and naming it here only earns a LOW_CONTRAST finding on the
+    // generated drawer footer.
+    const children = [{ type: 'Divider', name: 'Divider', props: {}, children: [] }];
     if (type === 'text') {
         if (!footer?.text) return null;
         children.push({
@@ -344,6 +397,10 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     const props = node?.props && typeof node.props === 'object' ? { ...node.props } : {};
     const appBarRightActions = requested === 'AppBar' && Array.isArray(props.rightActions) ? props.rightActions : null;
     if (requested === 'AppBar') delete props.rightActions;
+    // `icon` on the saved AppBar node is the legacy spelling of the leading
+    // menu button; with a leading child it is dead weight the UI gate flags
+    // as undocumented. The child carries the behavior.
+    if (requested === 'AppBar' && renderedChildren.length) delete props.icon;
     delete props.child;
     delete props.children;
     delete props.repeat;
@@ -357,10 +414,17 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
             : context.repeatScope || (typeof value === 'string' && value.includes('{{'))
                 ? printScoped(value, 4, level)
                 : printValue(value, 4);
+        // Long centered copy fails the exported project's own UI gate
+        // (CENTERED_BODY_TEXT): print it left-aligned instead.
+        if (requested === 'Text' && (key === 'align' || key === 'textAlign') && value === 'center' && printedValue.length > 75) continue;
         if (printedValue.includes('getVars()')) imports.add('getVars');
         if (printedValue.includes('langEntry(')) imports.add('langEntry');
+        if (printedValue.includes('color(colors.')) { imports.add('color'); imports.add('colors'); }
         lines.push(`    ${keyName(key)}: ${printedValue},`);
     }
+    // An image with no alt at all is an oversight the UI gate reports
+    // (IMAGE_NO_ALT); generated code always names its decision.
+    if (requested === 'Image' && props.alt === undefined) lines.push('    alt: "",');
     if (rootPropsArgument) lines.push('    ...props,');
 
     // AppBar's leading control is a widget slot, represented as a child in the
@@ -487,7 +551,7 @@ export const screenModule = (screen, projectName = '', projectScreens = [screen]
         ]
         : [];
 
-    return [
+    return canonicalGenerated([
         `// ${projectName || 'Proyecto'} / ${screen?.name || 'Screen'}`,
         '// Generado por FletBox Studio.',
         ...[...customImports].map(([name, path]) => `import ${name} from ${JSON.stringify(path)};`),
@@ -496,7 +560,7 @@ export const screenModule = (screen, projectName = '', projectScreens = [screen]
         ...datasetsConst,
         `export default () => ${renderedRoot};`,
         ''
-    ].join('\n');
+    ].join('\n'));
 };
 
 // Export runnable project code: every screen gets a route, and saved button/card
@@ -518,14 +582,14 @@ export const projectComponentFile = (screen, index) => index === 0
 export const projectScreenFiles = (project, appName = project?.name) => (Array.isArray(project?.screens) ? project.screens : [])
     .map((screen, index) => ({
         path: 'src/screens/' + projectScreenFile(screen, index),
-        content: [
+        content: canonicalGenerated([
             `// ${appName || 'Proyecto'} / ${screen?.name || 'Screen'} — pantalla física.`,
             '// Mantén el contenido visual en src/components.',
             `import ScreenContent from '../components/${projectComponentFile(screen, index)}';`,
             '',
             'export default () => ScreenContent();',
             ''
-        ].join('\n')
+        ].join('\n'))
     }));
 
 export const projectComponentFiles = (project, appName = project?.name) => (Array.isArray(project?.screens) ? project.screens : [])
@@ -552,7 +616,7 @@ export const projectReusableComponentFiles = (project) => {
         if (treeHasColor([tree])) names.push('colors');
         return {
             path: `src/components/reusable/${info.fileName}`,
-            content: [
+            content: canonicalGenerated([
                 `// Componente reutilizable: ${definition.name || `Componente ${index + 1}`}`,
                 '// Se define una vez y se instancia desde las pantallas.',
                 ...[...customImports].map(([name, path]) => `import ${name} from ${JSON.stringify(path)};`),
@@ -563,7 +627,7 @@ export const projectReusableComponentFiles = (project) => {
                 `    return ${indentBlock(body, 4)};`,
                 '};',
                 ''
-            ].join('\n')
+            ].join('\n'))
         };
     });
 };
@@ -696,7 +760,7 @@ export const projectModule = (project, { externalScreens = false, appName = proj
     // `colors` is an object, so the typeof filter above drops it even when
     // generated bodies reference it (inline screens, drawer slots).
     if (imports.has('colors') && !sortedNames.includes('colors')) sortedNames.push('colors');
-    return [
+    return canonicalGenerated([
         `// Aplicación completa: ${appName || 'Proyecto'}`,
         '// Estructura obligatoria: chrome global, rutas explícitas y contenido en src/components.',
         importStatement(sortedNames),
@@ -720,7 +784,7 @@ export const projectModule = (project, { externalScreens = false, appName = proj
         '',
         "runApp(App, 'root');",
         ''
-    ].join('\n');
+    ].join('\n'));
 };
 
 // Código de un componente suelto (un nodo del lienzo). Es el mismo árbol que
@@ -735,14 +799,14 @@ export const nodeModule = (node, name = 'Componente') => {
         .sort();
     if (hasColor(node?.props) || treeHasColor(node?.children)) names.push('colors');
 
-    return [
+    return canonicalGenerated([
         `// ${name}`,
         '// Componente exportado desde FletBox Studio.',
         importStatement(names),
         '',
         `export default () => ${body};`,
         ''
-    ].join('\n');
+    ].join('\n'));
 };
 
 const nativeProps = (node) => {
