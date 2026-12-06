@@ -262,7 +262,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             ...(item.props || {}),
             ...previewChildProps,
             ...(targetId ? { onPress : () => openScreen(targetId) } : {})
-        });
+        }, scope || {});
     }
     const children = (item.children || []).map((child) =>
         droppedWidgetRow(child, handlers, selectedId, ROW_TYPES.has(item.type), depth + 1, false, scope)
