@@ -25,6 +25,7 @@ import { EventScreen } from './screens/EventScreen.js';
 import { MarketplaceScreen } from './screens/MarketplaceScreen.js';
 import { PiecesScreen } from './screens/PiecesScreen.js';
 import { ImagesScreen } from './screens/ImagesScreen.js';
+import { IMAGE_CATEGORIES } from './database/imageGallery.js';
 import { ProjectsScreen } from './screens/ProjectsScreen.js';
 import { hydrate, clearActiveScreenCanvas } from './database/projects/index.js';
 import { confirmAction } from './components/layouts/ConfirmDialog.js';
@@ -33,6 +34,12 @@ import { confirmAction } from './components/layouts/ConfirmDialog.js';
 // El FAB y las rutas comparten dos helpers en el objeto global. El cast deja
 // claro que es a proposito y evita el TS2339 del chequeo de tipos.
 const appWindow = /** @type {any} */ (globalThis);
+
+const IMAGE_CATEGORY_ICONS = {
+    all: 'grid_view', hero: 'landscape', producto: 'shopping_bag', comida: 'restaurant',
+    personas: 'person', naturaleza: 'nature', tecnologia: 'devices', games: 'sports_esports',
+    interiores: 'home', abstracto: 'palette', pokemon: 'catching_pokemon'
+};
 
 const routes = {
     '/': { body: RootScreen, appBar: false, bottomBar: false, leftNavBar: false, rightNavBar: false, fab: false },
@@ -104,7 +111,19 @@ const routes = {
         bottomBar: false,
         leftNavBar: false,
         rightNavBar: false,
-        fab: false
+        fab: () => FloatingActionButton({
+            icon: 'category',
+            label: t('openCategories'),
+            actionLayout: 'menu',
+            actions: [
+                ...IMAGE_CATEGORIES.map((entry) => ({
+                    icon: IMAGE_CATEGORY_ICONS[entry.id] || 'category',
+                    label: entry.label,
+                    onPress: () => appWindow.__setImageCategory?. (entry.id)
+                })),
+                { icon: 'arrow_back', label: t('backToCanvas'), onPress: () => goTo('/home') }
+            ]
+        })
     },
     // El marketplace deja la pantalla para la galería; sus acciones viven en
     // el FAB global del Scaffold.
