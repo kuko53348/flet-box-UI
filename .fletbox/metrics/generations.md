@@ -476,3 +476,26 @@ findings back.
 | 2026-12-06T15:10:12.814Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
 | 2026-12-06T15:10:27.049Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T15:11:36.083Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T16:22:20.267Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T16:22:38.606Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T16:24:35.136Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T16:24:40.917Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T16:24:45.614Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T16:24:50.708Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T16:25:27.479Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T16:25:32.279Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T16:26:07.206Z | flet-box-UI | ✗ | format, types | FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-06T16:26:12.173Z | flet-box-UI | ✗ | format, types | FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-06T16:26:28.953Z | flet-box-UI | ✗ | format, types | FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-06T16:26:33.571Z | flet-box-UI | ✗ | format, types | FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-06T16:26:56.345Z | flet-box-UI | ✗ | format, types | FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-06T16:27:01.814Z | flet-box-UI | ✗ | format, types | FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-06T16:27:29.759Z | flet-box-UI | ✗ | syntax, format, types | SYNTAX_ERROR, FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-06T16:27:54.849Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T16:32:59.975Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T16:34:41.951Z | flet-box-UI | ✗ | ui | OFF_SCALE_RADIUS, OFF_SCALE_SPACING |
+| 2026-12-06T16:34:53.610Z | flet-box-UI | ✗ | ui | OFF_SCALE_RADIUS, OFF_SCALE_SPACING |
+| 2026-12-06T16:35:30.163Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T16:36:21.754Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T16:37:33.468Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T16:38:46.946Z | flet-box-UI | ✓ | — | — |

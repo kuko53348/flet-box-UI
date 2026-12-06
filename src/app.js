@@ -8,7 +8,7 @@ import { t } from './database/i18n.js';
 import { StudioLeftPanel } from './components/layouts/StudioLeftPanel.js';
 import { SidePanel } from './components/layouts/SidePanel.js';
 import { SideDrawer } from './components/layouts/SideDrawer.js';
-import { WidgetEditor, WidgetEditorDeleteAction, WidgetEditorDuplicateAction, WidgetEditorUndoRedoAction } from './components/layouts/WidgetEditor.js';
+import { WidgetEditor, WidgetEditorDeleteAction, WidgetEditorDuplicateAction, WidgetEditorRedoAction, WidgetEditorUndoAction, WidgetEditorUndoRedoAction } from './components/layouts/WidgetEditor.js';
 import { NavigationEditor } from './components/layouts/NavigationEditor.js';
 import { openLeftDrawer } from './components/layouts/LeftDrawerController.js';
 
@@ -130,7 +130,7 @@ const CanvasClearAction = () => Button({
     width: 40,
     height: 40,
     padding: 0,
-    borderRadius: 12,
+    borderRadius: '999px 8px 8px 999px',
     color: colors.dangerStrong,
     onPress: () => confirmAction({
         key: 'clear-screen',
@@ -224,7 +224,7 @@ const getRightDrawer = (mode = rightDrawerMode) => {
         // para que los botones se expandan correctamente.
         title: '',
         subtitle: '',
-        actions: Row({ width: '100%', gap: 8, justifyContent: 'center', alignItems: 'center', children: [CanvasClearAction(), WidgetEditorUndoRedoAction(), WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()] }),
+        actions: rightPanelActions(),
         child: buildRightInspector(mode, (next) => {
             // Recreate to update drawer header/actions for the selected mode.
             getRightDrawer(next).open();
@@ -234,6 +234,28 @@ const getRightDrawer = (mode = rightDrawerMode) => {
 };
 
 
+
+// Acciones del panel derecho en dos grupos unidos: limpiar, deshacer y
+// rehacer a la izquierda; copiar y eliminar a la derecha. El radio va en
+// los propios botones (extremos en píldora, costuras a 16).
+const rightPanelActions = () => Row({
+    width: '100%',
+    gap: 8,
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    children: [
+        Row({
+            gap: 0,
+            alignItems: 'center',
+            children: [CanvasClearAction(), WidgetEditorUndoAction(), WidgetEditorRedoAction()]
+        }),
+        Row({
+            gap: 0,
+            alignItems: 'center',
+            children: [WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()]
+        })
+    ]
+});
 
 // El FAB del marketplace abre el mismo drawer derecho que el AppBar usa para
 // editar el widget; se expone aqui para que la ruta no tenga que duplicarlo.
@@ -258,7 +280,7 @@ const getDesktopRightPanel = () => SidePanel({
             // navegación"; la cabecera solo lleva acciones.
             title: '',
             subtitle: '',
-            actions: Row({ width: '100%', gap: 8, justifyContent: 'center', alignItems: 'center', children: [CanvasClearAction(), WidgetEditorUndoRedoAction(), WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()] }),
+            actions: rightPanelActions(),
             child: buildRightInspector(rightDrawerMode)
 });
 

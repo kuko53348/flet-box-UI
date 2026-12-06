@@ -187,7 +187,8 @@ export const WidgetEditorDeleteAction = () => {
     width: 40,
     height: 40,
     padding: 0,
-    borderRadius: 12,
+    borderRadius: '8px 999px 999px 8px',
+    marginLeft: '-0.0625rem',
     color: colors.dangerStrong,
     disabled: !selectedId || selectedId === SCREEN_SELECTION_ID,
     onPress: () => {
@@ -210,20 +211,28 @@ export const WidgetEditorDeleteAction = () => {
   });
 };
 
-export const WidgetEditorUndoRedoAction = () => {
+const useHistoryApply = () => {
   const [, setItems] = useState('builder.canvas', []);
-  const apply = (fn) => setItems(previous => {
+  return ( /** @type {any} */fn) => setItems( /** @type {any} */ ((previous) => {
     const result = fn(Array.isArray(previous) ? previous : []);
     return result ? result.value : (Array.isArray(previous) ? previous : []);
-  });
-  return Row({
-    gap: 4,
-    children: [
-      Button({ icon: 'undo', 'aria-label': t('weUndo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 12, onPress: () => apply(historyUndo) }),
-      Button({ icon: 'redo', 'aria-label': t('weRedo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 12, onPress: () => apply(historyRedo) })
-    ]
-  });
+  }));
 };
+
+export const WidgetEditorUndoAction = () => {
+  const apply = useHistoryApply();
+  return Button({ icon: 'undo', 'aria-label': t('weUndo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 8, marginLeft: '-0.0625rem', onPress: () => apply(historyUndo) });
+};
+
+export const WidgetEditorRedoAction = () => {
+  const apply = useHistoryApply();
+  return Button({ icon: 'redo', 'aria-label': t('weRedo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: '8px 999px 999px 8px', marginLeft: '-0.0625rem', onPress: () => apply(historyRedo) });
+};
+
+export const WidgetEditorUndoRedoAction = () => Row({
+  gap: 4,
+  children: [WidgetEditorUndoAction(), WidgetEditorRedoAction()]
+});
 
 export const WidgetEditorDuplicateAction = () => {
   const [selected] = useState('builder.selected', null);
@@ -236,7 +245,7 @@ export const WidgetEditorDuplicateAction = () => {
     width: 40,
     height: 40,
     padding: 0,
-    borderRadius: 12,
+    borderRadius: '999px 8px 8px 999px',
     disabled: !selectedId || selectedId === SCREEN_SELECTION_ID,
     onPress: () => {
       const id = String(selected.valueOf() || '');
