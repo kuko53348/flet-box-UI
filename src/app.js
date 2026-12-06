@@ -64,9 +64,9 @@ const routes = {
         bottomBar: false,
         leftNavBar: false,
         rightNavBar: false,
-        fab: () => (getCurrentPath() === '/projects'
-            ? FloatingActionButton({ icon : 'arrow_back', label: 'Ir al lienzo', mini: true, margin: 16, onPress: () => goTo('/home') })
-            : null)
+        // La propia pantalla pone el FAB «Crear proyecto»; el Scaffold no
+        // necesita otro botón flotante aquí.
+        fab: false
     },
     '/settings': {
         body: SettingsScreen,
