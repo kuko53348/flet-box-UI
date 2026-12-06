@@ -2,8 +2,8 @@
 // Se abre desde la sección Imagen del inspector (deja un destino marcado y
 // al elegir se escribe la dirección en ese widget) o directa: sin destino,
 // pulsar una imagen copia su dirección al portapapeles.
-import { Button, Card, Chip, Column, Container, Image, Row, SnackBar, Text, colors, getRam, goTo, saveRam, useState } from 'flet-box';
-import { IMAGE_CATEGORIES, IMAGE_LIBRARY } from '../database/imageGallery.js';
+import { Button, Card, Column, Container, Image, Row, SnackBar, Text, colors, getRam, goTo, saveRam, useState } from 'flet-box';
+import { IMAGE_LIBRARY } from '../database/imageGallery.js';
 import { t } from '../database/i18n.js';
 
 const TARGET_KEY = 'builder.imageGalleryTarget';
@@ -22,8 +22,6 @@ export const ImagesScreen = () => {
     // Puente para el FAB de categorías de la ruta (mismo patrón que el
     // marketplace): el menú del FAB cambia la categoría activa de la galería.
     /** @type {any} */ (window).__setImageCategory = ( /** @type {string} */id) => setCategory(id);
-
-    const categoryLabel = (id) => IMAGE_CATEGORIES.find((entry) => entry.id === id)?.label || id;
 
     const choose = (url) => {
         if (target?.nodeId) {
@@ -86,7 +84,6 @@ export const ImagesScreen = () => {
                     gap: 8,
                     alignItems: 'center',
                     children: [
-                        Chip({ label: categoryLabel(image.category) }),
                         Button({
                             text: t('imageGalleryUse'),
                             iconLeft: 'add_link',
