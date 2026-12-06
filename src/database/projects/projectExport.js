@@ -174,6 +174,38 @@ export const validateProjectExportStructure = (project, files) => {
     return true;
 };
 
+// Assets referenced from the canvas (Image src, bgImage url(...)) live in
+// the builder's own assets/ folder; the exported app must carry them too,
+// or every such image 404s there.
+const collectAssetRefs = (nodes, refs = new Set()) => {
+    for (const node of nodes || []) {
+        for (const value of Object.values(node?.props || {})) {
+            if (typeof value !== 'string') continue;
+            if (/^assets\/[\w.\-/]+$/.test(value.trim())) refs.add(value.trim());
+            for (const match of value.matchAll(/url\(['"]?(assets\/[\w.\-/]+)['"]?\)/g)) refs.add(match[1]);
+        }
+        collectAssetRefs(node?.children, refs);
+    }
+    return refs;
+};
+const loadProjectAssets = async(project) => {
+    const refs = new Set();
+    for (const screen of project?.screens || []) collectAssetRefs(screen.canvas, refs);
+    for (const component of project?.components || []) collectAssetRefs([component.tree], refs);
+    const files = [];
+    for (const ref of refs) {
+        try {
+            const response = await fetch('/' + ref);
+            if (!response.ok) continue;
+            files.push([ref, new Uint8Array(await response.arrayBuffer())]);
+        } catch {
+            // An asset that only exists on the builder machine must not
+            // sink the whole export.
+        }
+    }
+    return files;
+};
+
 export const exportProjectZip = async(project) => {
     project = await prepareProjectForExport(project?.id) || project;
     let image;
@@ -204,6 +236,7 @@ export const exportProjectZip = async(project) => {
             : entry.content]);
     const appName = String(settings.appName || project.name || 'Mi aplicación');
     const folder = slug(appName);
+    const assetFiles = await loadProjectAssets(project);
     files.push(
         ['src/app.js', "import './main.js';\n"],
         ['src/main.js', projectModule(project, { externalScreens: true, appName })],
@@ -237,7 +270,8 @@ export const exportProjectZip = async(project) => {
         ['src/assets/icon-192-maskable.png', await png(image, 192, true)],
         ['src/assets/icon-512.png', await png(image, 512)],
         ['src/assets/icon-512-maskable.png', await png(image, 512, true)],
-        ['assets/logo.png', await png(image, 1024, true)]
+        ['assets/logo.png', await png(image, 1024, true)],
+        ...assetFiles
     );
     validateProjectExportStructure(project, files);
     download(makeZip(files), folder + '.zip');

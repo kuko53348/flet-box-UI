@@ -54,9 +54,15 @@ const isLanguageSegment = (segment) => {
 const appendTokenRest = (base, rest) => {
     let expr = base;
     for (const segment of String(rest || '').split('.').filter(Boolean)) {
-        expr = isLanguageSegment(segment)
-            ? `langEntry(${expr}, ${JSON.stringify(segment)})`
-            : `${expr}.${segment}`;
+        if (isLanguageSegment(segment)) {
+            expr = `langEntry(${expr}, ${JSON.stringify(segment)})`;
+        } else if (/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(segment)) {
+            expr = `${expr}.${segment}`;
+        } else {
+            // A hyphenated (or otherwise non-identifier) key is not dot
+            // access: `other.official-artwork` would be a subtraction.
+            expr = `${expr}[${JSON.stringify(segment)}]`;
+        }
     }
     return expr;
 };
@@ -396,7 +402,10 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
 
     if (CHILDREN_TYPES.has(requested) && hasRepeat) {
         // One entry per item, flattened into the parent's children list.
-        lines.push(`    children: [...(${scopeExpression(repeatSource, level)} || []).map((${entryParam(level + 1)}, ${indexParam(level + 1)}) => [`);
+        const sourceExpression = scopeExpression(repeatSource, level);
+        if (sourceExpression.includes('getVars()')) imports.add('getVars');
+        if (sourceExpression.includes('langEntry(')) imports.add('langEntry');
+        lines.push(`    children: [...(${sourceExpression} || []).map((${entryParam(level + 1)}, ${indexParam(level + 1)}) => [`);
         for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);
         lines.push('    ]).flat()],');
     } else if (CHILDREN_TYPES.has(requested) && renderedChildren.length) {
