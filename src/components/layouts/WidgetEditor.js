@@ -642,6 +642,43 @@ export const WidgetEditor = () => {
     ])
     : null;
 
+  // Tamaño con presets, como en los editores de diseño: un botón por medida en
+  // vez de un número que hay que recordar. Se escribe en las props planas.
+  const sizePreset = (label, patch, active) => Button({
+    text: label,
+    size: 'small',
+    variant: active ? 'filled' : 'outlined',
+    onPress: () => updateProps(patch, { name: Object.keys(patch)[0] || 'width' })
+  });
+  const currentWidth = String(current?.props?.width ?? '');
+  const currentHeight = Number(current?.props?.height);
+  const sizeCard = current && !current.isScreen
+    ? PropertyCard('Tamaño', 2, [
+      Text({ text : 'Ancho', size: 12, color: colors.textSecondary }),
+      Row({
+        gap: 8,
+        wrap: true,
+        children: [
+          sizePreset('Auto', { width: 'auto' }, currentWidth === 'auto'),
+          sizePreset('Mitad', { width: '50%' }, currentWidth === '50%'),
+          sizePreset('Estándar', { width: '' }, currentWidth === ''),
+          sizePreset('Completo', { width: '100%' }, currentWidth === '100%')
+        ]
+      }),
+      Text({ text: 'Alto', size: 12, color: colors.textSecondary }),
+      Row({
+        gap: 8,
+        wrap: true,
+        children: [
+          sizePreset('XS', { height: 40 }, currentHeight === 40),
+          sizePreset('S', { height: 120 }, currentHeight === 120),
+          sizePreset('M', { height: 240 }, currentHeight === 240),
+          sizePreset('L', { height: 400 }, currentHeight === 400),
+          sizePreset('XL', { height: 600 }, currentHeight === 600)
+        ]
+      })
+    ])
+    : null;
   const matrix = Column({ gap: 12, alignItems: 'stretch', width: '100%', children: cards.map(card => card.element) });
   applyFilter();
 
@@ -678,6 +715,7 @@ export const WidgetEditor = () => {
         }),
         SelectedWidget(current, visibleDescriptors.length),
         repeatCard,
+        sizeCard,
         categoryBar,
         matrix,
         noResults
