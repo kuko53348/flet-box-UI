@@ -45,6 +45,7 @@ import {
     renameScreen,
     setNodeLocked
 } from '../../database/projects/index.js';
+import { t } from '../../database/i18n.js';
 import { LANGUAGES, getLanguage, setLanguage } from '../../database/language.js';
 import { getGithubRepo } from '../../database/supportLinks.js';
 
@@ -57,12 +58,12 @@ const CHROME_TYPES = ['AppBar', 'BottomNavigation', 'NavigationBar', 'Navigation
 
 // Cada icono de la barra es un modo del panel. La clave es el texto del tooltip.
 const MODES = [
-    { id: 'screens', icon: 'grid_view', label: 'Pantallas' },
+    { id: 'screens', icon: 'grid_view', label: t('screens') },
     { id: 'widgets', icon: 'add_box', label: 'Widgets' },
-    { id: 'layers', icon: 'layers', label: 'Capas' },
-    { id: 'theme', icon: 'palette', label: 'Tema' },
-    { id: 'ai', icon: 'auto_awesome', label: 'Prompt IA' },
-    { id: 'export', icon: 'ios_share', label: 'Exportar' }
+    { id: 'layers', icon: 'layers', label: t('layers') },
+    { id: 'theme', icon: 'palette', label: t('theme') },
+    { id: 'ai', icon: 'auto_awesome', label: t('aiPrompt') },
+    { id: 'export', icon: 'ios_share', label: t('export') }
 ];
 
 const railButton = (icon, label, active, onPress) => Tooltip({
@@ -161,13 +162,13 @@ const screensPanel = (onRefresh = () => {}) => {
                     alignItems: 'stretch',
                     children: [
                         Text({ text: project.name, size: 14, weight: 600, color: colors.text }),
-                        Text({ text: `${screens.length} pantalla(s) en este proyecto`, size: 12, color: colors.textSecondary })
+                        Text({ text: t('screensCount')(screens.length), size: 12, color: colors.textSecondary })
                     ]
                 })
             }),
             ...screens.map((screen, index) => screenRow(screen, active?.id || '', index === 0)),
             Button({
-                text: 'Nueva pantalla',
+                text: t('newScreen'),
                 iconLeft: 'add',
                 width: '100%',
                 onPress: () => addScreen()
@@ -175,10 +176,10 @@ const screensPanel = (onRefresh = () => {}) => {
             // La root no se borra: es la ruta "/" de la app exportada. Las demás
             // sí, y el botón actúa sobre la pantalla abierta.
             Tooltip({
-                text: 'La pantalla root no se elimina',
+                text: t('rootTooltip'),
                 disabled: Boolean(active) && active.id !== screens[0]?.id,
                 child: Button({
-                    text: 'Eliminar pantalla',
+                    text: t('deleteScreen'),
                     iconLeft: 'delete',
                     variant: 'outlined',
                     width: '100%',
@@ -197,7 +198,7 @@ const screensPanel = (onRefresh = () => {}) => {
                             minWidth: 0,
                             child: Input({
                                 value: active?.name || '',
-                                placeholder: 'Nombre de la pantalla',
+                                placeholder: t('screenNamePlaceholder'),
                                 borderRadius: 8,
                                 fullWidth: true,
                                 ref: (instance) => {
@@ -215,7 +216,7 @@ const screensPanel = (onRefresh = () => {}) => {
                         }),
                         Button({
                             icon: 'check',
-                            'aria-label': 'Guardar nombre',
+                            'aria-label': t('saveName'),
                             variant: 'outlined',
                             width: 40,
                             height: 40,
@@ -225,7 +226,7 @@ const screensPanel = (onRefresh = () => {}) => {
                         }),
                         Button({
                             icon: 'close',
-                            'aria-label': 'Cancelar',
+                            'aria-label': t('cancel'),
                             variant: 'text',
                             width: 40,
                             height: 40,
@@ -239,7 +240,7 @@ const screensPanel = (onRefresh = () => {}) => {
                     ]
                 })
                 : Button({
-                    text: 'Renombrar pantalla',
+                    text: t('renameScreen'),
                     iconLeft: 'edit',
                     variant: 'text',
                     width: '100%',
@@ -250,7 +251,7 @@ const screensPanel = (onRefresh = () => {}) => {
                     }
                 }),
             Button({
-                text: 'Todos los proyectos',
+                text: t('allProjects'),
                 iconLeft: 'folder_open',
                 variant: 'text',
                 width: '100%',
@@ -326,7 +327,7 @@ const layerRow = (node, depth, selectedId) => {
                             padding: 0,
                             borderRadius: 999,
                             color: colors.textSecondary,
-                            'aria-label': locked ? 'Desbloquear' : 'Bloquear',
+                            'aria-label': locked ? t('unlock') : t('lock'),
                             'aria-pressed': locked ? 'true' : 'false',
                             onPress: () => setNodeLocked(node.id, !locked)
                         })
@@ -376,13 +377,13 @@ const layersPanel = () => {
                     gap: 4,
                     children: [
                         Icon({ name: 'smartphone', size: 16, color: colors.primary }),
-                        Text({ text: `Pantalla · ${active?.name || ''}`, size: 12, weight: 600, color: colors.text, flex: 1 })
+                        Text({ text: `${t('screenWord')} · ${active?.name || ''}`, size: 12, weight: 600, color: colors.text, flex: 1 })
                     ]
                 })
             }),
             ...(items.length ? rows : [Container({
                 padding: 12,
-                child: Text({ text: 'El lienzo está vacío. Arrastra un widget para verlo aquí.', size: 12, color: colors.textSecondary })
+                child: Text({ text: t('emptyCanvas'), size: 12, color: colors.textSecondary })
             })])
         ]
     });
@@ -397,7 +398,7 @@ const aiPanel = () => {
         alignItems: 'stretch',
         children: [
             Text({
-                text: 'El proyecto descrito como prompt: pantallas, widgets, acciones, datos y reglas de FletBox. Cópialo en la IA que uses.',
+                text: t('aiIntro'),
                 size: 12,
                 color: colors.textSecondary
             }),
@@ -412,13 +413,13 @@ const aiPanel = () => {
                 padding: 8
             }),
             Button({
-                text: 'Copiar prompt',
+                text: t('copyPrompt'),
                 iconLeft: 'content_copy',
                 width: '100%',
                 onPress: () => clipboard.copy(prompt)
             }),
             Button({
-                text: 'Abrir Prompt IA',
+                text: t('openPromptIa'),
                 iconLeft: 'auto_awesome',
                 variant: 'outlined',
                 width: '100%',
@@ -433,23 +434,23 @@ const exportPanel = () => Column({
     alignItems: 'stretch',
     children: [
         Text({
-            text: 'Traduce el proyecto al marco que necesites o descárgalo completo.',
+            text: t('exportIntro'),
             size: 12,
             color: colors.textSecondary
         }),
         Button({ text: 'App FletBox', iconLeft: 'code', variant: 'outlined', width: '100%', onPress: () => { getCodeModal(0); openStudioModal('code'); } }),
-        Button({ text: 'Pantalla actual', iconLeft: 'smartphone', variant: 'outlined', width: '100%', onPress: () => { getCodeModal(1); openStudioModal('code'); } }),
+        Button({ text: t('currentScreen'), iconLeft: 'smartphone', variant: 'outlined', width: '100%', onPress: () => { getCodeModal(1); openStudioModal('code'); } }),
         Button({ text: 'Flet', iconLeft: 'translate', variant: 'outlined', width: '100%', onPress: () => { getCodeModal(2); openStudioModal('code'); } }),
         Button({ text: 'Flutter', iconLeft: 'phone_android', variant: 'outlined', width: '100%', onPress: () => { getCodeModal(3); openStudioModal('code'); } }),
         Button({ text: 'React', iconLeft: 'auto_fix_high', variant: 'outlined', width: '100%', onPress: () => { getCodeModal(4); openStudioModal('code'); } }),
         Button({
-            text: 'Descargar proyecto (.zip)',
+            text: t('downloadZip'),
             iconLeft: 'download',
             width: '100%',
             onPress: () => {
                 exportProjectZip(getActiveProject())
-                    .then(() => SnackBar({ message: 'Proyecto descargado en ZIP.', type: 'success' }).show())
-                    .catch ((error) => SnackBar({ message: error?.message || 'No se pudo exportar el proyecto.', type: 'error' }).show());
+                    .then(() => SnackBar({ message: t('zipDone'), type: 'success' }).show())
+                    .catch ((error) => SnackBar({ message: error?.message || t('zipError'), type: 'error' }).show());
             }
         })
     ]
@@ -458,41 +459,41 @@ const exportPanel = () => Column({
 const panelFor = (mode, onRefresh = () => {}) => {
     if (mode === 'screens') {
         return {
-            title: 'Pantallas',
-            subtitle: Text({ text: 'Cada pantalla guarda su propio lienzo', size: 12, color: colors.textSecondary }),
-            footer: 'Abre una para trabajar en ella',
+            title: t('screens'),
+            subtitle: Text({ text: t('screensSubtitle'), size: 12, color: colors.textSecondary }),
+            footer: t('screensFooter'),
             child: screensPanel(onRefresh)
         };
     }
     if (mode === 'layers') {
         return {
-            title: 'Capas',
-            subtitle: Text({ text: 'Elige un widget del árbol', size: 12, color: colors.textSecondary }),
-            footer: 'Se selecciona en el lienzo y el inspector',
+            title: t('layers'),
+            subtitle: Text({ text: t('layersSubtitle'), size: 12, color: colors.textSecondary }),
+            footer: t('layersFooter'),
             child: layersPanel()
         };
     }
     if (mode === 'theme') {
         return {
-            title: 'Tema',
-            subtitle: Text({ text: 'Colores y apariencia de la app', size: 12, color: colors.textSecondary }),
-            footer: 'Se aplica al lienzo y al export',
+            title: t('theme'),
+            subtitle: Text({ text: t('themeSubtitle'), size: 12, color: colors.textSecondary }),
+            footer: t('themeFooter'),
             child: themePanel(onRefresh)
         };
     }
     if (mode === 'ai') {
         return {
-            title: 'Prompt IA',
-            subtitle: Text({ text: 'Tu proyecto listo para una IA', size: 12, color: colors.textSecondary }),
-            footer: 'Se regenera con cada cambio',
+            title: t('aiPrompt'),
+            subtitle: Text({ text: t('aiSubtitle'), size: 12, color: colors.textSecondary }),
+            footer: t('aiFooter'),
             child: aiPanel()
         };
     }
     if (mode === 'export') {
         return {
-            title: 'Exportar',
-            subtitle: Text({ text: 'Código y proyecto completo', size: 12, color: colors.textSecondary }),
-            footer: 'Mismo código que produce el CLI',
+            title: t('export'),
+            subtitle: Text({ text: t('exportSubtitle'), size: 12, color: colors.textSecondary }),
+            footer: t('exportFooter'),
             child: exportPanel()
         };
     }
@@ -529,11 +530,11 @@ export const StudioLeftPanel = () => {
             overflowY: 'auto',
             children: [
                 Tooltip({
-                    text: 'Lienzo',
+                    text: t('canvas'),
                     position: 'right',
                     child: Button({
                         icon: 'widgets',
-                        'aria-label': 'Lienzo',
+                        'aria-label': t('canvas'),
                         variant: 'text',
                         width: 40,
                         height: 40,
@@ -548,28 +549,27 @@ export const StudioLeftPanel = () => {
                 ...MODES.map((entry) => railButton(entry.icon, entry.label, mode === entry.id, () => setMode(entry.id))),
                 railDivider(),
                 railButton('storefront', 'Marketplace', false, () => goTo('/marketplace')),
-                railButton('terminal', 'Ver código', false, () => { getCodeModal(0); openStudioModal('code'); }),
-                railButton('info', 'Acerca de', false, () => goTo('/about')),
-                railButton('settings', 'Configuración', false, () => goTo('/settings')),
-                railButton(isDark ? 'light_mode' : 'dark_mode', isDark ? 'Tema claro' : 'Tema oscuro', false, () => {
+                railButton('terminal', t('viewCode'), false, () => { getCodeModal(0); openStudioModal('code'); }),
+                railButton('info', t('about'), false, () => goTo('/about')),
+                railButton('settings', t('settings'), false, () => goTo('/settings')),
+                railButton(isDark ? 'light_mode' : 'dark_mode', isDark ? t('lightTheme') : t('darkTheme'), false, () => {
                     toggleTheme();
                     renderRail();
                 }),
                 Container({ flex: 1 }),
                 Tooltip({
-                    text: 'Idioma',
+                    text: t('language'),
                     position: 'right',
                     child: Menu({
                         icon: 'translate',
-                        label: 'Idioma',
+                        label: t('language'),
                         align: 'start',
                         items: LANGUAGES.map((language) => ({
                             text: language.label,
                             icon: language.code === getLanguage() ? 'check' : undefined,
                             onPress: () => {
                                 setLanguage(language.code);
-                                SnackBar({ message: `Idioma: ${language.label}` }).show();
-                                renderRail();
+                                if (typeof window !== 'undefined') window.location.reload();
                             }
                         }))
                     })
@@ -588,7 +588,7 @@ export const StudioLeftPanel = () => {
             const renderCatalog = () => catalogHost.replaceChildren(WidgetCatalog({ query }));
             renderCatalog();
             const search = Input({
-                placeholder: 'Search widgets',
+                placeholder: t('searchWidgets'),
                 iconLeft: 'search',
                 fullWidth: true,
                 borderRadius: 8,
@@ -604,7 +604,7 @@ export const StudioLeftPanel = () => {
                 child: SidePanel({
                     title: 'Widgets',
                     subtitle: search,
-                    footer: '60 widgets · arrastra al teléfono',
+                    footer: t('widgetsFooter'),
                     child: catalogHost
                 })
             }));

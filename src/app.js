@@ -4,6 +4,7 @@ import { runApp, Scaffold, Button, Column, Container, Row, Tabs, colors, useStat
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
 import './database/themes.js';
+import { t } from './database/i18n.js';
 import { StudioLeftPanel } from './components/layouts/StudioLeftPanel.js';
 import { SidePanel } from './components/layouts/SidePanel.js';
 import { SideDrawer } from './components/layouts/SideDrawer.js';
@@ -103,12 +104,12 @@ const routes = {
         rightNavBar: false,
         fab: () => FloatingActionButton({
             icon: 'grid_view',
-            label: 'Acciones del marketplace',
+            label: t('marketplaceActions'),
             actionLayout: 'menu',
             actions: [
-                { icon: 'refresh', label: 'Actualizar', onPress: () => appWindow.__refreshMarketplace?. () },
-                { icon: 'arrow_back', label: 'Volver al lienzo', onPress: () => goTo('/home') },
-                { icon: 'category', label: 'Abrir categorías', onPress: () => appWindow.__openMarketplaceFilters?. () }
+                { icon: 'refresh', label: t('refresh'), onPress: () => appWindow.__refreshMarketplace?. () },
+                { icon: 'arrow_back', label: t('backToCanvas'), onPress: () => goTo('/home') },
+                { icon: 'category', label: t('openCategories'), onPress: () => appWindow.__openMarketplaceFilters?. () }
             ]
         })
     },
@@ -124,7 +125,7 @@ let rightDrawerMode = 'properties';
 // de eliminar. La acción siempre pasa por un AlertDialog.
 const CanvasClearAction = () => Button({
     icon: 'delete_sweep',
-    'aria-label': 'Limpiar pantalla',
+    'aria-label': t('clearScreen'),
     variant: 'outlined',
     width: 40,
     height: 40,
@@ -133,10 +134,10 @@ const CanvasClearAction = () => Button({
     color: colors.dangerStrong,
     onPress: () => confirmAction({
         key: 'clear-screen',
-        title: 'Limpiar pantalla',
-        message: 'Vas a limpiar la pantalla. Se quitarán todos los widgets del lienzo y se conservará la navegación. ¿Deseas continuar?',
-        confirmText: 'Limpiar',
-        cancelText: 'Cancelar',
+        title: t('clearScreen'),
+        message: t('clearScreenMsg'),
+        confirmText: t('clear'),
+        cancelText: t('cancel'),
         variant: 'danger',
         onConfirm: () => clearActiveScreenCanvas()
     })
@@ -170,8 +171,8 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
         content.replaceChildren(body);
         const tabWidget = Tabs({
             tabs: [
-                { label: 'Propiedades', icon: 'tune' },
-                { label: 'Navegación', icon: 'navigation' }
+                { label: t('properties'), icon: 'tune' },
+                { label: t('navigation'), icon: 'navigation' }
             ],
             activeIndex: currentMode === 'navigation' ? 1 : 0,
             variant: 'pills',
@@ -276,18 +277,18 @@ const MyApp = () => {
     const [drawerConfig, setDrawerConfig] = useState('drawerConfig', {
         side: 'left',
         width: 280,
-        title: 'Menú',
-        subtitle: 'Navegación principal',
+        title: t('menu'),
+        subtitle: t('mainNav'),
         blur: true,
         blurIntensity: 4
     });
 
     const [bottomNavConfig, setBottomNavConfig] = useState('bottomNavConfig', {
         items: [
-            { icon: 'home', label: 'Inicio', route: '/home' },
+            { icon: 'home', label: t('home'), route: '/home' },
             { icon: 'storage', label: 'Datasets', route: '/dataset' },
-            { icon: 'search', label: 'Buscar', route: '/about' },
-            { icon: 'person', label: 'Perfil', route: '/profile' }
+            { icon: 'search', label: t('search'), route: '/about' },
+            { icon: 'person', label: t('profile'), route: '/profile' }
         ],
         height: 65,
         margin: 0,
@@ -296,9 +297,9 @@ const MyApp = () => {
 
     const [leftNavConfig, setLeftNavConfig] = useState('leftNavConfig', {
         items: [
-            { icon: 'home', label: 'Inicio' },
-            { icon: 'explore', label: 'Buscar' },
-            { icon: 'person', label: 'Perfil' }
+            { icon: 'home', label: t('home') },
+            { icon: 'explore', label: t('search') },
+            { icon: 'person', label: t('profile') }
         ],
         height: 56,
         margin: 0,
@@ -342,7 +343,7 @@ const MyApp = () => {
         // FAB `Volver` SOLO en /settings (no en /home ni otras).
         // `fab` en esquina inferior derecha; en /settings el route no desactiva fab.
         fab: () => (['/settings', '/dataset', '/events'].includes(getCurrentPath())
-            ? FloatingActionButton({ icon : 'arrow_back', label: 'Volver', mini: true, margin: 16, onPress: () => goTo('/home') })
+            ? FloatingActionButton({ icon : 'arrow_back', label: t('back'), mini: true, margin: 16, onPress: () => goTo('/home') })
             : null)
     });
 };

@@ -4,6 +4,7 @@
 // widgets dentro de otros widgets. El inspector sigue la selección.
 import { Chip, Column, Container, FloatingActionButton, Stack, atLeast, colors, goTo, onBreakpointChange, stackPosition, useState } from 'flet-box';
 import { phoneScreen } from '../components/studioParts.js';
+import { t } from '../database/i18n.js';
 import { openLeftDrawer } from '../components/layouts/LeftDrawerController.js';
 import { openCodeEditor } from '../components/layouts/CodeEditorModal.js';
 import { openScreenCode } from '../components/layouts/CodeModal.js';
@@ -77,7 +78,7 @@ export const HomeScreen = () => {
         : null;
     const publishSelectedComponent = () => {
         if (!selectedNodeForPublish) return;
-        const componentName = selectedNodeForPublish.name || selectedNodeForPublish.type || 'Componente';
+        const componentName = selectedNodeForPublish.name || selectedNodeForPublish.type || t('component');
         getPublishModal(undefined, {
             name: componentName,
             tree: selectedNodeForPublish,
@@ -88,28 +89,28 @@ export const HomeScreen = () => {
 
     const fab = FloatingActionButton({
         icon: 'grid_view',
-        label: 'Acciones del lienzo',
+        label: t('canvasActions'),
         actionRadius: 88,
         actions: [
             {
                 icon: isPreview ? 'stop' : 'play_arrow',
-                label: isPreview ? 'Volver a editar' : 'Probar la app',
+                label: isPreview ? t('backToEdit') : t('tryApp'),
                 onPress: () => setPreview(!isPreview)
             },
-            { icon: 'menu_open', label: 'Abrir drawer izquierdo', onPress: openLeftDrawer },
+            { icon: 'menu_open', label: t('openLeftDrawer'), onPress: openLeftDrawer },
             {
                 icon: 'tune',
-                label: 'Editar widget',
+                label: t('editWidget'),
                 onPress: () => /** @type {any} */ (window).__openWidgetEditor?. ()
             },
-            { icon: 'edit', label: 'Editar código', onPress: openCodeEditor },
-            { icon: 'code', label: 'Ver código screen', onPress: openScreenCode },
+            { icon: 'edit', label: t('editCode'), onPress: openCodeEditor },
+            { icon: 'code', label: t('viewScreenCode'), onPress: openScreenCode },
             // Ajustes de navegación: AppBar, navbar, FAB y drawer.
-            { icon: 'navigation', label: 'Personalizar navegación', onPress: () => /** @type {any} */ (window).__openNavigationEditor?. () },
-            { icon: 'widgets', label: 'Galería de navegación', onPress: () => goTo('/pieces') },
-            ...(selectedNodeForPublish ? [{ icon : 'publish', label: 'Publicar componente', onPress: publishSelectedComponent }]: []),
+            { icon: 'navigation', label: t('customizeNav'), onPress: () => /** @type {any} */ (window).__openNavigationEditor?. () },
+            { icon: 'widgets', label: t('navGallery'), onPress: () => goTo('/pieces') },
+            ...(selectedNodeForPublish ? [{ icon : 'publish', label: t('publishComponent'), onPress: publishSelectedComponent }]: []),
             { icon: 'storefront', label: 'Marketplace', onPress: () => goTo('/marketplace') },
-            { icon: 'folder_open', label: 'Proyectos', onPress: () => goTo('/projects') }
+            { icon: 'folder_open', label: t('projects'), onPress: () => goTo('/projects') }
         ]
     });
     const content = Container({
@@ -159,7 +160,7 @@ export const HomeScreen = () => {
     // Salida visible del modo prueba: mientras se navega no hay chrome, así
     // que el chip evita que el lienzo se quede «atrapado» en la app.
     const previewBadge = stackPosition(Chip({
-        label: 'Vista previa · salir',
+        label: t('previewExit'),
         icon: 'play_circle',
         bgColor: colors.surface,
         color: colors.primary,

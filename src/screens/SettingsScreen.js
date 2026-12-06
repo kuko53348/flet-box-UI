@@ -1,4 +1,5 @@
 import { Avatar, Button, Column, Container, QRCode, Row, Text, clipboard, colors, formatErrorReport, getErrors, goTo, setBaseFontSize, ThemeSystem, useState } from 'flet-box';
+import { t } from '../database/i18n.js';
 import { screenControls } from '../components/studioParts.js';
 import { addScreen, getScreens, setActiveChromeWidget } from '../database/projects/index.js';
 import { createMobileScreenTemplate } from '../database/widgetPreview.js';
@@ -37,8 +38,8 @@ const ErrorReportCard = () => {
     const latest = errors.slice(-5).reverse();
     const report = () => formatErrorReport({ app: 'FletBox Studio' });
     return SettingsCard(
-        'Errores y soporte',
-        'Lo que la app detecta se puede copiar y enviar como issue.',
+        t('errorsSupport'),
+        t('errorsHint'),
         Column({
             gap: 12,
             alignItems: 'stretch',
@@ -46,7 +47,7 @@ const ErrorReportCard = () => {
                 Text({
                     text: errors.length
                         ? `${errors.length} error(es) registrados en esta sesión`
-                        : 'Sin errores registrados en esta sesión',
+                        : t('noErrors'),
                     size: 14,
                     weight: 600,
                     color: errors.length ? colors.dangerStrong : colors.textSecondary
@@ -78,13 +79,13 @@ const ErrorReportCard = () => {
                             alignItems: 'center',
                             children: [
                                 QRCode({ value: SUPPORT_WHATSAPP, size: 112 }),
-                                Text({ text: 'Escanea para reportar', size: 12, color: colors.textSecondary })
+                                Text({ text: t('scanToReport'), size: 12, color: colors.textSecondary })
                             ]
                         }),
                         Column({
                             gap: 8,
                             children: [
-                        Button({ text: 'Copiar issue', iconLeft: 'content_copy', onPress: () => clipboard.copy(report()) }),
+                        Button({ text: t('copyIssue'), iconLeft: 'content_copy', onPress: () => clipboard.copy(report()) }),
                         Button({ text: 'WhatsApp', variant: 'outlined', iconLeft: 'chat', onPress: () => openExternal(SUPPORT_WHATSAPP) }),
                         Button({
                             text: 'Email',
@@ -111,7 +112,7 @@ export const SettingsScreen = () => {
     const createMobileTemplate = () => {
         const existingTemplate = list[0]?.type === 'AppBar' && list[list.length - 1]?.type === 'BottomNavigation';
         if (list.length && !existingTemplate) {
-            let name = 'Inicio móvil';
+            let name = t('mobileHomeName');
             let suffix = 2;
             const screens = getScreens();
             while (screens.some((screen) => screen.name === name)) name = `Inicio móvil ${suffix++}`;
@@ -147,8 +148,8 @@ export const SettingsScreen = () => {
                         Column({
                             gap: 4,
                             children: [
-                                Text({ text: 'Configuración', size: 24, weight: 700, color: colors.text }),
-                                Text({ text: 'Ajusta la app: tema, fuente, usuario y pantallas.', size: 14, color: colors.textSecondary })
+                                Text({ text: t('settingsTitle'), size: 24, weight: 700, color: colors.text }),
+                                Text({ text: t('settingsSubtitle'), size: 14, color: colors.textSecondary })
                             ]
                         })
                     ]
@@ -169,28 +170,28 @@ export const SettingsScreen = () => {
                                 width: 64,
                                 height: 64,
                                 borderRadius: 16,
-                                child: Avatar({ name: 'Usuario', size: 64, shape: 'rounded' })
+                                child: Avatar({ name: t('user'), size: 64, shape: 'rounded' })
                             }),
                             Column({
                                 gap: 4,
                                 children: [
-                                    Text({ text: 'Usuario', size: 18, weight: 600, color: colors.text }),
-                                    Text({ text: 'Tus datos de usuario (app real).', size: 12, color: colors.textSecondary }),
-                                    Text({ text: 'Sin sesión · local', size: 14, color: colors.textSecondary })
+                                    Text({ text: t('user'), size: 18, weight: 600, color: colors.text }),
+                                    Text({ text: t('userData'), size: 12, color: colors.textSecondary }),
+                                    Text({ text: t('noSession'), size: 14, color: colors.textSecondary })
                                 ]
                             })
                         ]
                     })
                 }),
-                // 'Apariencia' eliminada: duplicaba 'Modo oscuro'; vive en 'Colores'.
+                // 'Apariencia' eliminada: duplicaba 'Modo oscuro'; vive en t('colors').
                 SettingsCard(
-                    'Colores',
-                    'Brillo, sistema, contraste y paletas de la app.',
+                    t('colors'),
+                    t('colorsSubtitle'),
                     ThemeSystem()
                 ),
                 SettingsCard(
-                    'Fuente',
-                    'Tamaño base de tipografía de la app.',
+                    t('font'),
+                    t('fontSubtitle'),
                     Row({
                         gap: 8,
                         children: [
@@ -203,10 +204,10 @@ export const SettingsScreen = () => {
                 ),
                 ErrorReportCard(),
                 SettingsCard(
-                    'Plantilla móvil',
-                    'Crea una pantalla completa con encabezado, contenido y navegación inferior. Si el lienzo actual ya tiene widgets, se conserva en otra pantalla.',
+                    t('mobileTemplate'),
+                    t('mobileTemplateHint'),
                     Button({
-                        text: 'Crear pantalla móvil',
+                        text: t('createMobileScreen'),
                         iconLeft: 'phone_iphone',
                         onPress: createMobileTemplate
                     })

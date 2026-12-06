@@ -1,5 +1,6 @@
 import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, getVars, interpolate, useState, goTo, openDrawer, closeDrawer, SnackBar } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
+import { t } from '../../database/i18n.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
 import { findNode, reusableComponentFields, resolveWidgetName, duplicateNode } from '../../database/widgetPreview.js';
 import { recordUndo, undo as historyUndo, redo as historyRedo } from '../../database/projects/history.js';
@@ -82,7 +83,7 @@ const SelectedWidget = (current, propCount) => {
         alignItems: 'stretch',
         children: [
           Text({
-            text: current ? (current.isScreen ? 'Pantalla' : current.name) : 'Sin selección',
+            text: current ? (current.isScreen ? 'Pantalla' : current.name) : t('noSelection'),
             size: 16,
             weight: 'bold',
             color: colors.text
@@ -92,7 +93,7 @@ const SelectedWidget = (current, propCount) => {
               ? current.isScreen
                 ? `Screen · ${propCount} props editables`
                 : `${current.type || resolveWidgetName(current.name)} · ${propCount} props editables`
-              : 'Suelta un widget en el teléfono',
+              : t('dropWidgetHint'),
             size: 12,
             color: colors.textSecondary
           })
@@ -101,7 +102,7 @@ const SelectedWidget = (current, propCount) => {
       // El acceso contextual: cada widget tiene eventos, y esta es la puerta
       // desde el propio inspector (el drawer derecho) a su gestor.
       Button({
-        text: current && !current.isScreen && actionCount ? `Eventos (${actionCount})` : 'Eventos',
+        text: current && !current.isScreen && actionCount ? `${t('events')} (${actionCount})` : t('events'),
         iconLeft: 'bolt',
         variant: 'outlined',
         size: 'small',
@@ -490,7 +491,7 @@ export const WidgetEditor = () => {
 
 
   const noResults = Text({
-    text: current ? 'Ninguna prop coincide con este filtro' : 'Selecciona un widget para editar sus props',
+    text: current ? 'Ninguna prop coincide con este filtro' : t('selectWidgetHint'),
     size: 12,
     color: colors.textSecondary
   });
@@ -701,7 +702,7 @@ export const WidgetEditor = () => {
       width: '100%',
       children: [
         Input({
-          label: 'Buscar prop',
+          label: t('searchProp'),
           placeholder: 'Nombre, alias, grupo o tipo',
           type: 'text',
           variant: 'filled',

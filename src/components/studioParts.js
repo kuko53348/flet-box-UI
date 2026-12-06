@@ -20,6 +20,7 @@ import {
     useState,
     interpolate
 } from 'flet-box';
+import { t } from '../database/i18n.js';
 import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget, renderNodeWidget } from '../database/widgetPreview.js';
 import { getProjectDatasets } from '../database/projects/index.js';
 import { clearActiveScreenCanvas, openScreen } from '../database/projects/index.js';
@@ -781,7 +782,7 @@ export const canvasToolbar = ({ count = 0, dragging = false, onClear = () => {} 
         children: [
             Row({
                 gap: 8,
-                children: ['Móvil', 'Tablet', 'Escritorio'].map((label, index) =>
+                children: [t('deviceMobile'), t('deviceTablet'), t('deviceDesktop')].map((label, index) =>
                     studioChip({ label: label, active: index === 0 })
                 )
             }),
@@ -792,11 +793,11 @@ export const canvasToolbar = ({ count = 0, dragging = false, onClear = () => {} 
                 )
             }),
             studioChip({
-                label: dragging ? 'Suelta en el teléfono' : `${count} en lienzo`,
+                label: dragging ? t('dropOnPhone') : t('onCanvas')(count),
                 icon: dragging ? 'open_with' : 'widgets',
                 active: dragging
             }),
-            studioChip({ label: 'Limpiar', icon: 'delete_sweep', onPress: onClear })
+            studioChip({ label: t('clear'), icon: 'delete_sweep', onPress: onClear })
         ]
     });
 
@@ -876,7 +877,7 @@ export const screenControls = ({ onChange = () => {} } = {}) => {
             Row({
                 wrap: true,
                 gap: 8,
-                children: ['Móvil', 'Tablet', 'Escritorio'].map((label) =>
+                children: [t('deviceMobile'), t('deviceTablet'), t('deviceDesktop')].map((label) =>
                     studioChip({
                         label,
                         active: activeDevice === label,
@@ -909,11 +910,11 @@ export const screenControls = ({ onChange = () => {} } = {}) => {
                 gap: 8,
                 children: [
                     studioChip({
-                        label: !!dragging.valueOf() ? 'Suelta en el teléfono' : `${countNodes(list)} en lienzo`,
+                        label: !!dragging.valueOf() ? t('dropOnPhone') : `${countNodes(list)} en lienzo`,
                         icon: !!dragging.valueOf() ? 'open_with' : 'widgets',
                         active: !!dragging.valueOf()
                     }),
-                    studioChip({ label: 'Limpiar', icon: 'delete_sweep', onPress: clearCanvas })
+                    studioChip({ label: t('clear'), icon: 'delete_sweep', onPress: clearCanvas })
                 ]
             })
         ]
