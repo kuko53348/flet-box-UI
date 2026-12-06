@@ -288,6 +288,7 @@ const layerRow = (node, depth, selectedId) => {
                 },
                 width: '100%',
                 padding: 0,
+                boxSizing: 'border-box',
                 height: 40,
                 cursor: 'pointer',
                 onClick: () => selectNode(node),
