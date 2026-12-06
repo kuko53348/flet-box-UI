@@ -9,6 +9,7 @@ import {
     reactScreenModule,
     screenModule
 } from '../../database/projects/serialize.js';
+import { projectPrompt } from '../../database/projects/prompt.js';
 import { openStudioModal, registerStudioModal } from './studioModals.js';
 
 let codeModal = null;
@@ -46,11 +47,14 @@ const build = () => {
         screenModule(screen, projectName, screens, [], project.datasets),
         fletScreenModule(screen, projectName),
         flutterScreenModule(screen, projectName),
-        reactScreenModule(screen, projectName)
+        reactScreenModule(screen, projectName),
+        // Un prompt listo para pegar en una IA: el proyecto entero descrito con
+        // sus pantallas, acciones, datos y reglas del framework.
+        projectPrompt(project)
     ];
     activeCode = examples[activeCodeTab] || '';
     return Tabs({
-        tabs: ['App FletBox', 'Pantalla', 'Flet', 'Flutter', 'React'],
+        tabs: ['App FletBox', 'Pantalla', 'Flet', 'Flutter', 'React', 'Prompt IA'],
         activeIndex: activeCodeTab,
         variant: 'pills',
         size: 'medium',
@@ -69,7 +73,7 @@ const build = () => {
 };
 
 export const getCodeModal = (tab = 0) => {
-    requestedCodeTab = Math.max(0, Math.min(4, Number(tab) || 0));
+    requestedCodeTab = Math.max(0, Math.min(5, Number(tab) || 0));
     if (!codeModal) {
         codeModal = Modal({
             content: build(),
