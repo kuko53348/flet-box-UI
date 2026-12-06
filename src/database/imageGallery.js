@@ -13,6 +13,7 @@ export const IMAGE_CATEGORIES = [
     { id: 'personas', label: 'Personas' },
     { id: 'naturaleza', label: 'Naturaleza y viajes' },
     { id: 'tecnologia', label: 'Tecnología' },
+    { id: 'negocios', label: 'Negocios' },
     { id: 'games', label: 'Gaming' },
     { id: 'interiores', label: 'Interiores' },
     { id: 'abstracto', label: 'Abstracto y gaming' },
@@ -86,5 +87,37 @@ export const IMAGE_LIBRARY = [
 
     // Abstracto: refuerzo para fondos creativos.
     { url: unsplash('photo-1550684376-efcbd6e3f031'), title: 'Olas abstractas oscuras', category: 'abstracto', tags: 'abstracto oscuro ondas fondo' },
-    { url: unsplash('photo-1618005182384-a83a8bd57fbe'), title: 'Render 3D abstracto', category: 'abstracto', tags: 'abstracto 3d render fondo' }
+    { url: unsplash('photo-1618005182384-a83a8bd57fbe'), title: 'Render 3D abstracto', category: 'abstracto', tags: 'abstracto 3d render fondo' },
+
+    // Tecnología: setups, código y pantallas de producto.
+    { url: unsplash('photo-1531297484001-80022131f5a1'), title: 'Escritorio oscuro', category: 'tecnologia', tags: 'escritorio laptop oscuro setup' },
+    { url: unsplash('photo-1551650975-87deedd944c3'), title: 'Pantallas de app', category: 'tecnologia', tags: 'app móvil pantallas diseño' },
+    { url: unsplash('photo-1677442136019-21780ecad995'), title: 'Inteligencia artificial', category: 'tecnologia', tags: 'ia ai robot futuro' },
+    { url: unsplash('photo-1522542550221-31fd19575a2d'), title: 'Diseño de producto', category: 'tecnologia', tags: 'diseño ux wireframe escritorio' },
+    { url: unsplash('photo-1551288049-bebda4e38f71'), title: 'Panel de analíticas', category: 'tecnologia', tags: 'dashboard analíticas métricas gráficos' },
+
+    // Negocios: reuniones, equipos y retratos ejecutivos.
+    { url: unsplash('photo-1486312338219-ce68d2c6f44d'), title: 'Reunión con portátil', category: 'negocios', tags: 'reunión negocio laptop gráficos' },
+    { url: unsplash('photo-1507679799987-c73779587ccf'), title: 'Ejecutivo', category: 'negocios', tags: 'ejecutivo traje negocio retrato' },
+    { url: unsplash('photo-1522071820081-009f0129c71c'), title: 'Equipo trabajando', category: 'negocios', tags: 'equipo oficina colaboración' },
+
+    // Personas: más retratos para avatares y deporte en acción.
+    { url: 'https://randomuser.me/api/portraits/women/26.jpg', title: 'Retrato · mujer', category: 'personas', tags: 'retrato mujer avatar perfil' },
+    { url: 'https://randomuser.me/api/portraits/women/33.jpg', title: 'Retrato · mujer', category: 'personas', tags: 'retrato mujer avatar perfil' },
+    { url: 'https://randomuser.me/api/portraits/men/45.jpg', title: 'Retrato · hombre', category: 'personas', tags: 'retrato hombre avatar perfil' },
+    { url: 'https://randomuser.me/api/portraits/men/52.jpg', title: 'Retrato · hombre', category: 'personas', tags: 'retrato hombre avatar perfil' },
+    { url: unsplash('photo-1571019613454-1cb2f99b2d8b'), title: 'Entrenamiento en casa', category: 'personas', tags: 'fitness entrenamiento deporte mujer' },
+    { url: unsplash('photo-1461896836934-ffe607ba8211'), title: 'Carrera popular', category: 'personas', tags: 'carrera running deporte multitud' },
+
+    // Naturaleza: océano, ruta y mascotas con personalidad.
+    { url: unsplash('photo-1439405326854-014607f694d7'), title: 'Ola del océano', category: 'naturaleza', tags: 'océano ola playa mar' },
+    { url: unsplash('photo-1505118380757-91f5f5632de0'), title: 'Luz bajo el agua', category: 'naturaleza', tags: 'agua submarino luz azul' },
+    { url: unsplash('photo-1469854523086-cc02fe5d8800'), title: 'Ruta en furgoneta', category: 'naturaleza', tags: 'ruta viaje carretera furgoneta' },
+    { url: unsplash('photo-1543466835-00a7907e9de1'), title: 'Perro sonriendo', category: 'naturaleza', tags: 'perro mascota sonrisa' },
+    { url: unsplash('photo-1514888286974-6c03e2ca1dba'), title: 'Gato curioso', category: 'naturaleza', tags: 'gato mascota primer plano' },
+
+    // Pokémon: clásicos del artwork oficial para demos temáticas.
+    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png', title: 'Mewtwo', category: 'pokemon', tags: 'pokemon mewtwo demo artwork' },
+    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/94.png', title: 'Gengar', category: 'pokemon', tags: 'pokemon gengar demo artwork' },
+    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png', title: 'Eevee', category: 'pokemon', tags: 'pokemon eevee demo artwork' }
 ];

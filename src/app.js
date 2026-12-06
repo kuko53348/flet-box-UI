@@ -37,7 +37,8 @@ const appWindow = /** @type {any} */ (globalThis);
 
 const IMAGE_CATEGORY_ICONS = {
     all: 'grid_view', hero: 'landscape', producto: 'shopping_bag', comida: 'restaurant',
-    personas: 'person', naturaleza: 'nature', tecnologia: 'devices', games: 'sports_esports',
+    personas: 'person', naturaleza: 'nature', tecnologia: 'devices', negocios: 'business_center',
+    games: 'sports_esports',
     interiores: 'home', abstracto: 'palette', pokemon: 'catching_pokemon'
 };
 
