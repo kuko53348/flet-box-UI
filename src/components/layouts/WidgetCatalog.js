@@ -215,12 +215,11 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
         variant: 'outlined',
         fullWidth: true,
         onPress: openProjectComponentsModal
-      }), ...(families.length ? [JoinedGroup({ direction : 'column', joined: true, children: families.map((group, index) => Accordion({
+      }), ...(families.length ? [JoinedGroup({ direction : 'column', joined: true, bordered: true, children: families.map((group, index) => Accordion({
         title: group.title,
         expanded: index === 0,
-        variant: 'outlined',
+        variant: 'contained',
         borderRadius: 0,
-        borderColor: colors.gray500,
         bgColor: colors.card,
         titleColor: colors.textSecondary,
         titleSize: 12,

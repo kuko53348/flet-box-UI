@@ -131,9 +131,8 @@ const trGroup = ( /** @type {string} */label) => (GROUP_KEYS[label] ? t(GROUP_KE
 const PropertyCard = (title, count, children) => Accordion({
   title: `${trGroup(title)} (${count})`,
   expanded: false,
-  variant: 'outlined',
-  borderRadius: 12,
-  borderColor: colors.gray500,
+  variant: 'contained',
+  borderRadius: 0,
   bgColor: colors.card,
   titleColor: colors.text,
   titleSize: 14,
@@ -543,8 +542,8 @@ export const WidgetEditor = () => {
       title: `${t('weCategories')} · ${CATEGORIES[inspectorCategory]?.label || t('weCatAll')}`,
       expanded: categoryExpanded,
       onPress: (expanded) => { categoryExpanded = !!expanded; },
-      variant: 'outlined',
-      borderRadius: 12,
+      variant: 'contained',
+      borderRadius: 0,
       borderColor: colors.gray500,
         bgColor: colors.card,
       titleColor: colors.text,
@@ -745,6 +744,7 @@ export const WidgetEditor = () => {
         JoinedGroup({
           direction: 'column',
           joined: true,
+          bordered: true,
           children: [repeatCard, sizeCard, categoryBar, ...cards.map((card) => card.element)]
         }),
         noResults
