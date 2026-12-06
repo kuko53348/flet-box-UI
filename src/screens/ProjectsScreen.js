@@ -404,23 +404,10 @@ export const ProjectsScreen = () => {
     }
 
     const isWide = atLeast('md');
-    const brand = Row({
-        gap: 8,
-        alignItems: 'center',
-        children: [
-            Container({
-                width: 40,
-                height: 40,
-                borderRadius: 12,
-                bgColor: colors.primaryBg,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                child: Icon({ name: 'dashboard', size: 22, color: colors.primary })
-            }),
-            isWide ? Text({ text : 'flet-box Studio', size: 18, weight: 700, color: colors.text }): null
-        ].filter(Boolean)
-    });
+    // Sin icono de marca: solo el wordmark en escritorio.
+    const brand = isWide
+        ? Text({ text : 'flet-box Studio', size: 18, weight: 700, color: colors.text })
+        : null;
     const searchField = Container({
         width: '100%',
         maxWidth: 480,
@@ -433,11 +420,11 @@ export const ProjectsScreen = () => {
             onChange: applySearch
         })
     });
-    // La búsqueda vive en el centro disponible: en escritorio ocupa el hueco
-    // entre la marca y las acciones; en móvil baja a su fila, centrada.
+    // La búsqueda va arriba, en la fila principal, con padding lateral para
+    // que no se pegue a la marca ni a las acciones. Si no cabe, envuelve a
+    // su propia fila y queda centrada.
     const search = Container({
-        width: '100%',
-        flex: isWide ? 1 : undefined,
+        flex: 1,
         minWidth: 0,
         display: 'flex',
         flexDirection: 'row',
@@ -466,26 +453,17 @@ export const ProjectsScreen = () => {
             createButton
         ].filter(Boolean)
     });
-    // En escritorio todo va en una fila como en M3E; en móvil la búsqueda baja
-    // a su propia fila y la marca pierde el texto para no desbordar.
-    const header = isWide
-        ? Row({
-            gap : 12,
-            alignItems: 'center',
-            children: [iconAction('arrow_back', 'Ir al lienzo', () => goTo('/home')), brand, search, actions]
-        })
-        : Column({
-            gap: 12,
-            alignItems: 'stretch',
-            children: [
-                Row({
-                    gap: 8,
-                    alignItems: 'center',
-                    children: [iconAction('arrow_back', 'Ir al lienzo', () => goTo('/home')), brand, Container({ flex: 1 }), actions]
-                }),
-                search
-            ]
-        });
+    const header = Row({
+        gap: 12,
+        wrap: true,
+        alignItems: 'center',
+        children: [
+            iconAction('arrow_back', 'Ir al lienzo', () => goTo('/home')),
+            brand,
+            search,
+            actions
+        ].filter(Boolean)
+    });
 
     return Container({
         width: '100%',
