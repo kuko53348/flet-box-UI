@@ -296,7 +296,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // seleccionado va entero, y el feedback de arrastre (activeBorder)
     // ya marca fuerte la zona destino mientras arrastras.
     const outlineColor = selected
-        ? `color-mix(in srgb, ${colors.primary} 25%, transparent)`
+        ? `color-mix(in srgb, ${colors.primary} 16%, transparent)`
         : usesChildren
             ? `color-mix(in srgb, ${colors.info} 12%, transparent)`
             : usesChild
