@@ -192,15 +192,22 @@ export const HomeScreen = () => {
         const trigger = origin.closest?. ('[data-fb-speed-dial-trigger]');
         if (!trigger) return;
         if (event.button !== undefined && event.button !== 0) return;
+        // Sin esto, en táctil el navegador toma el gesto para scroll o
+        // selección antes de que el primer pointermove llegue.
+        event.preventDefault();
         const bounds = canvas.getBoundingClientRect();
         const buttonBounds = fab.getBoundingClientRect();
         drag = {
             pointerId: event.pointerId,
-            offsetX: event.clientX - buttonBounds.left,
-            offsetY: event.clientY - buttonBounds.top,
             startX: event.clientX,
             startY: event.clientY,
-            bounds
+            bounds,
+            // Tamaño leído UNA vez: leer offsetWidth en cada movimiento
+            // forzaba layout 60 veces/s sobre el lienzo.
+            width: buttonBounds.width,
+            height: buttonBounds.height,
+            originLeft: buttonBounds.left - bounds.left,
+            originTop: buttonBounds.top - bounds.top
         };
         moved = false;
         fab.style.cursor = 'grabbing';
@@ -213,15 +220,20 @@ export const HomeScreen = () => {
         if (!drag || event.pointerId !== drag.pointerId) return;
         if (Math.abs(event.clientX - drag.startX) + Math.abs(event.clientY - drag.startY) > 4) moved = true;
         if (!moved) return;
-        const x = Math.max(0, Math.min(drag.bounds.width - fab.offsetWidth, event.clientX - drag.bounds.left - drag.offsetX));
-        const y = Math.max(0, Math.min(drag.bounds.height - fab.offsetHeight, event.clientY - drag.bounds.top - drag.offsetY));
-        fab.style.left = `${x}px`;
-        fab.style.top = `${y}px`;
-        fab.style.right = 'auto';
-        fab.style.bottom = 'auto';
-        fab.style.transform = 'none';
+        // Se mueve con transform (compositor, sin layout por movimiento);
+        // left/top solo se escriben al soltar, una sola vez.
+        const maxX = Math.max(0, drag.bounds.width - drag.width);
+        const maxY = Math.max(0, drag.bounds.height - drag.height);
+        const x = Math.max(0, Math.min(maxX, drag.originLeft + (event.clientX - drag.startX)));
+        const y = Math.max(0, Math.min(maxY, drag.originTop + (event.clientY - drag.startY)));
+        fab.style.transform = `translate(${x - drag.originLeft}px, ${y - drag.originTop}px)`;
         event.preventDefault();
     });
+    // Safari antiguo toma el gesto como scroll aunque haya touch-action:
+    // mientras hay arrastre activo, el scroll se cancela aquí.
+    fab.addEventListener('touchmove', (event) => {
+        if (drag) event.preventDefault();
+    }, { passive: false });
     const endDrag = (event) => {
         if (!drag || event.pointerId !== drag.pointerId) return;
         if (moved) {
@@ -229,7 +241,17 @@ export const HomeScreen = () => {
                 clickEvent.preventDefault();
                 clickEvent.stopImmediatePropagation();
             }, { capture: true, once: true });
-            setFabPosition({ x: parseFloat(fab.style.left) || 0, y: parseFloat(fab.style.top) || 0 });
+            const rect = fab.getBoundingClientRect();
+            const x = Math.max(0, Math.min(drag.bounds.width - drag.width, rect.left - drag.bounds.left));
+            const y = Math.max(0, Math.min(drag.bounds.height - drag.height, rect.top - drag.bounds.top));
+            fab.style.transform = '';
+            fab.style.left = `${x}px`;
+            fab.style.top = `${y}px`;
+            fab.style.right = 'auto';
+            fab.style.bottom = 'auto';
+            setFabPosition({ x, y });
+        } else {
+            fab.style.transform = '';
         }
         drag = null;
         moved = false;
