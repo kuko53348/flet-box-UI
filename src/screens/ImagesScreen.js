@@ -8,13 +8,6 @@ import { t } from '../database/i18n.js';
 
 const TARGET_KEY = 'builder.imageGalleryTarget';
 
-// La dirección visible se recorta sin parámetros: una URL larga sin cortes
-// forzaba el ancho de la tarjeta y deformaba la fila en pantallas pequeñas.
-const displayUrl = (url) => {
-    const shown = String(url || '').replace('https://', '').split('?')[0];
-    return shown.length > 44 ? shown.slice(0, 44) + '…' : shown;
-};
-
 export const ImagesScreen = () => {
     const [category, setCategory] = useState('builder.imagesCategory', 'all');
     const activeCategory = String(category.valueOf() || 'all');
@@ -79,7 +72,6 @@ export const ImagesScreen = () => {
                     onPress: () => choose(image.url)
                 }),
                 Text({ text: image.title, size: 16, weight: '600' }),
-                Text({ text: displayUrl(image.url), size: 12, color: colors.textSecondary }),
                 Row({
                     gap: 8,
                     alignItems: 'center',
