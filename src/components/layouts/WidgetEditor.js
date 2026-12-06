@@ -29,13 +29,6 @@ const GROUP_LABELS = {
   Icons: 'Iconos', Images: 'Imágenes', Transform: 'Transformación', Animation: 'Animación',
   Identity: 'Identidad', Accessibility: 'Accesibilidad', Custom: 'Personalizadas', Advanced: 'Avanzado'
 };
-const GROUP_ORDER = [
-  'Position', 'Size', 'Constraints', 'Spacing', 'Flex', 'Alignment', 'Overflow',
-  'Background', 'Borders', 'Border Radius', 'Shadows', 'Effects',
-  'Visibility', 'Interactions', 'Navigation', 'Content', 'Data', 'Binding',
-  'Typography', 'Icons', 'Images', 'Transform', 'Animation',
-  'Identity', 'Accessibility', 'Custom', 'Advanced'
-];
 const SCREEN_PROP_NAMES = new Set(['padding', 'backgroundColor', 'alignItems', 'justifyContent', 'gap', 'flexDirection']);
 let inspectorQuery = '';
 let inspectorCategory = 0;
@@ -123,7 +116,7 @@ const GROUP_KEYS = {
   'Iconos': 'weIcons', 'Imágenes': 'weImages', 'Transformación': 'weTransform', 'Animación': 'weAnimation',
   'Identidad': 'weIdentity', 'Accesibilidad': 'weAccessibility', 'Personalizadas': 'weCustomProps', 'Avanzado': 'weAdvanced',
   'Distribución': 'weDistribution', 'Frecuentes': 'weFrequent', 'Repetición': 'weRepeat',
-  'Props del componente': 'weComponentProps', 'Estilo': 'weStyle', 'Comportamiento': 'weBehavior',
+  'Props del componente': 'weComponentProps', 'Estilo': 'weStyle', 'Posicionamiento': 'wePositioning', 'Comportamiento': 'weBehavior',
   'Visual': 'weVisual', 'Pantalla': 'screenWord'
 };
 const trGroup = ( /** @type {string} */label) => (GROUP_KEYS[label] ? t(GROUP_KEYS[label]) : label);
@@ -494,6 +487,7 @@ export const WidgetEditor = () => {
     controlRows.push(...rows);
     cards.push({ element: componentCard, category: 'Data', rows });
   }
+  const positioningCards = [];
   if (position) {
     const positionCard = PropertyCard('Posición', position.keys.size, [
       PositionEditor({
@@ -508,7 +502,7 @@ export const WidgetEditor = () => {
       category: 'Layout'
     };
     controlRows.push(positionRow);
-    cards.push({ element: positionCard, category: 'Layout', rows: [positionRow] });
+    positioningCards.push({ element: positionCard, category: 'Layout', rows: [positionRow] });
   }
   if (layout) {
     const layoutCard = PropertyCard('Distribución', layout.keys.size, [
@@ -524,10 +518,30 @@ export const WidgetEditor = () => {
       category: 'Layout'
     };
     controlRows.push(layoutRow);
-    cards.push({ element: layoutCard, category: 'Layout', rows: [layoutRow] });
+    positioningCards.push({ element: layoutCard, category: 'Layout', rows: [layoutRow] });
   }
-  const groups = GROUP_ORDER
-    .map(group => [group, groupedDescriptors.filter(prop => prop.group === group)])
+  // Secciones canónicas del inspector (como un editor de diseño): los
+  // grupos técnicos de cada prop se agrupan en Estilo (fondo, bordes,
+  // radios, sombra, color), Posicionamiento (posición, tamaño,
+  // espaciado, flex, alineación, desbordamiento, transform), Tipografía,
+  // Contenido, Interacción, Datos, Visibilidad, Animación y Avanzado.
+  // Repetición y Tamaño ya viven arriba como tarjetas propias.
+  const SECTION_BY_GROUP = {
+    Background: 'Estilo', Borders: 'Estilo', 'Border Radius': 'Estilo', Shadows: 'Estilo', Effects: 'Estilo',
+    Position: 'Posicionamiento', Size: 'Posicionamiento', Constraints: 'Posicionamiento', Spacing: 'Posicionamiento',
+    Flex: 'Posicionamiento', Alignment: 'Posicionamiento', Overflow: 'Posicionamiento', Transform: 'Posicionamiento',
+    Typography: 'Tipografía',
+    Content: 'Contenido', Images: 'Contenido', Icons: 'Contenido',
+    Interactions: 'Interacciones', Navigation: 'Interacciones',
+    Data: 'Datos', Binding: 'Datos',
+    Visibility: 'Visibilidad',
+    Animation: 'Animación',
+    Identity: 'Avanzado', Accessibility: 'Avanzado', Custom: 'Avanzado', Advanced: 'Avanzado'
+  };
+  const SECTION_ORDER = ['Estilo', 'Posicionamiento', 'Tipografía', 'Contenido', 'Interacciones', 'Datos', 'Visibilidad', 'Animación', 'Avanzado'];
+  const sectionOf = ( /** @type {any} */prop) => SECTION_BY_GROUP[prop.group] || 'Avanzado';
+  const groups = SECTION_ORDER
+    .map(section => [section, groupedDescriptors.filter(prop => sectionOf(prop) === section)])
     .filter(([, props]) => props.length);
 
   // FASE 2 — "Frecuentes" al tope: 4-5 props más usadas del widget.
@@ -572,6 +586,7 @@ export const WidgetEditor = () => {
   }
 
   for (const [group, props] of groups) {
+    if (group === 'Posicionamiento') cards.push(...positioningCards);
     const rows = props.map((prop) => {
       const currentProps = current?.props || {};
       const pairedProp = prop.pair ? allDescriptors.find(item => item.name === prop.pair) : null;
@@ -604,6 +619,9 @@ export const WidgetEditor = () => {
     });
     const element = PropertyCard(GROUP_LABELS[group] || group, props.length, rows.map(row => row.element));
     cards.push({ element, category: props[0].category, rows });
+  }
+  if (positioningCards.length && !groups.some(([group]) => group === 'Posicionamiento')) {
+    cards.push(...positioningCards);
   }
 
 
