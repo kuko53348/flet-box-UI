@@ -593,3 +593,5 @@ findings back.
 | 2026-12-06T23:35:34.526Z | flet-box-UI | ✗ | ui | OFF_SCALE_TYPE |
 | 2026-12-06T23:35:40.926Z | flet-box-UI | ✗ | ui | OFF_SCALE_TYPE |
 | 2026-12-06T23:35:50.361Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T23:40:14.711Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T23:40:25.656Z | flet-box-UI | ✓ | — | — |

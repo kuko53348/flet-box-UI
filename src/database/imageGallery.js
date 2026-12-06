@@ -13,6 +13,7 @@ export const IMAGE_CATEGORIES = [
     { id: 'personas', label: 'Personas' },
     { id: 'naturaleza', label: 'Naturaleza y viajes' },
     { id: 'tecnologia', label: 'Tecnología' },
+    { id: 'games', label: 'Gaming' },
     { id: 'interiores', label: 'Interiores' },
     { id: 'abstracto', label: 'Abstracto y gaming' },
     { id: 'pokemon', label: 'Pokémon · Demo' }
@@ -71,5 +72,19 @@ export const IMAGE_LIBRARY = [
     { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png', title: 'Bulbasaur', category: 'pokemon', tags: 'pokemon bulbasaur demo artwork' },
     { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png', title: 'Charmander', category: 'pokemon', tags: 'pokemon charmander demo artwork' },
     { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png', title: 'Squirtle', category: 'pokemon', tags: 'pokemon squirtle demo artwork' },
-    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png', title: 'Jigglypuff', category: 'pokemon', tags: 'pokemon jigglypuff demo artwork' }
+    { url: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/39.png', title: 'Jigglypuff', category: 'pokemon', tags: 'pokemon jigglypuff demo artwork' },
+
+    // Gaming: fotografía real de setups, mandos y arenas para demos de juegos.
+    { url: unsplash('photo-1542751371-adc38448a05e'), title: 'Arena esports', category: 'games', tags: 'esports torneo arena gaming' },
+    { url: unsplash('photo-1511512578047-dfb367046420'), title: 'Sala arcade neón', category: 'games', tags: 'arcade neón retro gaming sala' },
+    { url: unsplash('photo-1538481199705-c710c4e965fc'), title: 'Mando en la oscuridad', category: 'games', tags: 'mando controller oscuro gaming' },
+    { url: unsplash('photo-1606813907291-d86efa9b94db'), title: 'Mando de nueva generación', category: 'games', tags: 'mando playstation controller producto' },
+    { url: unsplash('photo-1593305841991-05c297ba4575'), title: 'Realidad virtual', category: 'games', tags: 'vr realidad virtual headset gaming' },
+    { url: unsplash('photo-1560253023-3ec5d502959f'), title: 'PC gaming RGB', category: 'games', tags: 'pc gaming rgb setup torre' },
+    { url: unsplash('photo-1551103782-8ab07afd45c1'), title: 'Teclado mecánico RGB', category: 'games', tags: 'teclado mecánico rgb gaming' },
+    { url: unsplash('photo-1614294148960-9aa740632a87'), title: 'Setup de jugador', category: 'games', tags: 'setup jugador streamer gaming' },
+
+    // Abstracto: refuerzo para fondos creativos.
+    { url: unsplash('photo-1550684376-efcbd6e3f031'), title: 'Olas abstractas oscuras', category: 'abstracto', tags: 'abstracto oscuro ondas fondo' },
+    { url: unsplash('photo-1618005182384-a83a8bd57fbe'), title: 'Render 3D abstracto', category: 'abstracto', tags: 'abstracto 3d render fondo' }
 ];
