@@ -18,7 +18,8 @@ import {
     colors,
     stackPosition,
     useState,
-    interpolate
+    interpolate,
+    getRam
 } from 'flet-box';
 import { t } from '../database/i18n.js';
 import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget, renderNodeWidget } from '../database/widgetPreview.js';
@@ -169,7 +170,13 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         // congelaba la pestaña. La app exportada y la vista previa llevan
         // la lista entera; aquí se avisa de las que faltan.
         const EDIT_REPEAT_LIMIT = 20;
-        const visible = entries.slice(0, EDIT_REPEAT_LIMIT);
+        // Pausar para editar (por defecto en edición): el lienzo dibuja
+        // una sola copia-con-la-primera-entrada para poder tocar el
+        // widget sin perseguirlo entre cien clones; la lista completa
+        // se corre en vista previa (y al exportar). El botón de la
+        // tarjeta Repetición puede ejecutarla también aquí (false).
+        const paused = !handlers.preview && getRam(`builder.repeatPaused.${item.id}`) !== false;
+        const visible = paused ? entries.slice(0, 1) : entries.slice(0, EDIT_REPEAT_LIMIT);
         return Column({
             gap: 8,
             children: [
@@ -200,13 +207,9 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                         }
                     );
                 }),
-                ...(entries.length > EDIT_REPEAT_LIMIT
-                    ? [Text({
-                        text : `…y ${entries.length - EDIT_REPEAT_LIMIT} más (en la app se verán todos)`,
-                        size: 12,
-                        color: colors.textSecondary
-                    })]
-                    : [])
+                // Sin avisos dentro del lienzo: el estado de la iteración
+                // se cuenta en la tarjeta Repetición del inspector, no como
+                // un widget más en la pantalla que se está diseñando.
             ]
         });
     }
@@ -305,6 +308,11 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     return DraggBox({
         group: 'studio.canvas',
         data: { id: item.id, name: item.name, icon: item.icon },
+        // En táctil, agarrar al mover (sin long-press) y sin ceder el
+        // gesto al scroll del teléfono: si no, el scroll se lo lleva y
+        // el widget nunca se levanta. La vista previa no pasa por aquí.
+        longPressMs: 0,
+        touchAction: 'none',
         cloneOnDrag: false,
         display: fillHeight ? 'flex' : undefined,
         flexDirection: fillHeight ? 'column' : undefined,
@@ -386,7 +394,10 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
             height: fill ? fillHeight : undefined,
             minWidth: 0,
             boxSizing: 'border-box',
-            overflow: 'hidden',
+            // El cuerpo scrollea como en un teléfono real: sin esto, el
+            // contenido más alto que el marco se recortaba sin acceso.
+            overflowY: 'auto',
+            overflowX: 'hidden',
             padding: screenLayout.padding ?? 8,
             backgroundColor: screenLayout.backgroundColor || colors.card,
             justifyContent: screenLayout.justifyContent || 'flex-start',
@@ -395,9 +406,9 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                 ? null
                 : Column({
                     width: '100%',
-                    height: fill ? '100%' : undefined,
-                    flex: fill ? 1 : undefined,
-                    minHeight: 0,
+                    // minHeight (no height): con más contenido que el marco,
+                    // la columna crece y el contenedor scrollea.
+                    minHeight: fill ? '100%' : undefined,
                     alignItems: screenLayout.alignItems || 'stretch',
                     justifyContent: screenLayout.justifyContent || 'flex-start',
                     gap: screenLayout.gap ?? 4,
@@ -428,6 +439,10 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         height: fill ? fillHeight : undefined,
         minWidth: 0,
         boxSizing: 'border-box',
+        // El cuerpo del teléfono scrollea: sin esto el contenido alto se
+        // recortaba contra el marco (overflow visible + marco hidden).
+        overflowY: 'auto',
+        overflowX: 'hidden',
         // Un margen interior real: sin el, los widgets tocaban el marco del
         // telefono y su borde se confundia con el de la zona de drop.
         padding: screenLayout.padding ?? 8,
@@ -447,9 +462,9 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
             ? null
             : Column({
                     width: '100%',
-                    height: fill ? '100%' : undefined,
-                    flex: fill ? 1 : undefined,
-                    minHeight: 0,
+                    // minHeight (no height): con más contenido que el marco,
+                    // la columna crece y el DroppBox scrollea por dentro.
+                    minHeight: fill ? '100%' : undefined,
                     alignItems: screenLayout.alignItems || 'stretch',
                     justifyContent: screenLayout.justifyContent || 'flex-start',
                     gap: screenLayout.gap ?? 4,
