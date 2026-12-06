@@ -298,10 +298,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     const outlineColor = selected
         ? colors.primary
         : usesChildren
-            ? `color-mix(in srgb, ${colors.info} 12%, transparent)`
+            ? `color-mix(in srgb, ${colors.info} 6%, transparent)`
             : usesChild
-                ? `color-mix(in srgb, ${colors.success} 12%, transparent)`
-                : `color-mix(in srgb, ${colors.gray300} 15%, transparent)`;
+                ? `color-mix(in srgb, ${colors.success} 6%, transparent)`
+                : `color-mix(in srgb, ${colors.gray300} 8%, transparent)`;
 
     // Bloqueado desde Capas: en edición se dibuja como en la app publicada,
     // sin DraggBox ni selección. Se desbloquea desde el panel Capas.
