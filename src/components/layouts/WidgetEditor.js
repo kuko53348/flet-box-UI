@@ -689,6 +689,12 @@ export const WidgetEditor = () => {
     : repeatValue
       ? ['item', 'index', 'number']
       : [];
+  // La fuente se teclea como borrador LOCAL (sin estado): teclear no
+  // escribe en Ram, así que ningún repintado por tecla resucita valores
+  // viejos ni pierde el foco a mitad del token. Se aplica al salir del
+  // campo o con Enter, como el editor de Datasets.
+  let repeatDraftText = repeatValue;
+  const commitRepeat = ( /** @type {any} */value) => updateProps({ repeat: String(value || '') }, { name: 'repeat' });
   const repeatCard = current && !current.isScreen
     ? PropertyCard('Repetición', 1, [
       Input({
@@ -696,7 +702,9 @@ export const WidgetEditor = () => {
         label: t('weRepeatOn'),
         placeholder: '{{vars.lista}}',
         value: repeatValue,
-        onChange: (value) => updateProps({ repeat: String(value || '') }, { name: 'repeat' }),
+        onChange: (value) => { repeatDraftText = String(value || ''); },
+        onEnter: (value) => commitRepeat(value),
+        onBlur: () => commitRepeat(repeatDraftText),
         fullWidth: true
       }),
       Text({
