@@ -220,7 +220,7 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
         expanded: index === 0,
         variant: 'outlined',
         borderRadius: 16,
-        borderColor: colors.gray500,
+        borderColor: colors.border,
         bgColor: colors.card,
         titleColor: colors.textSecondary,
         titleSize: 12,
