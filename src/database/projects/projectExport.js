@@ -86,7 +86,7 @@ const download = (blob, filename) => {
     // No existe widget <a download>; ancla temporal fuera del árbol del framework.
     const anchor = /** @type {HTMLAnchorElement} */ (document.createElementNS('http://www.w3.org/1999/xhtml', 'a'));
     anchor.href = url; anchor.download = filename; anchor.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
 
 // Contrato obligatorio del ZIP: la generación puede cambiar con el tiempo,
@@ -500,6 +500,9 @@ export const exportProjectZip = async(project) => {
             entry.path === 'src/database/themes.js' ||
             entry.path.startsWith('src/assets/fonts/'))
         .filter((entry) => entry.path !== 'assets/logo.png')
+        // Regenerable API docs (megabytes) stay out of the ZIP on both
+        // scaffold paths; cheatsheet.md is the one that travels.
+        .filter((entry) => entry.path !== '.fletbox/api/api.json' && entry.path !== '.fletbox/api/api.md')
         .map((entry) => [entry.path, entry.encoding === 'base64'
             ? Uint8Array.from(atob(entry.content), char => char.charCodeAt(0))
             : entry.content])
