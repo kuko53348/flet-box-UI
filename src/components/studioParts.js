@@ -362,7 +362,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             padding: canNest ? 4 : 0,
             gap: canNest ? 4 : undefined,
             borderRadius: 8,
-            bgColor: usesChildren ? colors.surface : colors.card,
+            // Fondo transparente: si el widget no trae bgColor, debe verse
+            // lo de atrás (su padre/pantalla), como en la app publicada —
+            // con fondo opaco del envoltorio se pintaba negro.
+            bgColor: 'transparent',
             borderColor: outlineColor,
             borderWidth: selected ? 2 : 1,
             borderStyle: selected ? 'dashed' : 'solid',
@@ -529,7 +532,7 @@ const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, en
             borderWidth: 0,
             borderStyle: 'solid',
             overflow: 'hidden',
-            bgColor: colors.card,
+            bgColor: 'transparent',
             activeBgColor: colors.primaryBg,
             activeBorderColor: colors.primary,
             activeBorderStyle: 'dashed',
