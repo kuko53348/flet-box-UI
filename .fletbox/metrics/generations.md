@@ -446,3 +446,6 @@ findings back.
 | 2026-12-06T13:53:37.289Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T13:54:50.584Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T13:56:04.874Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T13:57:58.677Z | flet-box-UI | ✗ | ui | OFF_SCALE_SPACING |
+| 2026-12-06T13:58:37.610Z | flet-box-UI | ✗ | ui | OFF_SCALE_SPACING |
+| 2026-12-06T13:58:54.926Z | flet-box-UI | ✓ | — | — |
