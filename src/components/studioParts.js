@@ -305,6 +305,11 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         }, scope || {});
     const canNest = !isReusable && (usesChildren || usesChild);
     const selected = !preview && selectedId === item.id;
+    // Un widget con height:'100%' llena a su padre también cuando va dentro
+    // de un Stack (p. ej. la imagen de fondo a pantalla completa): sin esto
+    // el envoltorio DraggBox/DroppBox se encoge a su contenido y el 100%
+    // del widget se resuelve contra la nada, dejando la imagen en una banda.
+    const fillsHeight = Boolean(fillHeight) || item.props?.height === '100%';
     // Contorno permanente por tipo: los que admiten children van en azul, los
     // que admiten un child en verde y el resto en gris. El inset de los
     // contenedores evita que el borde del padre y el del hijo se peguen.
@@ -335,10 +340,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         longPressMs: 0,
         touchAction: 'none',
         cloneOnDrag: false,
-        display: fillHeight ? 'flex' : undefined,
-        flexDirection: fillHeight ? 'column' : undefined,
-        flex: fillHeight ? 1 : undefined,
-        height: fillHeight ? '100%' : undefined,
+        display: fillsHeight ? 'flex' : undefined,
+        flexDirection: fillsHeight ? 'column' : undefined,
+        flex: fillsHeight ? 1 : undefined,
+        height: fillsHeight ? '100%' : undefined,
         opacity: 0.4,
         dragBorderColor: colors.primary,
         dragOverlayColor: colors.primaryBg,
@@ -366,10 +371,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 }
             },
             width: inline ? 'auto' : '100%',
-            display: fillHeight ? 'flex' : undefined,
-            flexDirection: fillHeight ? 'column' : undefined,
-            flex: fillHeight ? 1 : undefined,
-            height: fillHeight ? '100%' : undefined,
+            display: fillsHeight ? 'flex' : undefined,
+            flexDirection: fillsHeight ? 'column' : undefined,
+            flex: fillsHeight ? 1 : undefined,
+            height: fillsHeight ? '100%' : undefined,
             // Sin border-box el 100% no cuenta el borde ni el padding de la
             // fila: media 338 dentro de un telefono de 336 y el recorte la
             // pegaba a la derecha.
@@ -436,6 +441,7 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                     width: '100%',
                     // minHeight (no height): con más contenido que el marco,
                     // la columna crece y el contenedor scrollea.
+                    height: fill ? '100%' : undefined,
                     minHeight: fill ? '100%' : undefined,
                     flexDirection: screenLayout.flexDirection || 'column',
                     alignItems: screenLayout.alignItems || 'stretch',
@@ -497,6 +503,7 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                     width: '100%',
                     // minHeight (no height): con más contenido que el marco,
                     // la columna crece y el DroppBox scrollea por dentro.
+                    height: fill ? '100%' : undefined,
                     minHeight: fill ? '100%' : undefined,
                     flexDirection: screenLayout.flexDirection || 'column',
                     alignItems: screenLayout.alignItems || 'stretch',
