@@ -54,8 +54,10 @@ export const HomeScreen = () => {
         });
         if (entry.type === 'AppBar') setActiveChromeVisibility('appBar', true);
         if (entry.type === 'BottomNavigation') setActiveChromeVisibility('bottomNav', true);
+        // Soltar (o agregar) selecciona el widget pero NO abre el
+        // inspector: se abre al volver a presionar el widget en el
+        // lienzo (selectItem), no por defecto tras cada drop.
         setSelected(entry.id);
-        openInspectorFor(entry);
     };
     const selectItem = (item) => {
         setSelected(item.id);
@@ -214,7 +216,10 @@ export const HomeScreen = () => {
         // Capture on the actual trigger, not the outer Stack. Capturing on the
         // Stack retargets the following click to that wrapper, so the FAB's
         // click handler never receives it and the radial menu stays closed.
-        if (trigger.setPointerCapture) trigger.setPointerCapture(event.pointerId);
+        // Best-effort: a synthetic/programmatic pointerdown has no active
+        // pointer, and setPointerCapture throws NotFoundError for it —
+        // capture only keeps fast moves attached, the drag works without.
+        try { trigger.setPointerCapture?. (event.pointerId); } catch (e) {}
     });
     fab.addEventListener('pointermove', (event) => {
         if (!drag || event.pointerId !== drag.pointerId) return;
