@@ -291,15 +291,17 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // Contorno permanente por tipo: los que admiten children van en azul, los
     // que admiten un child en verde y el resto en gris. El inset de los
     // contenedores evita que el borde del padre y el del hijo se peguen.
-    // Contornos de edición translúcidos: marcan cada widget sin tapar
-    // el diseño que se está construyendo (el seleccionado va entero).
+    // Contornos de edición casi imperceptibles: solo insinúan dónde
+    // empieza y termina cada widget sin confundir el visual. El
+    // seleccionado va entero, y el feedback de arrastre (activeBorder)
+    // ya marca fuerte la zona destino mientras arrastras.
     const outlineColor = selected
         ? colors.primary
         : usesChildren
-            ? `color-mix(in srgb, ${colors.info} 35%, transparent)`
+            ? `color-mix(in srgb, ${colors.info} 12%, transparent)`
             : usesChild
-                ? `color-mix(in srgb, ${colors.success} 35%, transparent)`
-                : `color-mix(in srgb, ${colors.gray300} 45%, transparent)`;
+                ? `color-mix(in srgb, ${colors.success} 12%, transparent)`
+                : `color-mix(in srgb, ${colors.gray300} 15%, transparent)`;
 
     // Bloqueado desde Capas: en edición se dibuja como en la app publicada,
     // sin DraggBox ni selección. Se desbloquea desde el panel Capas.
@@ -363,7 +365,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             bgColor: usesChildren ? colors.surface : colors.card,
             borderColor: outlineColor,
             borderWidth: selected ? 2 : 1,
-            borderStyle: 'solid',
+            borderStyle: selected ? 'dashed' : 'solid',
             activeBgColor: colors.primaryBg,
             activeBorderColor: colors.primary,
             activeBorderStyle: 'dashed',
