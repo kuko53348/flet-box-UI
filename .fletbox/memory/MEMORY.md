@@ -14,6 +14,7 @@ Read this at the start of every session; open the files it points at.
 - [Navigation editor presets](notes/navigation-editor.md) — AppBar/NavBar/Drawer/FAB accordions with presets mirrored from the framework widget gallery
 - [Home FAB](notes/home-fab.md) — keep one draggable grid FAB outside the phone with drawer, code and Marketplace actions
 - [Desktop icon rail](notes/desktop-rail.md) — wide screens drop the AppBar for a 56px icon rail that swaps the left panel (screens, widgets, layers, theme, prompt, export)
+- [Field focus ring](notes/focus-ring-field.md) — composite fields ring with an inset shadow inside their border; an offset outline protrudes and clips into corner ticks
 - [Herramientas / piezas](notes/pieces-tools.md) — /pieces: 46 piezas prefabricadas por categoría, nodos reales (preview + usar + código), entrada en el FAB
 - [Widget Studio](notes/widget-studio.md) — standalone /studio route, its panels, responsive rules and accepted review finding
 - [Project baseline](notes/baseline.md) — template, flet-box version, verified commands

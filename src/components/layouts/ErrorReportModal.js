@@ -5,10 +5,22 @@ import { Button, Column, Modal, Text, clipboard, colors, formatErrorReport, subs
 
 const SUPPORT_WHATSAPP = 'https://chat.whatsapp.com/Jqo7fxMOXXj5bcXpVd8SIE?mode=gi_t';
 const SUPPORT_EMAIL = 'fletboxstudio@gmail.com';
+export const GITHUB_REPO_URL = 'https://github.com/kuko53348/flet-box-UI';
 
 const openExternal = (url) => {
     if (typeof window !== 'undefined') window.open(url, '_blank', 'noopener');
 };
+
+/**
+ * URL de alta de issue en GitHub con título y descripción ya rellenados: el
+ * botón «Reportar issue» no puede publicar sin una cuenta, pero deja el
+ * reporte listo para enviar con un clic. Es el mismo cuerpo que «Copiar
+ * issue» pega como texto.
+ */
+export const githubIssueUrl = (reportText) =>
+    `${GITHUB_REPO_URL}/issues/new?title=${encodeURIComponent('Error en FletBox Studio')}&body=${encodeURIComponent(String(reportText || ''))}`;
+
+export const openGithubIssue = (reportText) => openExternal(githubIssueUrl(reportText));
 
 /** El cuerpo del modal para un error concreto. */
 const content = (entry) => Column({
@@ -22,7 +34,7 @@ const content = (entry) => Column({
             color: colors.textSecondary
         }),
         Text({
-            text: 'Copia el issue y envíalo por WhatsApp o email.',
+            text: 'Créealo directamente en GitHub con la descripción ya rellenada, o copia el issue y envíalo por WhatsApp o email.',
             size: 14,
             color: colors.textSecondary
         })
@@ -53,8 +65,14 @@ export const installErrorReportModal = () => {
                 content: content(entry),
                 actions: [
                     Button({
+                        text: 'Crear issue en GitHub',
+                        iconLeft: 'bug_report',
+                        onPress: () => openGithubIssue(report())
+                    }),
+                    Button({
                         text: 'Copiar issue',
                         iconLeft: 'content_copy',
+                        variant: 'outlined',
                         onPress: () => clipboard.copy(report())
                     }),
                     Button({

@@ -1,7 +1,8 @@
 // screens/ProjectsScreen.js
-// Galería de proyectos: barra con búsqueda, tarjetas con la miniatura real de
-// la primera pantalla de cada proyecto y un FAB para crear. Lee y escribe el
-// mismo store que el lienzo, así que abrir una tarjeta es abrir su proyecto.
+// Galería de proyectos estilo M3E: cabecera con acciones rápidas (renombrar,
+// GitHub, traductor, reportar, exportar, enlace, crear), buscador con acceso
+// a Prompt IA, tarjetas con la miniatura real de la primera pantalla de cada
+// proyecto y FAB para crear. Lee y escribe el mismo store que el lienzo.
 import {
     Button,
     Column,
@@ -17,7 +18,9 @@ import {
     Text,
     Tooltip,
     atLeast,
+    clipboard,
     colors,
+    formatErrorReport,
     goTo,
     stackPosition,
     useWatchState
@@ -35,6 +38,9 @@ import {
 import { exportProjectZip, optimizeAppIcon } from '../database/projects/projectExport.js';
 import { openProjectExportSettings } from '../components/layouts/ProjectExportSettingsModal.js';
 import { confirmAction } from '../components/layouts/ConfirmDialog.js';
+import { getCodeModal } from '../components/layouts/CodeModal.js';
+import { openStudioModal } from '../components/layouts/studioModals.js';
+import { GITHUB_REPO_URL, openGithubIssue } from '../components/layouts/ErrorReportModal.js';
 import { phoneScreen } from '../components/studioParts.js';
 
 const notify = (message, type = 'success') => SnackBar({ message, type: /** @type {any} */ (type), duration: 2600 }).show();
@@ -42,9 +48,119 @@ const notify = (message, type = 'success') => SnackBar({ message, type: /** @typ
 // La cuadrícula vive en un host que se repinta cuando cambia el proyecto o la
 // búsqueda: el store no re-monta la pantalla, así que hay que escucharlo.
 let searchQuery = '';
+let searchInput = null;
 let cardsHost = null;
+let headerHost = null;
+let footerHost = null;
+let fabHost = null;
 let paintCards = null;
+let paintChrome = null;
 let watchingProjects = false;
+
+// El botón traductor cambia el idioma de esta pantalla (ES ↔ EN). El resto de
+// la app sigue en español; aquí se traduce todo lo que esta vista muestra.
+let projectsLang = 'es';
+const STRINGS = {
+    es: {
+        search: 'Buscar proyectos',
+        create: 'Crear proyecto',
+        created: ( /** @type {string} */name) => `${name} creado. Ábrelo con «Abrir».`,
+        exportAll: 'Exportar todos',
+        exportedOne: 'Proyecto exportado.',
+        exportedMany: ( /** @type {number} */count) => `${count} proyectos exportados.`,
+        exportedSome: ( /** @type {number} */done, /** @type {number} */total) => `${done} de ${total} proyectos exportados.`,
+        footer: 'Tus proyectos se guardan en FletBox UI Server.',
+        open: 'Abrir',
+        active: 'Activo',
+        screens: ( /** @type {number} */count) => (count === 1 ? '1 pantalla' : `${count} pantallas`),
+        widgets: ( /** @type {number} */count) => (count === 1 ? '1 widget' : `${count} widgets`),
+        project: 'Proyecto',
+        back: 'Ir al lienzo',
+        rename: 'Renombrar',
+        renameTitle: 'Renombrar proyecto',
+        projectName: 'Nombre del proyecto',
+        appName: 'Mi aplicación',
+        renameHint: 'Solo cambia el nombre del proyecto; las pantallas y sus widgets no se tocan.',
+        cancel: 'Cancelar',
+        saveName: 'Guardar nombre',
+        renamed: 'Proyecto renombrado.',
+        configure: 'Configurar',
+        changeIcon: 'Cambiar icono',
+        appIcon: 'Icono de app',
+        removeIcon: 'Quitar icono',
+        exportZip: 'Exportar ZIP',
+        delete: 'Eliminar',
+        deleteTitle: 'Eliminar proyecto',
+        deleteMsg: ( /** @type {string} */name) => `Se eliminará «${name}» con sus pantallas y widgets. Esta acción no se puede deshacer.`,
+        deleted: 'Proyecto eliminado.',
+        iconSaved: 'Icono guardado. Al exportar se crearán los tamaños necesarios.',
+        iconError: 'No se pudo guardar el icono.',
+        iconProcessError: 'No se pudo procesar el icono.',
+        zipSaved: 'Proyecto descargado en ZIP.',
+        zipError: 'No se pudo exportar el proyecto.',
+        actionsOf: ( /** @type {string} */name) => `Acciones de ${name}`,
+        noMatch: 'Ningún proyecto coincide con la búsqueda',
+        noProjects: 'Todavía no hay proyectos',
+        tryOther: 'Prueba con otro nombre.',
+        createHint: 'Usa «Crear proyecto» para empezar.',
+        copyLink: 'Copiar enlace',
+        linkCopied: 'Enlace copiado.',
+        reportIssue: 'Reportar issue',
+        translateLabel: 'Cambiar idioma (ES/EN)',
+        promptIa: 'Prompt IA',
+        github: 'GitHub'
+    },
+    en: {
+        search: 'Search projects',
+        create: 'Create project',
+        created: ( /** @type {string} */name) => `${name} created. Open it with «Open».`,
+        exportAll: 'Export all',
+        exportedOne: 'Project exported.',
+        exportedMany: ( /** @type {number} */count) => `${count} projects exported.`,
+        exportedSome: ( /** @type {number} */done, /** @type {number} */total) => `${done} of ${total} projects exported.`,
+        footer: 'Your projects are saved in FletBox UI Server.',
+        open: 'Open',
+        active: 'Active',
+        screens: ( /** @type {number} */count) => (count === 1 ? '1 screen' : `${count} screens`),
+        widgets: ( /** @type {number} */count) => (count === 1 ? '1 widget' : `${count} widgets`),
+        project: 'Project',
+        back: 'Back to canvas',
+        rename: 'Rename',
+        renameTitle: 'Rename project',
+        projectName: 'Project name',
+        appName: 'My application',
+        renameHint: 'Only the project name changes; screens and widgets stay untouched.',
+        cancel: 'Cancel',
+        saveName: 'Save name',
+        renamed: 'Project renamed.',
+        configure: 'Configure',
+        changeIcon: 'Change icon',
+        appIcon: 'App icon',
+        removeIcon: 'Remove icon',
+        exportZip: 'Export ZIP',
+        delete: 'Delete',
+        deleteTitle: 'Delete project',
+        deleteMsg: ( /** @type {string} */name) => `«${name}» will be deleted with its screens and widgets. This cannot be undone.`,
+        deleted: 'Project deleted.',
+        iconSaved: 'Icon saved. Required sizes are generated on export.',
+        iconError: 'The icon could not be saved.',
+        iconProcessError: 'The icon could not be processed.',
+        zipSaved: 'Project downloaded as ZIP.',
+        zipError: 'The project could not be exported.',
+        actionsOf: ( /** @type {string} */name) => `Actions for ${name}`,
+        noMatch: 'No projects match your search',
+        noProjects: 'No projects yet',
+        tryOther: 'Try another name.',
+        createHint: 'Use «Create project» to get started.',
+        copyLink: 'Copy link',
+        linkCopied: 'Link copied.',
+        reportIssue: 'Report issue',
+        translateLabel: 'Change language (ES/EN)',
+        promptIa: 'AI prompt',
+        github: 'GitHub'
+    }
+};
+const t = () => STRINGS[projectsLang] || STRINGS.es;
 
 // Un solo modal de renombrar, reutilizado entre proyectos.
 let renameModal = null;
@@ -62,10 +178,10 @@ const chooseProjectIcon = (project) => {
         if (!file) return;
         try {
             const source = await optimizeAppIcon(file);
-            if (!updateProjectIcon(project.id, source)) throw new Error('No se pudo guardar el icono.');
-            notify('Icono guardado. Al exportar se crearán los tamaños necesarios.');
+            if (!updateProjectIcon(project.id, source)) throw new Error(t().iconError);
+            notify(t().iconSaved);
         } catch (error) {
-            notify(error.message || 'No se pudo procesar el icono.', 'error');
+            notify(error.message || t().iconProcessError, 'error');
         }
     };
     input.click();
@@ -75,9 +191,9 @@ const exportProject = async(project) => {
     if (!project) return;
     try {
         await exportProjectZip(project);
-        notify('Proyecto descargado en ZIP.');
+        notify(t().zipSaved);
     } catch (error) {
-        notify(error.message || 'No se pudo exportar el proyecto.', 'error');
+        notify(error.message || t().zipError, 'error');
     }
 };
 
@@ -91,8 +207,8 @@ const exportAllProjects = async(projects) => {
             // Un proyecto roto no detiene la exportación del resto.
         }
     }
-    if (exported === projects.length) notify(exported === 1 ? 'Proyecto exportado.' : 'Proyectos exportados.');
-    else notify(`${exported} de ${projects.length} proyectos exportados.`, 'error');
+    if (exported === projects.length) notify(exported === 1 ? t().exportedOne : t().exportedMany(exported));
+    else notify(t().exportedSome(exported, projects.length), 'error');
 };
 
 const saveRename = () => {
@@ -100,10 +216,11 @@ const saveRename = () => {
     if (!renameTarget) return;
     if (name) renameProject(renameTarget.id, name);
     renameModal?.close();
-    if (name) notify('Proyecto renombrado.');
+    if (name) notify(t().renamed);
 };
 
 const openRename = (project) => {
+    const s = t();
     renameTarget = project;
     const content = Column({
         gap: 16,
@@ -111,8 +228,8 @@ const openRename = (project) => {
         children: [
             Input({
                 value: project.name || '',
-                label: 'Nombre del proyecto',
-                placeholder: 'Mi aplicación',
+                label: s.projectName,
+                placeholder: s.appName,
                 iconLeft: 'edit',
                 fullWidth: true,
                 borderRadius: 8,
@@ -120,7 +237,7 @@ const openRename = (project) => {
                 onEnter: saveRename
             }),
             Text({
-                text: 'Solo cambia el nombre del proyecto; las pantallas y sus widgets no se tocan.',
+                text: s.renameHint,
                 size: 14,
                 color: colors.textSecondary
             }),
@@ -128,15 +245,15 @@ const openRename = (project) => {
                 gap: 8,
                 justifyContent: 'flex-end',
                 children: [
-                    Button({ text: 'Cancelar', variant: 'text', onPress: () => renameModal?.close() }),
-                    Button({ text: 'Guardar nombre', iconLeft: 'check', onPress: saveRename })
+                    Button({ text: s.cancel, variant: 'text', onPress: () => renameModal?.close() }),
+                    Button({ text: s.saveName, iconLeft: 'check', onPress: saveRename })
                 ]
             })
         ]
     });
     if (!renameModal) {
         renameModal = Modal({
-            title: 'Renombrar proyecto',
+            title: s.renameTitle,
             content,
             closeOnOverlayClick: true,
             closeOnEsc: true,
@@ -152,37 +269,40 @@ const openRename = (project) => {
     });
 };
 
-const menuItems = (project, total) => [
-    { text: 'Renombrar', icon: 'edit', onPress: () => openRename(project) },
-    { text: 'Configurar', icon: 'tune', onPress: () => openProjectExportSettings(project) },
-    {
-        text: project.appIcon?.source ? 'Cambiar icono' : 'Icono de app',
-        icon: 'image',
-        onPress: () => chooseProjectIcon(project)
-    },
-    ...(project.appIcon?.source
-        ? [{ text : 'Quitar icono', icon: 'hide_image', onPress: () => updateProjectIcon(project.id, '') }]
-        : []),
-    { text: 'Exportar ZIP', icon: 'download', onPress: () => exportProject(project) },
-    {
-        text: 'Eliminar',
-        icon: 'delete',
-        danger: true,
-        disabled: total <= 1,
-        onPress: () => confirmAction({
-            key: 'delete-project-' + project.id,
-            title: 'Eliminar proyecto',
-            message: `Se eliminará «${project.name || 'este proyecto'}» con sus pantallas y widgets. Esta acción no se puede deshacer.`,
-            confirmText: 'Eliminar',
-            cancelText: 'Cancelar',
-            variant: 'danger',
-            onConfirm: () => {
-                deleteProject(project.id);
-                notify('Proyecto eliminado.');
-            }
-        })
-    }
-];
+const menuItems = (project, total) => {
+    const s = t();
+    return [
+        { text: s.rename, icon: 'edit', onPress: () => openRename(project) },
+        { text: s.configure, icon: 'tune', onPress: () => openProjectExportSettings(project) },
+        {
+            text: project.appIcon?.source ? s.changeIcon : s.appIcon,
+            icon: 'image',
+            onPress: () => chooseProjectIcon(project)
+        },
+        ...(project.appIcon?.source
+            ? [{ text : s.removeIcon, icon: 'hide_image', onPress: () => updateProjectIcon(project.id, '') }]
+            : []),
+        { text: s.exportZip, icon: 'download', onPress: () => exportProject(project) },
+        {
+            text: s.delete,
+            icon: 'delete',
+            danger: true,
+            disabled: total <= 1,
+            onPress: () => confirmAction({
+                key: 'delete-project-' + project.id,
+                title: s.deleteTitle,
+                message: s.deleteMsg(project.name || s.project),
+                confirmText: s.delete,
+                cancelText: s.cancel,
+                variant: 'danger',
+                onConfirm: () => {
+                    deleteProject(project.id);
+                    notify(s.deleted);
+                }
+            })
+        }
+    ];
+};
 
 // Miniatura viva: el mismo teléfono del lienzo con el chrome del proyecto.
 const projectThumb = (project, onOpen) => {
@@ -244,11 +364,12 @@ const projectThumb = (project, onOpen) => {
 };
 
 const projectCard = (project, activeId, total) => {
+    const s = t();
     const isActive = project.id === activeId;
     const screens = Array.isArray(project.screens) ? project.screens : [];
     const widgetCount = screens.reduce((sum, screen) => sum + countNodes(screen.canvas || []), 0);
-    const screenLabel = screens.length === 1 ? '1 pantalla' : `${screens.length} pantallas`;
-    const widgetLabel = widgetCount === 1 ? '1 widget' : `${widgetCount} widgets`;
+    const screenLabel = s.screens(screens.length);
+    const widgetLabel = s.widgets(widgetCount);
     const open = () => {
         openProject(project.id);
         goTo('/home');
@@ -278,7 +399,7 @@ const projectCard = (project, activeId, total) => {
                             alignItems: 'stretch',
                             children: [
                                 Text({
-                                    text: project.name || 'Proyecto',
+                                    text: project.name || s.project,
                                     size: 18,
                                     weight: 700,
                                     color: colors.text,
@@ -300,17 +421,17 @@ const projectCard = (project, activeId, total) => {
                                 padding : '4px 8px',
                                 borderRadius: 999,
                                 bgColor: colors.primaryBg,
-                                child: Text({ text: 'Activo', size: 12, weight: 600, color: colors.primary })
+                                child: Text({ text: s.active, size: 12, weight: 600, color: colors.primary })
                             })
                             : null,
                         Button({
-                            text: 'Abrir',
+                            text: s.open,
                             variant: 'outlined',
                             borderRadius: 999,
                             onPress: open
                         }),
                         Menu({
-                            label: `Acciones de ${project.name || 'proyecto'}`,
+                            label: s.actionsOf(project.name || s.project),
                             items: menuItems(project, total)
                         })
                     ].filter(Boolean)
@@ -321,6 +442,7 @@ const projectCard = (project, activeId, total) => {
 };
 
 const projectsGrid = (projects, allCount) => {
+    const s = t();
     if (!projects.length) {
         return Container({
             width: '100%',
@@ -334,13 +456,13 @@ const projectsGrid = (projects, allCount) => {
                 children: [
                     Icon({ name: allCount ? 'search_off' : 'folder_off', size: 40, color: colors.textSecondary }),
                     Text({
-                        text: allCount ? 'Ningún proyecto coincide con la búsqueda' : 'Todavía no hay proyectos',
+                        text: allCount ? s.noMatch : s.noProjects,
                         size: 18,
                         weight: 600,
                         color: colors.text
                     }),
                     Text({
-                        text: allCount ? 'Prueba con otro nombre.' : 'Usa «Crear proyecto» para empezar.',
+                        text: allCount ? s.tryOther : s.createHint,
                         size: 14,
                         color: colors.textSecondary
                     })
@@ -358,7 +480,7 @@ const projectsGrid = (projects, allCount) => {
     });
 };
 
-const iconAction = (name, label, onPress) => Tooltip({
+const iconAction = (name, label, onPress, disabled = false) => Tooltip({
     text: label,
     position: 'bottom',
     child: Button({
@@ -369,15 +491,26 @@ const iconAction = (name, label, onPress) => Tooltip({
         padding: 0,
         borderRadius: 999,
         color: colors.textSecondary,
+        disabled,
         'aria-label': label,
         onPress
     })
 });
 
+// El traductor: cambia el idioma de esta pantalla y repinta cabecera, pie,
+// FAB y tarjetas conservando lo escrito en la búsqueda.
+const toggleLang = () => {
+    const value = String(searchInput?.getValue?. () || searchQuery || '');
+    projectsLang = projectsLang === 'es' ? 'en' : 'es';
+    paintChrome?. ();
+    searchInput?.setValue?. (value);
+    paintCards?. ();
+};
+
 export const ProjectsScreen = () => {
     const createProject = () => {
         const project = addProject('');
-        notify(`${project.name} creado. Ábrelo con «Abrir».`);
+        notify(t().created(project.name));
     };
 
     const applySearch = (value) => {
@@ -385,8 +518,16 @@ export const ProjectsScreen = () => {
         paintCards?. ();
     };
 
-    // El host se crea una vez; pintar solo reemplaza su contenido.
+    const openExternal = ( /** @type {string} */url) => {
+        if (typeof window !== 'undefined') window.open(url, '_blank', 'noopener');
+    };
+
+    // Hosts que se repintan: cabecera, pie y FAB llevan textos del idioma.
+    headerHost = Container({ width: '100%' });
+    footerHost = Container({ width: '100%' });
+    fabHost = Container({});
     cardsHost = Container({ width: '100%' });
+
     paintCards = () => {
         const all = getProjects();
         const query = searchQuery.trim().toLowerCase();
@@ -395,6 +536,124 @@ export const ProjectsScreen = () => {
             : all;
         cardsHost.replaceChildren(projectsGrid(visible, all.length));
     };
+
+    paintChrome = () => {
+        const s = t();
+        const isWide = atLeast('md');
+        const all = getProjects();
+        const activeProject = all.find((project) => project.id === getActiveProjectId()) || all[0] || null;
+
+        const copyLink = () => {
+            if (typeof window !== 'undefined') clipboard.copy(window.location.href);
+            notify(s.linkCopied);
+        };
+        const reportIssue = () => openGithubIssue(formatErrorReport({ app: 'FletBox Studio' }));
+        const openPromptIa = () => {
+            getCodeModal(5);
+            openStudioModal('code');
+        };
+
+        const row1 = Row({
+            gap: 12,
+            wrap: true,
+            alignItems: 'center',
+            children: [
+                iconAction('arrow_back', s.back, () => goTo('/home')),
+                iconAction('edit', s.rename, () => activeProject && openRename(activeProject), !activeProject),
+                isWide ? Text({ text : 'flet-box Studio', size: 18, weight: 700, color: colors.text }): null,
+                Button({
+                    text: s.github,
+                    icon: 'code',
+                    variant: 'outlined',
+                    height: 40,
+                    borderRadius: 999,
+                    'aria-label': s.github,
+                    onPress: () => openExternal(GITHUB_REPO_URL)
+                }),
+                iconAction('translate', s.translateLabel, toggleLang),
+                Container({ flex: 1 }),
+                iconAction('bug_report', s.reportIssue, reportIssue),
+                iconAction('upload_file', s.exportAll, () => exportAllProjects(getProjects())),
+                iconAction('link', s.copyLink, copyLink),
+                Button({
+                    icon: 'add',
+                    variant: 'text',
+                    width: 40,
+                    height: 40,
+                    padding: 0,
+                    borderRadius: 999,
+                    color: colors.primary,
+                    'aria-label': s.create,
+                    onPress: createProject
+                })
+            ].filter(Boolean)
+        });
+
+        const row2 = Row({
+            gap: 12,
+            alignItems: 'center',
+            children: [
+                Container({
+                    flex: 1,
+                    minWidth: 0,
+                    child: Input({
+                        placeholder: s.search,
+                        iconLeft: 'search',
+                        fullWidth: true,
+                        borderRadius: 999,
+                        ref: (instance) => { searchInput = instance; },
+                        onChange: applySearch
+                    })
+                }),
+                Button({
+                    text: 'AI',
+                    icon: 'auto_awesome',
+                    variant: 'outlined',
+                    height: 40,
+                    borderRadius: 999,
+                    'aria-label': s.promptIa,
+                    onPress: openPromptIa
+                })
+            ]
+        });
+
+        headerHost.replaceChildren(Column({
+            gap: 12,
+            alignItems: 'stretch',
+            children: [row1, row2]
+        }));
+
+        footerHost.replaceChildren(Row({
+            gap: 8,
+            wrap: true,
+            alignItems: 'center',
+            children: [
+                Icon({ name: 'lock', size: 18, color: colors.textSecondary }),
+                Text({
+                    text: s.footer,
+                    size: 14,
+                    color: colors.textSecondary,
+                    flex: 1,
+                    minWidth: 200
+                }),
+                Button({
+                    text: s.exportAll,
+                    iconLeft: 'download',
+                    variant: 'text',
+                    onPress: () => exportAllProjects(getProjects())
+                })
+            ]
+        }));
+
+        fabHost.replaceChildren(FloatingActionButton({
+            icon: 'add',
+            label: s.create,
+            extended: true,
+            onPress: createProject
+        }));
+    };
+
+    paintChrome();
     paintCards();
 
     if (!watchingProjects) {
@@ -402,68 +661,6 @@ export const ProjectsScreen = () => {
         useWatchState('builder.projects', () => paintCards?. ());
         useWatchState('builder.activeProject', () => paintCards?. ());
     }
-
-    const isWide = atLeast('md');
-    // Sin icono de marca: solo el wordmark en escritorio.
-    const brand = isWide
-        ? Text({ text : 'flet-box Studio', size: 18, weight: 700, color: colors.text })
-        : null;
-    const searchField = Container({
-        width: '100%',
-        maxWidth: 480,
-        minWidth: 160,
-        child: Input({
-            placeholder: 'Buscar proyectos',
-            iconLeft: 'search',
-            fullWidth: true,
-            borderRadius: 999,
-            onChange: applySearch
-        })
-    });
-    // La búsqueda va arriba, en la fila principal, con padding lateral para
-    // que no se pegue a la marca ni a las acciones. Si no cabe, envuelve a
-    // su propia fila y queda centrada.
-    const search = Container({
-        flex: 1,
-        minWidth: 0,
-        display: 'flex',
-        flexDirection: 'row',
-        justifyContent: 'center',
-        padding: '0 8px',
-        boxSizing: 'border-box',
-        child: searchField
-    });
-    const createButton = Button({
-        icon: 'add',
-        variant: 'text',
-        width: 40,
-        height: 40,
-        padding: 0,
-        borderRadius: 999,
-        color: colors.primary,
-        'aria-label': 'Crear proyecto',
-        onPress: createProject
-    });
-    const actions = Row({
-        gap: 8,
-        alignItems: 'center',
-        children: [
-            iconAction('storefront', 'Marketplace', () => goTo('/marketplace')),
-            isWide ? iconAction('info', 'Acerca de FletBox', () => goTo('/about')) : null,
-            createButton
-        ].filter(Boolean)
-    });
-    const header = Row({
-        gap: 12,
-        wrap: true,
-        alignItems: 'center',
-        children: [
-            iconAction('arrow_back', 'Ir al lienzo', () => goTo('/home')),
-            brand,
-            search,
-            actions
-        ].filter(Boolean)
-    });
 
     return Container({
         width: '100%',
@@ -487,7 +684,7 @@ export const ProjectsScreen = () => {
                             bgColor: colors.surface,
                             borderBottom: `1px solid ${colors.border}`,
                             flexShrink: 0,
-                            child: header
+                            child: headerHost
                         }),
                         Container({
                             width: '100%',
@@ -503,43 +700,12 @@ export const ProjectsScreen = () => {
                                 margin: '0 auto',
                                 gap: 24,
                                 alignItems: 'stretch',
-                                children: [
-                                    cardsHost,
-                                    Row({
-                                        gap: 8,
-                                        wrap: true,
-                                        alignItems: 'center',
-                                        children: [
-                                            Icon({ name: 'lock', size: 18, color: colors.textSecondary }),
-                                            Text({
-                                                text: 'Tus proyectos se guardan en FletBox UI Server.',
-                                                size: 14,
-                                                color: colors.textSecondary,
-                                                flex: 1,
-                                                minWidth: 200
-                                            }),
-                                            Button({
-                                                text: 'Exportar todos',
-                                                iconLeft: 'download',
-                                                variant: 'text',
-                                                onPress: () => exportAllProjects(getProjects())
-                                            })
-                                        ]
-                                    })
-                                ]
+                                children: [cardsHost, footerHost]
                             })
                         })
                     ]
                 }),
-                stackPosition(
-                    FloatingActionButton({
-                        icon: 'add',
-                        label: 'Crear proyecto',
-                        extended: true,
-                        onPress: createProject
-                    }),
-                    { position: 'stack', right: 24, bottom: 24 }
-                )
+                stackPosition(fabHost, { position: 'stack', right: 24, bottom: 24 })
             ]
         })
     });
