@@ -136,6 +136,7 @@ const openPropertyCards = new Set();
 // Borradores sin aplicar del campo de fuente del repeat, por nodo:
 // sobreviven a los repintados del panel sin escribir estado.
 const repeatDrafts = new Map();
+const repeatCommitTimers = new Map();
 let inspectorCategoryExpanded = false;
 
 const PropertyCard = (title, count, children) => Accordion({
@@ -716,8 +717,23 @@ export const WidgetEditor = () => {
   // borrado sigue borrado), no con el último valor aplicado.
   let repeatDraftText = repeatDrafts.get(current?.id) ?? repeatValue;
   const commitRepeat = ( /** @type {any} */value) => {
+    const pendingTimer = repeatCommitTimers.get(current?.id);
+    if (pendingTimer) {
+      clearTimeout(pendingTimer);
+      repeatCommitTimers.delete (current?.id);
+    }
     repeatDrafts.delete (current?.id);
     updateProps({ repeat: String(value || '') }, { name: 'repeat' });
+  };
+  // Commit por debounce además de blur/Enter: el blur de un campo cuyo
+  // panel se repinta a mitad de edición no siempre llega, y el token
+  // tecleado no debe depender de que el evento se dispare.
+  const scheduleRepeatCommit = () => {
+    const pendingTimer = repeatCommitTimers.get(current?.id);
+    if (pendingTimer) clearTimeout(pendingTimer);
+    repeatCommitTimers.set(current?.id, setTimeout(() => {
+      commitRepeat(repeatDrafts.get(current?.id) ?? repeatDraftText);
+    }, 500));
   };
   const repeatCard = current && !current.isScreen
     ? PropertyCard('Repetición', 1, [
@@ -726,7 +742,7 @@ export const WidgetEditor = () => {
         label: t('weRepeatOn'),
         placeholder: '{{vars.lista}}',
         value: repeatDraftText,
-        onChange: (value) => { repeatDraftText = String(value || ''); repeatDrafts.set(current?.id, repeatDraftText); },
+        onChange: (value) => { repeatDraftText = String(value || ''); repeatDrafts.set(current?.id, repeatDraftText); scheduleRepeatCommit(); },
         onEnter: (value) => commitRepeat(value),
         onBlur: () => commitRepeat(repeatDraftText),
         fullWidth: true
