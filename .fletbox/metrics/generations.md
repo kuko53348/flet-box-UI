@@ -506,3 +506,6 @@ findings back.
 | 2026-12-06T16:46:40.736Z | flet-box-UI | ✗ | types | TYPE_ERROR |
 | 2026-12-06T16:46:51.328Z | flet-box-UI | ✗ | types | TYPE_ERROR |
 | 2026-12-06T16:47:07.774Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T16:50:49.326Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T16:51:56.438Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
+| 2026-12-06T16:53:39.455Z | flet-box-UI | ✓ | — | — |

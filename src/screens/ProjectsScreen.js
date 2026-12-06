@@ -1111,6 +1111,8 @@ export const ProjectsScreen = () => {
                 Container({
                     flex: 1,
                     minWidth: 0,
+                    bgColor: colors.card,
+                    border: `1px solid ${colors.border}`,
                     borderRadius: '999px 8px 8px 999px',
                     overflow: 'hidden',
                     child: Input({
@@ -1126,7 +1128,7 @@ export const ProjectsScreen = () => {
                     text: 'AI',
                     icon: 'auto_awesome',
                     variant: 'outlined',
-                    height: 40,
+                    height: 42,
                     borderRadius: '8px 999px 999px 8px',
                     'aria-label': s.promptIa,
                     onPress: openPromptIa

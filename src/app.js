@@ -1,9 +1,10 @@
 // app.js - Adaptive template (mobile + desktop)
-import { runApp, Scaffold, Button, Column, Container, Row, Tabs, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo, getCurrentPath } from 'flet-box';
+import { runApp, Scaffold, Button, Column, Container, Row, Tabs, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo, getCurrentPath, ensureErrorReporter } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
 import './database/themes.js';
+import { getGithubRepo } from './database/supportLinks.js';
 import { t } from './database/i18n.js';
 import { StudioLeftPanel } from './components/layouts/StudioLeftPanel.js';
 import { SidePanel } from './components/layouts/SidePanel.js';
@@ -130,7 +131,7 @@ const CanvasClearAction = () => Button({
     width: 40,
     height: 40,
     padding: 0,
-    borderRadius: '20px 8px 8px 20px',
+    borderRadius: '20px 16px 16px 20px',
     color: colors.dangerStrong,
     onPress: () => confirmAction({
         key: 'clear-screen',
@@ -245,12 +246,12 @@ const rightPanelActions = () => Row({
     alignItems: 'center',
     children: [
         Row({
-            gap: '0.1875rem',
+            gap: '0.125rem',
             alignItems: 'center',
             children: [CanvasClearAction(), WidgetEditorUndoAction(), WidgetEditorRedoAction()]
         }),
         Row({
-            gap: '0.1875rem',
+            gap: '0.125rem',
             alignItems: 'center',
             children: [WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()]
         })
@@ -375,5 +376,8 @@ const MyApp = () => {
 hydrate();
 
 // El modal de reporte ante un error ya viene por defecto desde el framework.
+
+// El modal de errores del framework reporta directo al repo del usuario.
+ensureErrorReporter({ githubRepo: () => getGithubRepo() });
 
 runApp(MyApp, 'root');

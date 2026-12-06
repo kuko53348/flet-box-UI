@@ -1,4 +1,4 @@
-import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, getVars, interpolate, useState, goTo, openDrawer, closeDrawer, SnackBar } from 'flet-box';
+import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, getVars, interpolate, useState, goTo, openDrawer, closeDrawer, SnackBar, JoinedGroup } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { t } from '../../database/i18n.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
@@ -187,7 +187,7 @@ export const WidgetEditorDeleteAction = () => {
     width: 40,
     height: 40,
     padding: 0,
-    borderRadius: '8px 20px 20px 8px',
+    borderRadius: '16px 20px 20px 16px',
     color: colors.dangerStrong,
     disabled: !selectedId || selectedId === SCREEN_SELECTION_ID,
     onPress: () => {
@@ -225,7 +225,7 @@ export const WidgetEditorUndoAction = () => {
 
 export const WidgetEditorRedoAction = () => {
   const apply = useHistoryApply();
-  return Button({ icon: 'redo', 'aria-label': t('weRedo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: '8px 20px 20px 8px', onPress: () => apply(historyRedo) });
+  return Button({ icon: 'redo', 'aria-label': t('weRedo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: '16px 20px 20px 16px', onPress: () => apply(historyRedo) });
 };
 
 export const WidgetEditorUndoRedoAction = () => Row({
@@ -244,7 +244,7 @@ export const WidgetEditorDuplicateAction = () => {
     width: 40,
     height: 40,
     padding: 0,
-    borderRadius: '20px 8px 8px 20px',
+    borderRadius: '20px 16px 16px 20px',
     disabled: !selectedId || selectedId === SCREEN_SELECTION_ID,
     onPress: () => {
       const id = String(selected.valueOf() || '');
@@ -702,7 +702,6 @@ export const WidgetEditor = () => {
       })
     ])
     : null;
-  const matrix = Column({ gap: 12, alignItems: 'stretch', width: '100%', children: cards.map(card => card.element) });
   applyFilter();
 
   return Container({
@@ -741,10 +740,11 @@ export const WidgetEditor = () => {
           borderRadius: 8
         }),
         SelectedWidget(current, visibleDescriptors.length),
-        repeatCard,
-        sizeCard,
-        categoryBar,
-        matrix,
+        JoinedGroup({
+          direction: 'column',
+          joined: true,
+          children: [repeatCard, sizeCard, categoryBar, ...cards.map((card) => card.element)]
+        }),
         noResults
       ]
     })

@@ -1,5 +1,5 @@
 // components/layouts/WidgetCatalog.js
-import { Accordion, Button, Container, DraggBox, Column, Row, Text, Icon, colors, useState } from 'flet-box';
+import { Accordion, Button, Container, DraggBox, Column, Row, Text, Icon, colors, useState, JoinedGroup } from 'flet-box';
 import { createNode } from '../../database/widgetPreview.js';
 import { openProjectComponentsModal } from './ProjectComponentsModal.js';
 
@@ -206,7 +206,7 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
   return Container({
     padding: 16,
     child: Column({
-      gap: 16,
+      gap: '0.1875rem',
       alignItems: 'stretch',
       width: '100%',
       children: [Button({
@@ -215,11 +215,11 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
         variant: 'outlined',
         fullWidth: true,
         onPress: openProjectComponentsModal
-      }), ...(families.length ? families.map((group, index) => Accordion({
-        title : group.title,
+      }), ...(families.length ? [JoinedGroup({ direction : 'column', joined: true, children: families.map((group, index) => Accordion({
+        title: group.title,
         expanded: index === 0,
         variant: 'outlined',
-        borderRadius: 12,
+        borderRadius: 0,
         bgColor: colors.card,
         titleColor: colors.textSecondary,
         titleSize: 12,
@@ -235,7 +235,7 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
           justifyContent: 'center',
           children: group.items.map((item) => WidgetTile(item, addWidget, setDragging, group.title, onPick))
         })
-      })): [Text({ text: 'Sin resultados', size: 12, color: colors.textSecondary, align: 'center' })])]
+      })) })]: [Text({ text: 'Sin resultados', size: 12, color: colors.textSecondary, align: 'center' })])]
     })
   });
 };
