@@ -82,7 +82,7 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
     // borderRadius con las leyes: como padding/margin en presentación
     // (caja con enlace), pero cada lado se ajusta a la escala legal de
     // radios (0, 4, 8, 12, 16, 20, 24, 999) al escribirlo.
-    const RADIUS_SCALE = [0, 4, 8, 12, 16, 20, 24, 999];
+    const RADIUS_SCALE = [0, 4, 8, 12, 16, 20, 24, 32, 999];
     const snapRadius = ( /** @type {any} */v) => {
       if (typeof v !== 'number' || !Number.isFinite(v)) return v;
       return RADIUS_SCALE.reduce((best, candidate) => (Math.abs(candidate - v) < Math.abs(best - v) ? candidate : best), RADIUS_SCALE[0]);
