@@ -693,11 +693,17 @@ export const projectModule = (project, { externalScreens = false, appName = proj
     for (const name of overrideImports) names.add(name);
     const sortedNames = [...names].sort();
     if (overrideUsesColors && !sortedNames.includes('colors')) sortedNames.push('colors');
+    // `colors` is an object, so the typeof filter above drops it even when
+    // generated bodies reference it (inline screens, drawer slots).
+    if (imports.has('colors') && !sortedNames.includes('colors')) sortedNames.push('colors');
     return [
         `// Aplicación completa: ${appName || 'Proyecto'}`,
         '// Estructura obligatoria: chrome global, rutas explícitas y contenido en src/components.',
         importStatement(sortedNames),
         ...[...customImports].map(([name, path]) => `import ${name} from ${JSON.stringify(path)};`),
+        // The exported app must register the design tokens itself; without
+        // this import every screen paints with the framework's own palette.
+        ...(externalScreens ? ["import './database/themes.js';"] : []),
         '',
         ...screenBodies,
         '',

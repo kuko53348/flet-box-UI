@@ -126,10 +126,20 @@ export const validateProjectExportStructure = (project, files) => {
         checkReferences([component.tree]);
     }
     const expectedRoutes = screens.length + (screens.length ? 1 : 0);
-    const routeFlags = main.match(/: \{ body: Screen\d+, appBar: (?:true|false), bottomBar: (?:true|false),/g) || [];
-    if (routeFlags.length !== expectedRoutes) {
+    // The generator prints a visible bar as a factory function
+    // (`appBar: () => AppBar({...})`, possibly multi-line) and a hidden one
+    // as `false`; both are explicit declarations. Counting only literals
+    // rejected every project with chrome showing on any screen.
+    const routeStarts = [...main.matchAll(/\n\s*"[^"]+": \{ body: Screen\d+,/g)];
+    if (routeStarts.length !== expectedRoutes) {
         fail('cada ruta debe declarar explícitamente appBar y bottomBar como true o false.');
     }
+    routeStarts.forEach((routeStart, index) => {
+        const chunk = main.slice(routeStart.index, routeStarts[index + 1]?.index ?? main.length);
+        if (!/appBar:/.test(chunk) || !/bottomBar:/.test(chunk)) {
+            fail('cada ruta debe declarar explícitamente appBar y bottomBar como true o false.');
+        }
+    });
 
     for (const path of fileMap.keys()) {
         if (!path.startsWith('src/screens/') || !path.endsWith('.js')) continue;
@@ -206,27 +216,86 @@ const loadProjectAssets = async(project) => {
     return files;
 };
 
+const fetchText = async(path) => {
+    try {
+        const response = await fetch('/' + path);
+        return response.ok ? await response.text() : null;
+    } catch {
+        return null;
+    }
+};
+
+// The scaffold normally comes from the server endpoint, but that endpoint
+// does not exist on every deployment (a static serve answers the SPA
+// fallback HTML instead). Fall back to assembling the same shell from the
+// builder's own files, so Exportar always produces a runnable folder.
+const loadScaffold = async(settings) => {
+    try {
+        const response = await fetch('/api/export-scaffold', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(settings)
+        });
+        if (response.ok && (response.headers.get('content-type') || '').includes('json')) {
+            const scaffold = await response.json();
+            if (!scaffold.error && Array.isArray(scaffold.files)) return scaffold.files;
+        }
+    } catch {
+        // Sin endpoint: se ensambla el shell desde el propio builder.
+    }
+    const appName = settings.appName || 'Mi aplicación';
+    const files = [];
+    const index = await fetchText('index.html');
+    if (index) files.push({ path: 'index.html', content: index.replace('<title>flet-box-UI</title>', `<title>${appName}</title>`) });
+    const manifestText = await fetchText('manifest.json');
+    if (manifestText) {
+        let content = manifestText;
+        try {
+            const manifest = JSON.parse(manifestText);
+            manifest.name = appName;
+            manifest.short_name = appName;
+            content = JSON.stringify(manifest, null, 2);
+        } catch {
+            // Un manifest no-JSON se copia tal cual.
+        }
+        files.push({ path: 'manifest.json', content });
+    }
+    for (const path of ['service-worker.js', 'src/database/themes.js', 'package.json']) {
+        const content = await fetchText(path);
+        if (content) files.push({ path, content });
+    }
+    const iconsCss = await fetchText('src/assets/fonts/icons.css');
+    if (iconsCss) files.push({ path: 'src/assets/fonts/icons.css', content: iconsCss });
+    try {
+        const fontResponse = await fetch('/src/assets/fonts/MaterialIcons-Regular.woff2');
+        if (fontResponse.ok) {
+            const bytes = new Uint8Array(await fontResponse.arrayBuffer());
+            let binary = '';
+            for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+                binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+            }
+            files.push({ path: 'src/assets/fonts/MaterialIcons-Regular.woff2', encoding: 'base64', content: btoa(binary) });
+        }
+    } catch {
+        // Sin fuente de iconos el ZIP sale igual; el servidor la repone.
+    }
+    return files;
+};
+
 export const exportProjectZip = async(project) => {
     project = await prepareProjectForExport(project?.id) || project;
     let image;
     if (project.appIcon && project.appIcon.source) image = await loadImage(project.appIcon.source);
     else image = await loadImage(new URL('/src/assets/icon-512.png', window.location.origin).href);
     const settings = project.exportSettings || {};
-    const response = await fetch('/api/export-scaffold', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            appName: settings.appName || project.name || 'Mi aplicación',
-            developer: settings.developer || '',
-            domain: settings.domain || '',
-            repository: settings.repository || '',
-            version: settings.version || '1.0.0'
-        })
+    const scaffoldFiles = await loadScaffold({
+        appName: settings.appName || project.name || 'Mi aplicación',
+        developer: settings.developer || '',
+        domain: settings.domain || '',
+        repository: settings.repository || '',
+        version: settings.version || '1.0.0'
     });
-    if (!response.ok) throw new Error('No se pudo preparar el scaffold de FletBox.');
-    const scaffold = await response.json();
-    if (scaffold.error) throw new Error(scaffold.error);
-    const files = (scaffold.files || [])
+    const files = scaffoldFiles
         .filter((entry) => !entry.path.startsWith('src/') ||
             entry.path === 'src/database/themes.js' ||
             entry.path.startsWith('src/assets/fonts/'))
