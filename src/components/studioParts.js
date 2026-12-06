@@ -19,12 +19,15 @@ import {
     stackPosition,
     useState,
     interpolate,
-    getRam
+    getRam,
+    runActions,
+    goTo,
+    SnackBar
 } from 'flet-box';
 import { t } from '../database/i18n.js';
 import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget, renderNodeWidget } from '../database/widgetPreview.js';
 import { getProjectDatasets } from '../database/projects/index.js';
-import { clearActiveScreenCanvas, openScreen } from '../database/projects/index.js';
+import { clearActiveScreenCanvas, getScreens, openScreen } from '../database/projects/index.js';
 import { confirmAction } from './layouts/ConfirmDialog.js';
 
 // Widgets que disponen sus hijos en filas. El resto de conjuntos viven en
@@ -244,6 +247,20 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 });
             })
         : [];
+    // La cadena de acciones del widget: en vista previa corre al tocar
+    // (como en la app publicada) y en edición corre con el segundo toque,
+    // igual que el destino de navegación directo que ya existía.
+    const actionChain = Array.isArray(item.props?._actions)
+        ? item.props._actions
+        : item.props?._action ? [item.props._action] : [];
+    const runChain = () => runActions(actionChain, {
+        onNavigate: ( /** @type {any} */target) => {
+            if (getScreens().some((screen) => screen.id === target)) openScreen(target);
+            else goTo(target);
+        },
+        onSnack: ( /** @type {any} */message, /** @type {any} */type) => SnackBar({ message, type }).show(),
+        context: scope || {}
+    });
     // Modo prueba: el lienzo es la app de verdad. Sin marcos, sin bordes de
     // selección y sin arrastre; cada widget con destino navega al tocarlo.
     if (preview) {
@@ -264,7 +281,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         return createRealWidget(item.type || item.name, {
             ...(item.props || {}),
             ...previewChildProps,
-            ...(targetId ? { onPress : () => openScreen(targetId) } : {})
+            ...(actionChain.length ? { onPress : runChain } : targetId ? { onPress : () => openScreen(targetId) } : {})
         }, scope || {});
     }
     const children = (item.children || []).map((child) =>
@@ -377,11 +394,11 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             cursor: 'pointer',
             onClick: (event) => {
                 if (event && event.stopPropagation) event.stopPropagation();
-                // El primer toque selecciona; el segundo, sobre el widget ya
-                // seleccionado, ejecuta su evento. Así se prueba la navegación
-                // sin salir del modo edición.
-                if (selectedId === item.id && targetId) openScreen(targetId);
-                else onSelect(item);
+                // En edición tocar solo selecciona (y abre el inspector):
+                // cambiar de pantalla es cosa de la demo (vista previa),
+                // donde la cadena corre al tocar. Nada de navegar fuera
+                // del lienzo mientras se está editando.
+                onSelect(item);
             },
             child: realWidget
         })
