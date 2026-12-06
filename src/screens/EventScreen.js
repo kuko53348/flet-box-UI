@@ -184,9 +184,21 @@ export const EventScreen = () => {
             : null;
 
     const run = async(list) => {
+        // La prueba corre con el mismo scope que la vista previa y el
+        // export: datasets del proyecto y, si hay repeat, la primera
+        // entrada como muestra (los chips la anuncian como tal). Sin
+        // esto, {{datasets.x}} e {{item.x}} resolvían vacío aquí y
+        // funcionaban en el lienzo.
+        const datasets = Object.fromEntries(
+            getProjectDatasets().map((dataset) => [dataset.name, { keys: dataset.keys || [], rows: dataset.rows || [] }])
+        );
         const result = await runActions(list, {
             onNavigate: (path) => goTo(path),
-            onSnack: (message) => SnackBar({ message, type: 'info' }).show()
+            onSnack: (message) => SnackBar({ message, type: 'info' }).show(),
+            context: {
+                datasets,
+                ...(repeatSource ? { item : repeatItem, index: 0, number: 1 } : {})
+            }
         });
         const summary = result.results
             .map((entry) => `${entry.type}: ${entry.ok ? 'ok' : `error (${entry.error?.message || 'falló'})`}`)

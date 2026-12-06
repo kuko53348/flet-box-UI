@@ -198,6 +198,22 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         const instanceProps = { ...(node.props || {}) };
         delete instanceProps._navigationTarget;
         if (Object.keys(node.componentProps || {}).length) instanceProps.__content = node.componentProps;
+        const instanceChain = Array.isArray(node.props?._actions)
+            ? node.props._actions
+            : node.props?._action ? [node.props._action] : [];
+        if (instanceChain.length) {
+            delete instanceProps._actions;
+            delete instanceProps._action;
+            imports.add('runActions');
+            imports.add('goTo');
+            imports.add('SnackBar');
+            const chainCode = printValue(instanceChain, 4);
+            const contextEntries = [];
+            if (/\bdatasets\./.test(chainCode)) contextEntries.push('datasets');
+            if (context.repeatScope) contextEntries.push('item', 'index', 'number: index + 1');
+            const contextCode = contextEntries.length ? `, context: { ${contextEntries.join(', ')} }` : '';
+            return `${reusable.exportName}({ ...${printValue(instanceProps, 4)}, onPress: () => runActions(${chainCode}, { onNavigate: goTo, onSnack: (message, type) => SnackBar({ message, type }).show()${contextCode} }) })`;
+        }
         if (targetPath) {
             imports.add('goTo');
             return `${reusable.exportName}({ ...${printValue(instanceProps, 4)}, onPress: () => goTo(${JSON.stringify(targetPath)}) })`;
@@ -256,7 +272,13 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     if (actionChain.length) {
         imports.add('runActions');
         imports.add('goTo');
-        lines.push(`    onPress: () => runActions(${printValue(actionChain, 4)}, { onNavigate: goTo }),`);
+        imports.add('SnackBar');
+        const chainCode = printValue(actionChain, 4);
+        const contextEntries = [];
+        if (/\bdatasets\./.test(chainCode)) contextEntries.push('datasets');
+        if (context.repeatScope) contextEntries.push('item', 'index', 'number: index + 1');
+        const contextCode = contextEntries.length ? `, context: { ${contextEntries.join(', ')} }` : '';
+        lines.push(`    onPress: () => runActions(${chainCode}, { onNavigate: goTo, onSnack: (message, type) => SnackBar({ message, type }).show()${contextCode} }),`);
     } else if (targetPath) {
         imports.add('goTo');
         lines.push(`    onPress: () => goTo(${JSON.stringify(targetPath)}),`);
