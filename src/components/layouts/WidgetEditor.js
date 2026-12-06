@@ -20,7 +20,7 @@ const GROUP_LABELS = {
   Icons: 'Iconos', Images: 'Imágenes', Transform: 'Transformación', Animation: 'Animación',
   Identity: 'Identidad', Accessibility: 'Accesibilidad', Custom: 'Personalizadas', Advanced: 'Avanzado'
 };
-const SCREEN_PROP_NAMES = new Set(['padding', 'backgroundColor', 'alignItems', 'justifyContent', 'gap', 'flexDirection']);
+const SCREEN_PROP_NAMES = new Set(['padding', 'backgroundColor', 'bgColor', 'bgImage', 'bgSize', 'bgPosition', 'bgRepeat', 'alignItems', 'justifyContent', 'gap', 'flexDirection']);
 let inspectorQuery = '';
 
 const propSearchText = (prop) => [

@@ -40,27 +40,51 @@ const LEVEL_NUMBER = ['number', 'nestedNumber', 'subnestedNumber', 'subsubnested
 const entryParam = (level) => LEVEL_ENTRY[level] || LEVEL_ENTRY[LEVEL_ENTRY.length - 1];
 const indexParam = (level) => LEVEL_INDEX[level] || LEVEL_INDEX[LEVEL_INDEX.length - 1];
 
+const LANGUAGE_SEGMENTS = new Set(['en', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'zh', 'pt', 'ru', 'da']);
+const isLanguageSegment = (segment) => {
+    const lower = String(segment || '').toLowerCase();
+    return LANGUAGE_SEGMENTS.has(lower) || [...LANGUAGE_SEGMENTS].some((code) => lower.startsWith(`${code}-`));
+};
+
+// Appends the rest of a token path to a JS base expression, wrapping a
+// language segment as langEntry(<expr>, "es") so the generated code picks
+// the same entry the Studio token engine picks (see langEntry in flet-box).
+// On a plain object langEntry reads the field itself, so a literal `.es`
+// field survives the wrap too.
+const appendTokenRest = (base, rest) => {
+    let expr = base;
+    for (const segment of String(rest || '').split('.').filter(Boolean)) {
+        expr = isLanguageSegment(segment)
+            ? `langEntry(${expr}, ${JSON.stringify(segment)})`
+            : `${expr}.${segment}`;
+    }
+    return expr;
+};
+
 const translateTokenPath = (path, level) => {
     const trimmed = path.trim();
-    if (level < 0) return trimmed;
     const dot = trimmed.indexOf('.');
     const head = dot === -1 ? trimmed : trimmed.slice(0, dot);
     const rest = dot === -1 ? '' : trimmed.slice(dot);
     const entryRel = LEVEL_ENTRY.indexOf(head);
     if (entryRel >= 0) {
         const abs = level - entryRel;
-        return abs >= 0 ? entryParam(abs) + rest : trimmed;
+        return abs >= 0 ? appendTokenRest(entryParam(abs), rest) : trimmed;
     }
     const indexRel = LEVEL_INDEX.indexOf(head);
     if (indexRel >= 0) {
         const abs = level - indexRel;
-        return abs >= 0 ? indexParam(abs) + rest : trimmed;
+        return abs >= 0 ? appendTokenRest(indexParam(abs), rest) : trimmed;
     }
     const numberRel = LEVEL_NUMBER.indexOf(head);
     if (numberRel >= 0) {
         const abs = level - numberRel;
-        return abs >= 0 ? `${indexParam(abs)} + 1${rest}` : trimmed;
+        if (abs < 0) return trimmed;
+        const numbered = `${indexParam(abs)} + 1`;
+        return rest ? appendTokenRest(`(${numbered})`, rest) : numbered;
     }
+    if (head === 'vars') return appendTokenRest('getVars()', rest);
+    if (head === 'datasets') return appendTokenRest('datasets', rest);
     return trimmed;
 };
 
@@ -324,9 +348,11 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         const bindingPath = context.contentBindings?.get(`${nodePath ? `${nodePath}.` : ''}props.${key}`);
         const printedValue = bindingPath
             ? `(__content[${JSON.stringify(bindingPath)}] ?? ${printValue(value, 4)})`
-            : context.repeatScope
+            : context.repeatScope || (typeof value === 'string' && value.includes('{{'))
                 ? printScoped(value, 4, level)
                 : printValue(value, 4);
+        if (printedValue.includes('getVars()')) imports.add('getVars');
+        if (printedValue.includes('langEntry(')) imports.add('langEntry');
         lines.push(`    ${keyName(key)}: ${printedValue},`);
     }
     if (rootPropsArgument) lines.push('    ...props,');
