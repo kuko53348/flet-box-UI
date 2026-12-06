@@ -1112,7 +1112,7 @@ export const ProjectsScreen = () => {
                     flex: 1,
                     minWidth: 0,
                     bgColor: colors.card,
-                    border: `1px solid ${colors.border}`,
+                    border: `1px solid ${colors.gray500}`,
                     borderRadius: '999px 8px 8px 999px',
                     overflow: 'hidden',
                     child: Input({
@@ -1127,7 +1127,10 @@ export const ProjectsScreen = () => {
                 Button({
                     text: 'AI',
                     icon: 'auto_awesome',
-                    variant: 'outlined',
+                    variant: 'filled',
+                    bgColor: colors.card,
+                    borderColor: colors.border,
+                    color: colors.text,
                     height: 42,
                     borderRadius: '8px 999px 999px 8px',
                     'aria-label': s.promptIa,

@@ -127,7 +127,7 @@ let rightDrawerMode = 'properties';
 const CanvasClearAction = () => Button({
     icon: 'delete_sweep',
     'aria-label': t('clearScreen'),
-    variant: 'outlined',
+    variant: 'text',
     width: 40,
     height: 40,
     padding: 0,
@@ -237,24 +237,24 @@ const getRightDrawer = (mode = rightDrawerMode) => {
 
 
 // Acciones del panel derecho en dos grupos unidos: limpiar, deshacer y
-// rehacer a la izquierda; copiar y eliminar a la derecha. El radio va en
-// los propios botones (extremos en píldora, costuras a 16).
+// rehacer a la izquierda; copiar y eliminar a la derecha. Una sola carcasa
+// con borde uniforme envuelve cada grupo; los botones van planos dentro.
+const actionGroup = ( /** @type {any[]} */children) => Container({
+    border: `1px solid ${colors.gray500}`,
+    borderRadius: 999,
+    overflow: 'hidden',
+    bgColor: colors.card,
+    child: Row({ gap: '0.125rem', alignItems: 'center', children })
+});
+
 const rightPanelActions = () => Row({
     width: '100%',
     gap: 8,
     justifyContent: 'space-between',
     alignItems: 'center',
     children: [
-        Row({
-            gap: '0.125rem',
-            alignItems: 'center',
-            children: [CanvasClearAction(), WidgetEditorUndoAction(), WidgetEditorRedoAction()]
-        }),
-        Row({
-            gap: '0.125rem',
-            alignItems: 'center',
-            children: [WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()]
-        })
+        actionGroup([CanvasClearAction(), WidgetEditorUndoAction(), WidgetEditorRedoAction()]),
+        actionGroup([WidgetEditorDuplicateAction(), WidgetEditorDeleteAction()])
     ]
 });
 
