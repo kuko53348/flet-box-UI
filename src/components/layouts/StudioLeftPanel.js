@@ -289,7 +289,8 @@ const layerRow = (node, depth, selectedId) => {
                 width: '100%',
                 padding: '0.125rem',
                 boxSizing: 'border-box',
-                borderRadius: 12,
+                borderRadius: 16,
+                disableTransform: true,
                 cursor: 'pointer',
                 onClick: () => selectNode(node),
                 child: Container({
@@ -320,6 +321,7 @@ const layerRow = (node, depth, selectedId) => {
                         Button({
                             icon: locked ? 'lock' : 'lock_open',
                             variant: 'text',
+                            disableTransform: true,
                             width: 40,
                             height: 40,
                             padding: 0,
@@ -360,6 +362,7 @@ const layersPanel = () => {
                 flexDirection: 'row',
                 alignItems: 'center',
                 cursor: 'pointer',
+                disableTransform: true,
                 onClick: () => {
                     useState('builder.selected', null)[1](SCREEN_SELECTION_ID);
                     /** @type {any} */ (window).__openWidgetEditor?. ();
