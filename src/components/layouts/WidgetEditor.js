@@ -768,6 +768,7 @@ export const WidgetEditor = () => {
       }),
       ButtonGroup({
         joined: true,
+        textSize: 10,
         value: currentWidth,
         items: [
           { value: 'auto', label: t('weAuto') },
@@ -800,6 +801,7 @@ export const WidgetEditor = () => {
       }),
       ButtonGroup({
         joined: true,
+        textSize: 10,
         value: Number.isFinite(currentHeight) ? String(currentHeight) : '',
         items: [
           { value: '40', label: 'XS' },
