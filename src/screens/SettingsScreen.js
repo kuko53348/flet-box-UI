@@ -1,4 +1,4 @@
-import { Avatar, Button, Column, Container, QRCode, Row, Switch, Text, clipboard, colors, formatErrorReport, getErrors, getTheme, goTo, setTheme, setBaseFontSize, ThemePicker, useState } from 'flet-box';
+import { Avatar, Button, Column, Container, QRCode, Row, Text, clipboard, colors, formatErrorReport, getErrors, goTo, setBaseFontSize, ThemeSystem, useState } from 'flet-box';
 import { screenControls } from '../components/studioParts.js';
 import { addScreen, getScreens, setActiveChromeWidget } from '../database/projects/index.js';
 import { createMobileScreenTemplate } from '../database/widgetPreview.js';
@@ -185,20 +185,8 @@ export const SettingsScreen = () => {
                 // 'Apariencia' eliminada: duplicaba 'Modo oscuro'; vive en 'Colores'.
                 SettingsCard(
                     'Colores',
-                    'Tema claro/oscuro de la app + acento/paleta.',
-                    Column({
-                        gap: 12,
-                        alignItems: 'stretch',
-                        children: [
-                            Switch({
-                                label: 'Modo oscuro',
-                                value: getTheme() === 'dark',
-                                activeColor: colors.primary,
-                                onPress: (enabled) => setTheme(enabled ? 'dark' : 'light')
-                            }),
-                            ThemePicker({ surfaces: true, showLabels: true, label: 'Acento / paleta' })
-                        ]
-                    })
+                    'Brillo, sistema, contraste y paletas de la app.',
+                    ThemeSystem()
                 ),
                 SettingsCard(
                     'Fuente',

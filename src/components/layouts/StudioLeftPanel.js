@@ -12,16 +12,7 @@ import {
     Icon,
     Input,
     Row,
-    Switch,
     Text,
-    applySystemTheme,
-    color,
-    getAccent,
-    getAccentSurfaces,
-    listAccentRamps,
-    registerAccent,
-    setAccent,
-    watchSystemTheme,
     Tooltip,
     clipboard,
     colors,
@@ -30,6 +21,8 @@ import {
     setTheme,
     SnackBar,
     toggleTheme,
+    ThemeSystem,
+    subscribeTheme,
     useState
 } from 'flet-box';
 import { WidgetCatalog } from './WidgetCatalog.js';
@@ -52,7 +45,6 @@ import {
     renameScreen,
     setNodeLocked
 } from '../../database/projects/index.js';
-import { applyContrast, isContrastHigh } from '../../database/themes.js';
 
 let renamingScreen = false;
 let renameInput = null;
@@ -394,254 +386,7 @@ const layersPanel = () => {
     });
 };
 
-let themeTab = 'palettes';
-let customHex = '#6750a4';
-let customInput = null;
-let systemWatching = false;
-
-// «Ambos» es el modo sistema del framework: sin tema guardado, la app sigue
-// al sistema operativo y escucha sus cambios (applySystemTheme/watchSystemTheme).
-const isSystemMode = () => {
-    try {
-        return typeof window !== 'undefined' && !window.localStorage.getItem('fletbox-theme');
-    } catch {
-        return false;
-    }
-};
-
-const setSystemMode = ( /** @type {boolean} */on) => {
-    if (typeof window === 'undefined') return;
-    if (on) {
-        window.localStorage.removeItem('fletbox-theme');
-        if (!systemWatching) {
-            systemWatching = true;
-            watchSystemTheme();
-        }
-        applySystemTheme();
-    } else {
-        setTheme(getTheme() === 'dark' ? 'dark' : 'light');
-    }
-};
-
-/** Fila del sistema de tema: icono, etiqueta, valor a la derecha y acción. */
-const themeRow = ({ icon, label, value = '', valueIcon = '', onPress = null, children = [] }) => Container({
-    width: '100%',
-    height: 48,
-    padding: '0 12px 0 8px',
-    boxSizing: 'border-box',
-    bgColor: colors.surface,
-    borderRadius: 16,
-    display: 'flex',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    ...(onPress ? { cursor : 'pointer', onClick: onPress } : {}),
-    children: [
-        Icon({ name: icon, size: 20, color: colors.primary }),
-        Text({ text: label, size: 14, weight: 600, color: colors.text, flex: 1 }),
-        ...(value ? [Text({ text : value, size: 14, weight: 600, color: colors.primary })]: []),
-        ...(valueIcon ? [Icon({ name : valueIcon, size: 18, color: colors.primary })]: []),
-        ...children
-    ]
-});
-
-const themePanel = (onRefresh = () => {}) => {
-    const dark = getTheme() === 'dark';
-    const system = isSystemMode();
-    const highContrast = isContrastHigh();
-    const ramps = listAccentRamps();
-
-    const paletteRow = ( /** @type {{ id: string, label: string, light: string[], dark: string[] }} */accent) => {
-        const selected = getAccent() === accent.id && getAccentSurfaces();
-        const stops = (dark ? accent.dark : accent.light) || [];
-        return Container({
-            width: '100%',
-            height: 48,
-            padding: '0 12px 0 8px',
-            boxSizing: 'border-box',
-            bgColor: selected ? colors.primaryBg : colors.surface,
-            borderRadius: 16,
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 8,
-            cursor: 'pointer',
-            onClick: () => {
-                setAccent(accent.id, { surfaces: true });
-                onRefresh();
-            },
-            children: [
-                Container({
-                    width: 24,
-                    height: 24,
-                    borderRadius: 999,
-                    gradient: `linear-gradient(90deg, ${stops[0] || colors.primary} 50%, ${stops[stops.length - 1] || colors.secondary} 50%)`
-                }),
-                Text({ text: accent.label, size: 14, weight: 600, color: colors.text, flex: 1 }),
-                Container({
-                    display: 'flex',
-                    flexDirection: 'row',
-                    gap: 4,
-                    children: stops.slice(0, 4).map((stop) => Container({
-                        width: 12,
-                        height: 12,
-                        borderRadius: 999,
-                        bgColor: stop
-                    }))
-                })
-            ]
-        });
-    };
-
-    const applyCustom = () => {
-        const raw = String(customInput?.getValue?. () || customHex || '').trim();
-        const hex = raw.startsWith('#') ? raw : `#${raw}`;
-        if (!/^#[0-9a-fA-F]{6}$/.test(hex)) {
-            SnackBar({ message: 'Escribe un color hexadecimal como #6750a4', type: 'error' }).show();
-            return;
-        }
-        customHex = hex;
-        registerAccent({ id: 'custom', label: 'Personalizado', light: hex, dark: color(hex).lighten(25).hex() });
-        setAccent('custom', { surfaces: true });
-        onRefresh();
-    };
-
-    const customSection = Column({
-        gap: 8,
-        alignItems: 'stretch',
-        children: [
-            Text({ text: 'Color principal', size: 14, weight: 600, color: colors.text }),
-            Row({
-                gap: 8,
-                alignItems: 'center',
-                children: [
-                    Container({
-                        width: 40,
-                        height: 40,
-                        borderRadius: 999,
-                        border: `1px solid ${colors.border}`,
-                        bgColor: /^#[0-9a-fA-F]{6}$/.test(customHex) ? customHex : colors.surface
-                    }),
-                    Container({
-                        flex: 1,
-                        minWidth: 0,
-                        child: Input({
-                            value: customHex,
-                            placeholder: '#6750a4',
-                            iconLeft: 'palette',
-                            fullWidth: true,
-                            borderRadius: 999,
-                            ref: (instance) => { customInput = instance; },
-                            onEnter: applyCustom
-                        })
-                    }),
-                    Button({
-                        icon: 'check',
-                        variant: 'filled',
-                        width: 40,
-                        height: 40,
-                        padding: 0,
-                        borderRadius: 999,
-                        'aria-label': 'Aplicar color',
-                        onPress: applyCustom
-                    })
-                ]
-            }),
-            Text({
-                text: 'Se registra como acento personalizado y se aplica al instante.',
-                size: 12,
-                color: colors.textSecondary
-            })
-        ]
-    });
-
-    return Column({
-        gap: 12,
-        alignItems: 'stretch',
-        children: [
-            themeRow({
-                icon: dark ? 'dark_mode' : 'light_mode',
-                label: 'Brillo',
-                value: dark ? 'Oscuro' : 'Claro',
-                valueIcon: 'swap_horiz',
-                onPress: () => {
-                    setTheme(dark ? 'light' : 'dark');
-                    onRefresh();
-                }
-            }),
-            themeRow({
-                icon: 'schedule',
-                label: '',
-                children: [Switch({
-                    label: 'Ambos',
-                    value: system,
-                    activeColor: colors.primary,
-                    onPress: (enabled) => {
-                        setSystemMode(Boolean(enabled));
-                        onRefresh();
-                    }
-                })]
-            }),
-            themeRow({
-                icon: 'contrast',
-                label: 'Contraste',
-                value: highContrast ? 'Alto' : 'Estándar',
-                valueIcon: 'chevron_right',
-                onPress: () => {
-                    applyContrast(!highContrast);
-                    onRefresh();
-                }
-            }),
-            Row({
-                gap: 8,
-                width: '100%',
-                children: [
-                    Container({
-                        flex: 1,
-                        child: Button({
-                            text: 'Paletas',
-                            icon: 'palette',
-                            variant: themeTab === 'palettes' ? 'filled' : 'outlined',
-                            width: '100%',
-                            height: 40,
-                            borderRadius: 999,
-                            onPress: () => {
-                                themeTab = 'palettes';
-                                onRefresh();
-                            }
-                        })
-                    }),
-                    Container({
-                        flex: 1,
-                        child: Button({
-                            text: 'Personalizado',
-                            icon: 'colorize',
-                            variant: themeTab === 'custom' ? 'filled' : 'outlined',
-                            width: '100%',
-                            height: 40,
-                            borderRadius: 999,
-                            onPress: () => {
-                                themeTab = 'custom';
-                                onRefresh();
-                            }
-                        })
-                    })
-                ]
-            }),
-            ...(themeTab === 'custom' ? [customSection] : ramps.map(paletteRow)),
-            themeRow({
-                icon: 'wallpaper',
-                label: '',
-                children: [Switch({ label: 'Color dinámico', value: false, disabled: true })]
-            }),
-            Text({
-                text: 'En web no hay fondo de pantalla del que tomar colores: las paletas de arriba actúan como respaldo.',
-                size: 12,
-                color: colors.textSecondary
-            })
-        ]
-    });
-};
+const themePanel = (onRefresh = () => {}) => ThemeSystem({ onChange: onRefresh });
 
 const aiPanel = () => {
     const prompt = projectPrompt(getActiveProject());
@@ -863,6 +608,12 @@ export const StudioLeftPanel = () => {
     useState('builder.projects', [])[2](refreshLive);
     useState('builder.activeProject', '')[2](refreshLive);
     useState('builder.selected', null)[2](refreshLive);
+    // La barra de iconos y el panel se construyen una vez con los colores del
+    // momento: al cambiar el tema se redibujan enteros con la paleta nueva.
+    subscribeTheme(() => {
+        renderRail();
+        renderPanel();
+    });
 
     renderRail();
     renderPanel();

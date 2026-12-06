@@ -455,3 +455,10 @@ findings back.
 | 2026-12-06T14:13:44.688Z | flet-box-UI | ✗ | api, types, ui | UNKNOWN_EXPORT, TYPE_ERROR, OFF_SCALE_SPACING, UNLABELED_FIELD |
 | 2026-12-06T14:13:56.289Z | flet-box-UI | ✗ | api, types, ui | UNKNOWN_EXPORT, TYPE_ERROR, OFF_SCALE_SPACING, UNLABELED_FIELD |
 | 2026-12-06T14:17:35.288Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T14:26:43.384Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T14:27:07.383Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T14:27:26.761Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T14:27:39.544Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-06T14:27:48.833Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T14:28:57.993Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T14:29:58.127Z | flet-box-UI | ✓ | — | — |

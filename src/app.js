@@ -1,5 +1,5 @@
 // app.js - Adaptive template (mobile + desktop)
-import { runApp, Scaffold, Button, Column, Container, Row, Tabs, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo, getCurrentPath } from 'flet-box';
+import { runApp, Scaffold, Button, Column, Container, Row, Tabs, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo, getCurrentPath, subscribeTheme } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
@@ -142,6 +142,12 @@ const CanvasClearAction = () => Button({
     })
 });
 
+// El panel derecho (fijo en escritorio, drawer en móvil) se construye una
+// sola vez con los colores del momento: cada instancia registra su render
+// para repintarse con la paleta nueva al cambiar el tema.
+const rightPanelRenderers = new Set();
+let rightThemeSubscribed = false;
+
 const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
     let currentMode = mode;
     const content = Container({ width: '100%', height: '100%', overflow: 'auto' });
@@ -186,6 +192,11 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
         });
         tabs.replaceChildren(tabWidget);
     };
+    rightPanelRenderers.add(renderContent);
+    if (!rightThemeSubscribed) {
+        rightThemeSubscribed = true;
+        subscribeTheme(() => rightPanelRenderers.forEach((render) => render()));
+    }
     const setMode = (next) => {
         // Siempre re-renderiza: en escritorio el panel derecho está cacheado, así
         // que re-seleccionar el mismo modo (p. ej. Propiedades → Propiedades al
@@ -230,6 +241,13 @@ const getRightDrawer = (mode = rightDrawerMode) => {
     });
     return rightDrawerInstance;
 };
+
+// El drawer derecho es una instancia cacheada construida una sola vez: al
+// cambiar el tema se recrea para que pinte con la paleta nueva en vez de
+// quedarse con los colores de su primera apertura.
+subscribeTheme(() => {
+    if (rightDrawerInstance) getRightDrawer(rightDrawerMode);
+});
 
 // El FAB del marketplace abre el mismo drawer derecho que el AppBar usa para
 // editar el widget; se expone aqui para que la ruta no tenga que duplicarlo.
