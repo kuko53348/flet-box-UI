@@ -287,6 +287,7 @@ const layerRow = (node, depth, selectedId) => {
                     if (data?.id && data.id !== node.id) reorderLayer(data.id, node.id);
                 },
                 width: '100%',
+                padding: 0,
                 height: 40,
                 cursor: 'pointer',
                 onClick: () => selectNode(node),
