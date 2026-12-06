@@ -3,29 +3,30 @@
 // su ejecución real (runActions del framework) y el diccionario de variables
 // que esas acciones producen. Pantalla completa, sin paneles laterales.
 import { Button, Card, Chip, CodeViewer, Column, Container, Dropdown, Input, Row, SnackBar, Text, clearVars, colors, getVars, goTo, interpolate, runActions, useState } from 'flet-box';
+import { t } from '../database/i18n.js';
 import { getActiveScreen, getCanvasFor, getProjectDatasets, getSelectedNode, updateSelectedNodeProps } from '../database/projects/index.js';
 
 const ACTION_TYPES = [
-    { value: 'request', label: 'Petición HTTP' },
-    { value: 'setVar', label: 'Crear / setear variable' },
-    { value: 'deleteVar', label: 'Eliminar variable' },
-    { value: 'navigate', label: 'Cambiar pantalla' },
-    { value: 'snackbar', label: 'Mostrar mensaje' }
+    { value: 'request', label: t('evHttpRequest') },
+    { value: 'setVar', label: t('evCreateVar') },
+    { value: 'deleteVar', label: t('evDeleteVar') },
+    { value: 'navigate', label: t('evChangeScreen') },
+    { value: 'snackbar', label: t('evShowMessage') }
 ];
 
 // Los campos que pide cada tipo de acción. La clave es la del config.
 const ACTION_FIELDS = {
     request: [
-        { key: 'url', label: 'URL (GET)', placeholder: 'https://pokeapi.co/api/v2/pokemon?limit=6' },
-        { key: 'saveAs', label: 'Guardar respuesta en', placeholder: 'datos' }
+        { key: 'url', label: t('evUrlGet'), placeholder: 'https://pokeapi.co/api/v2/pokemon?limit=6' },
+        { key: 'saveAs', label: t('evSaveResponseIn'), placeholder: 'datos' }
     ],
     setVar: [
         { key: 'key', label: 'Variable', placeholder: 'datos.total' },
         { key: 'value', label: 'Valor (admite {{vars.x}})', placeholder: '{{last.length}}' }
     ],
     deleteVar: [{ key: 'key', label: 'Variable a borrar', placeholder: 'datos.tmp' }],
-    navigate: [{ key: 'screenId', label: 'Ruta', placeholder: '/home' }],
-    snackbar: [{ key: 'message', label: 'Mensaje', placeholder: 'Datos cargados' }]
+    navigate: [{ key: 'screenId', label: t('evRoute'), placeholder: '/home' }],
+    snackbar: [{ key: 'message', label: t('evMessage'), placeholder: t('evVarsLoaded') }]
 };
 
 // Recorre el diccionario y devuelve cada hoja como token (`vars.a.b`), con su
@@ -190,7 +191,7 @@ export const EventScreen = () => {
         const summary = result.results
             .map((entry) => `${entry.type}: ${entry.ok ? 'ok' : `error (${entry.error?.message || 'falló'})`}`)
             .join(' · ');
-        setStatus(summary || 'Sin acciones que ejecutar');
+        setStatus(summary || t('evNoActionsRun'));
         setTick(tickHook.value + 1);
         return result;
     };
@@ -222,7 +223,7 @@ export const EventScreen = () => {
                                 children: [
                                     Chip({ label: String(index + 1), size: 10 }),
                                     Dropdown({
-                                        label: 'Tipo de acción',
+                                        label: t('evActionType'),
                                         options: ACTION_TYPES,
                                         value: type,
                                         onPress: changeType,
@@ -232,7 +233,7 @@ export const EventScreen = () => {
                                 ]
                             }),
                             Button({
-                                text: 'Quitar',
+                                text: t('evRemove'),
                                 icon: 'delete',
                                 variant: 'outlined',
                                 size: 'small',
@@ -243,7 +244,7 @@ export const EventScreen = () => {
                     ...(ACTION_FIELDS[type] || []).map((field) =>
                         type === 'setVar' && field.key === 'value' && itemFields.length
                             ? Dropdown({
-                                label : 'Qué guardar en la variable',
+                                label : t('evWhatToSave'),
                                 options: itemFields,
                                 value: config.value ?? '',
                                 onPress: (value) => changeField('value', value),
@@ -265,7 +266,7 @@ export const EventScreen = () => {
     };
 
     const quickRequest = async() => {
-        setStatus('Pidiendo datos…');
+        setStatus(t('evRequesting'));
         await run([{ type: 'request', config: { url: quickUrl, saveAs: quickSave } }]);
     };
 
@@ -285,19 +286,19 @@ export const EventScreen = () => {
                 Column({
                     gap: 4,
                     children: [
-                        Text({ text: 'Eventos y datos', size: 24, weight: 700, color: colors.text }),
+                        Text({ text: t('evTitle'), size: 24, weight: 700, color: colors.text }),
                         Text({
-                            text: 'Una cadena de acciones por widget y el diccionario que produce: pide, guarda, borra y navega.',
+                            text: t('evSubtitle'),
                             size: 14,
                             color: colors.textSecondary
                         })
                     ]
                 }),
                 Panel(
-                    'Acciones del widget',
+                    t('evWidgetActions'),
                     selected
                         ? `Editando: ${selected.name || selected.type} (${selected.id})`
-                        : 'Selecciona un widget en el lienzo para darle eventos.',
+                        : t('evSelectWidget'),
                     Column({
                         gap: 12,
                         alignItems: 'stretch',
@@ -306,7 +307,7 @@ export const EventScreen = () => {
                                 ? actions.map(actionRow)
                                 : [
                                     Text({
-                                        text: 'Sin acciones todavía.',
+                                        text: t('evNoActionsYet'),
                                         size: 14,
                                         color: colors.textSecondary
                                     })
@@ -316,14 +317,14 @@ export const EventScreen = () => {
                                 wrap: true,
                                 children: [
                                     Button({
-                                        text: 'Añadir acción',
+                                        text: t('evAddAction'),
                                         iconLeft: 'add',
                                         variant: 'outlined',
                                         disabled: !selected,
                                         onPress: () => write([...actions, { type: 'request', config: {} }])
                                     }),
                                     Button({
-                                        text: 'Ejecutar cadena',
+                                        text: t('evRunChain'),
                                         iconLeft: 'play_arrow',
                                         variant: 'outlined',
                                         disabled: !actions.length,
@@ -335,8 +336,8 @@ export const EventScreen = () => {
                     })
                 ),
                 Panel(
-                    'Petición rápida',
-                    'Prueba una API sin tocar ningún widget: la respuesta entra en las variables.',
+                    t('evQuickRequest'),
+                    t('evTryApiHint'),
                     Row({
                         gap: 12,
                         wrap: true,
@@ -352,18 +353,18 @@ export const EventScreen = () => {
                             }),
                             Input({
                                 id: 'events-quick-save',
-                                label: 'Guardar en',
+                                label: t('evSaveIn'),
                                 value: quickSave,
                                 onChange: setSave,
                                 width: 160
                             }),
-                            Button({ text: 'Pedir datos', iconLeft: 'cloud_download', onPress: quickRequest })
+                            Button({ text: t('evRequestData'), iconLeft: 'cloud_download', onPress: quickRequest })
                         ]
                     })
                 ),
                 Panel(
-                    'Datos (variables)',
-                    'Las claves anidadas que las acciones han creado. Una app las lee con {{vars.clave}}.',
+                    t('evVarsData'),
+                    t('evEmptyHint'),
                     Column({
                         gap: 12,
                         alignItems: 'stretch',
@@ -380,7 +381,7 @@ export const EventScreen = () => {
                                         onPress: () => setTick(tickHook.value + 1)
                                     }),
                                     Button({
-                                        text: 'Vaciar',
+                                        text: t('evClear'),
                                         iconLeft: 'delete_sweep',
                                         variant: 'outlined',
                                         size: 'small',

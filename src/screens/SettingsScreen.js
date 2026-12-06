@@ -92,7 +92,7 @@ const ErrorReportCard = () => {
                             variant: 'outlined',
                             iconLeft: 'mail',
                             onPress: () => openExternal(
-                                `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Error en FletBox Studio')}&body=${encodeURIComponent(report())}`
+                                `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('stErrorsSubject'))}&body=${encodeURIComponent(report())}`
                             )
                         })
                             ]

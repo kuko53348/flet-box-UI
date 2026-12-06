@@ -7,6 +7,7 @@ import {
     Accordion, Button, Card, Column, Container, Dropdown, Input, Row, Switch, Text,
     colors
 } from 'flet-box';
+import { t } from '../../database/i18n.js';
 import {
     activeScreenChrome,
     getScreens,
@@ -18,11 +19,11 @@ import { ColorEditor } from '../editors/ColorEditor.js';
 const newId = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
 const DEFAULT_ACTIONS = [
-    { value: 'none', label: 'Sin acción' },
-    { value: 'back', label: 'Volver atrás' },
-    { value: 'openDrawer', label: 'Abrir drawer' },
-    { value: 'closeDrawer', label: 'Cerrar drawer' },
-    { value: 'snackbar', label: 'Mostrar mensaje' }
+    { value: 'none', label: t('navNoAction') },
+    { value: 'back', label: t('navBack') },
+    { value: 'openDrawer', label: t('navOpenDrawer') },
+    { value: 'closeDrawer', label: t('navCloseDrawer') },
+    { value: 'snackbar', label: t('evShowMessage') }
 ];
 
 const screenActionOptions = () => {
@@ -59,7 +60,7 @@ const applyActionToProps = (props = {}, value) => {
         return next;
     }
     if (value === 'snackbar') {
-        next._action = { type: 'snackbar', config: { message: 'Acción realizada', type: 'success', duration: 3000 } };
+        next._action = { type: 'snackbar', config: { message: t('navActionDone'), type: 'success', duration: 3000 } };
         return next;
     }
     next._action = { type: value, config: value === 'openDrawer' ? { side : 'left' } : {} };
@@ -92,9 +93,9 @@ const ensureBottomNav = (current) => current?.type === 'BottomNavigation' ? curr
     family: 'Navegación',
     props: {
         items: [
-            { icon: 'home', label: 'Inicio' },
-            { icon: 'search', label: 'Buscar' },
-            { icon: 'person', label: 'Perfil' }
+            { icon: 'home', label: t('home') },
+            { icon: 'search', label: t('search') },
+            { icon: 'person', label: t('profile') }
         ],
         selectedColor: colors.primary,
         showLabels: true,
@@ -111,7 +112,7 @@ const ensureFab = (current) => current?.type === 'FloatingActionButton' ? curren
     family: 'Navegación',
     props: {
         icon: 'add',
-        label: 'Acción',
+        label: t('navAction'),
         backgroundColor: colors.primary,
         foregroundColor: colors.onPrimary,
         elevation: 4,
@@ -159,11 +160,11 @@ const ensureDrawer = (current) => {
         margin: 0,
         borderRadius: 24,
         elevation: 4,
-        header: { type: 'text', title: 'flet-box', subtitle: 'Menú principal', image: '' },
+        header: { type: 'text', title: 'flet-box', subtitle: t('navMainMenu'), image: '' },
         footer: { type: 'text', text: 'v1.0.0', label: '', icon: '', screenId: '' },
         items: [
-            { icon: 'home', label: 'Inicio', route: '/home' },
-            { icon: 'person', label: 'Perfil', route: '/profile' }
+            { icon: 'home', label: t('home'), route: '/home' },
+            { icon: 'person', label: t('profile'), route: '/profile' }
         ]
     };
 };
@@ -194,7 +195,7 @@ const sectionCard = (title, description, right, children) => Accordion({
                     right ? Container({ onClick : (e) => e?.stopPropagation?. (), child: right }): null
                 ].filter(Boolean)
             }),
-            ...(children?.length ? children : [Text({ text: 'Activa esta sección para configurarla.', size: 12, color: colors.textSecondary })])
+            ...(children?.length ? children : [Text({ text: t('navSectionInactive'), size: 12, color: colors.textSecondary })])
         ]
     })
 });
@@ -227,7 +228,7 @@ const presetChips = (presets) => Column({
     alignItems: 'stretch',
     width: '100%',
     children: [
-        fieldLabel('Ejemplos'),
+        fieldLabel(t('navExamples')),
         Row({
             wrap: true,
             gap: 8,
@@ -310,8 +311,8 @@ const withoutLegacy = (props, canonical = []) => {
 
 const NavItemEditor = ({ item, index, onChange, onRemove, showRoute = true }) => {
     const routeOptions = [
-        { value: '', label: 'Sin ruta' },
-        ...getScreens().map((screen) => ({ value: screen.id, label: `Pantalla: ${screen.name}` }))
+        { value: '', label: t('navNoRoute') },
+        ...getScreens().map((screen) => ({ value: screen.id, label: t('navScreenOf')(screen.name) }))
     ];
     return Card({
         width: '100%',
@@ -345,18 +346,18 @@ const NavItemEditor = ({ item, index, onChange, onRemove, showRoute = true }) =>
                 }),
                 iconInput({
                     stateKey: `nav.item.${index}.icon`,
-                    label: 'Icono',
+                    label: t('navIcon'),
                     value: String(item.icon || ''),
                     onChange: (icon) => onChange({ ...item, icon })
                 }),
                 textInput({
-                    label: 'Etiqueta',
+                    label: t('navLabel'),
                     value: String(item.label || ''),
-                    placeholder: 'Etiqueta',
+                    placeholder: t('navLabel'),
                     onChange: (label) => onChange({ ...item, label })
                 }),
                 showRoute ? selectRow({
-                    label : 'Acción / ruta',
+                    label : t('navActionRoute'),
                     value: String(item.screenId || item.route || ''),
                     options: routeOptions,
                     onChange: (value) => {
@@ -410,8 +411,8 @@ const AppBarEditor = (chrome, refresh) => {
     const visible = chrome.showAppBar === true;
     const titleColor = props.titleColor || props.color || colors.onPrimary;
     const background = props.backgroundColor || props.bgColor || colors.primary;
-    return sectionCard('AppBar', 'Barra superior con título, icono, color y acción. El icono menu abre el Drawer en el lienzo.', switchRow({
-        label: 'Visible',
+    return sectionCard('AppBar', t('navAppBarDesc'), switchRow({
+        label: t('navVisible'),
         value: visible,
         onChange: () => {
             if (!visible) setActiveChromeWidget('appBar', node);
@@ -421,7 +422,7 @@ const AppBarEditor = (chrome, refresh) => {
     }), visible ? [
         presetChips([
             {
-                label : 'Clásica',
+                label : t('navClassic'),
                 icon: 'web_asset',
                 onPress: () => applyPreset({
                     title: 'flet-box',
@@ -437,12 +438,12 @@ const AppBarEditor = (chrome, refresh) => {
                 }, 'widgets', [])
             },
             {
-                label: 'Centrada',
+                label: t('navCentered'),
                 icon: 'format_align_center',
                 onPress: () => applyPreset({ centerTitle: true })
             },
             {
-                label: 'Con volver',
+                label: t('navWithBack'),
                 icon: 'arrow_back',
                 onPress: () => applyPreset({ showBackButton: true }, 'arrow_back')
             },
@@ -452,30 +453,30 @@ const AppBarEditor = (chrome, refresh) => {
                 onPress: () => applyPreset({ centerTitle: false }, 'menu', [])
             },
             {
-                label: 'Dos iconos',
+                label: t('navTwoIcons'),
                 icon: 'chevron_left',
                 onPress: () => applyPreset({ centerTitle: true }, 'arrow_back', [
-                    { icon: 'more_vert', label: 'Más opciones' }
+                    { icon: 'more_vert', label: t('navMoreOptions') }
                 ])
             },
             {
                 label: 'Búsqueda',
                 icon: 'search',
                 onPress: () => applyPreset({ centerTitle: false }, '', [
-                    { icon: 'search', label: 'Buscar' },
-                    { icon: 'tune', label: 'Filtros' }
+                    { icon: 'search', label: t('search') },
+                    { icon: 'tune', label: t('navFilters') }
                 ])
             },
             {
-                label: 'Perfil',
+                label: t('profile'),
                 icon: 'account_circle',
                 onPress: () => applyPreset({ centerTitle: true }, '', [
-                    { icon: 'notifications_none', label: 'Notificaciones' },
-                    { icon: 'account_circle', label: 'Mi perfil' }
+                    { icon: 'notifications_none', label: t('navNotifications') },
+                    { icon: 'account_circle', label: t('navMyProfile') }
                 ])
             },
             {
-                label: 'Degradado',
+                label: t('navGradient'),
                 icon: 'gradient',
                 onPress: () => applyPreset({
                     gradient: `linear-gradient(90deg, ${colors.primary}, ${colors.secondary})`,
@@ -485,7 +486,7 @@ const AppBarEditor = (chrome, refresh) => {
                 })
             },
             {
-                label: 'Flotante',
+                label: t('navFloating'),
                 icon: 'rounded_corner',
                 onPress: () => applyPreset({
                     gradient: null,
@@ -497,54 +498,54 @@ const AppBarEditor = (chrome, refresh) => {
                 })
             },
             {
-                label: 'Compacta',
+                label: t('navCompact'),
                 icon: 'compress',
                 onPress: () => applyPreset({ titleSize: 18, elevation: 0, centerTitle: false })
             }
         ]),
         textInput({
-            label: 'Título',
+            label: t('navTitleShort'),
             value: String(props.title || ''),
-            placeholder: 'Título de la app',
+            placeholder: t('navAppTitle'),
             onChange: (title) => commit({ title })
         }),
         iconInput({
             stateKey: 'nav.appbar.icon',
-            label: 'Icono izquierdo (vacío = sin icono)',
+            label: t('navLeftIconEmpty'),
             value: String(node.children?.[0]?.props?.name || props.icon || props.leadingIcon || 'widgets'),
             onChange: (icon) => commitIcon(icon)
         }),
         ColorEditor({
             stateKey: 'nav.appbar.bgColor',
-            label: 'Fondo',
+            label: t('weBackground'),
             value: background,
             onChange: (backgroundColor) => commit({ backgroundColor }, ['backgroundColor'])
         }),
         ColorEditor({
             stateKey: 'nav.appbar.titleColor',
-            label: 'Texto e iconos',
+            label: t('navTextIcons'),
             value: titleColor,
             onChange: (titleColor) => commit({ titleColor, iconColor: titleColor }, ['titleColor'])
         }),
         switchRow({
-            label: 'Centrar título',
+            label: t('navCenterTitle'),
             value: props.centerTitle === true,
             onChange: () => commit({ centerTitle: !(props.centerTitle === true) })
         }),
         switchRow({
-            label: 'Botón volver',
+            label: t('navBackButton'),
             value: props.showBackButton === true,
             onChange: () => commit({ showBackButton: !(props.showBackButton === true) })
         }),
         selectRow({
-            label: 'Elevación',
+            label: t('navElevation'),
             value: props.elevation ?? 2,
-            options: [0, 1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: `Nivel ${value}` })),
+            options: [0, 1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: t('navLevel')(value) })),
             onChange: (value) => commit({ elevation: Number(value) })
         }),
         actionDropdown({
             stateKey: 'nav.appbar.action',
-            label: 'Acción del icono',
+            label: t('navIconAction'),
             value: actionValueFromProps(props),
             onChange: (value) => {
                 const current = latestNode();
@@ -558,7 +559,7 @@ const AppBarEditor = (chrome, refresh) => {
                 gap: 8,
                 alignItems: 'stretch',
                 children: [
-                    fieldLabel('Iconos derechos'),
+                    fieldLabel(t('navRightIcons')),
                     ...((Array.isArray(props.rightActions) ? props.rightActions : []).map((action, index) => Card({
                         width: '100%',
                         boxSizing: 'border-box',
@@ -596,7 +597,7 @@ const AppBarEditor = (chrome, refresh) => {
                                 }),
                                 iconInput({
                                     stateKey: `nav.appbar.right.${index}.icon`,
-                                    label: 'Icono',
+                                    label: t('navIcon'),
                                     value: String(action.icon || 'more_vert'),
                                     onChange: (icon) => {
                                         const current = latestNode();
@@ -606,9 +607,9 @@ const AppBarEditor = (chrome, refresh) => {
                                     }
                                 }),
                                 selectRow({
-                                    label: 'Acción / ruta',
+                                    label: t('navActionRoute'),
                                     value: String(action.screenId || ''),
-                                    options: [{ value: '', label: 'Sin acción' }, ...getScreens().map((screen) => ({ value: screen.id, label: `Pantalla: ${screen.name}` }))],
+                                    options: [{ value: '', label: t('navNoAction') }, ...getScreens().map((screen) => ({ value: screen.id, label: t('navScreenOf')(screen.name) }))],
                                     onChange: (value) => {
                                         const current = latestNode();
                                         const nextActions = [...(Array.isArray(current.props?.rightActions) ? current.props.rightActions : [])];
@@ -621,7 +622,7 @@ const AppBarEditor = (chrome, refresh) => {
                         })
                     }))),
                     Button({
-                        text: 'Agregar icono derecho',
+                        text: t('navAddRightIcon'),
                         icon: 'add',
                         variant: 'outlined',
                         color: colors.primary,
@@ -655,8 +656,8 @@ const BottomNavEditor = (chrome, refresh) => {
         commit(patch, true);
         if (nextItems) commitItems(nextItems, true);
     };
-    return sectionCard('NavBar', 'Barra de navegación inferior con ítems personalizables', switchRow({
-        label: 'Visible',
+    return sectionCard('NavBar', t('navBottomDesc'), switchRow({
+        label: t('navVisible'),
         value: visible,
         onChange: () => {
             if (!visible) setActiveChromeWidget('bottomNav', latestNode());
@@ -671,25 +672,25 @@ const BottomNavEditor = (chrome, refresh) => {
                 onPress: () => applyPreset(
                     { showLabels: true, height: 65 },
                     [
-                        { icon: 'home', label: 'Inicio', route: '/home' },
+                        { icon: 'home', label: t('home'), route: '/home' },
                         { icon: 'restaurant', label: 'Carta', route: '/menu' },
-                        { icon: 'receipt_long', label: 'Pedidos', route: '/orders' },
-                        { icon: 'person', label: 'Perfil', route: '/profile' }
+                        { icon: 'receipt_long', label: t('navOrders'), route: '/orders' },
+                        { icon: 'person', label: t('profile'), route: '/profile' }
                     ]
                 )
             },
             {
-                label: 'Solo iconos',
+                label: t('navIconsOnly'),
                 icon: 'apps',
                 onPress: () => applyPreset({ showLabels: false })
             },
             {
-                label: 'Píldora',
+                label: t('navPill'),
                 icon: 'rounded_corner',
                 onPress: () => applyPreset({ borderRadius: 999, margin: 8 })
             },
             {
-                label: 'Marca',
+                label: t('navBrand'),
                 icon: 'palette',
                 onPress: () => applyPreset({
                     backgroundColor: colors.primary,
@@ -698,43 +699,43 @@ const BottomNavEditor = (chrome, refresh) => {
                 })
             },
             {
-                label: 'Compacta',
+                label: t('navCompact'),
                 icon: 'compress',
                 onPress: () => applyPreset({ height: 56, iconSize: 22 })
             },
             {
-                label: 'Grande',
+                label: t('navLarge'),
                 icon: 'expand',
                 onPress: () => applyPreset({ height: 80, iconSize: 30 })
             }
         ]),
         ColorEditor({
             stateKey: 'nav.bottomNav.selectedColor',
-            label: 'Color activo',
+            label: t('navActiveColor'),
             value: props.selectedColor || colors.primary,
             onChange: (selectedColor) => commit({ selectedColor })
         }),
         ColorEditor({
             stateKey: 'nav.bottomNav.bgColor',
-            label: 'Fondo',
+            label: t('weBackground'),
             value: props.backgroundColor || props.bgColor || colors.surface,
             onChange: (backgroundColor) => commit({ backgroundColor })
         }),
         switchRow({
-            label: 'Mostrar etiquetas',
+            label: t('navShowLabels'),
             value: props.showLabels !== false,
             onChange: () => commit({ showLabels: !(props.showLabels !== false) })
         }),
         selectRow({
-            label: 'Altura',
+            label: t('weHeight'),
             value: props.height ?? 65,
             options: [48, 56, 65, 80].map((value) => ({ value: String(value), label: `${value} px` })),
             onChange: (value) => commit({ height: Number(value) })
         }),
         selectRow({
-            label: 'Radio',
+            label: t('navRadio'),
             value: props.borderRadius ?? 0,
-            options: [0, 8, 12, 16, 999].map((value) => ({ value: String(value), label: value === 999 ? 'Píldora' : `${value} px` })),
+            options: [0, 8, 12, 16, 999].map((value) => ({ value: String(value), label: value === 999 ? t('navPill') : `${value} px` })),
             onChange: (value) => commit({ borderRadius: Number(value) })
         }),
         ...items.map((item, index) => NavItemEditor({
@@ -753,7 +754,7 @@ const BottomNavEditor = (chrome, refresh) => {
             }
         })),
         Button({
-            text: 'Agregar ítem',
+            text: t('navAddItem'),
             icon: 'add',
             variant: 'outlined',
             color: colors.primary,
@@ -784,8 +785,8 @@ const DrawerEditor = (chrome, refresh) => {
         const current = latestDrawer();
         commit({ footer: { ...normalizeDrawerFooter(current.footer), ...patch } }, shouldRefresh);
     };
-    return sectionCard('Drawer', 'Menú lateral con enlaces y acciones', switchRow({
-        label: 'Visible',
+    return sectionCard('Drawer', t('navDrawerDesc'), switchRow({
+        label: t('navVisible'),
         value: visible,
         onChange: () => {
             if (!visible) setActiveChromeWidget('drawer', latestDrawer());
@@ -795,92 +796,92 @@ const DrawerEditor = (chrome, refresh) => {
     }), visible ? [
         presetChips([
             {
-                label : 'Izquierda',
+                label : t('navLeft'),
                 icon: 'menu_open',
                 onPress: () => commit({ position: 'left', width: 280, margin: 0, borderRadius: 24, blur: true, blurIntensity: 4 }, true)
             },
             {
-                label: 'Derecha',
+                label: t('navRight'),
                 icon: 'menu_open',
                 onPress: () => commit({ position: 'right' }, true)
             },
             {
-                label: 'Ancho',
+                label: t('weWidth'),
                 icon: 'swap_horiz',
                 onPress: () => commit({ width: 360 }, true)
             },
             {
-                label: 'Difuminado',
+                label: t('navBlur'),
                 icon: 'blur_on',
                 onPress: () => commit({ blur: true, blurIntensity: 12 }, true)
             },
             {
-                label: 'Flotante',
+                label: t('navFloating'),
                 icon: 'rounded_corner',
                 onPress: () => commit({ margin: 16, borderRadius: 16 }, true)
             }
         ]),
-        subSection('Header · imagen o texto', [
+        subSection(t('navHeaderOrImage'), [
             selectRow({
-                label: 'Tipo de header',
+                label: t('navHeaderType'),
                 value: header.type,
                 options: [
-                    { value: 'none', label: 'Sin header' },
-                    { value: 'text', label: 'Texto' },
-                    { value: 'image', label: 'Imagen' }
+                    { value: 'none', label: t('navNoHeader') },
+                    { value: 'text', label: t('navText') },
+                    { value: 'image', label: t('navImage') }
                 ],
                 onChange: (value) => commitHeader({ type: value }, true)
             }),
             header.type !== 'none' ? textInput({
-                label : 'Título',
+                label : t('navTitleShort'),
                 value: header.title,
-                placeholder: 'Mi app',
+                placeholder: t('navMyApp'),
                 onChange: (title) => commitHeader({ title })
             }): null,
             header.type !== 'none' ? textInput({
-                label : 'Subtítulo',
+                label : t('navSubtitle'),
                 value: header.subtitle,
-                placeholder: 'Menú principal',
+                placeholder: t('navMainMenu'),
                 onChange: (subtitle) => commitHeader({ subtitle })
             }): null,
             header.type === 'image' ? textInput({
-                label : 'URL de la imagen',
+                label : t('navImageUrl'),
                 value: header.image,
                 placeholder: 'https://… o assets/header.png',
                 onChange: (image) => commitHeader({ image })
             }): null
         ]),
         selectRow({
-            label: 'Posición',
+            label: t('wePosition'),
             value: drawer.position || 'left',
-            options: [{ value: 'left', label: 'Izquierda' }, { value: 'right', label: 'Derecha' }],
+            options: [{ value: 'left', label: t('navLeft') }, { value: 'right', label: t('navRight') }],
             onChange: (value) => commit({ position: value }, true)
         }),
         selectRow({
-            label: 'Ancho',
+            label: t('weWidth'),
             value: drawer.width ?? 280,
             options: [240, 280, 320, 360].map((value) => ({ value: String(value), label: `${value} px` })),
             onChange: (value) => commit({ width: Number(value) }, true)
         }),
         switchRow({
-            label: 'Difuminar fondo',
+            label: t('navBlurBg'),
             value: drawer.blur !== false,
             onChange: () => commit({ blur: !(drawer.blur !== false) }, true)
         }),
         selectRow({
-            label: 'Intensidad del blur',
+            label: t('navBlurIntensity'),
             value: drawer.blurIntensity ?? 4,
             options: [4, 8, 12].map((value) => ({ value: String(value), label: `${value} px` })),
             onChange: (value) => commit({ blurIntensity: Number(value) }, true)
         }),
         selectRow({
-            label: 'Margen',
+            label: t('navMargin'),
             value: drawer.margin ?? 0,
             options: [0, 8, 16].map((value) => ({ value: String(value), label: `${value} px` })),
             onChange: (value) => commit({ margin: Number(value) }, true)
         }),
         selectRow({
-            label: 'Radio',
+            label: t('navRadio'),
             value: drawer.borderRadius ?? 24,
             options: [0, 8, 16, 24].map((value) => ({ value: String(value), label: `${value} px` })),
             onChange: (value) => commit({ borderRadius: Number(value) }, true)
@@ -901,7 +902,7 @@ const DrawerEditor = (chrome, refresh) => {
             }
         })),
         Button({
-            text: 'Agregar ítem',
+            text: t('navAddItem'),
             icon: 'add',
             variant: 'outlined',
             color: colors.primary,
@@ -912,41 +913,41 @@ const DrawerEditor = (chrome, refresh) => {
                 commitItems([...currentItems, { icon: 'circle', label: `Ítem ${currentItems.length + 1}` }], true);
             }
         }),
-        subSection('Footer · texto o botón', [
+        subSection(t('navFooterOrButton'), [
             selectRow({
-                label: 'Tipo de footer',
+                label: t('navFooterType'),
                 value: footer.type,
                 options: [
-                    { value: 'none', label: 'Sin footer' },
-                    { value: 'text', label: 'Texto' },
-                    { value: 'button', label: 'Botón' }
+                    { value: 'none', label: t('navNoFooter') },
+                    { value: 'text', label: t('navText') },
+                    { value: 'button', label: t('navButton') }
                 ],
                 onChange: (value) => commitFooter({ type: value }, true)
             }),
             footer.type === 'text' ? textInput({
-                label : 'Texto del footer',
+                label : t('navFooterText'),
                 value: footer.text,
                 placeholder: 'v1.0.0',
                 onChange: (text) => commitFooter({ text })
             }): null,
             footer.type === 'button' ? textInput({
-                label : 'Etiqueta del botón',
+                label : t('navFabLabel'),
                 value: footer.label,
-                placeholder: 'Cerrar sesión',
+                placeholder: t('navSignOut'),
                 onChange: (label) => commitFooter({ label })
             }): null,
             footer.type === 'button' ? iconInput({
                 stateKey : 'nav.drawer.footer.icon',
-                label: 'Icono del botón',
+                label: t('navButtonIcon'),
                 value: footer.icon || 'arrow_forward',
                 onChange: (icon) => commitFooter({ icon })
             }): null,
             footer.type === 'button' ? selectRow({
-                label : 'Destino',
+                label : t('navDestination'),
                 value: footer.screenId,
                 options: [
-                    { value: '', label: 'Sin destino' },
-                    ...getScreens().map((screen) => ({ value: screen.id, label: `Pantalla: ${screen.name}` }))
+                    { value: '', label: t('navNoDestination') },
+                    ...getScreens().map((screen) => ({ value: screen.id, label: t('navScreenOf')(screen.name) }))
                 ],
                 onChange: (screenId) => commitFooter({ screenId })
             }): null
@@ -970,8 +971,8 @@ const FabEditor = (chrome, refresh) => {
     };
     const background = props.backgroundColor || props.bgColor || colors.primary;
     const foreground = props.foregroundColor || props.color || colors.onPrimary;
-    return sectionCard('FAB', 'Botón flotante con icono, color y acción', switchRow({
-        label: 'Visible',
+    return sectionCard('FAB', t('navFabDesc'), switchRow({
+        label: t('navVisible'),
         value: visible,
         onChange: () => {
             if (!visible) setActiveChromeWidget('fab', latestNode());
@@ -981,11 +982,11 @@ const FabEditor = (chrome, refresh) => {
     }), visible ? [
         presetChips([
             {
-                label : 'Clásico',
+                label : t('navClassic'),
                 icon: 'add_circle',
                 onPress: () => applyPreset({
                     icon: 'add',
-                    label: 'Acción',
+                    label: t('navAction'),
                     backgroundColor: colors.primary,
                     foregroundColor: colors.onPrimary,
                     extended: false,
@@ -994,69 +995,69 @@ const FabEditor = (chrome, refresh) => {
                 })
             },
             {
-                label: 'Extendido',
+                label: t('navExtended'),
                 icon: 'label',
-                onPress: () => applyPreset({ extended: true, label: 'Crear', icon: 'add' })
+                onPress: () => applyPreset({ extended: true, label: t('navCreate'), icon: 'add' })
             },
             {
-                label: 'Mini',
+                label: t('navMini'),
                 icon: 'photo_size_select_small',
                 onPress: () => applyPreset({ mini: true, extended: false })
             },
             {
-                label: 'Secundario',
+                label: t('navSecondary'),
                 icon: 'palette',
                 onPress: () => applyPreset({ backgroundColor: colors.secondary, foregroundColor: colors.onPrimary })
             },
             {
-                label: 'Elevado',
+                label: t('navElevated'),
                 icon: 'layers',
                 onPress: () => applyPreset({ elevation: 5 })
             }
         ]),
         iconInput({
             stateKey: 'nav.fab.icon',
-            label: 'Icono',
+            label: t('navIcon'),
             value: String(props.icon || 'add'),
             onChange: (icon) => commit({ icon })
         }),
         textInput({
-            label: 'Etiqueta (modo extendido)',
+            label: t('navLabelExtended'),
             value: String(props.label || ''),
-            placeholder: 'Crear',
+            placeholder: t('navCreate'),
             onChange: (label) => commit({ label })
         }),
         ColorEditor({
             stateKey: 'nav.fab.bgColor',
-            label: 'Fondo',
+            label: t('weBackground'),
             value: background,
             onChange: (backgroundColor) => commit({ backgroundColor }, ['backgroundColor'])
         }),
         ColorEditor({
             stateKey: 'nav.fab.foregroundColor',
-            label: 'Icono y texto',
+            label: t('navIconText'),
             value: foreground,
             onChange: (foregroundColor) => commit({ foregroundColor }, ['foregroundColor'])
         }),
         switchRow({
-            label: 'Extendido',
+            label: t('navExtended'),
             value: props.extended === true,
             onChange: () => commit({ extended: !(props.extended === true) })
         }),
         switchRow({
-            label: 'Mini',
+            label: t('navMini'),
             value: props.mini === true,
             onChange: () => commit({ mini: !(props.mini === true) })
         }),
         selectRow({
-            label: 'Elevación',
+            label: t('navElevation'),
             value: props.elevation ?? 4,
-            options: [0, 1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: `Nivel ${value}` })),
+            options: [0, 1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: t('navLevel')(value) })),
             onChange: (value) => commit({ elevation: Number(value) })
         }),
         actionDropdown({
             stateKey: 'nav.fab.action',
-            label: 'Acción',
+            label: t('navAction'),
             value: actionValueFromProps(props),
             onChange: (value) => {
                 const current = latestNode();
@@ -1116,9 +1117,9 @@ export const NavigationEditor = () => {
                         gap: 4,
                         alignItems: 'stretch',
                         children: [
-                            Text({ text: 'Navegación de la pantalla', size: 14, weight: 700, color: colors.text }),
+                            Text({ text: t('navTitle'), size: 14, weight: 700, color: colors.text }),
                             Text({
-                                text: 'Configura AppBar, NavBar, Drawer y FAB. Aplica un ejemplo y ajusta icono, color y acción de cada elemento.',
+                                text: t('navIntro'),
                                 size: 12,
                                 color: colors.textSecondary
                             })

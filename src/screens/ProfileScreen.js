@@ -1,5 +1,6 @@
 // screens/ProfileScreen.js
 import { Container, Column, Row, Text, Icon, Divider, colors, Storage, goTo } from 'flet-box';
+import { t } from '../database/i18n.js';
 
 // Two words, from whatever the reader typed on the Preferences screen.
 const initials = (name) =>
@@ -65,9 +66,9 @@ export const ProfileScreen = () => {
                             gap: 4,
                             alignItems: 'stretch',
                             children: [
-                                Text({ text: name || 'No name yet', size: 18, weight: 'bold', color: colors.text }),
+                                Text({ text: name || t('pfNoName'), size: 18, weight: 'bold', color: colors.text }),
                                 Text({
-                                    text: name ? 'Saved on this device' : 'Add one under Preferences',
+                                    text: name ? t('pfSavedDevice') : t('pfAddOne'),
                                     size: 14,
                                     color: colors.textSecondary
                                 })
@@ -80,8 +81,8 @@ export const ProfileScreen = () => {
                     gap: 4,
                     alignItems: 'stretch',
                     children: [
-                        linkRow('tune', 'Preferences', 'name, region, theme and text size', '/about'),
-                        linkRow('palette', 'Design system', 'the spacing, type and color scales', '/home')
+                        linkRow('tune', t('pfPreferences'), 'name, region, theme and text size', '/about'),
+                        linkRow('palette', t('pfDesignSystem'), 'the spacing, type and color scales', '/home')
                     ]
                 })
             ]

@@ -1,6 +1,7 @@
 // components/layouts/CodeModal.js
 // Muestra el screen activo en cuatro pestañas: FletBox, Flet, Flutter y React.
 import { Button, CodeViewer, Modal, Tabs, clipboard, colors, getCurrentPath, subscribe } from 'flet-box';
+import { t } from '../../database/i18n.js';
 import { getActiveProject, getActiveScreen, getScreens } from '../../database/projects/index.js';
 import {
     fletScreenModule,
@@ -54,7 +55,7 @@ const build = () => {
     ];
     activeCode = examples[activeCodeTab] || '';
     return Tabs({
-        tabs: ['App FletBox', 'Pantalla', 'Flet', 'Flutter', 'React', 'Prompt IA'],
+        tabs: ['App FletBox', t('cmScreenTab'), 'Flet', 'Flutter', 'React', 'Prompt IA'],
         activeIndex: activeCodeTab,
         variant: 'pills',
         size: 'medium',
@@ -79,7 +80,7 @@ export const getCodeModal = (tab = 0) => {
             content: build(),
             actions: [
                 Button({
-                    text: 'Copiar código',
+                    text: t('cmCopyCode'),
                     bgColor: colors.primary,
                     color: colors.onPrimary,
                     onPress: () => clipboard.copy(activeCode)

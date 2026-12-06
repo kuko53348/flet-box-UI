@@ -3,6 +3,7 @@
 // tipos, y desde aquí se guarda en el proyecto o se inserta como tabla en el
 // lienzo. Es lo que hace que una app generada pueda tener datos reales.
 import { Button, Chip, CodeEditor, Column, Container, DataTable, Input, Row, Text, colors, goTo, httpGet, useState } from 'flet-box';
+import { t } from '../database/i18n.js';
 import { addComponentToCanvas, deleteProjectDataset, getProjectDatasets, saveProjectDataset } from '../database/projects/index.js';
 
 const SAMPLE = `[
@@ -99,7 +100,7 @@ export const DatasetScreen = () => {
         onChange: (value) => {
             draftText = value;
         },
-        label: 'Pega el JSON del dataset',
+        label: t('dsPaste'),
         height: 220,
         showSnippets: false,
         syntaxHighlight: false,
@@ -118,7 +119,7 @@ export const DatasetScreen = () => {
     const loadFromApi = async() => {
         const url = String(apiUrl || '').trim();
         if (!url) return;
-        setStatus('Cargando…');
+        setStatus(t('dsLoading'));
         try {
             const payload = await httpGet(url, { timeout: 15000 });
             setDraft(typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2));
@@ -164,15 +165,15 @@ export const DatasetScreen = () => {
                     children: [
                         Text({ text: 'Datasets', size: 24, weight: 700, color: colors.text }),
                         Text({
-                            text: 'Pega tus datos, la app detecta las claves y puedes insertarlos en el lienzo o guardarlos en el proyecto.',
+                            text: t('dsPasteHint'),
                             size: 14,
                             color: colors.textSecondary
                         })
                     ]
                 }),
                 ScreenCard(
-                    'Nuevo dataset',
-                    'Acepta un array de objetos, un objeto suelto o una lista de valores.',
+                    t('dsNew'),
+                    t('dsAccepts'),
                     Column({
                         gap: 12,
                         alignItems: 'stretch',
@@ -184,20 +185,20 @@ export const DatasetScreen = () => {
                                 children: [
                                     Input({
                                         id: 'dataset-name',
-                                        label: 'Nombre del dataset',
+                                        label: t('dsName'),
                                         value: name,
                                         onChange: setName,
                                         width: 240
                                     }),
-                                    Button({ text: 'Procesar', iconLeft: 'play_arrow', onPress: process }),
+                                    Button({ text: t('dsProcess'), iconLeft: 'play_arrow', onPress: process }),
                                     Button({
-                                        text: 'Guardar en el proyecto',
+                                        text: t('dsSave'),
                                         iconLeft: 'save',
                                         onPress: save,
                                         disabled: !!parsed.error || !parsed.rows.length
                                     }),
                                     Button({
-                                        text: 'Insertar tabla en el lienzo',
+                                        text: t('dsInsertTable'),
                                         iconLeft: 'table_chart',
                                         variant: 'outlined',
                                         onPress: insertTable,
@@ -212,14 +213,14 @@ export const DatasetScreen = () => {
                                 children: [
                                     Input({
                                         id: 'dataset-api-url',
-                                        label: 'URL de la API (HTTP GET)',
+                                        label: t('dsUrl'),
                                         placeholder: 'https://api.ejemplo.com/ventas',
                                         value: apiUrl,
                                         onChange: setApiUrl,
                                         flex: 1,
                                         minWidth: 260
                                     }),
-                                    Button({ text: 'Cargar desde API', iconLeft: 'cloud_download', variant: 'outlined', onPress: loadFromApi })
+                                    Button({ text: t('dsLoadApi'), iconLeft: 'cloud_download', variant: 'outlined', onPress: loadFromApi })
                                 ]
                             }),
                             status
@@ -231,7 +232,7 @@ export const DatasetScreen = () => {
                                 : Text({
                                     text: parsed.rows.length
                                         ? `${parsed.rows.length} fila(s) · ${parsed.keys.length} clave(s) · ${types.join(' · ')}`
-                                        : 'Sin datos todavía.',
+                                        : t('dsNoData'),
                                     size: 14,
                                     color: colors.textSecondary
                                 }),
@@ -242,8 +243,8 @@ export const DatasetScreen = () => {
                     })
                 ),
                 ScreenCard(
-                    'Datasets del proyecto',
-                    'Guardados con el proyecto: una pantalla o un componente puede cablearlos después.',
+                    t('dsTitle'),
+                    t('dsSubtitle'),
                     Row({
                         gap: 8,
                         wrap: true,
@@ -252,7 +253,7 @@ export const DatasetScreen = () => {
                                 label : `${dataset.name} · ${dataset.rows.length} fila(s)`,
                                 onDelete: () => deleteProjectDataset(dataset.name)
                             }))
-                            : [Text({ text: 'Todavía no hay datasets guardados.', size: 14, color: colors.textSecondary })]
+                            : [Text({ text: t('dsNoSaved'), size: 14, color: colors.textSecondary })]
                     })
                 )
             ]

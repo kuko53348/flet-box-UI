@@ -389,7 +389,16 @@ const layersPanel = () => {
     });
 };
 
-const themePanel = (onRefresh = () => {}) => ThemeSystem({ onChange: onRefresh });
+const themePanel = (onRefresh = () => {}) => ThemeSystem({
+    labels: {
+        brightness: t('thBrightness'), both: t('thBoth'), contrast: t('thContrast'),
+        standard: t('thStandard'), high: t('thHigh'), light: t('thLight'), dark: t('thDark'),
+        palettes: t('thPalettes'), custom: t('thCustom'), primaryColor: t('thPrimaryColor'),
+        applyColor: t('thApplyColor'), customHint: t('thCustomHint'), customName: t('thCustomName'),
+        dynamic: t('thDynamic'), dynamicHint: t('thDynamicHint')
+    },
+    onChange: onRefresh
+});
 
 const aiPanel = () => {
     const prompt = projectPrompt(getActiveProject());

@@ -17,6 +17,7 @@ import {
     subscribe,
     useState
 } from 'flet-box';
+import { t } from '../../database/i18n.js';
 import {
     getActiveProject,
     getActiveScreen,
@@ -48,16 +49,16 @@ const build = () => Container({
         gap: 12,
         children: [
             Input({
-                label: 'Nombre',
-                placeholder: 'Ej. Tarjeta de métrica',
+                label: t('pbName'),
+                placeholder: t('pbExample'),
                 iconLeft: 'sell',
                 fullWidth: true,
                 value: nameValue.valueOf(),
                 onChange: setNameValue
             }),
             Input({
-                label: 'Descripción',
-                placeholder: '¿Qué hace y cuándo usarlo?',
+                label: t('pbDescription'),
+                placeholder: t('pbDescPlaceholder'),
                 iconLeft: 'notes',
                 fullWidth: true,
                 value: descriptionValue.valueOf(),
@@ -67,7 +68,7 @@ const build = () => Container({
                 gap: 8,
                 children: [
                     Input({
-                        label: 'Etiquetas',
+                        label: t('pbTags'),
                         placeholder: 'card, stats, dark',
                         iconLeft: 'label',
                         fullWidth: true,
@@ -75,8 +76,8 @@ const build = () => Container({
                         onChange: setTagsValue
                     }),
                     Input({
-                        label: 'Autor',
-                        placeholder: 'Tu nombre',
+                        label: t('pbAuthor'),
+                        placeholder: t('pbYourName'),
                         iconLeft: 'person',
                         fullWidth: true,
                         value: authorValue.valueOf(),
@@ -85,7 +86,7 @@ const build = () => Container({
                 ]
             }),
             Dropdown({
-                label: 'Categoría',
+                label: t('pbCategory'),
                 options: CATEGORY_OPTIONS,
                 value: categoryValue.valueOf(),
                 onPress: (value) => setCategoryValue(String(value || 'component'))
@@ -96,20 +97,20 @@ const build = () => Container({
                     Dropdown({
                         label: 'Publicar',
                         options: [
-                            { value: 'selection', label: 'Widget seleccionado' },
-                            { value: 'screen', label: 'Screen activo' }
+                            { value: 'selection', label: t('pbSelectedWidget') },
+                            { value: 'screen', label: t('pbActiveScreen') }
                         ],
                         value: sourceValue.valueOf(),
                         onPress: (value) => setSourceValue(String(value || 'selection'))
                     }),
                     Text({
-                        text: 'Si eliges widget seleccionado pero no hay ninguno, se publica el screen activo.',
+                        text: t('pbHint'),
                         size: 12,
                         color: colors.textSecondary
                     })
                 ]),
             Button({
-                text: 'Publicar componente',
+                text: t('pbTitle'),
                 iconLeft: 'publish',
                 bgColor: colors.primary,
                 color: colors.onPrimary,
@@ -122,7 +123,7 @@ const build = () => Container({
                         || publishSource?.name
                         || (useSelection && selected
                             ? selected.name
-                            : `${getActiveScreen()?.name || 'Screen'} · ${getActiveProject()?.name || 'Proyecto'}`);
+                            : `${getActiveScreen()?.name || 'Screen'} · ${getActiveProject()?.name || t('pbProject')}`);
                     const payload = {
                         name,
                         description: String(descriptionValue.valueOf() || '').trim(),
@@ -141,7 +142,7 @@ const build = () => Container({
                         setCategoryValue('component');
                         publishSource = null;
                         if (publishModal?.isOpen) publishModal.close();
-                        SnackBar({ message: 'Componente publicado en el marketplace', type: 'success' }).show();
+                        SnackBar({ message: t('pbPublished'), type: 'success' }).show();
                         onPublished(result?.item);
                     } catch (error) {
                         SnackBar({ message: `No se pudo publicar: ${error.message}`, type: 'error' }).show();
@@ -157,7 +158,7 @@ export const getPublishModal = (callback, source = null) => {
     publishSource = source;
     if (!publishModal) {
         publishModal = Modal({
-            title: 'Publicar componente',
+            title: t('pbTitle'),
             content: build(),
             closeOnOverlayClick: true,
             closeOnEsc: true,

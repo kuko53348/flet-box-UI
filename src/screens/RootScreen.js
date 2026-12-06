@@ -1,6 +1,7 @@
 // screens/RootScreen.js
 // Bienvenida a pantalla completa: introducción rápida a FletBox sin menús laterales.
 import { Button, Column, Container, Icon, Row, Text, colors, goTo } from 'flet-box';
+import { t } from '../database/i18n.js';
 
 export const RootScreen = () => Container({
     width: '100%',
@@ -29,9 +30,9 @@ export const RootScreen = () => Container({
                 gap: 8,
                 alignItems: 'center',
                 children: [
-                    Text({ text: 'Bienvenido a FletBox', size: 40, weight: 700, color: colors.text, align: 'center' }),
+                    Text({ text: t('rtWelcome'), size: 40, weight: 700, color: colors.text, align: 'center' }),
                     Text({
-                        text: 'Crea interfaces en JavaScript vanilla con widgets, estado reactivo y una sola base de código para web, PWA, Android e iOS.',
+                        text: t('rtTagline'),
                         size: 16,
                         color: colors.textSecondary,
                         align: 'left',
@@ -49,7 +50,7 @@ export const RootScreen = () => Container({
                     gap: 8,
                     alignItems: 'stretch',
                     children: [
-                        Text({ text: 'Empieza rápido', size: 16, weight: 600, color: colors.text }),
+                        Text({ text: t('rtQuickStart'), size: 16, weight: 600, color: colors.text }),
                         Text({ text: '• Widgets declarativos y DOM real, sin Virtual DOM.', size: 14, color: colors.textSecondary }),
                         Text({ text: '• Cero dependencias runtime y flujo npm/CLI.', size: 14, color: colors.textSecondary }),
                         Text({ text: '• Diseña en el lienzo, configura navegación y exporta tu app.', size: 14, color: colors.textSecondary })
@@ -62,14 +63,14 @@ export const RootScreen = () => Container({
                 justifyContent: 'center',
                 children: [
                     Button({
-                        text: 'Abrir lienzo',
+                        text: t('rtOpenCanvas'),
                         iconLeft: 'dashboard',
                         bgColor: colors.primary,
                         color: colors.onPrimary,
                         onPress: () => goTo('/home')
                     }),
                     Button({
-                        text: 'Acerca de FletBox',
+                        text: t('abTitle'),
                         iconLeft: 'info',
                         variant: 'outlined',
                         color: colors.primary,

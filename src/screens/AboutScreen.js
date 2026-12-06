@@ -12,28 +12,29 @@ import {
     colors,
     goTo
 } from 'flet-box';
+import { t } from '../database/i18n.js';
 
 const HIGHLIGHTS = [
-    { icon: 'javascript', title: 'JavaScript vanilla', text: 'ESM, sin JSX, sin Virtual DOM. Los widgets son funciones que devuelven elementos reales del DOM.' },
-    { icon: 'inventory_2', title: 'npm / CLI', text: 'Paquete flet-box en npm. El CLI crea proyectos, ejecuta dev server, build, verificación y utilidades de API.' },
-    { icon: 'widgets', title: '66 widgets', text: 'Catálogo con widgets de layout, formularios, datos, navegación, media, overlays y más, con props verificables.' },
-    { icon: 'devices', title: 'Multiplataforma', text: 'Misma base de código para web, PWA, Android e iOS con el flujo de Capacitor/CLI.' }
+    { icon: 'javascript', title: t('abVanilla'), text: t('abVanillaText') },
+    { icon: 'inventory_2', title: 'npm / CLI', text: t('abNpmText') },
+    { icon: 'widgets', title: '66 widgets', text: t('abWidgetsText') },
+    { icon: 'devices', title: t('abMulti'), text: t('abMultiText') }
 ];
 
 const COMMANDS = [
-    { cmd: 'npm install -g flet-box', desc: 'Instalar CLI globalmente (Node >= 20.9)' },
-    { cmd: 'flet-box create my-app', desc: 'Crear un proyecto nuevo' },
-    { cmd: 'npm run dev', desc: 'Servidor de desarrollo con hot reload' },
+    { cmd: 'npm install -g flet-box', desc: t('abInstallCli') },
+    { cmd: 'flet-box create my-app', desc: t('abCreateProject') },
+    { cmd: 'npm run dev', desc: t('abDevServer') },
     { cmd: 'npm run build', desc: 'Bundle de producción' },
-    { cmd: 'npm run verify', desc: 'Verificación de gates y calidad' },
-    { cmd: 'npm run check -- --props Button', desc: 'Consultar props reales de un widget' }
+    { cmd: 'npm run verify', desc: t('abVerify') },
+    { cmd: 'npm run check -- --props Button', desc: t('abCheckProps') }
 ];
 
 const LINKS = [
-    { label: 'Docs', icon: 'menu_book', url: 'https://kuko53348.github.io/flet-box-docs/' },
+    { label: t('abDocs'), icon: 'menu_book', url: 'https://kuko53348.github.io/flet-box-docs/' },
     { label: 'npm', icon: 'inventory_2', url: 'https://www.npmjs.com/package/flet-box' },
     { label: 'GitHub', icon: 'code', url: 'https://github.com/kuko53348/flet-box' },
-    { label: 'Widgets', icon: 'widgets', url: 'https://kuko53348.github.io/flet-box-widgets-exemples/' }
+    { label: t('abWidgets'), icon: 'widgets', url: 'https://kuko53348.github.io/flet-box-widgets-exemples/' }
 ];
 
 const InfoCard = ({ icon, title, text }) => Card({
@@ -103,9 +104,9 @@ export const AboutScreen = () => Container({
                 gap: 12,
                 alignItems: 'stretch',
                 children: [
-                    Text({ text: 'Acerca de FletBox', size: 32, weight: 700, color: colors.text }),
+                    Text({ text: t('abTitle'), size: 32, weight: 700, color: colors.text }),
                     Text({
-                        text: 'FletBox 1.1.3 es un framework UI declarativo en JavaScript vanilla para crear interfaces web, PWA, Android e iOS desde una sola base de código, con cero dependencias runtime.',
+                        text: t('abIntro'),
                         size: 16,
                         color: colors.textSecondary,
                         lineHeight: 1.5
@@ -122,7 +123,7 @@ export const AboutScreen = () => Container({
                                 onPress: () => goTo('/home')
                             }),
                             Button({
-                                text: 'Gestionar proyectos',
+                                text: t('abManageProjects'),
                                 iconLeft: 'folder_open',
                                 variant: 'outlined',
                                 color: colors.primary,
@@ -145,7 +146,7 @@ export const AboutScreen = () => Container({
                     gap: 8,
                     alignItems: 'stretch',
                     children: [
-                        Row({ gap: 8, alignItems: 'center', children: [Icon({ name: 'bolt', size: 24, color: colors.primary }), Text({ text: 'Principios', size: 16, weight: 600, color: colors.text })] }),
+                        Row({ gap: 8, alignItems: 'center', children: [Icon({ name: 'bolt', size: 24, color: colors.primary }), Text({ text: t('abPrinciples'), size: 16, weight: 600, color: colors.text })] }),
                         Text({ text: '• DOM real, sin Virtual DOM.', size: 14, color: colors.textSecondary }),
                         Text({ text: '• API real: no inventar widgets ni props; verificar con cheatsheet/docs.', size: 14, color: colors.textSecondary }),
                         Text({ text: '• Estado con useState, routing, storage, HTTP, temas y utilidades incluidas.', size: 14, color: colors.textSecondary }),
@@ -158,7 +159,7 @@ export const AboutScreen = () => Container({
                 gap: 12,
                 alignItems: 'stretch',
                 children: [
-                    Text({ text: 'Lo esencial', size: 24, weight: 700, color: colors.text }),
+                    Text({ text: t('abEssentials'), size: 24, weight: 700, color: colors.text }),
                     ...HIGHLIGHTS.map(InfoCard)
                 ]
             }),
@@ -169,7 +170,7 @@ export const AboutScreen = () => Container({
                 gap: 12,
                 alignItems: 'stretch',
                 children: [
-                    Text({ text: 'Comandos npm / CLI', size: 24, weight: 700, color: colors.text }),
+                    Text({ text: t('abNpm'), size: 24, weight: 700, color: colors.text }),
                     ...COMMANDS.map(CommandRow)
                 ]
             }),
@@ -193,7 +194,7 @@ export const AboutScreen = () => Container({
                         }))
                     }),
                     Text({
-                        text: 'Referencia local: node_modules/flet-box/docs, .fletbox/api/cheatsheet.md y comandos como flet-box check-api / flet-box unpack.',
+                        text: t('abDocsText'),
                         size: 12,
                         color: colors.textSecondary,
                         lineHeight: 1.5

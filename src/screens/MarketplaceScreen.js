@@ -24,6 +24,7 @@ import {
     subscribe,
     useState
 } from 'flet-box';
+import { t } from '../database/i18n.js';
 import {
     addReusableComponentToCanvas,
     getActiveScreen
@@ -138,7 +139,7 @@ export const MarketplaceScreen = () => {
             icon: item.tree?.icon
         });
         if (!node) {
-            notify('Ese componente no trae un árbol usable', 'error');
+            notify(t('mkNoTree'), 'error');
             return;
         }
         notify(`"${item.name}" añadido a ${getActiveScreen()?.name || 'la screen'}`);
@@ -150,7 +151,7 @@ export const MarketplaceScreen = () => {
         const preview = item.tree
             ? renderNodeWidget(item.tree)
             : renderComponentCode(item.code) || Text({
-                text: 'Este componente no tiene una vista previa compatible.',
+                text: t('mkPreviewIncompatible'),
                 size: 12,
                 color: colors.textSecondary
             });
@@ -206,13 +207,13 @@ export const MarketplaceScreen = () => {
                                 onPress: () => showComponentPreview(item)
                             }),
                             Chip({
-                                label: 'Código', icon: 'code', size: 12,
+                                label: t('codeWord'), icon: 'code', size: 12,
                                 variant: 'outlined', color: colors.textSecondary,
                                 textColor: colors.text, borderColor: colors.border,
                                 onPress: () => showComponentCode(item)
                             }),
                             Chip({
-                                label: 'Aplicar', icon: 'check', size: 12,
+                                label: t('applyWord'), icon: 'check', size: 12,
                                 variant: 'filled', color: colors.primary,
                                 textColor: colors.onPrimary,
                                 onPress: () => useInCanvas(item)
@@ -249,13 +250,13 @@ export const MarketplaceScreen = () => {
                         children: [
                             Icon({ name: 'cloud_off', size: 20, color: colors.warningStrong }),
                             Text({
-                                text: 'Estás viendo ejemplos locales porque el servidor no responde.',
+                                text: t('mkLocalExamples'),
                                 size: 12,
                                 color: colors.text,
                                 flex: isWide ? 1 : undefined
                             }),
                             Button({
-                                text: 'Reintentar',
+                                text: t('mkRetry'),
                                 iconLeft: 'refresh',
                                 variant: 'text',
                                 color: colors.warningStrong,
@@ -294,19 +295,19 @@ export const MarketplaceScreen = () => {
                                 children: [
                                     Icon({ name: 'cloud_off', size: 40, color: colors.danger }),
                                     Text({
-                                        text: 'No se pudo cargar el marketplace',
+                                        text: t('mkLoadError'),
                                         size: 16,
                                         weight: '600',
                                         color: colors.text,
                                         align: 'center'
                                     }),
                                     Text({
-                                        text: 'Comprueba el servidor local y vuelve a intentarlo.',
+                                        text: t('mkServerRetry'),
                                         size: 14,
                                         color: colors.textSecondary,
                                         align: 'center'
                                     }),
-                                    Button({ text: 'Reintentar', iconLeft: 'refresh', variant: 'outlined', color: colors.primary, onPress: refresh })
+                                    Button({ text: t('mkRetry'), iconLeft: 'refresh', variant: 'outlined', color: colors.primary, onPress: refresh })
                                 ]
                             })
                         })
@@ -334,7 +335,7 @@ export const MarketplaceScreen = () => {
                                     children: [
                                         Icon({ name: items.length ? 'search_off' : 'widgets', size: 40, color: colors.textSecondary }),
                                         Text({
-                                            text: items.length ? 'No hay componentes que coincidan' : 'Todavía no hay componentes',
+                                            text: items.length ? t('mkNoComponents') : t('mkNoYet'),
                                             size: 16,
                                             weight: '600',
                                             color: colors.text,
@@ -342,14 +343,14 @@ export const MarketplaceScreen = () => {
                                         }),
                                         Text({
                                             text: items.length
-                                                ? 'Prueba con otra búsqueda o vuelve a ver todas las categorías.'
-                                                : 'Publica el widget seleccionado o la screen activo para empezar el catálogo.',
+                                                ? t('piTryOther')
+                                                : t('mkPublishHint'),
                                             size: 14,
                                             color: colors.textSecondary,
                                             align: 'center'
                                         }),
                                         items.length
-                                            ? Button({ text : 'Limpiar filtros', iconLeft: 'filter_alt_off', variant: 'outlined', color: colors.primary, onPress: clearFilters })
+                                            ? Button({ text : t('piClearFilters'), iconLeft: 'filter_alt_off', variant: 'outlined', color: colors.primary, onPress: clearFilters })
                                             : Button({ text: 'Publicar componente', iconLeft: 'publish', variant: 'outlined', color: colors.primary, onPress: openPublish })
                                     ]
                                 })

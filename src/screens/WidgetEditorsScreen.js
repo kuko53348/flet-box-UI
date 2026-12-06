@@ -2,6 +2,7 @@
 // Kit de edición: elige un widget, mira su diseño y ajústalo con controles
 // generados a partir de las props reales del framework.
 import { Button, Container, Column, Row, Text, Dropdown, colors, goTo, useState } from 'flet-box';
+import { t } from '../database/i18n.js';
 import { WIDGET_PROPS } from '../database/widgetProps.js';
 import { WidgetPlayground } from '../components/WidgetPlayground.js';
 
@@ -47,7 +48,7 @@ export const WidgetEditorsScreen = () => {
                             gap: 4,
                             alignItems: 'stretch',
                             children: [
-                                Text({ text: 'Editor de propiedades', size: 24, weight: 700, color: colors.text }),
+                                Text({ text: t('weTitle'), size: 24, weight: 700, color: colors.text }),
                                 Text({
                                     text: `${NAMES.length} widgets · props agrupadas y vista previa en vivo`,
                                     size: 14,
@@ -57,7 +58,7 @@ export const WidgetEditorsScreen = () => {
                         }),
                         Container({ width: 260, maxWidth: '100%', child: selector }),
                         Button({
-                            text: 'Volver al canvas',
+                            text: t('weBackCanvas'),
                             iconLeft: 'arrow_back',
                             variant: 'outlined',
                             color: colors.text,

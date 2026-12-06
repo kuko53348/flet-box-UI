@@ -26,6 +26,7 @@ import {
     stackPosition,
     useState
 } from 'flet-box';
+import { t } from '../database/i18n.js';
 import { activeScreenChrome, addComponentToCanvas, getActiveProjectId, getActiveScreen, setActiveChromeVisibility, setActiveChromeWidget } from '../database/projects/index.js';
 import { PIECES, PIECE_CATEGORIES, PIECE_COUNT, countOfCategory, filterPieces } from '../database/pieces/index.js';
 import { renderNodeWidget } from '../database/widgetPreview.js';
@@ -78,7 +79,7 @@ export const PiecesScreen = () => {
         if (piece.chrome && piece.slot) {
             const config = piece.slot === 'drawer' ? piece.drawerConfig : piece.node;
             if (!config || !setActiveChromeWidget(piece.slot, config)) {
-                notify('No se pudo aplicar esta configuración', 'error');
+                notify(t('piAppliedErr'), 'error');
                 return;
             }
             notify(piece.name + ' aplicado a ' + (getActiveScreen()?.name || 'la pantalla'));
@@ -86,12 +87,12 @@ export const PiecesScreen = () => {
             return;
         }
         if (piece.insertable === false || !piece.node) {
-            notify('Esta pieza se arma como chrome de la pantalla, no dentro del cuerpo', 'info');
+            notify(t('piChromeNote'), 'info');
             return;
         }
         const node = addComponentToCanvas(piece.node);
         if (!node) {
-            notify('No se pudo soltar la pieza en el lienzo', 'error');
+            notify(t('piDroppedErr'), 'error');
             return;
         }
         notify('"' + piece.name + '" añadida a ' + (getActiveScreen()?.name || 'la screen'));
@@ -164,13 +165,13 @@ export const PiecesScreen = () => {
                         gap: 8,
                         children: [
                             Chip({
-                                label: 'Código', icon: 'code', size: 12,
+                                label: t('codeWord'), icon: 'code', size: 12,
                                 variant: 'outlined', color: colors.textSecondary,
                                 textColor: colors.text, borderColor: colors.border,
                                 onPress: () => showCode(piece)
                             }),
                             Chip({
-                                label: 'Aplicar', icon: 'check', size: 12,
+                                label: t('applyWord'), icon: 'check', size: 12,
                                 variant: 'filled', color: colors.primary,
                                 textColor: colors.onPrimary,
                                 onPress: () => useInCanvas(piece)
@@ -234,7 +235,7 @@ export const PiecesScreen = () => {
                         isWide
                             ? Input({
                                 value : term,
-                                placeholder: 'Buscar pieza',
+                                placeholder: t('piSearch'),
                                 iconLeft: 'search',
                                 clearable: true,
                                 width: 260,
@@ -249,7 +250,7 @@ export const PiecesScreen = () => {
                     ? null
                     : Input({
                         value: term,
-                        placeholder: 'Buscar pieza',
+                        placeholder: t('piSearch'),
                         iconLeft: 'search',
                         clearable: true,
                         fullWidth: true,
@@ -326,20 +327,20 @@ export const PiecesScreen = () => {
                             children: [
                                 Icon({ name: 'search_off', size: 48, color: colors.textSecondary }),
                                 Text({
-                                    text: 'No hay piezas que coincidan',
+                                    text: t('piNoPieces'),
                                     size: 18,
                                     weight: 600,
                                     color: colors.text,
                                     align: 'center'
                                 }),
                                 Text({
-                                    text: 'Prueba con otra búsqueda o vuelve a ver todas las categorías.',
+                                    text: t('piTryOther'),
                                     size: 16,
                                     color: colors.textSecondary,
                                     align: 'left'
                                 }),
                                 Button({
-                                    text: 'Limpiar filtros',
+                                    text: t('piClearFilters'),
                                     iconLeft: 'filter_alt_off',
                                     variant: 'outlined',
                                     color: colors.primary,

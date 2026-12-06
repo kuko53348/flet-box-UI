@@ -12,13 +12,13 @@ import { rememberInspector, restoreInspector } from './inspectorScroll.js';
 import { confirmAction } from './ConfirmDialog.js';
 
 const CATEGORIES = [
-  { label: 'Todo', value: 'All' },
-  { label: 'Distribución', value: 'Layout' },
-  { label: 'Estilo', value: 'Style' },
-  { label: 'Comportamiento', value: 'Behavior' },
-  { label: 'Datos', value: 'Data' },
-  { label: 'Visual', value: 'Visual' },
-  { label: 'Avanzado', value: 'Advanced' }
+  { label: t('weCatAll'), value: 'All' },
+  { label: t('weDistribution'), value: 'Layout' },
+  { label: t('weStyle'), value: 'Style' },
+  { label: t('weBehavior'), value: 'Behavior' },
+  { label: t('weDataGroup'), value: 'Data' },
+  { label: t('weVisual'), value: 'Visual' },
+  { label: t('weAdvanced'), value: 'Advanced' }
 ];
 const GROUP_LABELS = {
   Position: 'Posición', Size: 'Tamaño', Constraints: 'Restricciones', Spacing: 'Espaciado',
@@ -83,7 +83,7 @@ const SelectedWidget = (current, propCount) => {
         alignItems: 'stretch',
         children: [
           Text({
-            text: current ? (current.isScreen ? 'Pantalla' : current.name) : t('noSelection'),
+            text: current ? (current.isScreen ? t('screenWord') : current.name) : t('noSelection'),
             size: 16,
             weight: 'bold',
             color: colors.text
@@ -91,8 +91,8 @@ const SelectedWidget = (current, propCount) => {
           Text({
             text: current
               ? current.isScreen
-                ? `Screen · ${propCount} props editables`
-                : `${current.type || resolveWidgetName(current.name)} · ${propCount} props editables`
+                ? t('weEditableProps')('Screen', propCount)
+                : t('weEditableProps')(current.type || resolveWidgetName(current.name), propCount)
               : t('dropWidgetHint'),
             size: 12,
             color: colors.textSecondary
@@ -114,8 +114,22 @@ const SelectedWidget = (current, propCount) => {
 });
 };
 
+const GROUP_KEYS = {
+  'Posición': 'wePosition', 'Tamaño': 'weSize', 'Restricciones': 'weConstraints', 'Espaciado': 'weSpacing',
+  'Flex': 'weFlex', 'Alineación': 'weAlignment', 'Desbordamiento': 'weOverflow', 'Fondo': 'weBackground',
+  'Bordes': 'weBorders', 'Esquinas': 'weCorners', 'Sombras': 'weShadows', 'Efectos': 'weEffects',
+  'Visibilidad': 'weVisibility', 'Interacciones': 'weInteractions', 'Navegación': 'navigation',
+  'Contenido': 'weContent', 'Datos': 'weDataGroup', 'Vinculación': 'weBinding', 'Tipografía': 'weTypography',
+  'Iconos': 'weIcons', 'Imágenes': 'weImages', 'Transformación': 'weTransform', 'Animación': 'weAnimation',
+  'Identidad': 'weIdentity', 'Accesibilidad': 'weAccessibility', 'Personalizadas': 'weCustomProps', 'Avanzado': 'weAdvanced',
+  'Distribución': 'weDistribution', 'Frecuentes': 'weFrequent', 'Repetición': 'weRepeat',
+  'Props del componente': 'weComponentProps', 'Estilo': 'weStyle', 'Comportamiento': 'weBehavior',
+  'Visual': 'weVisual', 'Pantalla': 'screenWord'
+};
+const trGroup = ( /** @type {string} */label) => (GROUP_KEYS[label] ? t(GROUP_KEYS[label]) : label);
+
 const PropertyCard = (title, count, children) => Accordion({
-  title: `${title} (${count})`,
+  title: `${trGroup(title)} (${count})`,
   expanded: false,
   variant: 'outlined',
   borderRadius: 12,
@@ -168,7 +182,7 @@ export const WidgetEditorDeleteAction = () => {
 
   return Button({
     icon: 'delete',
-    'aria-label': 'Eliminar widget',
+    'aria-label': t('weDeleteWidget'),
     variant: 'outlined',
     width: 40,
     height: 40,
@@ -180,8 +194,8 @@ export const WidgetEditorDeleteAction = () => {
       if (!selectedId || selectedId === SCREEN_SELECTION_ID) return;
       confirmAction({
         key: 'delete-widget',
-        title: 'Eliminar widget',
-        message: 'Vas a eliminar el widget seleccionado. ¿Deseas continuar?',
+        title: t('weDeleteWidget'),
+        message: t('weDeleteConfirm'),
         confirmText: 'Eliminar',
         cancelText: 'Cancelar',
         variant: 'danger',
@@ -205,8 +219,8 @@ export const WidgetEditorUndoRedoAction = () => {
   return Row({
     gap: 4,
     children: [
-      Button({ icon: 'undo', 'aria-label': 'Deshacer', variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 12, onPress: () => apply(historyUndo) }),
-      Button({ icon: 'redo', 'aria-label': 'Rehacer', variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 12, onPress: () => apply(historyRedo) })
+      Button({ icon: 'undo', 'aria-label': t('weUndo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 12, onPress: () => apply(historyUndo) }),
+      Button({ icon: 'redo', 'aria-label': t('weRedo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 12, onPress: () => apply(historyRedo) })
     ]
   });
 };
@@ -217,7 +231,7 @@ export const WidgetEditorDuplicateAction = () => {
   const selectedId = String(selected.valueOf() || '');
   return Button({
     icon: 'content_copy',
-    'aria-label': 'Duplicar widget',
+    'aria-label': t('weDuplicateWidget'),
     variant: 'outlined',
     width: 40,
     height: 40,
@@ -491,7 +505,7 @@ export const WidgetEditor = () => {
 
 
   const noResults = Text({
-    text: current ? 'Ninguna prop coincide con este filtro' : t('selectWidgetHint'),
+    text: current ? t('weNoMatch') : t('selectWidgetHint'),
     size: 12,
     color: colors.textSecondary
   });
@@ -517,7 +531,7 @@ export const WidgetEditor = () => {
   const renderCategoryBar = () => {
     categoryButtons.length = 0;
     const accordion = Accordion({
-      title: `Categorías · ${CATEGORIES[inspectorCategory]?.label || 'Todo'}`,
+      title: `${t('weCategories')} · ${CATEGORIES[inspectorCategory]?.label || t('weCatAll')}`,
       expanded: categoryExpanded,
       onPress: (expanded) => { categoryExpanded = !!expanded; },
       variant: 'outlined',
@@ -602,20 +616,20 @@ export const WidgetEditor = () => {
     ? PropertyCard('Repetición', 1, [
       Input({
         id : 'repeat-source',
-        label: 'Repetir sobre',
+        label: t('weRepeatOn'),
         placeholder: '{{vars.lista}}',
         value: repeatValue,
         onChange: (value) => updateProps({ repeat: String(value || '') }, { name: 'repeat' }),
         fullWidth: true
       }),
       Text({
-        text: 'Dentro del nodo puedes usar {{item}}, {{index}} y {{number}}.',
+        text: t('weRepeatHint'),
         size: 12,
         color: colors.textSecondary
       }),
       ...(repeatSources.length
         ? [
-          Text({ text : 'Fuentes disponibles:', size: 12, color: colors.textSecondary }),
+          Text({ text : t('weFonts'), size: 12, color: colors.textSecondary }),
           Row({
             gap: 8,
             wrap: true,
@@ -655,18 +669,18 @@ export const WidgetEditor = () => {
   const currentHeight = Number(current?.props?.height);
   const sizeCard = current && !current.isScreen
     ? PropertyCard('Tamaño', 2, [
-      Text({ text : 'Ancho', size: 12, color: colors.textSecondary }),
+      Text({ text : t('weWidth'), size: 12, color: colors.textSecondary }),
       Row({
         gap: 8,
         wrap: true,
         children: [
-          sizePreset('Auto', { width: 'auto' }, currentWidth === 'auto'),
-          sizePreset('Mitad', { width: '50%' }, currentWidth === '50%'),
-          sizePreset('Estándar', { width: '' }, currentWidth === ''),
-          sizePreset('Completo', { width: '100%' }, currentWidth === '100%')
+          sizePreset(t('weAuto'), { width: 'auto' }, currentWidth === 'auto'),
+          sizePreset(t('weHalf'), { width: '50%' }, currentWidth === '50%'),
+          sizePreset(t('weStandardSize'), { width: '' }, currentWidth === ''),
+          sizePreset(t('weFull'), { width: '100%' }, currentWidth === '100%')
         ]
       }),
-      Text({ text: 'Alto', size: 12, color: colors.textSecondary }),
+      Text({ text: t('weHeight'), size: 12, color: colors.textSecondary }),
       Row({
         gap: 8,
         wrap: true,
@@ -703,7 +717,7 @@ export const WidgetEditor = () => {
       children: [
         Input({
           label: t('searchProp'),
-          placeholder: 'Nombre, alias, grupo o tipo',
+          placeholder: t('weSearchPlaceholder'),
           type: 'text',
           variant: 'filled',
           validation: 'none',

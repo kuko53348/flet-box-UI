@@ -1,4 +1,5 @@
 import { Button, Column, Input, Modal, Row, SnackBar, Text, colors, useState } from 'flet-box';
+import { t } from '../../database/i18n.js';
 import { updateProjectExportSettings } from '../../database/projects/index.js';
 
 let modal = null;
@@ -30,18 +31,18 @@ const build = () => {
         alignItems: 'stretch',
         children: [
             Text({
-                text: 'Estas opciones se guardan con el proyecto y se aplican al exportar. El código del lienzo se organiza como pantallas y componentes FletBox.',
+                text: t('exIntro'),
                 size: 14,
                 color: colors.textSecondary
             }),
-            field('appName', 'Nombre de la aplicación', 'Mi aplicación', 'apps'),
-            field('developer', 'Desarrollador', 'Nombre que aparece en el proyecto', 'person'),
+            field('appName', t('exAppName'), t('exMyApp'), 'apps'),
+            field('developer', t('exDeveloper'), t('exDevPlaceholder'), 'person'),
             Row({
                 gap: 16,
                 wrap: true,
                 alignItems: 'stretch',
                 children: [
-                    field('domain', 'Dominio', 'https://midominio.com', 'language')
+                    field('domain', t('exDomain'), 'https://midominio.com', 'language')
                 ]
             }),
             Row({
@@ -49,20 +50,20 @@ const build = () => {
                 wrap: true,
                 alignItems: 'stretch',
                 children: [
-                    field('repositoryOwner', 'Usuario de GitHub', 'miusuario', 'person'),
-                    field('repositoryName', 'Repositorio OTA', 'mi-aplicacion', 'code')
+                    field('repositoryOwner', t('exGithubUser'), 'miusuario', 'person'),
+                    field('repositoryName', t('exOtaRepo'), 'mi-aplicacion', 'code')
                 ]
             }),
-            field('version', 'Versión inicial', '1.0.0', 'sell'),
+            field('version', t('exVersion'), '1.0.0', 'sell'),
             Text({
-                text: 'El repositorio configura el destino OTA de GitHub Pages. El dominio, si lo indicas, se usa como dirección de publicación.',
+                text: t('exHint'),
                 size: 14,
                 color: colors.textSecondary
             }),
             Row({
                 justifyContent: 'flex-end',
                 children: [Button({
-                    text: 'Guardar configuración',
+                    text: t('exSave'),
                     iconLeft: 'check',
                     bgColor: colors.primary,
                     color: colors.onPrimary,
@@ -73,20 +74,20 @@ const build = () => {
                             ? next.repositoryOwner + '/' + next.repositoryName
                             : '';
                         if (!next.appName || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(next.version)) {
-                            SnackBar({ message: 'Revisa el nombre y usa una versión como 1.0.0.', type: 'error' }).show();
+                            SnackBar({ message: t('exNameVersionError'), type: 'error' }).show();
                             return;
                         }
                         if (Boolean(next.repositoryOwner) !== Boolean(next.repositoryName) ||
                             (next.repository && !/^[\w.-]+\/[\w.-]+$/.test(next.repository))) {
-                            SnackBar({ message: 'Completa el usuario de GitHub y el nombre del repositorio.', type: 'error' }).show();
+                            SnackBar({ message: t('exRepoError'), type: 'error' }).show();
                             return;
                         }
                         if (!updateProjectExportSettings(editingProject.id, next)) {
-                            SnackBar({ message: 'No se pudo guardar la configuración.', type: 'error' }).show();
+                            SnackBar({ message: t('exSaveError'), type: 'error' }).show();
                             return;
                         }
                         modal?.close();
-                        SnackBar({ message: 'Configuración de exportación guardada.', type: 'success' }).show();
+                        SnackBar({ message: t('exSaved'), type: 'success' }).show();
                     }
                 })]
             })
@@ -98,7 +99,7 @@ export const openProjectExportSettings = (project) => {
     editingProject = project;
     if (!modal) {
         modal = Modal({
-            title: 'Configuración de la aplicación',
+            title: t('exTitle'),
             content: build(),
             closeOnOverlayClick: true,
             closeOnEsc: true,

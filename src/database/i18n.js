@@ -3,6 +3,8 @@
 // (`fletbox-lang`, el mismo que usa la pantalla de proyectos). Las entradas
 // con función reciben los datos de la fila (conteos, nombres).
 import { getLanguage } from './language.js';
+import { EDITOR_STRINGS } from './i18nEditors.js';
+import { SCREEN_STRINGS } from './i18nScreens.js';
 
 const STRINGS = {
     es: {
@@ -618,3 +620,14 @@ export const t = (key) => {
     const lang = getLanguage();
     return STRINGS[lang]?.[key] ?? STRINGS.es[key] ?? key;
 };
+
+// Las pantallas y modales viven en i18nScreens.js; aquí se fusionan.
+const ALL_STRINGS = /** @type {any} */ (STRINGS);
+for (const [lang, dict] of Object.entries(SCREEN_STRINGS)) {
+    ALL_STRINGS[lang] = { ...(ALL_STRINGS[lang] || {}), ...dict };
+}
+
+for (const [lang, dict] of Object.entries(EDITOR_STRINGS)) {
+    const ALL = /** @type {any} */ (STRINGS);
+    ALL[lang] = { ...(ALL[lang] || {}), ...dict };
+}

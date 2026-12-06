@@ -1,6 +1,7 @@
 // Galería de componentes reutilizables del proyecto. Cada selección añade
 // una referencia a la definición guardada, sin duplicar su árbol.
 import { Button, Card, Column, Container, GridView, Icon, Modal, Row, SnackBar, Text, colors } from 'flet-box';
+import { t } from '../../database/i18n.js';
 import { addReusableComponentInstanceToCanvas, getProjectComponents } from '../../database/projects/index.js';
 import { renderNodeWidget } from '../../database/widgetPreview.js';
 import { openStudioModal, registerStudioModal } from './studioModals.js';
@@ -71,7 +72,7 @@ const build = () => {
                                         'aria-label': `Usar ${definition.name}`,
                                         onPress: () => {
                                             if (!addReusableComponentInstanceToCanvas(definition.id)) {
-                                                SnackBar({ message: 'No se pudo añadir el componente', type: 'error' }).show();
+                                                SnackBar({ message: t('pcAddError'), type: 'error' }).show();
                                                 return;
                                             }
                                             modal?.close();
@@ -95,8 +96,8 @@ const build = () => {
             justifyContent: 'center',
             children: [
                 Icon({ name: 'widgets', size: 48, color: colors.textSecondary }),
-                Text({ text: 'Aún no tienes componentes guardados', size: 18, weight: 600, color: colors.text }),
-                Text({ text: 'Añade un componente desde el marketplace para reutilizarlo en tus pantallas.', size: 14, color: colors.textSecondary, align: 'left' })
+                Text({ text: t('pcEmpty'), size: 18, weight: 600, color: colors.text }),
+                Text({ text: t('pcAddHint'), size: 14, color: colors.textSecondary, align: 'left' })
             ]
         });
 
@@ -119,7 +120,7 @@ const build = () => {
                         flex: 1,
                         gap: 4,
                         children: [
-                            Text({ text: 'Mis componentes', size: 24, weight: 700, color: colors.text }),
+                            Text({ text: t('pcTitle'), size: 24, weight: 700, color: colors.text }),
                             Text({ text: `${components.length} componentes guardados en este proyecto`, size: 14, color: colors.textSecondary })
                         ]
                     }),
@@ -130,7 +131,7 @@ const build = () => {
                         minWidth: 40,
                         height: 40,
                         padding: 0,
-                        'aria-label': 'Cerrar Mis componentes',
+                        'aria-label': t('pcClose'),
                         onPress: () => modal?.close()
                     })
                 ]
@@ -150,7 +151,7 @@ const build = () => {
 export const getProjectComponentsModal = () => {
     if (!modal) {
         modal = Modal({
-            ariaLabel: 'Componentes de este proyecto',
+            ariaLabel: t('pcProjectTitle'),
             content: build(),
             closeOnOverlayClick: true,
             closeOnEsc: true,
