@@ -409,11 +409,20 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     for (const [key, value] of Object.entries(props)) {
         if (key.startsWith('_') || !canPrint(value)) continue;
         const bindingPath = context.contentBindings?.get(`${nodePath ? `${nodePath}.` : ''}props.${key}`);
-        const printedValue = bindingPath
+        let printedValue = bindingPath
             ? `(__content[${JSON.stringify(bindingPath)}] ?? ${printValue(value, 4)})`
             : context.repeatScope || (typeof value === 'string' && value.includes('{{'))
                 ? printScoped(value, 4, level)
                 : printValue(value, 4);
+        // A whole-token Gauge value is a number at runtime; printing it as
+        // a template string fails the exported project's type gate.
+        const wholeToken = typeof value === 'string' && !bindingPath ? /^\{\{\s*([^}]+?)\s*\}\}$/.exec(value.trim()) : null;
+        if (requested === 'Gauge' && key === 'value' && wholeToken) {
+            printedValue = translateTokenPath(wholeToken[1], level);
+        }
+        // `scale` is typed as a string in the declarations (the factory
+        // accepts a number too, but the type gate does not).
+        if (key === 'scale' && typeof value === 'number' && !bindingPath) printedValue = JSON.stringify(String(value));
         // Long centered copy fails the exported project's own UI gate
         // (CENTERED_BODY_TEXT): print it left-aligned instead.
         if (requested === 'Text' && (key === 'align' || key === 'textAlign') && value === 'center' && printedValue.length > 75) continue;
@@ -489,7 +498,9 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
             '})'
         ];
         lines.push(`    child: ${indentBlock(wrapper.join('\n'), 4)},`);
-    } else if (renderedChildren.length) {
+    } else if (renderedChildren.length && requested !== 'AppBar') {
+        // AppBar children were already printed as `leading` above; printing
+        // them again as `children` is both duplicated and undeclared.
         lines.push('    children: [');
         for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);
         lines.push('    ],');

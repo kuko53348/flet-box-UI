@@ -285,30 +285,55 @@ const loadScaffold = async(settings) => {
     }
     const themes = await fetchText('src/database/themes.js');
     if (themes) files.push({ path: 'src/database/themes.js', content: themes });
-    const packageText = await fetchText('package.json');
-    if (packageText) {
-        let content = packageText;
-        try {
-            const pkg = JSON.parse(packageText);
-            pkg.name = slug(appName);
-            // Pin the version the builder actually runs against (often a
-            // linked local framework ahead of the declared range): a stale
-            // pin installs a framework that lacks exports the generated
-            // code uses, and the exported project's own verify fails.
-            let installedVersion = null;
-            try {
-                installedVersion = JSON.parse((await fetchText('node_modules/flet-box/package.json')) || '{}').version || null;
-            } catch {
-                // Sin framework legible: se conserva la versión declarada.
-            }
-            pkg.dependencies = { ...(pkg.dependencies || {}), 'flet-box': installedVersion || pkg.dependencies?.['flet-box'] || '1.1.3' };
-            pkg.scripts = { dev: 'flet-box run --hot', start: 'flet-box run --hot' };
-            content = JSON.stringify(pkg, null, 2);
-        } catch {
-            // Un package.json no-JSON se copia tal cual.
-        }
-        files.push({ path: 'package.json', content });
+    // package.json mirrors the `flet-box create` template exactly (every
+    // script target ships below), with flet-box pinned to the version the
+    // builder actually runs against (often a linked local framework ahead
+    // of the declared range): a stale pin installs a framework that lacks
+    // exports the generated code uses, and the exported project's own
+    // verify fails.
+    let installedVersion = null;
+    try {
+        installedVersion = JSON.parse((await fetchText('node_modules/flet-box/package.json')) || '{}').version || null;
+    } catch {
+        // Sin framework legible: se usa la última versión conocida.
     }
+    const fletVersion = installedVersion || '1.1.4';
+    const templateDependencies = { '@capacitor/android': '^7.0.0', '@capacitor/core': '^7.0.0', '@capacitor/ios': '^7.0.0', 'flet-box': fletVersion };
+    const templateDevDependencies = { '@capacitor/cli': '^7.0.0', sharp: '^0.35.5' };
+    const templateScripts = {
+        predev: 'flet-box check-api --emit-api && flet-box unpack --all --md',
+        dev: 'bash run.sh',
+        verify: 'flet-box verify',
+        check: 'node scripts/check-app.mjs',
+        ui: 'node scripts/check-ui.mjs',
+        fix: 'flet-box audit-fix',
+        metrics: 'flet-box metrics',
+        api: 'flet-box unpack --all --md',
+        build: 'flet-box createBundle www',
+        start: 'npm run dev',
+        'android:init': 'npm run build && cap add android',
+        'android:sync': 'npm run build && cap sync android && npm run android:icons',
+        'android:icons': 'node scripts/sync-android-icons.mjs',
+        'android:open': 'cap open android',
+        'android:run': 'cap run android',
+        'ios:init': 'npm run build && cap add ios',
+        'ios:sync': 'npm run build && cap sync ios && npm run ios:icons',
+        'ios:icons': 'node scripts/sync-ios-assets.mjs',
+        'ios:open': 'cap open ios',
+        'ios:run': 'cap run ios'
+    };
+    files.push({
+        path: 'package.json',
+        content: JSON.stringify({
+            name: slug(appName),
+            version: '1.0.0',
+            type: 'module',
+            scripts: templateScripts,
+            dependencies: templateDependencies,
+            devDependencies: templateDevDependencies,
+            engines: { node: '>=20.9.0' }
+        }, null, 2)
+    });
     const iconsCss = await fetchText('src/assets/fonts/icons.css');
     if (iconsCss) files.push({ path: 'src/assets/fonts/icons.css', content: iconsCss });
     try {
@@ -323,6 +348,103 @@ const loadScaffold = async(settings) => {
         }
     } catch {
         // Sin fuente de iconos el ZIP sale igual; el servidor la repone.
+    }
+
+    // The rest of the `flet-box create` structure, fetched from the builder
+    // (itself a created app): configs, helper scripts, agent contract and
+    // skills. Anything missing is skipped, never fatal.
+    const pushFetched = async(from, to = from, transform) => {
+        const text = await fetchText(from);
+        if (text) files.push({ path: to, content: transform ? transform(text) : text });
+    };
+    await pushFetched('run.sh');
+    await pushFetched('jsconfig.json');
+    await pushFetched('.gitignore');
+    await pushFetched('fletbox.config.json');
+    await pushFetched('capacitor.config.json', 'capacitor.config.json', (text) => {
+        try {
+            const cfg = JSON.parse(text);
+            cfg.appName = appName;
+            cfg.appId = `com.fletbox.${slug(appName).replace(/-/g, '.') || 'app'}`;
+            return JSON.stringify(cfg, null, 2);
+        } catch {
+            return text;
+        }
+    });
+    await pushFetched('.github/workflows/build.yml');
+    await pushFetched('.github/workflows/build-native.yml');
+    await pushFetched('scripts/check-app.mjs');
+    await pushFetched('scripts/check-ui.mjs');
+    await pushFetched('scripts/sync-android-icons.mjs');
+    await pushFetched('scripts/sync-ios-assets.mjs');
+    await pushFetched('AGENTS.md', 'AGENTS.md', (text) => text.split('flet-box-UI').join(slug(appName)));
+    await pushFetched('AGENTS_FOR_CODE_GEN.md');
+    await pushFetched('.claude/CLAUDE.md');
+    await pushFetched('.cursor/rules/fletbox.mdc');
+    for (const skill of ['fletbox-rules', 'fletbox-design', 'fletbox-motion', 'fletbox-memory']) {
+        const skillText = await fetchText(`skills/${skill}/SKILL.md`);
+        if (!skillText) continue;
+        files.push({ path: `skills/${skill}/SKILL.md`, content: skillText });
+        files.push({ path: `.claude/skills/${skill}/SKILL.md`, content: skillText });
+        files.push({ path: `.qoder/skills/${skill}/SKILL.md`, content: skillText });
+        await pushFetched(`.cursor/rules/${skill}.mdc`);
+    }
+    await pushFetched('.fletbox/memory/MEMORY.md');
+    await pushFetched('.fletbox/memory/notes/baseline.md');
+    await pushFetched('.fletbox/memory/notes/current-status.md');
+    // Only the cheatsheet travels: api.json/api.md are regenerable with
+    // `npm run api` (and predev), and shipping megabytes of generated docs
+    // in every ZIP only slows the download down.
+    await pushFetched('.fletbox/api/cheatsheet.md');
+    files.push({ path: 'README.md', content: `# ${appName}\n\nBuilt with FletBox Studio.\n` });
+    const metricsLog = await fetchText('.fletbox/metrics/generations.md');
+    files.push({
+        path: '.fletbox/metrics/generations.md',
+        content: metricsLog ? metricsLog.split('\n').slice(0, 6).join('\n') + '\n' : '# Generations\n'
+    });
+
+    // Lockfile transposed from the installed framework's own lock: root =
+    // this app's template deps, the flet-box entry pinned to the installed
+    // version, plus its real runtime subtree (chokidar/ws/readdirp) with
+    // registry resolutions intact. The Capacitor/Sharp subtrees are
+    // completed by the first npm install; shipping the lock is what makes
+    // `npm audit` work in the exported folder at all (ENOLOCK otherwise).
+    const fwLockText = await fetchText('node_modules/flet-box/package-lock.json');
+    if (fwLockText) {
+        try {
+            const fwLock = JSON.parse(fwLockText);
+            const fwDeps = fwLock.packages?.['']?.dependencies || {};
+            const packages = {
+                '': {
+                    name: slug(appName),
+                    version: '1.0.0',
+                    dependencies: templateDependencies,
+                    devDependencies: templateDevDependencies,
+                    engines: { node: '>=20.9.0' }
+                },
+                'node_modules/flet-box': { version: fletVersion, dependencies: fwDeps }
+            };
+            const wanted = new Set(Object.keys(fwDeps));
+            const queue = [...wanted];
+            while (queue.length) {
+                const name = queue.shift();
+                const entry = fwLock.packages?.[`node_modules/${name}`];
+                if (!entry) continue;
+                packages[`node_modules/${name}`] = entry;
+                for (const dep of Object.keys(entry.dependencies || {})) {
+                    if (!wanted.has(dep)) {
+                        wanted.add(dep);
+                        queue.push(dep);
+                    }
+                }
+            }
+            files.push({
+                path: 'package-lock.json',
+                content: JSON.stringify({ name: slug(appName), version: '1.0.0', lockfileVersion: 3, requires: true, packages }, null, 2)
+            });
+        } catch {
+            // Sin lock legible el ZIP sale igual; npm lo genera al instalar.
+        }
     }
     return files;
 };
