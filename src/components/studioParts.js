@@ -163,19 +163,35 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         const { repeat, repeatAs, ...restProps } = item.props;
         void repeat;
         void repeatAs;
+        // El lienzo de edición dibuja como máximo 20 entradas: cada una es
+        // un subárbol con DraggBox/DroppBox y listeners, y una API de 100
+        // ítems reconstruidos en cada repintado (soltar, seleccionar…)
+        // congelaba la pestaña. La app exportada y la vista previa llevan
+        // la lista entera; aquí se avisa de las que faltan.
+        const EDIT_REPEAT_LIMIT = 20;
+        const visible = entries.slice(0, EDIT_REPEAT_LIMIT);
         return Column({
             gap: 8,
-            children: entries.map((entry, index) =>
-                droppedWidgetRow(
-                    { ...item, props: restProps },
-                    handlers,
-                    selectedId,
-                    inline,
-                    depth,
-                    fillHeight,
-                    { ...(scope || {}), item: entry, index, number: index + 1 }
-                )
-            )
+            children: [
+                ...visible.map((entry, index) =>
+                    droppedWidgetRow(
+                        { ...item, props: restProps },
+                        handlers,
+                        selectedId,
+                        inline,
+                        depth,
+                        fillHeight,
+                        { ...(scope || {}), item: entry, index, number: index + 1 }
+                    )
+                ),
+                ...(entries.length > EDIT_REPEAT_LIMIT
+                    ? [Text({
+                        text : `…y ${entries.length - EDIT_REPEAT_LIMIT} más (en la app se verán todos)`,
+                        size: 12,
+                        color: colors.textSecondary
+                    })]
+                    : [])
+            ]
         });
     }
     const { onDrop, onSelect, onMove, onReorder, preview = false } = handlers;
