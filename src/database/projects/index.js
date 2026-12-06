@@ -16,7 +16,7 @@ const makeScreen = (name) => ({
     canvas: [],
     layout: {},
     chrome: {
-        appBar: { id: newId('widget'), name: 'AppBar', type: 'AppBar', props: { title: 'flet-box', icon: 'widgets' }, children: [] },
+        appBar: { id: newId('widget'), name: 'AppBar', type: 'AppBar', props: { title: 'flet-box', icon: 'menu', backgroundColor: colors.surface, titleColor: colors.text, iconColor: colors.textSecondary, rightActions: [{ icon: 'more_vert', screenId: '' }] }, children: [{ id: newId('widget'), name: 'Icon', type: 'Icon', props: { name: 'menu', size: 24 }, children: [] }] },
         bottomNav: { id: newId('widget'), name: 'Navbar', type: 'BottomNavigation', props: { items: [] }, children: [] },
         fab: null,
         drawer: {

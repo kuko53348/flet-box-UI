@@ -75,14 +75,22 @@ const ensureAppBar = (current) => current?.type === 'AppBar' ? current : ({
     family: 'Navegación',
     props: {
         title: 'flet-box',
-        backgroundColor: colors.primary,
-        titleColor: colors.onPrimary,
-        iconColor: colors.onPrimary,
+        icon: 'menu',
+        backgroundColor: colors.surface,
+        titleColor: colors.text,
+        iconColor: colors.textSecondary,
+        rightActions: [{ icon: 'more_vert', screenId: '' }],
         elevation: 2,
         centerTitle: false,
         showBackButton: false
     },
-    children: []
+    children: [{
+        id: newId('widget'),
+        name: 'Icon',
+        type: 'Icon',
+        props: { name: 'menu', size: 24 },
+        children: []
+    }]
 });
 
 const ensureBottomNav = (current) => current?.type === 'BottomNavigation' ? current : ({
@@ -97,7 +105,9 @@ const ensureBottomNav = (current) => current?.type === 'BottomNavigation' ? curr
             { icon: 'search', label: t('search') },
             { icon: 'person', label: t('profile') }
         ],
-        selectedColor: colors.primary,
+        backgroundColor: colors.surface,
+        selectedColor: colors.text,
+        unselectedColor: colors.textSecondary,
         showLabels: true,
         height: 65
     },
@@ -409,8 +419,8 @@ const AppBarEditor = (chrome, refresh) => {
         refresh?. ();
     };
     const visible = chrome.showAppBar === true;
-    const titleColor = props.titleColor || props.color || colors.onPrimary;
-    const background = props.backgroundColor || props.bgColor || colors.primary;
+    const titleColor = props.titleColor || props.color || colors.text;
+    const background = props.backgroundColor || props.bgColor || colors.surface;
     return sectionCard('AppBar', t('navAppBarDesc'), switchRow({
         label: t('navVisible'),
         value: visible,

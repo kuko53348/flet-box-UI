@@ -302,6 +302,8 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     const lines = [`${type}({`];
 
     const props = node?.props && typeof node.props === 'object' ? { ...node.props } : {};
+    const appBarRightActions = requested === 'AppBar' && Array.isArray(props.rightActions) ? props.rightActions : null;
+    if (requested === 'AppBar') delete props.rightActions;
     delete props.child;
     delete props.children;
     delete props.repeat;
@@ -323,6 +325,15 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     // saved tree so it can be previewed and rebuilt without serializing DOM.
     if (requested === 'AppBar' && renderedChildren.length) {
         lines.push(`    leading: ${indentBlock(renderedChildren[0], 4)},`);
+    }
+    if (requested === 'AppBar' && appBarRightActions?.length) {
+        imports.add('Icon');
+        const actionLines = appBarRightActions.map((action) => {
+            const route = action?.screenId ? routeByScreen.get(String(action.screenId)) : null;
+            if (route) imports.add('goTo');
+            return `Icon({ name: ${JSON.stringify(String(action?.icon || 'more_vert'))}${route ? `, onPress: () => goTo(${JSON.stringify(route)})` : ''} })`;
+        });
+        lines.push(`    actions: [${actionLines.join(', ')}],`);
     }
 
     // Una cadena de acciones es el onPress real: se exporta entera y el

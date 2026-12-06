@@ -17,7 +17,14 @@ const LAYOUT_SURFACE_PROPS = new Set([
 const MEDIA_SURFACES = new Set(['Image', 'Avatar', 'Video']);
 const BORDER_PROPS = new Set(['border', 'borderColor', 'borderWidth', 'borderRadius', 'elevation', 'opacity']);
 
+// Todo widget tiene superficie: estos básicos se editan siempre,
+// aunque el framework los herede (own:false). Sin esto, un Text no
+// tenía backgroundColor en el inspector y una foto no tenía radio.
+const ALWAYS_BASICS = new Set([
+  'backgroundColor', 'bgColor', 'borderRadius', 'borderColor', 'borderWidth', 'opacity', 'padding', 'margin'
+]);
+
 export const editablePropsFor = (widgetName) =>
   (WIDGET_PROPS[widgetName] || []).filter(prop =>
-    !prop.redundant && (prop.own || (LAYOUT_SURFACES.has(widgetName) && LAYOUT_SURFACE_PROPS.has(prop.name)) || (MEDIA_SURFACES.has(widgetName) && BORDER_PROPS.has(prop.name)))
+    !prop.redundant && (prop.own || ALWAYS_BASICS.has(prop.name) || (LAYOUT_SURFACES.has(widgetName) && LAYOUT_SURFACE_PROPS.has(prop.name)) || (MEDIA_SURFACES.has(widgetName) && BORDER_PROPS.has(prop.name)))
   );
