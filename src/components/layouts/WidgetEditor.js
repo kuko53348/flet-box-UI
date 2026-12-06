@@ -1,4 +1,4 @@
-import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, getVars, interpolate, useState, goTo, openDrawer, closeDrawer, SnackBar, JoinedGroup } from 'flet-box';
+import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, getVars, interpolate, useState, goTo, openDrawer, closeDrawer, SnackBar } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { t } from '../../database/i18n.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
@@ -131,8 +131,9 @@ const trGroup = ( /** @type {string} */label) => (GROUP_KEYS[label] ? t(GROUP_KE
 const PropertyCard = (title, count, children) => Accordion({
   title: `${trGroup(title)} (${count})`,
   expanded: false,
-  variant: 'contained',
-  borderRadius: 0,
+  variant: 'outlined',
+  borderRadius: 16,
+        borderColor: colors.gray500,
   bgColor: colors.card,
   titleColor: colors.text,
   titleSize: 14,
@@ -542,8 +543,8 @@ export const WidgetEditor = () => {
       title: `${t('weCategories')} · ${CATEGORIES[inspectorCategory]?.label || t('weCatAll')}`,
       expanded: categoryExpanded,
       onPress: (expanded) => { categoryExpanded = !!expanded; },
-      variant: 'contained',
-      borderRadius: 0,
+      variant: 'outlined',
+      borderRadius: 16,
       borderColor: colors.gray500,
         bgColor: colors.card,
       titleColor: colors.text,
@@ -741,10 +742,10 @@ export const WidgetEditor = () => {
           borderRadius: 8
         }),
         SelectedWidget(current, visibleDescriptors.length),
-        JoinedGroup({
-          direction: 'column',
-          joined: true,
-          bordered: true,
+        Column({
+          gap: '0.1875rem',
+          alignItems: 'stretch',
+          width: '100%',
           children: [repeatCard, sizeCard, categoryBar, ...cards.map((card) => card.element)]
         }),
         noResults
