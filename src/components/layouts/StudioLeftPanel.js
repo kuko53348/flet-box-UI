@@ -551,8 +551,9 @@ export const StudioLeftPanel = () => {
                 railButton('terminal', 'Ver código', false, () => { getCodeModal(0); openStudioModal('code'); }),
                 railButton('info', 'Acerca de', false, () => goTo('/about')),
                 railButton('settings', 'Configuración', false, () => goTo('/settings')),
-                railButton('code', 'GitHub', false, () => {
-                    if (typeof window !== 'undefined') window.open(`https://github.com/${getGithubRepo()}`, '_blank', 'noopener');
+                railButton(isDark ? 'light_mode' : 'dark_mode', isDark ? 'Tema claro' : 'Tema oscuro', false, () => {
+                    toggleTheme();
+                    renderRail();
                 }),
                 Tooltip({
                     text: 'Idioma',
@@ -572,10 +573,10 @@ export const StudioLeftPanel = () => {
                         }))
                     })
                 }),
-                railButton(isDark ? 'light_mode' : 'dark_mode', isDark ? 'Tema claro' : 'Tema oscuro', false, () => {
-                    toggleTheme();
-                    renderRail();
-                })
+                railButton('code', 'GitHub', false, () => {
+                    if (typeof window !== 'undefined') window.open(`https://github.com/${getGithubRepo()}`, '_blank', 'noopener');
+                }),
+
             ]
         }));
     };
