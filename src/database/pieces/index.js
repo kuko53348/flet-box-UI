@@ -401,9 +401,9 @@ const PIECE_LIBRARY = [
             node('Column', { gap: 4, flex: 1 }, [
                 text('Ana Torres', { size: 15, weight: '600' }),
                 text('ana@correo.com', { size: 14, color: colors.textSecondary })
-            ], 'view_column'),
+            ], 'view_stream'),
             node('Button', { text: 'Editar', variant: 'outlined', color: colors.primary }, [], 'smart_button')
-        ], 'view_stream')
+        ], 'view_column')
     },
     {
         id: 'list-menu',
@@ -416,7 +416,7 @@ const PIECE_LIBRARY = [
                 node('ListTile', { title: 'Mi cuenta', subtitle: 'Datos y seguridad', divider: true }, [], 'list'),
                 node('ListTile', { title: 'Notificaciones', subtitle: 'Avisos y recordatorios', divider: true }, [], 'list'),
                 node('ListTile', { title: 'Idioma', subtitle: 'Español' }, [], 'list')
-            ], 'view_column')
+            ], 'view_stream')
         ], 'view_agenda')
     },
 
@@ -434,24 +434,24 @@ const PIECE_LIBRARY = [
         category: 'layout',
         name: 'Row de acciones',
         hint: 'Coloca hijos de izquierda a derecha.',
-        icon: 'view_stream',
+        icon: 'view_column',
         node: node('Row', { gap: 8 }, [
             icon('favorite', { size: 20 }),
             icon('bookmark', { size: 20, color: colors.textSecondary }),
             icon('share', { size: 20, color: colors.textSecondary })
-        ], 'view_stream')
+        ], 'view_column')
     },
     {
         id: 'column-list',
         category: 'layout',
         name: 'Column',
         hint: 'Coloca hijos de arriba a abajo, con su separación.',
-        icon: 'view_column',
+        icon: 'view_stream',
         node: node('Column', { gap: 8, width: '100%' }, [
             text('Primera línea', { size: 14 }),
             text('Segunda línea', { size: 14, color: colors.textSecondary }),
             text('Tercera línea', { size: 14, color: colors.textSecondary })
-        ], 'view_column')
+        ], 'view_stream')
     },
     {
         id: 'stack-badge',

@@ -382,7 +382,7 @@ export const getScreenTree = () => ({
     id: newId('node'),
     name: 'Column',
     type: 'Column',
-    icon: 'view_column',
+    icon: 'view_stream',
     family: 'Layout',
     props: { gap: 8 },
     children: asArray(read(getStore().canvas), []).map(cloneTree)

@@ -32,8 +32,8 @@ const FAMILIES = [
     title: 'Layout',
     // Disposición y contenedores
     items: [
-      { icon: 'view_column', label: 'Column' },
-      { icon: 'view_stream', label: 'Row' },
+      { icon: 'view_stream', label: 'Column' },
+      { icon: 'view_column', label: 'Row' },
       { icon: 'layers', label: 'Stack' },
       { icon: 'crop_square', label: 'Container' },
       { icon: 'view_agenda', label: 'Card' },

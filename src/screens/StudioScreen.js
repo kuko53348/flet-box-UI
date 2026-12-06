@@ -131,7 +131,7 @@ export const StudioScreen = () => {
                 id: 'studio-root',
                 name: 'Column',
                 type: 'Column',
-                icon: 'view_column',
+                icon: 'view_stream',
                 family: 'Layout',
                 props: { gap: 8 },
                 children: items
