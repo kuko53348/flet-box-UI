@@ -71,7 +71,7 @@ export const ImagesScreen = () => {
                     borderRadius: 12,
                     onPress: () => choose(image.url)
                 }),
-                Text({ text: image.title, size: 16, weight: '600' }),
+                Text({ text: image.title, size: 14, weight: '600' }),
                 Row({
                     gap: 8,
                     alignItems: 'center',
