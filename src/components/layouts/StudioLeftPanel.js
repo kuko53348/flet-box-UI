@@ -22,7 +22,7 @@ import {
     SnackBar,
     toggleTheme,
     ThemeSystem,
-    subscribeTheme,
+    Menu,
     useState
 } from 'flet-box';
 import { WidgetCatalog } from './WidgetCatalog.js';
@@ -45,6 +45,8 @@ import {
     renameScreen,
     setNodeLocked
 } from '../../database/projects/index.js';
+import { LANGUAGES, getLanguage, setLanguage } from '../../database/language.js';
+import { getGithubRepo } from '../../database/supportLinks.js';
 
 let renamingScreen = false;
 let renameInput = null;
@@ -60,7 +62,7 @@ const MODES = [
     { id: 'layers', icon: 'layers', label: 'Capas' },
     { id: 'theme', icon: 'palette', label: 'Tema' },
     { id: 'ai', icon: 'auto_awesome', label: 'Prompt IA' },
-    { id: 'export', icon: 'translate', label: 'Exportar' }
+    { id: 'export', icon: 'ios_share', label: 'Exportar' }
 ];
 
 const railButton = (icon, label, active, onPress) => Tooltip({
@@ -501,9 +503,14 @@ const panelFor = (mode, onRefresh = () => {}) => {
  * El panel izquierdo de escritorio: barra de iconos + panel del modo activo.
  * @returns {HTMLElement}
  */
+// El panel se reconstruye al cambiar de tema (el Scaffold lo vuelve a
+// llamar), así que el modo y la búsqueda viven fuera de la instancia.
+let studioPanelMode = 'widgets';
+let studioWidgetQuery = '';
+
 export const StudioLeftPanel = () => {
-    let mode = 'widgets';
-    let query = '';
+    let mode = studioPanelMode;
+    let query = studioWidgetQuery;
 
     const railHost = Container({ width: RAIL_WIDTH, minWidth: RAIL_WIDTH, height: '100%' });
     const panelHost = Container({ flex: 1, minWidth: 0, height: '100%', overflow: 'hidden' });
@@ -541,9 +548,30 @@ export const StudioLeftPanel = () => {
                 ...MODES.map((entry) => railButton(entry.icon, entry.label, mode === entry.id, () => setMode(entry.id))),
                 railDivider(),
                 railButton('storefront', 'Marketplace', false, () => goTo('/marketplace')),
-                railButton('code', 'Ver código', false, () => { getCodeModal(0); openStudioModal('code'); }),
+                railButton('terminal', 'Ver código', false, () => { getCodeModal(0); openStudioModal('code'); }),
                 railButton('info', 'Acerca de', false, () => goTo('/about')),
                 railButton('settings', 'Configuración', false, () => goTo('/settings')),
+                railButton('code', 'GitHub', false, () => {
+                    if (typeof window !== 'undefined') window.open(`https://github.com/${getGithubRepo()}`, '_blank', 'noopener');
+                }),
+                Tooltip({
+                    text: 'Idioma',
+                    position: 'right',
+                    child: Menu({
+                        icon: 'translate',
+                        label: 'Idioma',
+                        align: 'start',
+                        items: LANGUAGES.map((language) => ({
+                            text: language.label,
+                            icon: language.code === getLanguage() ? 'check' : undefined,
+                            onPress: () => {
+                                setLanguage(language.code);
+                                SnackBar({ message: `Idioma: ${language.label}` }).show();
+                                renderRail();
+                            }
+                        }))
+                    })
+                }),
                 railButton(isDark ? 'light_mode' : 'dark_mode', isDark ? 'Tema claro' : 'Tema oscuro', false, () => {
                     toggleTheme();
                     renderRail();
@@ -564,6 +592,7 @@ export const StudioLeftPanel = () => {
                 borderRadius: 8,
                 onChange: (value) => {
                     query = String(value || '');
+                    studioWidgetQuery = query;
                     renderCatalog();
                 }
             });
@@ -595,6 +624,7 @@ export const StudioLeftPanel = () => {
 
     const setMode = (next) => {
         mode = next;
+        studioPanelMode = next;
         renderRail();
         renderPanel();
     };
@@ -608,12 +638,6 @@ export const StudioLeftPanel = () => {
     useState('builder.projects', [])[2](refreshLive);
     useState('builder.activeProject', '')[2](refreshLive);
     useState('builder.selected', null)[2](refreshLive);
-    // La barra de iconos y el panel se construyen una vez con los colores del
-    // momento: al cambiar el tema se redibujan enteros con la paleta nueva.
-    subscribeTheme(() => {
-        renderRail();
-        renderPanel();
-    });
 
     renderRail();
     renderPanel();
