@@ -219,7 +219,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         && ['menu', 'menu_open'].includes(String(leadingProps.name || ''))
         && !leadingProps.onPress && !leadingProps.onClick && !leadingProps.onclick;
     const appBarLeading = leadingNode
-        ? createRealWidget(leadingNode.name, {
+        ? createRealWidget(leadingNode.type || leadingNode.name, {
             ...leadingProps,
             ...(opensWidgetDrawer && handlers.onOpenDrawer ? { onPress : handlers.onOpenDrawer } : {})
         })
@@ -258,7 +258,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                     ...(appBarLeading ? { leading : appBarLeading } : {}),
                     ...(appBarActions.length ? { actions : appBarActions } : {})
                 };
-        return createRealWidget(item.name, {
+        return createRealWidget(item.type || item.name, {
             ...(item.props || {}),
             ...previewChildProps,
             ...(targetId ? { onPress : () => openScreen(targetId) } : {})
@@ -279,7 +279,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             };
     const realWidget = isReusable
         ? renderNodeWidget(item)
-        : createRealWidget(item.name, {
+        : createRealWidget(item.type || item.name, {
             ...(item.props || {}),
             ...childProps
         }, scope || {});
