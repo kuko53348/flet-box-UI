@@ -183,7 +183,7 @@ export const WidgetEditorDeleteAction = () => {
   return Button({
     icon: 'delete',
     'aria-label': t('weDeleteWidget'),
-    variant: 'outlined',
+    variant: 'text',
     width: 40,
     height: 40,
     padding: 0,
@@ -220,12 +220,12 @@ const useHistoryApply = () => {
 
 export const WidgetEditorUndoAction = () => {
   const apply = useHistoryApply();
-  return Button({ icon: 'undo', 'aria-label': t('weUndo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: 8, onPress: () => apply(historyUndo) });
+  return Button({ icon: 'undo', 'aria-label': t('weUndo'), variant: 'text', height: 40, width: 40, padding: 0, borderRadius: 8, onPress: () => apply(historyUndo) });
 };
 
 export const WidgetEditorRedoAction = () => {
   const apply = useHistoryApply();
-  return Button({ icon: 'redo', 'aria-label': t('weRedo'), variant: 'outlined', height: 40, width: 40, padding: 0, borderRadius: '16px 20px 20px 16px', onPress: () => apply(historyRedo) });
+  return Button({ icon: 'redo', 'aria-label': t('weRedo'), variant: 'text', height: 40, width: 40, padding: 0, borderRadius: '16px 20px 20px 16px', onPress: () => apply(historyRedo) });
 };
 
 export const WidgetEditorUndoRedoAction = () => Row({
@@ -240,7 +240,7 @@ export const WidgetEditorDuplicateAction = () => {
   return Button({
     icon: 'content_copy',
     'aria-label': t('weDuplicateWidget'),
-    variant: 'outlined',
+    variant: 'text',
     width: 40,
     height: 40,
     padding: 0,
