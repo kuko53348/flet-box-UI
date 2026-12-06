@@ -11,15 +11,6 @@ import { PositionEditor, positionSelection } from '../editors/PositionEditor.js'
 import { rememberInspector, restoreInspector } from './inspectorScroll.js';
 import { confirmAction } from './ConfirmDialog.js';
 
-const CATEGORIES = [
-  { label: t('weCatAll'), value: 'All' },
-  { label: t('weDistribution'), value: 'Layout' },
-  { label: t('weStyle'), value: 'Style' },
-  { label: t('weBehavior'), value: 'Behavior' },
-  { label: t('weDataGroup'), value: 'Data' },
-  { label: t('weVisual'), value: 'Visual' },
-  { label: t('weAdvanced'), value: 'Advanced' }
-];
 const GROUP_LABELS = {
   Position: 'Posición', Size: 'Tamaño', Constraints: 'Restricciones', Spacing: 'Espaciado',
   Flex: 'Flex', Alignment: 'Alineación', Overflow: 'Desbordamiento', Background: 'Fondo',
@@ -31,7 +22,6 @@ const GROUP_LABELS = {
 };
 const SCREEN_PROP_NAMES = new Set(['padding', 'backgroundColor', 'alignItems', 'justifyContent', 'gap', 'flexDirection']);
 let inspectorQuery = '';
-let inspectorCategory = 0;
 
 const propSearchText = (prop) => [
   prop.name,
@@ -125,7 +115,9 @@ const trGroup = ( /** @type {string} */label) => (GROUP_KEYS[label] ? t(GROUP_KE
 // cerradas: tocar cualquier control echaba al usuario de la seccion que
 // estaba usando. Las abiertas se recuerdan por titulo y renacen abiertas;
 // "Categorias" usa la misma memoria (su boton la cierra a proposito).
-const openPropertyCards = new Set();
+// Frecuentes, Estilo y Posicionamiento nacen abiertas: son las tres
+// que se usan siempre; el resto se abre al pulsar su cabecera.
+const openPropertyCards = new Set(['Frecuentes', 'Estilo', 'Posicionamiento']);
 // Every card title ever built, so "Expandir todo" can open the whole
 // inspector at once (the early Studio showed every editor at once;
 // the focused redesign collapsed them into cards).
@@ -134,7 +126,6 @@ const allPropertyCardTitles = new Set();
 // sobreviven a los repintados del panel sin escribir estado.
 const repeatDrafts = new Map();
 const repeatCommitTimers = new Map();
-let inspectorCategoryExpanded = false;
 
 const PropertyCard = (title, count, children) => {
   allPropertyCardTitles.add(title);
@@ -369,6 +360,11 @@ export const WidgetEditor = () => {
     ...(layout ? layout.keys : []),
     ...(position ? position.keys : [])
   ]);
+  if (!isScreenSelected) {
+    for (const prop of visibleDescriptors) {
+      if (prop.name === 'width' || prop.name === 'height') consumed.add(prop.name);
+    }
+  }
   const groupedDescriptors = visibleDescriptors.filter(prop => !consumed.has(prop.name));
   const valuesFor = (descriptors) => {
     const values = {};
@@ -634,68 +630,24 @@ export const WidgetEditor = () => {
 
   const applyFilter = () => {
     const term = inspectorQuery.trim().toLowerCase();
-    const category = CATEGORIES[inspectorCategory].value;
     let visible = 0;
     for (const row of controlRows) {
-      const matches = (!term || row.searchText.includes(term)) && (category === 'All' || row.category === category);
+      const matches = !term || row.searchText.includes(term);
       row.element.style.display = matches ? 'flex' : 'none';
       if (matches) visible++;
     }
     for (const card of cards) {
-      card.element.style.display = card.rows.some(row => row.element.style.display !== 'none') ? 'flex' : 'none';
+      const cardVisible = card.rows.some(row => row.element.style.display !== 'none');
+      card.element.style.display = cardVisible ? 'flex' : 'none';
+      // Buscar abre la tarjeta donde vive la prop: sin esto, el resultado
+      // quedaba escondido tras un acordeón cerrado y parecía que no existe.
+      if (term && cardVisible && typeof card.element.update === 'function') {
+        card.element.update({ expanded: true });
+      }
     }
     noResults.style.display = visible ? 'none' : 'block';
   };
 
-  const categoryButtons = [];
-  const categoryBarHost = Container({ width: '100%' });
-  const renderCategoryBar = () => {
-    categoryButtons.length = 0;
-    const accordion = Accordion({
-      title: `${t('weCategories')} · ${CATEGORIES[inspectorCategory]?.label || t('weCatAll')}`,
-      expanded: inspectorCategoryExpanded,
-      onPress: (expanded) => { inspectorCategoryExpanded = !!expanded; },
-      variant: 'outlined',
-      borderRadius: 16,
-      borderColor: colors.border,
-        bgColor: colors.card,
-      titleColor: colors.text,
-      titleSize: 14,
-      titleWeight: '600',
-      titlePadding: '10px 12px',
-      contentPadding: '0 12px 12px',
-      iconColor: colors.textSecondary,
-      children: Column({
-        gap: 4,
-        alignItems: 'stretch',
-        width: '100%',
-        children: CATEGORIES.map((category, index) => {
-          const active = index === inspectorCategory;
-          const item = Button( /** @type {any} */ ({
-            text: category.label,
-            variant: active ? 'filled' : 'text',
-            bgColor: active ? colors.primaryBg : 'transparent',
-            color: active ? colors.primary : colors.textSecondary,
-            justifyContent: 'flex-start',
-            fullWidth: true,
-            height: 40,
-            borderRadius: 8,
-            onPress: () => {
-              inspectorCategory = index;
-              inspectorCategoryExpanded = false;
-              applyFilter();
-              renderCategoryBar();
-            }
-          }));
-          categoryButtons.push([item, index]);
-          return item;
-        })
-      })
-    });
-    categoryBarHost.replaceChildren(accordion);
-  };
-  renderCategoryBar();
-  const categoryBar = categoryBarHost;
 
   // Repetición: un nodo se dibuja una vez por entrada de la lista y dentro
   // puede usar {{item}}, {{index}} y {{number}}. Sin este control la función
@@ -1026,7 +978,7 @@ export const WidgetEditor = () => {
           gap: '0.1875rem',
           alignItems: 'stretch',
           width: '100%',
-          children: [repeatCard, sizeCard, categoryBar, ...cards.map((card) => card.element)]
+          children: [repeatCard, sizeCard, ...cards.map((card) => card.element)]
         }),
         noResults
       ]
