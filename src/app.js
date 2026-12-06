@@ -1,13 +1,12 @@
 // app.js - Adaptive template (mobile + desktop)
-import { runApp, Scaffold, Input, Button, Column, Container, Row, Tabs, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo, getCurrentPath } from 'flet-box';
+import { runApp, Scaffold, Button, Column, Container, Row, Tabs, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo, getCurrentPath } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
 import './database/themes.js';
-import { AppBarComponent } from './components/layouts/AppBarComponent.js';
+import { StudioLeftPanel } from './components/layouts/StudioLeftPanel.js';
 import { SidePanel } from './components/layouts/SidePanel.js';
 import { SideDrawer } from './components/layouts/SideDrawer.js';
-import { WidgetCatalog } from './components/layouts/WidgetCatalog.js';
 import { WidgetEditor, WidgetEditorDeleteAction, WidgetEditorDuplicateAction, WidgetEditorUndoRedoAction } from './components/layouts/WidgetEditor.js';
 import { NavigationEditor } from './components/layouts/NavigationEditor.js';
 import { installErrorReportModal } from './components/layouts/ErrorReportModal.js';
@@ -268,25 +267,7 @@ const getDesktopRightPanel = () => {
 
 let desktopLeftPanel = null;
 const getDesktopLeftPanel = () => {
-    if (!desktopLeftPanel) {
-        let query = '';
-        const catalogHost = Container({ width: '100%', height: '100%', overflow: 'auto' });
-        const renderCatalog = () => catalogHost.replaceChildren(WidgetCatalog({ query }));
-        const searchInput = Input({
-            placeholder: 'Search widgets',
-            iconLeft: 'search',
-            fullWidth: true,
-            borderRadius: 8,
-            onChange: (value) => { query = String(value || ''); renderCatalog(); }
-        });
-        renderCatalog();
-        desktopLeftPanel = SidePanel({
-            side: 'left',
-            subtitle: searchInput,
-            footer: '60 widgets · arrastra al teléfono',
-            child: catalogHost
-        });
-    }
+    if (!desktopLeftPanel) desktopLeftPanel = StudioLeftPanel();
     return desktopLeftPanel;
 };
 
@@ -351,19 +332,16 @@ const MyApp = () => {
 
     return Scaffold({
         routes,
-        appBar: isMobile ? false : AppBarComponent({
-            title: 'flet-box-UI-studio',
-            isMobile,
-            useScreenChrome: false,
-            onMenu: openLeftDrawer,
-            onEdit: () => getRightDrawer().open()
-        }),
+        // En pantalla grande el AppBar se retira: la barra de iconos del panel
+        // izquierdo hace su trabajo y el lienzo gana el alto completo.
+        appBar: false,
         // Configuración flexible de drawer con props modificables
         drawer: isMobile ? getRightDrawer() : null,
         // Configuración flexible de navbar horizontal (desktop)
         leftNavBar: !isMobile ? () => getDesktopLeftPanel() : null,
         rightNavBar: !isMobile ? () => getDesktopRightPanel() : null,
-        leftNavBarWidth: 320,
+        // 56 de la barra de iconos + 320 del panel.
+        leftNavBarWidth: 376,
         rightNavBarWidth: 320,
         backgroundColor: colors.background,
         // FAB `Volver` SOLO en /settings (no en /home ni otras).
