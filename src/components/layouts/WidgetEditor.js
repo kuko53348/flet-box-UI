@@ -690,7 +690,11 @@ export const WidgetEditor = () => {
     border: `1px solid ${colors.border}`,
     backgroundColor: colors.surface,
     boxShadow: `0 2px 6px ${colors.shadow}`,
-    overflow: 'visible',
+    // El panel entero hace scroll dentro de su columna: se recorre a mano sin
+    // que el contenido se recorte, y el scroll no se resetea al editar.
+    overflowY: 'auto',
+    flex: 1,
+    minHeight: 0,
     child: Column({
       gap: 16,
       alignItems: 'stretch',
