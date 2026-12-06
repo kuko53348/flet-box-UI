@@ -2,7 +2,7 @@
 // Un dataset es dato, no UI: se pega JSON, la app detecta las claves y los
 // tipos, y desde aquí se guarda en el proyecto o se inserta como tabla en el
 // lienzo. Es lo que hace que una app generada pueda tener datos reales.
-import { Button, Chip, CodeEditor, Column, Container, DataTable, Input, Row, Text, colors, goTo, httpGet, useState } from 'flet-box';
+import { Button, Chip, CodeEditor, Column, Container, DataTable, Dropdown, Input, Row, Text, colors, goTo, httpGet, useState } from 'flet-box';
 import { t } from '../database/i18n.js';
 import { addComponentToCanvas, deleteProjectDataset, getProjectDatasets, saveProjectDataset } from '../database/projects/index.js';
 
@@ -48,6 +48,27 @@ const parseDataset = (text) => {
 
 const typeOf = (value) =>
     value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value;
+
+// Ejemplos de una pulsación: rellenan la URL y el nombre sin inventar
+// una API. El mismo error técnico se traduce igual que en Eventos.
+const API_EXAMPLES = [
+    { value: 'pokemon', label: 'Pokémon (ejemplo)', url: 'https://pokeapi.co/api/v2/pokemon?limit=6', name: 'pokemon' },
+    { value: 'usuarios', label: 'Usuarios (ejemplo)', url: 'https://jsonplaceholder.typicode.com/users', name: 'usuarios' },
+    { value: 'publicaciones', label: 'Publicaciones (ejemplo)', url: 'https://jsonplaceholder.typicode.com/posts', name: 'publicaciones' }
+];
+
+const friendlyError = (error) => {
+    const message = String(error?.message || error || '');
+    if (/timeout/i.test(message)) return 'la API no respondió a tiempo (revisa la dirección o tu conexión)';
+    if (/failed to fetch|networkerror|load failed/i.test(message)) return 'no se pudo conectar (si la API es de otro sitio web, puede bloquear el acceso: CORS)';
+    const http = /HTTP (\d{3})/.exec(message);
+    if (http) {
+        const code = http[1];
+        const hint = code === '404' ? ' (dirección no encontrada)' : code.startsWith('5') ? ' (fallo del servidor de la API)' : code.startsWith('4') ? ' (la API no acepta la petición)' : '';
+        return `la API respondió ${code}${hint}`;
+    }
+    return message || 'algo salió mal';
+};
 
 const ScreenCard = (title, description, child) => Container({
     width: '100%',
@@ -123,9 +144,9 @@ export const DatasetScreen = () => {
         try {
             const payload = await httpGet(url, { timeout: 15000 });
             setDraft(typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2));
-            setStatus(`Cargado desde ${url}`);
+            setStatus(`Cargado desde ${url}. Revisa las filas y pulsa «Guardar».`);
         } catch (error) {
-            setStatus(`No se pudo cargar: ${error?.message || error}. Si la API está en otro dominio, necesita CORS.`);
+            setStatus(`No se pudo cargar: ${friendlyError(error)}.`);
         }
     };
     const save = () => {
@@ -211,6 +232,19 @@ export const DatasetScreen = () => {
                                 wrap: true,
                                 alignItems: 'flex-end',
                                 children: [
+                                    Dropdown({
+                                        label: 'Ejemplo rápido (opcional)',
+                                        options: API_EXAMPLES.map((example) => ({ value: example.value, label: example.label })),
+                                        value: '',
+                                        onPress: (value) => {
+                                            const example = API_EXAMPLES.find((entry) => entry.value === value);
+                                            if (example) {
+                                                setApiUrl(example.url);
+                                                setName(example.name);
+                                            }
+                                        },
+                                        width: 200
+                                    }),
                                     Input({
                                         id: 'dataset-api-url',
                                         label: t('dsUrl'),

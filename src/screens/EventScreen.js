@@ -18,7 +18,8 @@ const ACTION_TYPES = [
 const ACTION_FIELDS = {
     request: [
         { key: 'url', label: t('evUrlGet'), placeholder: 'https://pokeapi.co/api/v2/pokemon?limit=6' },
-        { key: 'saveAs', label: t('evSaveResponseIn'), placeholder: 'datos' }
+        { key: 'saveAs', label: t('evSaveResponseIn'), placeholder: 'datos' },
+        { key: 'unwrapList', label: 'Qué guardar' }
     ],
     setVar: [
         { key: 'key', label: 'Variable', placeholder: 'datos.total' },
@@ -27,6 +28,29 @@ const ACTION_FIELDS = {
     deleteVar: [{ key: 'key', label: 'Variable a borrar', placeholder: 'datos.tmp' }],
     navigate: [{ key: 'screenId', label: t('evRoute'), placeholder: '/home' }],
     snackbar: [{ key: 'message', label: t('evMessage'), placeholder: t('evVarsLoaded') }]
+};
+
+// Ejemplos de una pulsación: rellenan la URL y el nombre de la variable
+// sin tener que inventar una API ni escribir la dirección a mano.
+const QUICK_EXAMPLES = [
+  { value: 'pokemon', label: 'Pokémon (ejemplo)', url: 'https://pokeapi.co/api/v2/pokemon?limit=6', saveAs: 'pokemon' },
+  { value: 'usuarios', label: 'Usuarios (ejemplo)', url: 'https://jsonplaceholder.typicode.com/users', saveAs: 'usuarios' },
+  { value: 'publicaciones', label: 'Publicaciones (ejemplo)', url: 'https://jsonplaceholder.typicode.com/posts', saveAs: 'publicaciones' }
+];
+
+// El error técnico de fetch no le dice nada a quien no programa: se
+// traduce a la causa probable y qué revisar.
+const friendlyError = (error) => {
+    const message = String(error?.message || error || '');
+    if (/timeout/i.test(message)) return 'la API no respondió a tiempo (revisa la dirección o tu conexión)';
+    if (/failed to fetch|networkerror|load failed/i.test(message)) return 'no se pudo conectar (si la API es de otro sitio web, puede bloquear el acceso: CORS)';
+    const http = /HTTP (\d{3})/.exec(message);
+    if (http) {
+        const code = http[1];
+        const hint = code === '404' ? ' (dirección no encontrada)' : code.startsWith('5') ? ' (fallo del servidor de la API)' : code.startsWith('4') ? ' (la API no acepta la petición)' : '';
+        return `la API respondió ${code}${hint}`;
+    }
+    return message || 'algo salió mal';
 };
 
 // Recorre el diccionario y devuelve cada hoja como token (`vars.a.b`), con su
@@ -79,14 +103,17 @@ export const EventScreen = () => {
     const tickHook = useState('events.tick', 0);
     const urlHook = useState('events.quickUrl', 'https://pokeapi.co/api/v2/pokemon?limit=6');
     const saveHook = useState('events.quickSave', 'pokemon');
+    const unwrapHook = useState('events.quickUnwrap', '');
     const setStatus = statusHook[1];
     const setTick = tickHook[1];
     const setUrl = urlHook[1];
     const setSave = saveHook[1];
+    const setUnwrap = unwrapHook[1];
     const status = statusHook.value;
     const tick = tickHook.value;
     const quickUrl = urlHook.value;
     const quickSave = saveHook.value;
+    const quickUnwrap = unwrapHook.value;
 
     const selected = getSelectedNode();
 
@@ -201,7 +228,7 @@ export const EventScreen = () => {
             }
         });
         const summary = result.results
-            .map((entry) => `${entry.type}: ${entry.ok ? 'ok' : `error (${entry.error?.message || 'falló'})`}`)
+            .map((entry) => `${entry.type}: ${entry.ok ? 'hecho' : `falló (${friendlyError(entry.error)})`}`)
             .join(' · ');
         setStatus(summary || t('evNoActionsRun'));
         setTick(tickHook.value + 1);
@@ -245,6 +272,13 @@ export const EventScreen = () => {
                                 ]
                             }),
                             Button({
+                                icon: 'play_arrow',
+                                'aria-label': 'Probar solo esta acción',
+                                variant: 'outlined',
+                                size: 'small',
+                                onPress: () => run([action])
+                            }),
+                            Button({
                                 text: t('evRemove'),
                                 icon: 'delete',
                                 variant: 'outlined',
@@ -254,7 +288,18 @@ export const EventScreen = () => {
                         ]
                     }),
                     ...(ACTION_FIELDS[type] || []).map((field) =>
-                        type === 'setVar' && field.key === 'value' && itemFields.length
+                        type === 'request' && field.key === 'unwrapList'
+                            ? Dropdown({
+                                label : field.label,
+                                options: [
+                                    { value: '', label: 'La respuesta completa' },
+                                    { value: '1', label: 'Solo la lista (si la API la envía dentro de un sobre)' }
+                                ],
+                                value: config.unwrapList ? '1' : '',
+                                onPress: (value) => changeField('unwrapList', value === '1'),
+                                fullWidth: true
+                            })
+                            : type === 'setVar' && field.key === 'value' && itemFields.length
                             ? Dropdown({
                                 label : t('evWhatToSave'),
                                 options: itemFields,
@@ -271,6 +316,15 @@ export const EventScreen = () => {
                             fullWidth: true
                         })
                     ),
+                    type === 'request'
+                        ? Text({
+                            text : config.saveAs
+                                ? `La respuesta se guarda en \u00ab${config.saveAs}\u00bb: luego un repeat puede leer {{vars.${config.saveAs}}}.`
+                                : 'Escribe dónde guardar la respuesta y luego un repeat podrá leer esos datos.',
+                            size: 12,
+                            color: colors.textSecondary
+                        })
+                        : null,
                     tokenRow()
                 ]
             })
@@ -279,7 +333,7 @@ export const EventScreen = () => {
 
     const quickRequest = async() => {
         setStatus(t('evRequesting'));
-        await run([{ type: 'request', config: { url: quickUrl, saveAs: quickSave } }]);
+        await run([{ type: 'request', config: { url: quickUrl, saveAs: quickSave, ...(quickUnwrap === '1' ? { unwrapList : true } : {}) } }]);
     };
 
     return Container({
@@ -306,6 +360,29 @@ export const EventScreen = () => {
                         })
                     ]
                 }),
+                Panel(
+                    'Cómo funciona (sin programar)',
+                    'Tres pasos: elige un widget, añade qué debe hacer al pulsarlo y mira aquí mismo el resultado.',
+                    Row({
+                        gap: 16,
+                        wrap: true,
+                        alignItems: 'flex-start',
+                        children: [
+                            Column({ gap: 4, width: 300, children: [
+                                Chip({ label: 'Paso 1', size: 10 }),
+                                Text({ text: 'En el lienzo, elige un widget (por ejemplo, un botón) y pulsa «Añadir acción».', size: 12, color: colors.textSecondary })
+                            ] }),
+                            Column({ gap: 4, width: 300, children: [
+                                Chip({ label: 'Paso 2', size: 10 }),
+                                Text({ text: 'Elige qué hacer: pedir datos a una API, guardarlos en una variable, mostrar un mensaje o cambiar de pantalla.', size: 12, color: colors.textSecondary })
+                            ] }),
+                            Column({ gap: 4, width: 300, children: [
+                                Chip({ label: 'Paso 3', size: 10 }),
+                                Text({ text: 'Pulsa «Ejecutar cadena» (o el play de una sola acción) y comprueba el resultado en Datos, aquí abajo.', size: 12, color: colors.textSecondary })
+                            ] })
+                        ]
+                    })
+                ),
                 Panel(
                     t('evWidgetActions'),
                     selected
@@ -350,27 +427,56 @@ export const EventScreen = () => {
                 Panel(
                     t('evQuickRequest'),
                     t('evTryApiHint'),
-                    Row({
+                    Column({
                         gap: 12,
-                        wrap: true,
-                        alignItems: 'flex-end',
+                        alignItems: 'stretch',
                         children: [
-                            Input({
-                                id: 'events-quick-url',
-                                label: 'URL',
-                                value: quickUrl,
-                                onChange: setUrl,
-                                flex: 1,
-                                minWidth: 280
+                            Dropdown({
+                                label: 'Ejemplo rápido (opcional)',
+                                options: QUICK_EXAMPLES.map((example) => ({ value: example.value, label: example.label })),
+                                value: '',
+                                onPress: (value) => {
+                                    const example = QUICK_EXAMPLES.find((entry) => entry.value === value);
+                                    if (example) {
+                                        setUrl(example.url);
+                                        setSave(example.saveAs);
+                                    }
+                                },
+                                fullWidth: true
                             }),
-                            Input({
-                                id: 'events-quick-save',
-                                label: t('evSaveIn'),
-                                value: quickSave,
-                                onChange: setSave,
-                                width: 160
-                            }),
-                            Button({ text: t('evRequestData'), iconLeft: 'cloud_download', onPress: quickRequest })
+                            Row({
+                                gap: 12,
+                                wrap: true,
+                                alignItems: 'flex-end',
+                                children: [
+                                    Input({
+                                        id: 'events-quick-url',
+                                        label: 'URL',
+                                        value: quickUrl,
+                                        onChange: setUrl,
+                                        flex: 1,
+                                        minWidth: 280
+                                    }),
+                                    Input({
+                                        id: 'events-quick-save',
+                                        label: t('evSaveIn'),
+                                        value: quickSave,
+                                        onChange: setSave,
+                                        width: 160
+                                    }),
+                                    Dropdown({
+                                        label: 'Qué guardar',
+                                        options: [
+                                            { value: '', label: 'La respuesta completa' },
+                                            { value: '1', label: 'Solo la lista' }
+                                        ],
+                                        value: quickUnwrap,
+                                        onPress: setUnwrap,
+                                        width: 200
+                                    }),
+                                    Button({ text: t('evRequestData'), iconLeft: 'cloud_download', onPress: quickRequest })
+                                ]
+                            })
                         ]
                     })
                 ),
