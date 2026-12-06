@@ -291,13 +291,15 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // Contorno permanente por tipo: los que admiten children van en azul, los
     // que admiten un child en verde y el resto en gris. El inset de los
     // contenedores evita que el borde del padre y el del hijo se peguen.
+    // Contornos de edición translúcidos: marcan cada widget sin tapar
+    // el diseño que se está construyendo (el seleccionado va entero).
     const outlineColor = selected
         ? colors.primary
         : usesChildren
-            ? colors.info
+            ? `color-mix(in srgb, ${colors.info} 35%, transparent)`
             : usesChild
-                ? colors.success
-                : colors.gray300;
+                ? `color-mix(in srgb, ${colors.success} 35%, transparent)`
+                : `color-mix(in srgb, ${colors.gray300} 45%, transparent)`;
 
     // Bloqueado desde Capas: en edición se dibuja como en la app publicada,
     // sin DraggBox ni selección. Se desbloquea desde el panel Capas.
