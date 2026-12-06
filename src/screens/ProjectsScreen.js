@@ -40,7 +40,7 @@ import { openProjectExportSettings } from '../components/layouts/ProjectExportSe
 import { confirmAction } from '../components/layouts/ConfirmDialog.js';
 import { getCodeModal } from '../components/layouts/CodeModal.js';
 import { openStudioModal } from '../components/layouts/studioModals.js';
-import { GITHUB_REPO_URL, openGithubIssue } from '../components/layouts/ErrorReportModal.js';
+import { GITHUB_REPO_URL, openGithubIssue } from '../database/supportLinks.js';
 import { phoneScreen } from '../components/studioParts.js';
 
 const notify = (message, type = 'success') => SnackBar({ message, type: /** @type {any} */ (type), duration: 2600 }).show();

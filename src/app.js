@@ -9,7 +9,6 @@ import { SidePanel } from './components/layouts/SidePanel.js';
 import { SideDrawer } from './components/layouts/SideDrawer.js';
 import { WidgetEditor, WidgetEditorDeleteAction, WidgetEditorDuplicateAction, WidgetEditorUndoRedoAction } from './components/layouts/WidgetEditor.js';
 import { NavigationEditor } from './components/layouts/NavigationEditor.js';
-import { installErrorReportModal } from './components/layouts/ErrorReportModal.js';
 import { openLeftDrawer } from './components/layouts/LeftDrawerController.js';
 
 // make sure to export all screens in screens/index.js for easier imports
@@ -356,7 +355,6 @@ const MyApp = () => {
 // levantado, la app sigue con los proyectos por defecto en memoria.
 hydrate();
 
-// Cualquier excepción que el framework detecte abre el modal de reporte.
-installErrorReportModal();
+// El modal de reporte ante un error ya viene por defecto desde el framework.
 
 runApp(MyApp, 'root');

@@ -451,3 +451,7 @@ findings back.
 | 2026-12-06T13:58:54.926Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T14:00:18.150Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T14:04:33.793Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T14:09:52.138Z | flet-box-UI | ✗ | api, types, ui | UNKNOWN_EXPORT, TYPE_ERROR, OFF_SCALE_SPACING, UNLABELED_FIELD |
+| 2026-12-06T14:13:44.688Z | flet-box-UI | ✗ | api, types, ui | UNKNOWN_EXPORT, TYPE_ERROR, OFF_SCALE_SPACING, UNLABELED_FIELD |
+| 2026-12-06T14:13:56.289Z | flet-box-UI | ✗ | api, types, ui | UNKNOWN_EXPORT, TYPE_ERROR, OFF_SCALE_SPACING, UNLABELED_FIELD |
+| 2026-12-06T14:17:35.288Z | flet-box-UI | ✓ | — | — |
