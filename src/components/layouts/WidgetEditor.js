@@ -1,9 +1,9 @@
-import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, getVars, useState, goTo, openDrawer, closeDrawer, SnackBar } from 'flet-box';
+import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input, Row, Text, colors, getVars, interpolate, useState, goTo, openDrawer, closeDrawer, SnackBar } from 'flet-box';
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
 import { findNode, reusableComponentFields, resolveWidgetName, duplicateNode } from '../../database/widgetPreview.js';
 import { recordUndo, undo as historyUndo, redo as historyRedo } from '../../database/projects/history.js';
-import { getActiveScreenLayout, getProjectComponents, getScreens, SCREEN_SELECTION_ID, updateActiveScreenLayout } from '../../database/projects/index.js';
+import { getActiveScreenLayout, getProjectComponents, getProjectDatasets, getScreens, SCREEN_SELECTION_ID, updateActiveScreenLayout } from '../../database/projects/index.js';
 import { PropControl } from '../PropControl.js';
 import { LayoutEditor, layoutSelection } from '../editors/LayoutEditor.js';
 import { PositionEditor, positionSelection } from '../editors/PositionEditor.js';
@@ -564,6 +564,39 @@ export const WidgetEditor = () => {
   // puede usar {{item}}, {{index}} y {{number}}. Sin este control la función
   // existía pero había que escribir la prop a mano.
   const repeatValue = String(current?.props?.repeat || '');
+  // Las fuentes de una repetición son las mismas que ve el editor de eventos:
+  // variables vivas y datasets guardados. Y si ya hay una fuente elegida, sus
+  // claves son lo que el usuario puede leer dentro ({{item.name}}, …).
+  const flattenSources = (value, prefix = 'vars', depth = 0, out = []) => {
+    if (out.length >= 18 || depth > 4) return out;
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      for (const [key, entry] of Object.entries(value)) flattenSources(entry, `${prefix}.${key}`, depth + 1, out);
+      return out;
+    }
+    if (Array.isArray(value)) {
+      out.push(`${prefix} (${value.length} item(s))`);
+      return out;
+    }
+    out.push(prefix);
+    return out;
+  };
+  const datasetScope = Object.fromEntries(
+    getProjectDatasets().map((entry) => [entry.name, { keys: entry.keys || [], rows: entry.rows || [] }]),
+  );
+  const repeatSources = [
+    ...flattenSources(getVars()),
+    ...getProjectDatasets().flatMap((entry) => [
+      `datasets.${entry.name}.rows (${entry.rows.length} fila(s))`,
+      ...(entry.keys || []).slice(0, 4).map((key) => `datasets.${entry.name}.rows.0.${key}`),
+    ]),
+  ].slice(0, 20);
+  const repeatData = repeatValue ? interpolate(repeatValue, { datasets : datasetScope }): null;
+  const repeatSample = Array.isArray(repeatData) ? repeatData[0] : repeatData;
+  const repeatFields = repeatSample && typeof repeatSample === 'object'
+    ? ['item', ...Object.keys(repeatSample).map((key) => `item.${key}`), 'index', 'number']
+    : repeatValue
+      ? ['item', 'index', 'number']
+      : [];
   const repeatCard = current && !current.isScreen
     ? PropertyCard('Repetición', 1, [
       Input({
@@ -579,17 +612,30 @@ export const WidgetEditor = () => {
         size: 12,
         color: colors.textSecondary
       }),
-      ...(Object.keys(getVars()).length
+      ...(repeatSources.length
         ? [
-          Text({ text : 'Variables disponibles:', size: 12, color: colors.textSecondary }),
+          Text({ text : 'Fuentes disponibles:', size: 12, color: colors.textSecondary }),
           Row({
             gap: 8,
             wrap: true,
-            children: Object.keys(getVars()).map((name) => Chip({
-              label: name,
-              size: 10,
-              onPress: () => updateProps({ repeat: `{{vars.${name}}}` }, { name: 'repeat' })
-            }))
+            children: repeatSources.map((source) => {
+              // El texto del chip es la ruta sin su valor entre paréntesis.
+              const path = source.replace(/\s*\(.*\)$/, '');
+              return Chip({
+                label: source,
+                size: 10,
+                onPress: () => updateProps({ repeat: `{{${path}}}` }, { name: 'repeat' })
+              });
+            })
+          })
+        ]
+        : []),
+      ...(repeatFields.length
+        ? [
+          Text({
+            text : `Dentro puedes usar: ${repeatFields.map((field) => `{{${field}}}`).join(' · ')}`,
+            size: 12,
+            color: colors.textSecondary
           })
         ]
         : [])
