@@ -439,3 +439,8 @@ findings back.
 | 2026-12-06T13:38:16.009Z | flet-box-UI | ✗ | syntax, types | SYNTAX_ERROR, TYPE_ERROR |
 | 2026-12-06T13:38:32.344Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T13:49:57.686Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T13:51:11.003Z | flet-box-UI | ✗ | ui | SMALL_TAP_TARGET |
+| 2026-12-06T13:51:17.192Z | flet-box-UI | ✗ | ui | SMALL_TAP_TARGET |
+| 2026-12-06T13:52:24.131Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, SMALL_TAP_TARGET |
+| 2026-12-06T13:53:02.660Z | flet-box-UI | ✓ | — | — |
+| 2026-12-06T13:53:37.289Z | flet-box-UI | ✓ | — | — |

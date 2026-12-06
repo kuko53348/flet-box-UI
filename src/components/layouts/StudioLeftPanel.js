@@ -287,24 +287,23 @@ const layerRow = (node, depth, selectedId) => {
                     if (data?.id && data.id !== node.id) reorderLayer(data.id, node.id);
                 },
                 width: '100%',
-                bgColor: selected ? colors.primaryBg : colors.surface,
-                borderRadius: 12,
+                height: 40,
                 cursor: 'pointer',
                 onClick: () => selectNode(node),
                 child: Container({
                     width: '100%',
                     height: 40,
+                    bgColor: selected ? colors.primaryBg : colors.surface,
+                    borderRadius: 12,
                     display: 'flex',
                     flexDirection: 'row',
                     alignItems: 'center',
-                    gap: 8,
-                    padding: '0 8px 0 4px',
-                    boxSizing: 'border-box',
+                    gap: 4,
                     children: [
-                        Icon({ name: 'drag_indicator', size: 18, color: colors.textSecondary }),
+                        Icon({ name: 'drag_indicator', size: 16, color: colors.textSecondary }),
                         Icon({
                             name: String(node.icon || (node.componentId ? 'widgets' : 'crop_square')),
-                            size: 18,
+                            size: 16,
                             color: colors.primary
                         }),
                         Text({
@@ -349,29 +348,34 @@ const layersPanel = () => {
     };
     walk(items, 0);
     return Column({
-        gap: 8,
+        gap: 4,
         alignItems: 'stretch',
         children: [
             Container({
                 width: '100%',
                 height: 40,
-                padding: '0 8px',
-                boxSizing: 'border-box',
-                gap: 8,
-                borderRadius: 12,
                 display: 'flex',
                 flexDirection: 'row',
                 alignItems: 'center',
                 cursor: 'pointer',
-                bgColor: selectedId === SCREEN_SELECTION_ID ? colors.primaryBg : colors.surface,
                 onClick: () => {
                     useState('builder.selected', null)[1](SCREEN_SELECTION_ID);
                     /** @type {any} */ (window).__openWidgetEditor?. ();
                 },
-                children: [
-                    Icon({ name: 'smartphone', size: 18, color: colors.primary }),
-                    Text({ text: `Pantalla · ${active?.name || ''}`, size: 12, weight: 600, color: colors.text, flex: 1 })
-                ]
+                child: Container({
+                    width: '100%',
+                    height: 40,
+                    bgColor: selectedId === SCREEN_SELECTION_ID ? colors.primaryBg : colors.surface,
+                    borderRadius: 12,
+                    display: 'flex',
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 4,
+                    children: [
+                        Icon({ name: 'smartphone', size: 16, color: colors.primary }),
+                        Text({ text: `Pantalla · ${active?.name || ''}`, size: 12, weight: 600, color: colors.text, flex: 1 })
+                    ]
+                })
             }),
             ...(items.length ? rows : [Container({
                 padding: 12,
