@@ -340,11 +340,18 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             // Tamaño de partida: la prop si es numérica; si no, el rect del
             // propio widget (no el del drop del cuerpo, que inflaba widgets
             // de ancho automático como una Column al primer arrastre).
-            const dropBoxEl = element.parentElement?.firstElementChild || null;
-            const widgetRect = dropBoxEl?.firstElementChild?.getBoundingClientRect() || null;
+            const wrapperEl = element.parentElement || null;
+            const dropBoxEl = wrapperEl?.firstElementChild || null;
+            const widgetEl = dropBoxEl?.firstElementChild || null;
+            const widgetRect = widgetEl?.getBoundingClientRect() || null;
             const dropRect = dropBoxEl?.getBoundingClientRect() || null;
             const startW = typeof item.props?.width === 'number' ? item.props.width : (widgetRect?.width || dropRect?.width || 0);
             const startH = typeof item.props?.height === 'number' ? item.props.height : (widgetRect?.height || dropRect?.height || 0);
+            // Durante el arrastre NO se escribe en Ram: cada escritura
+            // reconstruía el lienzo y el inspector enteros (lag al soltar y
+            // al seleccionar otro widget). Se pinta el tamaño directo en el
+            // DOM y la prop se confirma una sola vez al soltar.
+            let pendingSize = null;
             const move = (event) => {
                 // Si el botón se soltó fuera de la ventana, el pointerup no
                 // llega: sin esta guarda el tirador se queda pegado al cursor
@@ -353,16 +360,22 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                     up();
                     return;
                 }
-                handlers.onResize?. (item.id, {
+                pendingSize = {
                     width: Math.max(24, snap4(startW + event.clientX - down.clientX)),
                     height: Math.max(24, snap4(startH + event.clientY - down.clientY))
-                });
+                };
+                for (const target of [widgetEl, dropBoxEl, wrapperEl]) {
+                    if (!target) continue;
+                    target.style.width = `${pendingSize.width}px`;
+                    target.style.height = `${pendingSize.height}px`;
+                }
             };
             const up = () => {
                 window.removeEventListener('pointermove', move);
                 window.removeEventListener('pointerup', up);
                 window.removeEventListener('pointercancel', up);
                 window.removeEventListener('blur', up);
+                if (pendingSize) handlers.onResize?. (item.id, pendingSize);
             };
             window.addEventListener('pointermove', move);
             window.addEventListener('pointerup', up);
