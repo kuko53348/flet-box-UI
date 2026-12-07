@@ -137,7 +137,7 @@ const buildPreviewBase = () => ({
     AlertDialog: { title: 'Título', content: label('Contenido') },
     AppBar: { title: 'AppBar' },
     Audio: { controls: true, muted: true },
-    Avatar: { name: 'Ana' },
+    Avatar: { name: 'Ana', size: 64 },
     Badge: { label: '3', child: label('Mensajes') },
     BottomNavigation: { items: [{ icon: 'home', label: 'Inicio' }] },
     BottomSheet: { title: 'Título', content: label('Contenido') },
