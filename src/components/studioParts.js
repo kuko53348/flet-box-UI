@@ -386,13 +386,19 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             backgroundColor: colors.primary
         })
     });
+    // En un Text el alto es automático (lo manda el contenido y el salto de
+    // línea al cambiar el ancho): como en el lienzo M3E, solo se redimensiona
+    // en horizontal; verticales y esquina no aplican.
+    const isText = (item.type || item.name) === 'Text';
     const resizeHandles = selected && !fillsHeight
         ? [
             makeResizeHandle('ew', 'left'),
             makeResizeHandle('ew', 'right'),
-            makeResizeHandle('ns', 'top'),
-            makeResizeHandle('ns', 'bottom'),
-            makeResizeHandle('corner', 'bottom-right')
+            ...(isText ? [] : [
+                makeResizeHandle('ns', 'top'),
+                makeResizeHandle('ns', 'bottom'),
+                makeResizeHandle('corner', 'bottom-right')
+            ])
         ]
         : [];
     // Contorno permanente por tipo: los que admiten children van en azul, los
