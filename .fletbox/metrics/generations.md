@@ -603,3 +603,6 @@ findings back.
 | 2026-12-06T23:56:31.580Z | flet-box-UI | ✓ | — | — |
 | 2026-12-06T23:58:57.660Z | flet-box-UI | ✓ | — | — |
 | 2026-12-07T00:05:24.729Z | flet-box-UI | ✓ | — | — |
+| 2026-12-07T00:15:15.689Z | flet-box-UI | ✗ | ui | RAW_COLOR, SMALL_TAP_TARGET |
+| 2026-12-07T00:15:27.780Z | flet-box-UI | ✗ | ui | RAW_COLOR, SMALL_TAP_TARGET |
+| 2026-12-07T00:15:50.401Z | flet-box-UI | ✓ | — | — |

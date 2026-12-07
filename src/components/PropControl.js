@@ -10,6 +10,7 @@ import {
   SliderEditor,
   ValueEditor
 } from './editors/index.js';
+import { openColorPicker } from './editors/ColorEditor.js';
 
 // Escribe {{token}} en el input del campo, en el cursor, y dispara el
 // mismo evento que teclearlo: quien no sabe la sintaxis elige del modal.
@@ -60,7 +61,15 @@ const PairedValueEditor = ({ stateKey, fields, onChange, tokens = [] }) => Row({
       value: field.value,
       placeholder: '',
       onChange: next => onChange(field, next)
-    }), ...(tokens.length ? [tokenPickerButton(`${stateKey}.${field.prop.name}`, tokens)] : [])]
+    }), ...(field.prop.kind === 'color' ? [Button({
+      icon : 'palette',
+      variant: 'outlined',
+      width: 40,
+      height: 40,
+      padding: 0,
+      'aria-label': field.prop.name,
+      onPress: () => openColorPicker(String(field.value ?? ''), (next) => onChange(field, next))
+    })]: []), ...(tokens.length ? [tokenPickerButton(`${stateKey}.${field.prop.name}`, tokens)] : [])]
   }))
 });
 

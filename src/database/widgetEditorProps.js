@@ -6,7 +6,7 @@ const LAYOUT_SURFACES = new Set(['Container', 'Card', 'Column', 'Row', 'Stack', 
 const LAYOUT_SURFACE_PROPS = new Set([
   'height', 'maxHeight', 'minHeight', 'gap', 'padding', 'margin', 'flex', 'flexGrow',
   'flexShrink', 'alignSelf', 'display', 'flexDirection', 'overflow', 'overflowX',
-  'overflowY', 'backgroundColor', 'bgImage', 'bgBlur', 'bgPosition', 'bgRepeat', 'bgSize',
+  'overflowY', 'backgroundColor', 'bgImage', 'bgBlur', 'blur', 'backdropBlur', 'bgPosition', 'bgRepeat', 'bgSize',
   'border', 'borderColor', 'borderWidth', 'borderRadius', 'elevation', 'opacity',
   'color', 'fontSize', 'visible', 'disabled', 'cursor', 'className', 'id'
 ]);
@@ -31,11 +31,20 @@ export const editablePropsFor = (widgetName) => {
   // bgBlur is a special engine prop (it moves bgImage onto a blurred layer),
   // so the API generator never lists it as a widget prop. Surface widgets
   // get the descriptor here until the generator includes specials.
-  if (LAYOUT_SURFACES.has(widgetName) && !props.some((prop) => prop.name === 'bgBlur')) {
-    props.push({
-      name: 'bgBlur', aliases: ['bgBlur'], type: 'number', section: 'Content',
-      category: 'Layout', group: 'Background', kind: 'scalar', value: 0, own: true
-    });
+  if (LAYOUT_SURFACES.has(widgetName)) {
+    const synthetic = [
+      { name: 'bgBlur', group: 'Background' },
+      { name: 'blur', group: 'Effects' },
+      { name: 'backdropBlur', group: 'Background' }
+    ];
+    for (const extra of synthetic) {
+      if (!props.some((prop) => prop.name === extra.name)) {
+        props.push({
+          name: extra.name, aliases: [extra.name], type: 'number', section: 'Content',
+          category: 'Layout', group: extra.group, kind: 'scalar', value: 0, own: true
+        });
+      }
+    }
   }
   return props;
 };
