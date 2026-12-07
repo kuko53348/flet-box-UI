@@ -346,6 +346,13 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             const startW = typeof item.props?.width === 'number' ? item.props.width : (widgetRect?.width || dropRect?.width || 0);
             const startH = typeof item.props?.height === 'number' ? item.props.height : (widgetRect?.height || dropRect?.height || 0);
             const move = (event) => {
+                // Si el botón se soltó fuera de la ventana, el pointerup no
+                // llega: sin esta guarda el tirador se queda pegado al cursor
+                // y sigue agrandando con cada movimiento sin pulsar.
+                if (event.buttons === 0) {
+                    up();
+                    return;
+                }
                 handlers.onResize?. (item.id, {
                     width: Math.max(24, snap4(startW + event.clientX - down.clientX)),
                     height: Math.max(24, snap4(startH + event.clientY - down.clientY))
@@ -354,9 +361,13 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             const up = () => {
                 window.removeEventListener('pointermove', move);
                 window.removeEventListener('pointerup', up);
+                window.removeEventListener('pointercancel', up);
+                window.removeEventListener('blur', up);
             };
             window.addEventListener('pointermove', move);
             window.addEventListener('pointerup', up);
+            window.addEventListener('pointercancel', up);
+            window.addEventListener('blur', up);
         });
     };
     const resizeHandle = selected && !fillsHeight
