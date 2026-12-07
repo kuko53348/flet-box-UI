@@ -135754,13 +135754,18 @@ export const WIDGET_PROPS = {
       "aliases": [
         "verticalAlign"
       ],
-      "type": "string",
+      "type": "'top' | 'middle' | 'bottom'",
       "section": "Content",
       "category": "Data",
       "group": "Content",
-      "kind": "scalar",
-      "value": "",
-      "own": false
+      "kind": "enum",
+      "options": [
+        "top",
+        "middle",
+        "bottom"
+      ],
+      "value": "top",
+      "own": true
     },
     {
       "name": "webkitBoxOrient",

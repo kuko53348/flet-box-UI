@@ -11239,7 +11239,7 @@ Docs: `docs/widget/Text.md` · Source: `src/src/widgets/Text.js`
 | `type` | `'h1' \| 'h2' \| 'h3' \| 'h4' \| 'h5' \| 'h6' \| 'p'` | `type` |  |  |
 | `value` | `string` | `value` |  |  |
 | `vectorEffect` | `string` | `vectorEffect` |  |  |
-| `verticalAlign` | `string` | `verticalAlign` |  |  |
+| `verticalAlign` | `'top' \| 'middle' \| 'bottom'` | `verticalAlign` |  |  |
 | `visible` | `boolean` | `visible` |  |  |
 | `webkitBoxOrient` | `string` | `WebkitBoxOrient` |  |  |
 | `weight` | `'normal' \| 'bold' \| 'bolder' \| 'lighter' \| '100' \| '200' \| '300' \| '400' \| '500' \| '600' \| '700' \| '800' \| '900' \| number` | `fontWeight` | `fontWeight` | default `"normal"` |

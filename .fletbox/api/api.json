@@ -220962,6 +220962,7 @@
         "color",
         "weight",
         "align",
+        "verticalAlign",
         "italic",
         "decoration",
         "lineHeight",
@@ -221060,7 +221061,6 @@
         "fontVariantNumeric",
         "fontStretch",
         "fontStyle",
-        "verticalAlign",
         "listStyle",
         "textUnderlineOffset",
         "textDecorationColor",
@@ -221116,7 +221116,7 @@
         "disableTransform",
         "pressEffect"
       ],
-      "readsCount": 10,
+      "readsCount": 11,
       "props": [
         {
           "prop": "accentColor",
@@ -224235,10 +224235,10 @@
         {
           "prop": "verticalAlign",
           "declared": true,
-          "own": false,
-          "type": "string",
+          "own": true,
+          "type": "'top' | 'middle' | 'bottom'",
           "optional": true,
-          "declaredBy": "CommonProps",
+          "declaredBy": "TextProps",
           "engine": {
             "domProp": "verticalAlign",
             "kind": "style",
@@ -224246,10 +224246,10 @@
             "reactive": true
           },
           "aliasOf": [],
-          "read": false,
+          "read": true,
           "default": null,
           "structural": false,
-          "sample": "\"verticalAlign\""
+          "sample": "\"top\""
         },
         {
           "prop": "visible",

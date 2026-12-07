@@ -628,7 +628,7 @@ export const WidgetEditor = () => {
   // FASE 2 — "Frecuentes" al tope: 4-5 props más usadas del widget.
   const FREQUENT_PROPS = new Set([
     'text', 'value', 'title', 'label', 'name',
-    'size', 'color', 'weight', 'align', 'textAlign',
+    'size', 'color', 'weight', 'align', 'textAlign', 'verticalAlign',
     'backgroundColor', 'bgColor', 'padding', 'width', 'height', 'gap',
     'borderRadius', 'borderColor', 'borderWidth'
   ]);

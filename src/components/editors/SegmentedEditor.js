@@ -4,16 +4,21 @@ const ALIGN_ICONS = {
     left: 'format_align_left',
     center: 'format_align_center',
     right: 'format_align_right',
-    justify: 'format_align_justify'
+    justify: 'format_align_justify',
+    top: 'vertical_align_top',
+    middle: 'vertical_align_center',
+    bottom: 'vertical_align_bottom'
 };
-const ALIGN_LABELS = { left: 'Izquierda', center: 'Centro', right: 'Derecha', justify: 'Justificar' };
+const ALIGN_LABELS = { left: 'Izquierda', center: 'Centro', right: 'Derecha', justify: 'Justificar', top: 'Arriba', middle: 'Centro', bottom: 'Abajo' };
 
 export const SegmentedEditor = ({ label, options, value, onChange }) => {
     const buttons = [];
     const selected = String(value);
     const compact = options.length <= 3 && options.every(choice => String(choice).length <= 12);
     const iconOnly = options.every(choice => ALIGN_ICONS[choice]);
-    const caption = label === 'align' || label === 'textAlign' ? 'Alinear' : label;
+    const caption = label === 'verticalAlign'
+        ? 'Alinear vertical'
+        : label === 'align' || label === 'textAlign' ? 'Alinear' : label;
 
     if (!compact && !iconOnly) return null;
 
