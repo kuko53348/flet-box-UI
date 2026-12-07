@@ -1,5 +1,5 @@
 // service-worker.js - PWA offline support
-const CACHE_NAME = 'fletbox-v2';
+const CACHE_NAME = 'fletbox-v3';
 // Deployment prefix: a worker's own URL always sits at the app root, so this
 // is '/' at the host root and '/repo-name/' on a GitHub Pages project site.
 // Hard-coded '/' entries would miss every file under a subpath.
