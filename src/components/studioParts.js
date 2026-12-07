@@ -374,8 +374,8 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         'aria-hidden': 'true',
         ref: attachResizeDrag(kind, side),
         child: Container({
-            width: kind === 'ew' ? 8 : kind === 'ns' ? 32 : 8,
-            height: kind === 'ew' ? 32 : kind === 'ns' ? 8 : 8,
+            width: kind === 'ew' ? 4 : kind === 'ns' ? 16 : 8,
+            height: kind === 'ew' ? 16 : kind === 'ns' ? 4 : 8,
             borderRadius: 999,
             backgroundColor: colors.primary
         })
