@@ -20,7 +20,7 @@ const GROUP_LABELS = {
   Icons: 'Iconos', Images: 'Imágenes', Transform: 'Transformación', Animation: 'Animación',
   Identity: 'Identidad', Accessibility: 'Accesibilidad', Custom: 'Personalizadas', Advanced: 'Avanzado'
 };
-const SCREEN_PROP_NAMES = new Set(['padding', 'backgroundColor', 'bgColor', 'bgImage', 'bgSize', 'bgPosition', 'bgRepeat', 'alignItems', 'justifyContent', 'gap', 'flexDirection']);
+const SCREEN_PROP_NAMES = new Set(['padding', 'backgroundColor', 'bgColor', 'bgImage', 'bgBlur', 'bgSize', 'bgPosition', 'bgRepeat', 'alignItems', 'justifyContent', 'gap', 'flexDirection']);
 let inspectorQuery = '';
 
 const propSearchText = (prop) => [
@@ -545,7 +545,7 @@ export const WidgetEditor = () => {
           setItems(previous => patchSelected(Array.isArray(previous) ? previous : []));
         }
       });
-      const isFieldImageSrc = field.widgetName === 'Image' && field.prop.name === 'src';
+      const isFieldImageSrc = (field.widgetName === 'Image' && field.prop.name === 'src') || field.prop.name === 'bgImage';
       const wrappedElement = isFieldImageSrc ? Column({
         gap : 8,
         children: [
@@ -683,7 +683,7 @@ export const WidgetEditor = () => {
         tokens: textTokens,
         onEdit: (patch, editedProp = prop) => updateProps(patch, editedProp)
       });
-      const isImageSrc = widgetName === 'Image' && prop.name === 'src';
+      const isImageSrc = (widgetName === 'Image' && prop.name === 'src') || prop.name === 'bgImage';
       const element = Container({
         id: `property-${prop.name}`,
         width: '100%',
@@ -700,7 +700,7 @@ export const WidgetEditor = () => {
               variant: 'outlined',
               fullWidth: true,
               onPress: () => {
-                saveRam('builder.imageGalleryTarget', { nodeId: current.id, prop: 'src' });
+                saveRam('builder.imageGalleryTarget', { nodeId: current.id, prop: prop.name });
                 goTo('/images');
               }
             })

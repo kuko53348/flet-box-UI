@@ -24,7 +24,7 @@ export const ImagesScreen = () => {
                     if (target.fieldPath) {
                         return { ...node, componentProps: { ...(node.componentProps || {}), [target.fieldPath]: url } };
                     }
-                    return { ...node, props: { ...(node.props || {}), src: url } };
+                    return { ...node, props: { ...(node.props || {}), [target.prop || 'src']: url } };
                 }
                 return { ...node, children: patch(node.children || []) };
             });

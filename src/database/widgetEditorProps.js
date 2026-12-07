@@ -6,7 +6,7 @@ const LAYOUT_SURFACES = new Set(['Container', 'Card', 'Column', 'Row', 'Stack', 
 const LAYOUT_SURFACE_PROPS = new Set([
   'height', 'maxHeight', 'minHeight', 'gap', 'padding', 'margin', 'flex', 'flexGrow',
   'flexShrink', 'alignSelf', 'display', 'flexDirection', 'overflow', 'overflowX',
-  'overflowY', 'backgroundColor', 'bgImage', 'bgPosition', 'bgRepeat', 'bgSize',
+  'overflowY', 'backgroundColor', 'bgImage', 'bgBlur', 'bgPosition', 'bgRepeat', 'bgSize',
   'border', 'borderColor', 'borderWidth', 'borderRadius', 'elevation', 'opacity',
   'color', 'fontSize', 'visible', 'disabled', 'cursor', 'className', 'id'
 ]);
@@ -24,7 +24,18 @@ const ALWAYS_BASICS = new Set([
   'backgroundColor', 'bgColor', 'borderRadius', 'borderColor', 'borderWidth', 'opacity', 'padding', 'margin'
 ]);
 
-export const editablePropsFor = (widgetName) =>
-  (WIDGET_PROPS[widgetName] || []).filter(prop =>
+export const editablePropsFor = (widgetName) => {
+  const props = (WIDGET_PROPS[widgetName] || []).filter(prop =>
     !prop.redundant && (prop.own || ALWAYS_BASICS.has(prop.name) || (LAYOUT_SURFACES.has(widgetName) && LAYOUT_SURFACE_PROPS.has(prop.name)) || (MEDIA_SURFACES.has(widgetName) && BORDER_PROPS.has(prop.name)))
   );
+  // bgBlur is a special engine prop (it moves bgImage onto a blurred layer),
+  // so the API generator never lists it as a widget prop. Surface widgets
+  // get the descriptor here until the generator includes specials.
+  if (LAYOUT_SURFACES.has(widgetName) && !props.some((prop) => prop.name === 'bgBlur')) {
+    props.push({
+      name: 'bgBlur', aliases: ['bgBlur'], type: 'number', section: 'Content',
+      category: 'Layout', group: 'Background', kind: 'scalar', value: 0, own: true
+    });
+  }
+  return props;
+};
