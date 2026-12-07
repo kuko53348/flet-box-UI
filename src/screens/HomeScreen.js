@@ -2,7 +2,7 @@
 // Lienzo principal: el catálogo de la izquierda arrastra widgets al teléfono
 // centrado. Cada widget soltado es un nodo con hijos, así que se pueden soltar
 // widgets dentro de otros widgets. El inspector sigue la selección.
-import { Chip, Column, Container, FloatingActionButton, Stack, atLeast, colors, goTo, onBreakpointChange, stackPosition, useState } from 'flet-box';
+import { Chip, Column, Container, FloatingActionButton, Stack, atLeast, colors, goTo, onBreakpointChange, saveRam, stackPosition, useState } from 'flet-box';
 import { phoneScreen } from '../components/studioParts.js';
 import { t } from '../database/i18n.js';
 import { openLeftDrawer } from '../components/layouts/LeftDrawerController.js';
@@ -11,7 +11,7 @@ import { openScreenCode } from '../components/layouts/CodeModal.js';
 import { openStudioModal } from '../components/layouts/studioModals.js';
 import { getPublishModal } from '../components/layouts/MarketplacePublishModal.js';
 import { activeScreenChrome, getActiveScreenLayout, SCREEN_SELECTION_ID, setActiveChromeVisibility } from '../database/projects/index.js';
-import { appendNode, createNode, moveNode, reorderNode } from '../database/widgetPreview.js';
+import { appendNode, createNode, isPlaceholderImageNode, moveNode, reorderNode } from '../database/widgetPreview.js';
 import { getSelectedNode } from '../database/projects/index.js';
 import { nodeModule } from '../database/projects/serialize.js';
 
@@ -66,6 +66,14 @@ export const HomeScreen = () => {
     };
     const selectItem = (item) => {
         setSelected(item.id);
+        // Una imagen placeholder (sin src real) se cambia al presionarla:
+        // la galería se abre con este nodo como destino, igual que desde
+        // el botón de galería del inspector. Con src real, manda el inspector.
+        if (isPlaceholderImageNode(item)) {
+            saveRam('builder.imageGalleryTarget', { nodeId: item.id, prop: 'src' });
+            goTo('/images');
+            return;
+        }
         openInspectorFor(item);
     };
     const selectScreen = () => {

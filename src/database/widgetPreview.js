@@ -424,6 +424,18 @@ const resolveLiveProps = (value, scope = {}) => {
     return value;
 };
 
+// El src que las primeras versiones del catálogo daban a una Image recién
+// soltada: un icono de app de 64px que no es una imagen elegida por nadie.
+// Se pinta como placeholder (caja con el icono de imagen) hasta que el
+// usuario pone una src de verdad en el inspector o la galería.
+const LEGACY_IMAGE_PLACEHOLDER_SRC = './src/assets/icon-192.png';
+
+export const isPlaceholderImageNode = (node) => {
+    if ((node?.type || node?.name) !== 'Image') return false;
+    const src = node?.props?.src;
+    return src == null || String(src).trim() === '' || src === LEGACY_IMAGE_PLACEHOLDER_SRC;
+};
+
 // Construye el widget real. Si una entrada del catálogo no se puede crear con
 // sus props base, degrada a un contenedor legible en lugar de romper el lienzo.
 export const createRealWidget = (name, overrides = {}, scope = {}) => {
@@ -434,7 +446,11 @@ export const createRealWidget = (name, overrides = {}, scope = {}) => {
     }
     try {
         const { _action, _navigationTarget, rightActions, leadingIcon, ...safeOverrides } = overrides || {};
-        return make({ ...basePropsFor(name), ...resolveLiveProps(safeOverrides, scope) });
+        const merged = { ...basePropsFor(name), ...resolveLiveProps(safeOverrides, scope) };
+        if (resolved === 'Image' && (merged.src == null || String(merged.src).trim() === '' || merged.src === LEGACY_IMAGE_PLACEHOLDER_SRC)) {
+            merged.src = '';
+        }
+        return make(merged);
     } catch (error) {
         return Container({ child: label(`No se pudo crear ${name}`) });
     }

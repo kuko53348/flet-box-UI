@@ -25,7 +25,7 @@ import {
     SnackBar
 } from 'flet-box';
 import { t } from '../database/i18n.js';
-import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget, renderNodeWidget } from '../database/widgetPreview.js';
+import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget, isPlaceholderImageNode, renderNodeWidget } from '../database/widgetPreview.js';
 import { getProjectDatasets } from '../database/projects/index.js';
 import { clearActiveScreenCanvas, getScreens, openScreen } from '../database/projects/index.js';
 import { confirmAction } from './layouts/ConfirmDialog.js';
@@ -310,6 +310,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // el envoltorio DraggBox/DroppBox se encoge a su contenido y el 100%
     // del widget se resuelve contra la nada, dejando la imagen en una banda.
     const fillsHeight = Boolean(fillHeight) || item.props?.height === '100%';
+    // Una imagen placeholder se dibuja como su caja 4x4 (el tamaño del propio
+    // widget), no estirada a todo el ancho del padre: al presionarla se
+    // cambia desde la galería (ver selectItem en HomeScreen).
+    const imagePlaceholder = isPlaceholderImageNode(item);
     // Contorno permanente por tipo: los que admiten children van en azul, los
     // que admiten un child en verde y el resto en gris. El inset de los
     // contenedores evita que el borde del padre y el del hijo se peguen.
@@ -370,7 +374,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                     onDrop(data, item.id);
                 }
             },
-            width: inline ? 'auto' : '100%',
+            width: imagePlaceholder ? 'fit-content' : inline ? 'auto' : '100%',
             display: fillsHeight ? 'flex' : undefined,
             flexDirection: fillsHeight ? 'column' : undefined,
             flex: fillsHeight ? 1 : undefined,
@@ -379,7 +383,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             // fila: media 338 dentro de un telefono de 336 y el recorte la
             // pegaba a la derecha.
             boxSizing: 'border-box',
-            minWidth: inline ? 96 : undefined,
+            minWidth: inline && !imagePlaceholder ? 96 : undefined,
             minHeight: canNest ? 48 : undefined,
             padding: canNest ? 4 : 0,
             gap: canNest ? 4 : undefined,
