@@ -316,10 +316,12 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     const imagePlaceholder = isPlaceholderImageNode(item);
     // Con ancho propio (numérico o fit-content) el envoltorio abraza al
     // widget: si no, ocupa todo el ancho del padre y la línea del tirador
-    // derecho no sigue al widget al agrandar en horizontal.
+    // derecho no sigue al widget al agrandar en horizontal. Un `size`
+    // propio (Avatar/Icon) también abraza: su caja es ese tamaño, no la fila.
     const hugWidget = imagePlaceholder
         || typeof item.props?.width === 'number'
-        || item.props?.width === 'fit-content';
+        || item.props?.width === 'fit-content'
+        || typeof item.props?.size === 'number';
     // Un solo tirador en la esquina inferior derecha (el puntico): su
     // arrastre horizontal manda el ancho y el vertical manda el alto, así
     // que agranda en ambas direcciones a la vez sin pasos intermedios.
