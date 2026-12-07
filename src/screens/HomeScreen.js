@@ -76,6 +76,16 @@ export const HomeScreen = () => {
         }
         openInspectorFor(item);
     };
+    // Tiradores del lienzo: escriben width/height del nodo (sin guardar en
+    // el servidor hasta pulsar Guardar, como cualquier cambio).
+    const resizeWidget = (id, size) => {
+        setItems((previous) => {
+            const update = (nodes) => (nodes || []).map((node) => node.id === id
+                ? { ...node, props : { ...node.props, ...size } }
+                : { ...node, children: update(node.children) });
+            return update(previous || []);
+        });
+    };
     const selectScreen = () => {
         setSelected(SCREEN_SELECTION_ID);
         /** @type {any} */ (window).__openWidgetEditor?. ();
@@ -152,6 +162,7 @@ export const HomeScreen = () => {
                 onSelectScreen: selectScreen,
                 onMove: moveWidget,
                 onReorder: reorderWidgets,
+                onResize: resizeWidget,
                 selectedId: String(selected.valueOf() || ''),
                 device: String(device.valueOf() || 'Móvil'),
                 zoom: Number(zoom.valueOf() || 100),

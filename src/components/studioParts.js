@@ -314,6 +314,69 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // widget), no estirada a todo el ancho del padre: al presionarla se
     // cambia desde la galería (ver selectItem en HomeScreen).
     const imagePlaceholder = isPlaceholderImageNode(item);
+    // Tiradores de redimensionado en los puntos medios (sistema del lienzo
+    // M3E): los horizontales cambian el ancho — en imágenes, además
+    // proporcionalmente el alto, como allí — y los verticales solo el alto.
+    // El lado opuesto queda fijo. Solo con el widget seleccionado.
+    const snap4 = (value) => Math.round(value / 4) * 4;
+    const attachResizeDrag = (axis, side) => (element) => {
+        if (!element) return;
+        element.style.touchAction = 'none';
+        element.addEventListener('click', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+        });
+        element.addEventListener('pointerdown', (down) => {
+            if (down.button !== undefined && down.button !== 0) return;
+            down.preventDefault();
+            down.stopPropagation();
+            const box = element.closest('[data-fb-drop]');
+            const rect = box ? box.getBoundingClientRect() : { width: 0, height: 0 };
+            const startW = typeof item.props?.width === 'number' ? item.props.width : rect.width;
+            const startH = typeof item.props?.height === 'number' ? item.props.height : rect.height;
+            const proportional = axis === 'ew' && (item.type || item.name) === 'Image';
+            const move = (event) => {
+                if (axis === 'ew') {
+                    const delta = side === 'right' ? event.clientX - down.clientX : down.clientX - event.clientX;
+                    const newW = Math.max(24, snap4(startW + delta));
+                    const size = { width: newW };
+                    if (proportional && startW > 0) size.height = Math.max(24, snap4(startH * (newW / startW)));
+                    handlers.onResize?. (item.id, size);
+                } else {
+                    const delta = side === 'bottom' ? event.clientY - down.clientY : down.clientY - event.clientY;
+                    handlers.onResize?. (item.id, { height: Math.max(24, snap4(startH + delta)) });
+                }
+            };
+            const up = () => {
+                window.removeEventListener('pointermove', move);
+                window.removeEventListener('pointerup', up);
+            };
+            window.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', up);
+        });
+    };
+    const resizeHandle = (axis, side) => Container({
+        pos: 'absolute',
+        zIndex: 6,
+        cursor: axis === 'ew' ? 'ew-resize' : 'ns-resize',
+        ...(axis === 'ew'
+            ? { width : 32, height: 48, top: '50%', marginTop: -24, [side]: -16 }
+            : { width: 48, height: 32, left: '50%', marginLeft: -24, [side]: -16 }),
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        'aria-hidden': 'true',
+        ref: attachResizeDrag(axis, side),
+        child: Container({
+            width: axis === 'ew' ? 8 : 32,
+            height: axis === 'ew' ? 32 : 8,
+            borderRadius: 999,
+            backgroundColor: colors.primary
+        })
+    });
+    const resizeHandles = selected && !fillsHeight
+        ? [resizeHandle('ew', 'left'), resizeHandle('ew', 'right'), resizeHandle('ns', 'top'), resizeHandle('ns', 'bottom')]
+        : [];
     // Contorno permanente por tipo: los que admiten children van en azul, los
     // que admiten un child en verde y el resto en gris. El inset de los
     // contenedores evita que el borde del padre y el del hijo se peguen.
@@ -409,12 +472,19 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 // del lienzo mientras se está editando.
                 onSelect(item);
             },
-            child: realWidget
+            child: resizeHandles.length
+                ? Container({
+                    pos : 'relative',
+                    width: '100%',
+                    overflow: 'visible',
+                    children: [realWidget, ...resizeHandles]
+                })
+                : realWidget
         })
     });
 };
 
-const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false, screenSelected = false, screenLayout = /** @type {any} */ ({}) }) => {
+const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false, screenSelected = false, screenLayout = /** @type {any} */ ({}) }) => {
     // Modo prueba: el lienzo no es una zona de drop, es la app. Sin borde
     // discontinuo, sin rejilla y sin capturar el arrastre.
     if (preview) {
@@ -454,7 +524,7 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                     gap: screenLayout.gap ?? 4,
                     children: items.map((item) => droppedWidgetRow(
                         item,
-                        { onDrop, onSelect, onMove, onReorder, preview },
+                        { onDrop, onSelect, onMove, onReorder, onResize, preview },
                         '',
                         false,
                         0,
@@ -517,7 +587,7 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                     gap: screenLayout.gap ?? 4,
                     children: items.map((item) => droppedWidgetRow(
                         item,
-                        { onDrop, onSelect, onMove, onReorder, preview },
+                        { onDrop, onSelect, onMove, onReorder, onResize, preview },
                         selectedId,
                         false,
                         0,
@@ -762,6 +832,7 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
         onSelectScreen: handlers.onSelectScreen,
         onMove: handlers.onMove,
         onReorder: handlers.onReorder,
+        onResize: handlers.onResize,
         fill: true,
         selectedId,
         preview,
@@ -795,8 +866,8 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
     });
 };
 
-export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {} } = {}) => {
-    const handlers = { onDrop, onSelect, onSelectScreen, onMove, onReorder, drawerOpen: false };
+export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {} } = {}) => {
+    const handlers = { onDrop, onSelect, onSelectScreen, onMove, onReorder, onResize, drawerOpen: false };
     const stackHolder = Stack({ width: '100%', height: '100%', flex: 1, minHeight: 0, overflow: 'hidden' });
     const renderStack = () => {
         const drawerOpen = !!(handlers.drawerOpen && showDrawer && drawer);
