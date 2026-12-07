@@ -351,6 +351,12 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             const dropRect = dropBoxEl?.getBoundingClientRect() || null;
             const startW = typeof item.props?.width === 'number' ? item.props.width : (widgetRect?.width || dropRect?.width || 0);
             const startH = typeof item.props?.height === 'number' ? item.props.height : (widgetRect?.height || dropRect?.height || 0);
+            // En un Divider la línea manda su grosor (`thickness`), no la caja
+            // con márgenes: partir de ahí para que el arrastre vertical
+            // engorde la línea en vez de inflar una caja vacía.
+            const dividerThickness = (item.type || item.name) === 'Divider'
+                ? (typeof item.props?.thickness === 'number' ? item.props.thickness : 1)
+                : null;
             // Delimitación: el widget no puede salir de su contenedor (el drop
             // padre más cercano, o el cuerpo del teléfono). El máximo es el
             // espacio que queda desde su borde izquierdo/superior hasta el
@@ -392,6 +398,16 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                     width: clampSize(startW + event.clientX - down.clientX, maxW),
                     height: clampSize(startH + event.clientY - down.clientY, maxH)
                 };
+                if (dividerThickness !== null) {
+                    const vertical = item.props?.orientation === 'vertical';
+                    const raw = dividerThickness + (vertical ? event.clientX - down.clientX : event.clientY - down.clientY);
+                    const thick = Math.max(1, Math.floor(Math.min(vertical ? maxW : maxH, Math.max(1, snap4(raw))) / 4) * 4);
+                    if (vertical) pendingSize.width = thick;
+                    else pendingSize.height = thick;
+                }
+                if ((item.type || item.name) === 'Icon' && widgetEl) {
+                    widgetEl.style.fontSize = `${pendingSize.width}px`;
+                }
                 for (const target of [widgetEl, dropBoxEl, wrapperEl]) {
                     if (!target) continue;
                     target.style.width = `${pendingSize.width}px`;
@@ -507,12 +523,24 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             // del lienzo mientras se está editando.
             onSelect(item);
         },
-        child: realWidget
+        child: resizeHandle
+            ? Container({
+                pos : 'relative',
+                width: '100%',
+                // En widgets vacíos el contenido mide 0 y el envoltorio debe
+                // igualar la caja visual del drop (su minHeight), o los
+                // tiradores inferiores caen arriba solapados con los otros.
+                minHeight: canNest ? 48 : undefined,
+                overflow: 'visible',
+                children: [realWidget, resizeHandle]
+            })
+            : realWidget
     });
 
-    // Los tiradores se anclan a la caja del DroppBox (su alto visual con el
-    // minHeight), no al contenido: en un widget vacío el contenido mide 0
-    // y los tiradores inferiores caían arriba, solapados con los superiores.
+    // Los tiradores viven dentro del DroppBox, anclados a su envoltorio
+    // interno; ese envoltorio lleva el mismo minHeight que el drop (48 en
+    // contenedores) para que en un widget vacío los tiradores inferiores no
+    // caigan arriba solapados con los superiores.
     return DraggBox({
         group: 'studio.canvas',
         data: { id: item.id, name: item.name, icon: item.icon },
@@ -537,14 +565,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         onDragEnd: (event) => {
             if (event && event.stopPropagation) event.stopPropagation();
         },
-        child: resizeHandle
-            ? Container({
-                pos : 'relative',
-                width: hugWidget ? 'fit-content' : '100%',
-                overflow: 'visible',
-                children: [dropBox, resizeHandle]
-            })
-            : dropBox
+        child: dropBox
     });
 };
 
