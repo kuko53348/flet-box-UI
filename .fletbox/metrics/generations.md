@@ -614,3 +614,6 @@ findings back.
 | 2026-12-07T21:40:25.042Z | flet-box-UI | ✗ | types | TYPE_ERROR |
 | 2026-12-07T21:40:36.797Z | flet-box-UI | ✓ | — | — |
 | 2026-12-07T21:40:52.777Z | flet-box-UI | ✓ | — | — |
+| 2026-12-07T21:45:22.784Z | flet-box-UI | ✗ | ui | OFF_SCALE_RADIUS |
+| 2026-12-07T21:45:26.440Z | flet-box-UI | ✗ | ui | OFF_SCALE_RADIUS |
+| 2026-12-07T21:45:48.850Z | flet-box-UI | ✓ | — | — |
