@@ -398,8 +398,18 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 }
                 for (const target of [widgetEl, dropBoxEl, wrapperEl]) {
                     if (!target) continue;
-                    target.style.width = `${pendingSize.width}px`;
-                    target.style.height = `${pendingSize.height}px`;
+                    // En un Divider el arrastre solo agranda su envoltorio: la
+                    // línea no se pinta más gruesa en vivo (su grosor se
+                    // cambia a mano en las props); pintarla aquí la deformaba
+                    // en un rectángulo grueso hasta soltar.
+                    const isDivider = (item.type || item.name) === 'Divider';
+                    const dividerVertical = isDivider && item.props?.orientation === 'vertical';
+                    if (!(target === widgetEl && dividerVertical)) {
+                        target.style.width = `${pendingSize.width}px`;
+                    }
+                    if (!(target === widgetEl && isDivider && !dividerVertical)) {
+                        target.style.height = `${pendingSize.height}px`;
+                    }
                 }
             };
             const up = () => {
