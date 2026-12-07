@@ -58,6 +58,44 @@ const makeProject = (name) => {
 
 const DEFAULT_PROJECTS = [makeProject('flet-box')];
 const API_STATE = '/api/state';
+
+// Preferencia local de sesión: el último proyecto/pantalla abiertos. Con el
+// guardado manual, refrescar recarga el estado del servidor y sin esto
+// siempre volverías al proyecto activo guardado, no al que tenías abierto.
+const ACTIVE_PROJECT_STORAGE_KEY = 'fletbox-active-project';
+const ACTIVE_SCREENS_STORAGE_KEY = 'fletbox-active-screens';
+const storageWindow = () => (typeof window !== 'undefined' ? window : null);
+const readStoredActiveProject = () => {
+    try {
+        return storageWindow()?.localStorage.getItem(ACTIVE_PROJECT_STORAGE_KEY) || null;
+    } catch {
+        return null;
+    }
+};
+const rememberActiveProject = (id) => {
+    try {
+        if (id) storageWindow()?.localStorage.setItem(ACTIVE_PROJECT_STORAGE_KEY, String(id));
+    } catch {
+        // Sin storage la preferencia simplemente no persiste.
+    }
+};
+const readStoredActiveScreens = () => {
+    try {
+        return JSON.parse(storageWindow()?.localStorage.getItem(ACTIVE_SCREENS_STORAGE_KEY) || '{}');
+    } catch {
+        return {};
+    }
+};
+const rememberActiveScreen = (projectId, screenId) => {
+    try {
+        if (!projectId || !screenId) return;
+        const screens = readStoredActiveScreens();
+        screens[projectId] = screenId;
+        storageWindow()?.localStorage.setItem(ACTIVE_SCREENS_STORAGE_KEY, JSON.stringify(screens));
+    } catch {
+        // Sin storage la preferencia simplemente no persiste.
+    }
+};
 export const SCREEN_SELECTION_ID = '__screen__';
 
 let store = null;
@@ -78,6 +116,7 @@ const getStore = () => {
             dirty: useState('builder.dirty', false)
         };
         store.canvas[2](persistCanvasChanges);
+        store.active[2](() => rememberActiveProject(read(store.active)));
     }
     return store;
 };
@@ -196,8 +235,22 @@ export const hydrate = async() => {
         loading = true;
         if (projects.length) {
             getStore().projects[1](projects);
-            getStore().active[1](String(data.activeProject || projects[0].id || ''));
-            loadScreen(getActiveScreen() || getScreens()[0]);
+            const preferredProjectId = readStoredActiveProject();
+            const chosenProjectId = projects.some((project) => project.id === preferredProjectId)
+                ? preferredProjectId
+                : String(data.activeProject || projects[0].id || '');
+            getStore().active[1](chosenProjectId);
+            const preferredScreenId = readStoredActiveScreens()[chosenProjectId];
+            const preferredScreen = getScreens().find((screen) => screen.id === preferredScreenId);
+            if (preferredScreen && preferredScreen.id !== getActiveProject().activeScreen) {
+                // La preferida manda también en la copia en memoria: cualquier
+                // loadScreen(getActiveScreen()) posterior del arranque debe
+                // encontrarla a ella, no la del estado guardado en servidor.
+                getStore().projects[1](getProjects().map((project) => project.id === chosenProjectId
+                    ? { ...project, activeScreen : preferredScreen.id }
+                    : project));
+            }
+            loadScreen(preferredScreen || getActiveScreen() || getScreens()[0]);
         } else {
             getStore().projects[1](DEFAULT_PROJECTS);
             getStore().active[1](DEFAULT_PROJECTS[0].id);
@@ -515,6 +568,7 @@ const saveCanvas = () => {
 const loadScreen = (screen) => {
     const { canvas, selected, screenLayout, showAppBar, showBottomNav, projects } = getStore();
     const activeProject = getActiveProject();
+    if (screen?.id) rememberActiveScreen(activeProject.id, screen.id);
     const rawNodes = asArray(screen?.canvas, []);
     const nodes = rawNodes;
     const normalized = unwrapLegacyScreenRoot(nodes.filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'));
