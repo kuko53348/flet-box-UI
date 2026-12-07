@@ -323,7 +323,9 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // Un solo tirador en la esquina inferior derecha (el puntico): su
     // arrastre horizontal manda el ancho y el vertical manda el alto, así
     // que agranda en ambas direcciones a la vez sin pasos intermedios.
-    // El lado opuesto queda fijo. Solo con el widget seleccionado.
+    // El lado opuesto queda fijo. Solo con el widget seleccionado. El punto
+    // se dibuja dentro de la esquina (su área de agarre sigue centrada en
+    // ella) para que nunca quede recortado por el marco del teléfono.
     const snap4 = (value) => Math.round(value / 4) * 4;
     const attachResizeDrag = (element) => {
         if (!element || element.dataset.fbResizeAttached) return;
@@ -422,6 +424,9 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             'aria-hidden': 'true',
             ref: attachResizeDrag,
             child: Container({
+                pos: 'absolute',
+                right: 20,
+                bottom: 20,
                 width: 8,
                 height: 8,
                 borderRadius: 999,
