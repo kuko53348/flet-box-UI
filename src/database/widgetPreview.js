@@ -168,7 +168,7 @@ const buildPreviewBase = () => ({
     FloatingActionButton: { icon: 'add' },
     Gauge: { value: 72, min: 0, max: 100, size: 96 },
     GridView: { children: [label('Uno'), label('Dos'), label('Tres'), label('Cuatro')] },
-    Icon: { name: 'star', size: 64 },
+    Icon: { name: 'star', size: 32 },
     Image: { src: '', width: 200, height: 144, borderRadius: 20, alt: '' },
     Input: { label: 'Nombre', placeholder: 'Escribe aquí' },
     Inspector: { widget: label('Vista previa'), indent: 0 },
