@@ -1,7 +1,9 @@
 // database/projects/index.js
 // Proyectos del creador de apps. RamStore es la copia de trabajo; el estado
 // persistido vive en ../flet-box-UI-server/projects/. Al abrir la app se lee
-// GET /api/state y cada cambio se escribe con PUT /api/state.
+// GET /api/state y los cambios se escriben solo al guardar a mano con
+// PUT /api/state (botón Guardar; ver saveNow). Exportar/importar también
+// escriben, porque son operaciones explícitas del usuario.
 // Un proyecto tiene screens; un screen tiene su propio lienzo y su módulo JS.
 import { colors, goTo, useState } from 'flet-box';
 import { screenModule, serializeState } from './serialize.js';
@@ -61,7 +63,7 @@ export const SCREEN_SELECTION_ID = '__screen__';
 let store = null;
 let loading = false;
 let hydrated = false;
-let persistTimer = null;
+let unloadGuardInstalled = false;
 
 const getStore = () => {
     if (!store) {
@@ -72,7 +74,8 @@ const getStore = () => {
             selected: useState('builder.selected', null),
             screenLayout: useState('builder.screenLayout', {}),
             showAppBar: useState('builder.showAppBar', false),
-            showBottomNav: useState('builder.showBottomNav', false)
+            showBottomNav: useState('builder.showBottomNav', false),
+            dirty: useState('builder.dirty', false)
         };
         store.canvas[2](persistCanvasChanges);
     }
@@ -122,6 +125,22 @@ const persistCanvasChanges = () => {
 
 const snapshot = () => serializeState(getProjects(), getActiveProjectId());
 
+const setDirty = (value) => {
+    if (read(getStore().dirty) === value) return;
+    getStore().dirty[1](value);
+    if (value && !unloadGuardInstalled && typeof window !== 'undefined') {
+        unloadGuardInstalled = true;
+        window.addEventListener('beforeunload', (event) => {
+            if (!isDirty()) return;
+            event.preventDefault();
+            event.returnValue = '';
+        });
+    }
+};
+
+export const isDirty = () => Boolean(read(getStore().dirty));
+export const useDirty = () => getStore().dirty[0];
+
 const writeNow = async() => {
     try {
         const response = await fetch(API_STATE, {
@@ -130,6 +149,7 @@ const writeNow = async() => {
             body: JSON.stringify(snapshot())
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        setDirty(false);
         return true;
     } catch (error) {
         // Sin servidor la app sigue funcionando en memoria: es el modo que
@@ -139,18 +159,20 @@ const writeNow = async() => {
     }
 };
 
-// Los cambios llegan desde muchas acciones distintas, así que se agrupan en
-// una sola escritura. `persist(true)` se usa al sembrar el primer proyecto.
+// Guardado manual: las mutaciones solo marcan el proyecto como sin guardar;
+// nada se escribe hasta que el usuario pulsa Guardar (saveNow) o una
+// operación explícita escribe con persist(true) — sembrar el primer
+// proyecto, exportar o importar.
 export const persist = (immediate = false) => {
-    if (persistTimer) clearTimeout(persistTimer);
     if (!immediate) {
-        persistTimer = setTimeout(() => {
-            persistTimer = null;
-            writeNow();
-        }, 250);
-        return;
+        setDirty(true);
+        return undefined;
     }
-    persistTimer = null;
+    return writeNow();
+};
+
+export const saveNow = async() => {
+    saveCanvas();
     return writeNow();
 };
 

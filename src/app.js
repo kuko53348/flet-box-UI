@@ -6,7 +6,7 @@ import { runApp, Scaffold, Button, Column, Container, Row, Tabs, colors, useStat
 import './database/themes.js';
 import { getGithubRepo } from './database/supportLinks.js';
 import { t } from './database/i18n.js';
-import { StudioLeftPanel } from './components/layouts/StudioLeftPanel.js';
+import { StudioLeftPanel, saveProjectButton } from './components/layouts/StudioLeftPanel.js';
 import { SidePanel } from './components/layouts/SidePanel.js';
 import { SideDrawer } from './components/layouts/SideDrawer.js';
 import { WidgetEditor, WidgetEditorDeleteAction, WidgetEditorDuplicateAction, WidgetEditorRedoAction, WidgetEditorUndoAction, WidgetEditorUndoRedoAction } from './components/layouts/WidgetEditor.js';
@@ -376,6 +376,7 @@ const MyApp = () => {
             side: drawerConfig.side,
             title: drawerConfig.title,
             subtitle: drawerConfig.subtitle,
+            actions: saveProjectButton(),
             width: drawerConfig.width
         });
     };

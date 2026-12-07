@@ -43,6 +43,7 @@ import {
     getSelectedId,
     openScreen,
     renameScreen,
+    saveNow,
     setNodeLocked
 } from '../../database/projects/index.js';
 import { t } from '../../database/i18n.js';
@@ -90,6 +91,43 @@ const railDivider = () => Container({
     margin: '8px 0',
     backgroundColor: colors.border
 });
+
+// Guardado manual: sin cambios pendientes el botón descansa; con cambios va
+// resaltado (fondo primaryBg) y el tooltip lo dice. En el rail es el icono;
+// con `full: true`, un botón ancho con etiqueta para paneles y drawers.
+export const saveProjectButton = ({ full = false } = {}) => {
+    const dirty = Boolean(useState('builder.dirty', false)[0].valueOf());
+    const onPress = async() => {
+        const ok = await saveNow();
+        SnackBar({ message: ok ? t('projectSaved') : t('saveError'), type: ok ? 'success' : 'error' }).show();
+    };
+    if (!full) {
+        return Tooltip({
+            text: dirty ? `${t('saveProject')} — ${t('unsavedChanges')}` : t('saveProject'),
+            position: 'right',
+            child: Button({
+                icon: 'save',
+                'aria-label': t('saveProject'),
+                variant: 'text',
+                width: 40,
+                height: 40,
+                minWidth: 40,
+                padding: 0,
+                borderRadius: 12,
+                bgColor: dirty ? colors.primaryBg : 'transparent',
+                color: dirty ? colors.primary : colors.textSecondary,
+                onPress
+            })
+        });
+    }
+    return Button({
+        text: dirty ? `${t('saveProject')} •` : t('saveProject'),
+        iconLeft: 'save',
+        ...(dirty ? {} : { variant: 'outlined' }),
+        width: '100%',
+        onPress
+    });
+};
 
 const selectNode = (node) => {
     useState('builder.selected', null)[1](node.id);
@@ -554,6 +592,7 @@ export const StudioLeftPanel = () => {
                         onPress: () => goTo('/home')
                     })
                 }),
+                saveProjectButton(),
                 railDivider(),
                 ...MODES.map((entry) => railButton(entry.icon, entry.label, mode === entry.id, () => setMode(entry.id))),
                 railDivider(),
@@ -649,6 +688,8 @@ export const StudioLeftPanel = () => {
     useState('builder.projects', [])[2](refreshLive);
     useState('builder.activeProject', '')[2](refreshLive);
     useState('builder.selected', null)[2](refreshLive);
+    // El botón Guardar del rail refleja si hay cambios sin guardar.
+    useState('builder.dirty', false)[2](() => renderRail());
 
     renderRail();
     renderPanel();
