@@ -1743,6 +1743,7 @@ Docs: `docs/widget/BlurContainer.md` · Source: `src/src/widgets/BlurContainer.j
 | `bgBlur` | `number` | `bgBlur` |  |  |
 | `bgColor` | `Color` | `backgroundColor` | `bg` `backgroundColor` |  |
 | `bgImage` | `string` | `backgroundImage` |  |  |
+| `bgOpacity` | `number` | `—` |  |  |
 | `bgPosition` | `string` | `backgroundPosition` |  |  |
 | `bgRepeat` | `string` | `backgroundRepeat` |  |  |
 | `bgSize` | `string` | `backgroundSize` |  |  |
@@ -11420,7 +11421,7 @@ Docs: `docs/widget/ThemeProvider.md` · Source: `src/src/utils/themes.js`
 | prop | type | engine target | aliases | notes |
 | --- | --- | --- | --- | --- |
 | `children` | `Widget` | `children` |  | structural |
-| `theme` | `'light' \| 'dark'` | `—` |  |  |
+| `theme` | `'light' \| 'dark' \| (string & {}) \| ThemeProviderTheme` | `—` |  |  |
 
 ## ThemeSystem
 

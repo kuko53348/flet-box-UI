@@ -21083,6 +21083,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "bgOpacity",
+      "aliases": [
+        "bgOpacity"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
+      "own": true
+    },
+    {
       "name": "borderBottom",
       "aliases": [
         "borderBottom"
@@ -21189,7 +21202,7 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "number",
       "value": 0,
-      "own": false
+      "own": true
     },
     {
       "name": "blur",
@@ -139058,16 +139071,12 @@ export const WIDGET_PROPS = {
       "aliases": [
         "theme"
       ],
-      "type": "'light' | 'dark'",
+      "type": "'light' | 'dark' | (string & {}) | ThemeProviderTheme",
       "section": "Content",
       "category": "Data",
       "group": "Content",
-      "kind": "enum",
-      "options": [
-        "light",
-        "dark"
-      ],
-      "value": "light",
+      "kind": "json",
+      "value": {},
       "own": true
     }
   ],

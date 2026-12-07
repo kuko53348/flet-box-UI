@@ -34264,6 +34264,7 @@
         "child",
         "blur",
         "bgBlur",
+        "backdropBlur",
         "bgImage",
         "bgSize",
         "bgPosition",
@@ -34274,9 +34275,11 @@
         "shadow",
         "boxShadow",
         "border",
-        "opacity"
+        "elevation",
+        "opacity",
+        "bgOpacity"
       ],
-      "readsCount": 13,
+      "readsCount": 17,
       "props": [
         {
           "prop": "accentColor",
@@ -34397,10 +34400,10 @@
         {
           "prop": "backdropBlur",
           "declared": true,
-          "own": false,
+          "own": true,
           "type": "number",
           "optional": true,
-          "declaredBy": "CommonProps",
+          "declaredBy": "BlurContainerProps",
           "engine": {
             "domProp": "backdropFilter",
             "kind": "style",
@@ -34410,7 +34413,7 @@
           "aliasOf": [
             "backdropFilter"
           ],
-          "read": false,
+          "read": true,
           "default": null,
           "structural": false,
           "sample": "16"
@@ -34536,6 +34539,20 @@
           "default": null,
           "structural": false,
           "sample": "\"bgImage\""
+        },
+        {
+          "prop": "bgOpacity",
+          "declared": true,
+          "own": true,
+          "type": "number",
+          "optional": true,
+          "declaredBy": "BlurContainerProps",
+          "engine": null,
+          "aliasOf": [],
+          "read": true,
+          "default": null,
+          "structural": false,
+          "sample": "16"
         },
         {
           "prop": "bgPosition",
@@ -35095,7 +35112,7 @@
             "shadow",
             "boxShadow"
           ],
-          "read": false,
+          "read": true,
           "default": null,
           "structural": false,
           "sample": "16"
@@ -36016,7 +36033,7 @@
           "aliasOf": [
             "maxW"
           ],
-          "read": false,
+          "read": true,
           "default": null,
           "structural": false,
           "sample": "16"
@@ -36250,7 +36267,7 @@
             "reactive": true
           },
           "aliasOf": [],
-          "read": true,
+          "read": false,
           "default": null,
           "structural": false,
           "sample": "16"
@@ -37277,7 +37294,7 @@
           "aliasOf": [
             "w"
           ],
-          "read": false,
+          "read": true,
           "default": null,
           "structural": false,
           "sample": "16"
@@ -37354,7 +37371,10 @@
         "invented": [],
         "hidden": [],
         "docOnly": [],
-        "codeOnly": []
+        "codeOnly": [
+          "maxWidth",
+          "width"
+        ]
       },
       "sourceFile": "src/widgets/BlurContainer.js",
       "docFile": "docs/widget/BlurContainer.md"
@@ -227768,7 +227788,7 @@
           "prop": "theme",
           "declared": true,
           "own": true,
-          "type": "'light' | 'dark'",
+          "type": "'light' | 'dark' | (string & {}) | ThemeProviderTheme",
           "optional": true,
           "declaredBy": "ThemeProviderProps",
           "engine": null,
