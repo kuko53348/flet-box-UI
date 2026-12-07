@@ -347,6 +347,30 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             const dropRect = dropBoxEl?.getBoundingClientRect() || null;
             const startW = typeof item.props?.width === 'number' ? item.props.width : (widgetRect?.width || dropRect?.width || 0);
             const startH = typeof item.props?.height === 'number' ? item.props.height : (widgetRect?.height || dropRect?.height || 0);
+            // Delimitación: el widget no puede salir de su contenedor (el drop
+            // padre más cercano, o el cuerpo del teléfono). El máximo es el
+            // espacio que queda desde su borde izquierdo/superior hasta el
+            // interior de ese contenedor, bordes y padding incluidos.
+            const bodyDropEl = element.closest('[data-fb-drop]');
+            const bodyRect = bodyDropEl?.getBoundingClientRect() || null;
+            const bodyStyle = bodyDropEl ? getComputedStyle(bodyDropEl) : null;
+            const insetOf = (style, side) => style
+                ? (parseFloat(style[`padding${side}`]) || 0) + (parseFloat(style[`border${side}Width`]) || 0)
+                : 0;
+            const maxW = bodyRect && dropRect
+                ? Math.max(24, bodyRect.right - insetOf(bodyStyle, 'Right') - dropRect.left)
+                : Infinity;
+            const maxH = bodyRect && dropRect
+                ? Math.max(24, bodyRect.bottom - insetOf(bodyStyle, 'Bottom') - dropRect.top)
+                : Infinity;
+            // El tope medido puede no ser múltiplo de 4: tras limitar se baja
+            // a la rejilla para no escribir tamaños fuera de escala.
+            const clampSize = (raw, max) => {
+                const clamped = Math.max(24, snap4(raw));
+                return Number.isFinite(max)
+                    ? Math.max(24, Math.floor(Math.min(max, clamped) / 4) * 4)
+                    : clamped;
+            };
             // Durante el arrastre NO se escribe en Ram: cada escritura
             // reconstruía el lienzo y el inspector enteros (lag al soltar y
             // al seleccionar otro widget). Se pinta el tamaño directo en el
@@ -361,8 +385,8 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                     return;
                 }
                 pendingSize = {
-                    width: Math.max(24, snap4(startW + event.clientX - down.clientX)),
-                    height: Math.max(24, snap4(startH + event.clientY - down.clientY))
+                    width: clampSize(startW + event.clientX - down.clientX, maxW),
+                    height: clampSize(startH + event.clientY - down.clientY, maxH)
                 };
                 for (const target of [widgetEl, dropBoxEl, wrapperEl]) {
                     if (!target) continue;
