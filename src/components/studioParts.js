@@ -386,19 +386,15 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             backgroundColor: colors.primary
         })
     });
-    // En un Text el alto es automático (lo manda el contenido y el salto de
-    // línea al cambiar el ancho): como en el lienzo M3E, solo se redimensiona
-    // en horizontal; verticales y esquina no aplican.
-    const isText = (item.type || item.name) === 'Text';
+    // Los 5 tiradores en todos los widgets seleccionados: puntos medios por
+    // eje (únicos) y esquina para ambas direcciones a la vez.
     const resizeHandles = selected && !fillsHeight
         ? [
             makeResizeHandle('ew', 'left'),
             makeResizeHandle('ew', 'right'),
-            ...(isText ? [] : [
-                makeResizeHandle('ns', 'top'),
-                makeResizeHandle('ns', 'bottom'),
-                makeResizeHandle('corner', 'bottom-right')
-            ])
+            makeResizeHandle('ns', 'top'),
+            makeResizeHandle('ns', 'bottom'),
+            makeResizeHandle('corner', 'bottom-right')
         ]
         : [];
     // Contorno permanente por tipo: los que admiten children van en azul, los
@@ -422,6 +418,62 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         return renderNodeWidget(item, {}, scope || {});
     }
 
+    const dropBox = DroppBox({
+        acceptGroups: canNest ? ['studio-widgets', 'studio.canvas'] : ['studio.canvas'],
+        onDrop: (data, group, event) => {
+            // DroppBox ya consume el evento en la zona más interna.
+            if (!data) return;
+            if (data.id) {
+                if (data.id === item.id) return;
+                // Soltar sobre un contenedor lo mete dentro; soltar sobre un
+                // widget simple solo cambia su posición entre hermanos.
+                if (canNest) onMove(data.id, item.id);
+                else onReorder(data.id, item.id);
+            } else if (canNest) {
+                onDrop(data, item.id);
+            }
+        },
+        width: hugWidget ? 'fit-content' : inline ? 'auto' : '100%',
+        display: fillsHeight ? 'flex' : undefined,
+        flexDirection: fillsHeight ? 'column' : undefined,
+        flex: fillsHeight ? 1 : undefined,
+        height: fillsHeight ? '100%' : undefined,
+        // Sin border-box el 100% no cuenta el borde ni el padding de la
+        // fila: media 338 dentro de un telefono de 336 y el recorte la
+        // pegaba a la derecha.
+        boxSizing: 'border-box',
+        minWidth: inline && !hugWidget ? 96 : undefined,
+        minHeight: canNest ? 48 : undefined,
+        padding: canNest ? 4 : 0,
+        gap: canNest ? 4 : undefined,
+        borderRadius: 8,
+        // Fondo transparente: si el widget no trae bgColor, debe verse
+        // lo de atrás (su padre/pantalla), como en la app publicada —
+        // con fondo opaco del envoltorio se pintaba negro.
+        bgColor: 'transparent',
+        borderColor: outlineColor,
+        borderWidth: selected ? 2 : 1,
+        borderStyle: selected ? 'dashed' : 'solid',
+        activeBgColor: colors.primaryBg,
+        activeBorderColor: colors.primary,
+        activeBorderStyle: 'dashed',
+        activeBorderWidth: 2,
+        showFeedback: true,
+        cursor: 'pointer',
+        onClick: (event) => {
+            if (event && event.stopPropagation) event.stopPropagation();
+            // En edición tocar solo selecciona (y abre el inspector):
+            // cambiar de pantalla es cosa de la demo (vista previa),
+            // donde la cadena corre al tocar. Nada de navegar fuera
+            // del lienzo mientras se está editando.
+            onSelect(item);
+        },
+        child: realWidget
+    });
+
+    // Los tiradores se anclan a la caja del DroppBox (su alto visual con el
+    // minHeight), no al contenido: en un widget vacío el contenido mide 0
+    // y los tiradores inferiores caían arriba, solapados con los superiores.
     return DraggBox({
         group: 'studio.canvas',
         data: { id: item.id, name: item.name, icon: item.icon },
@@ -446,65 +498,14 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         onDragEnd: (event) => {
             if (event && event.stopPropagation) event.stopPropagation();
         },
-        child: DroppBox({
-            acceptGroups: canNest ? ['studio-widgets', 'studio.canvas'] : ['studio.canvas'],
-            onDrop: (data, group, event) => {
-                // DroppBox ya consume el evento en la zona más interna.
-                if (!data) return;
-                if (data.id) {
-                    if (data.id === item.id) return;
-                    // Soltar sobre un contenedor lo mete dentro; soltar sobre un
-                    // widget simple solo cambia su posición entre hermanos.
-                    if (canNest) onMove(data.id, item.id);
-                    else onReorder(data.id, item.id);
-                } else if (canNest) {
-                    onDrop(data, item.id);
-                }
-            },
-            width: hugWidget ? 'fit-content' : inline ? 'auto' : '100%',
-            display: fillsHeight ? 'flex' : undefined,
-            flexDirection: fillsHeight ? 'column' : undefined,
-            flex: fillsHeight ? 1 : undefined,
-            height: fillsHeight ? '100%' : undefined,
-            // Sin border-box el 100% no cuenta el borde ni el padding de la
-            // fila: media 338 dentro de un telefono de 336 y el recorte la
-            // pegaba a la derecha.
-            boxSizing: 'border-box',
-            minWidth: inline && !hugWidget ? 96 : undefined,
-            minHeight: canNest ? 48 : undefined,
-            padding: canNest ? 4 : 0,
-            gap: canNest ? 4 : undefined,
-            borderRadius: 8,
-            // Fondo transparente: si el widget no trae bgColor, debe verse
-            // lo de atrás (su padre/pantalla), como en la app publicada —
-            // con fondo opaco del envoltorio se pintaba negro.
-            bgColor: 'transparent',
-            borderColor: outlineColor,
-            borderWidth: selected ? 2 : 1,
-            borderStyle: selected ? 'dashed' : 'solid',
-            activeBgColor: colors.primaryBg,
-            activeBorderColor: colors.primary,
-            activeBorderStyle: 'dashed',
-            activeBorderWidth: 2,
-            showFeedback: true,
-            cursor: 'pointer',
-            onClick: (event) => {
-                if (event && event.stopPropagation) event.stopPropagation();
-                // En edición tocar solo selecciona (y abre el inspector):
-                // cambiar de pantalla es cosa de la demo (vista previa),
-                // donde la cadena corre al tocar. Nada de navegar fuera
-                // del lienzo mientras se está editando.
-                onSelect(item);
-            },
-            child: resizeHandles.length
-                ? Container({
-                    pos : 'relative',
-                    width: '100%',
-                    overflow: 'visible',
-                    children: [realWidget, ...resizeHandles]
-                })
-                : realWidget
-        })
+        child: resizeHandles.length
+            ? Container({
+                pos : 'relative',
+                width: hugWidget ? 'fit-content' : '100%',
+                overflow: 'visible',
+                children: [dropBox, ...resizeHandles]
+            })
+            : dropBox
     });
 };
 
