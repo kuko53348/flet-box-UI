@@ -327,7 +327,8 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // opuesto queda fijo. Solo con el widget seleccionado.
     const snap4 = (value) => Math.round(value / 4) * 4;
     const attachResizeDrag = (kind, side) => (element) => {
-        if (!element) return;
+        if (!element || element.dataset.fbResizeAttached) return;
+        element.dataset.fbResizeAttached = '1';
         element.style.touchAction = 'none';
         element.addEventListener('click', (event) => {
             event.preventDefault();
@@ -337,10 +338,14 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             if (down.button !== undefined && down.button !== 0) return;
             down.preventDefault();
             down.stopPropagation();
-            const box = element.closest('[data-fb-drop]');
-            const rect = box ? box.getBoundingClientRect() : { width: 0, height: 0 };
-            const startW = typeof item.props?.width === 'number' ? item.props.width : rect.width;
-            const startH = typeof item.props?.height === 'number' ? item.props.height : rect.height;
+            // Tamaño de partida: la prop si es numérica; si no, el rect del
+            // propio widget (no el del drop del cuerpo, que inflaba widgets
+            // de ancho automático como una Column al primer arrastre).
+            const dropBoxEl = element.parentElement?.firstElementChild || null;
+            const widgetRect = dropBoxEl?.firstElementChild?.getBoundingClientRect() || null;
+            const dropRect = dropBoxEl?.getBoundingClientRect() || null;
+            const startW = typeof item.props?.width === 'number' ? item.props.width : (widgetRect?.width || dropRect?.width || 0);
+            const startH = typeof item.props?.height === 'number' ? item.props.height : (widgetRect?.height || dropRect?.height || 0);
             const move = (event) => {
                 const dx = event.clientX - down.clientX;
                 const dy = event.clientY - down.clientY;
