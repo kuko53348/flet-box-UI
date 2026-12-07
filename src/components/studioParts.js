@@ -314,6 +314,12 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // widget), no estirada a todo el ancho del padre: al presionarla se
     // cambia desde la galería (ver selectItem en HomeScreen).
     const imagePlaceholder = isPlaceholderImageNode(item);
+    // Con ancho propio (numérico o fit-content) el envoltorio abraza al
+    // widget: si no, ocupa todo el ancho del padre y la línea del tirador
+    // derecho no sigue al widget al agrandar en horizontal.
+    const hugWidget = imagePlaceholder
+        || typeof item.props?.width === 'number'
+        || item.props?.width === 'fit-content';
     // Tiradores de redimensionado (sistema del lienzo M3E): los horizontales
     // son únicos para el ancho y los verticales únicos para el alto; el de
     // la esquina inferior derecha agranda ambas a la vez (su arrastre
@@ -449,7 +455,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                     onDrop(data, item.id);
                 }
             },
-            width: imagePlaceholder ? 'fit-content' : inline ? 'auto' : '100%',
+            width: hugWidget ? 'fit-content' : inline ? 'auto' : '100%',
             display: fillsHeight ? 'flex' : undefined,
             flexDirection: fillsHeight ? 'column' : undefined,
             flex: fillsHeight ? 1 : undefined,
@@ -458,7 +464,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             // fila: media 338 dentro de un telefono de 336 y el recorte la
             // pegaba a la derecha.
             boxSizing: 'border-box',
-            minWidth: inline && !imagePlaceholder ? 96 : undefined,
+            minWidth: inline && !hugWidget ? 96 : undefined,
             minHeight: canNest ? 48 : undefined,
             padding: canNest ? 4 : 0,
             gap: canNest ? 4 : undefined,
