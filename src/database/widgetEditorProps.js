@@ -2,7 +2,7 @@ import { WIDGET_PROPS } from './widgetProps.js';
 
 // Common styling props are useful on layout surfaces such as Container/Card,
 // while text and control widgets stay focused on their own API.
-const LAYOUT_SURFACES = new Set(['Container', 'Card', 'Column', 'Row', 'Stack', 'Wrap', 'GridView', 'ListView']);
+const LAYOUT_SURFACES = new Set(['Container', 'Card', 'Column', 'Row', 'Stack', 'Wrap', 'GridView', 'ListView', 'BlurContainer']);
 const LAYOUT_SURFACE_PROPS = new Set([
   'height', 'maxHeight', 'minHeight', 'gap', 'padding', 'margin', 'flex', 'flexGrow',
   'flexShrink', 'alignSelf', 'display', 'flexDirection', 'overflow', 'overflowX',

@@ -109,7 +109,7 @@ const label = (text) => Text({ text, size: 14, color: colors.text });
 // Los mismos conjuntos que usa el lienzo para decidir si un nodo admite
 // `children` (lista) o `child` (uno). El serializador los reutiliza para que el
 // código generado respete exactamente el árbol que se ve en pantalla.
-export const CHILDREN_TYPES = new Set(['Row', 'Column', 'Stack', 'GridView', 'ListView', 'Carousel', 'Menu', 'Stepper', 'Tabs']);
+export const CHILDREN_TYPES = new Set(['Row', 'Column', 'Stack', 'GridView', 'ListView', 'Carousel', 'Menu', 'Stepper', 'Tabs', 'BlurContainer']);
 export const CHILD_TYPES = new Set(['Container', 'Card', 'Badge', 'Tooltip', 'Accordion', 'Modal', 'BottomSheet', 'DraggBox', 'DroppBox']);
 
 export const WIDGET_ALIASES = {
@@ -141,6 +141,7 @@ const buildPreviewBase = () => ({
     Badge: { label: '3', child: label('Mensajes') },
     BottomNavigation: { items: [{ icon: 'home', label: 'Inicio' }] },
     BottomSheet: { title: 'Título', content: label('Contenido') },
+    BlurContainer: {},
     Button: { text: 'Guardar' },
     Card: { child: label('Card') },
     Carousel: { children: [label('Uno'), label('Dos')] },

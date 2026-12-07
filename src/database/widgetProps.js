@@ -209,6 +209,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -258,6 +271,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -367,6 +393,33 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": true,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -1660,6 +1713,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -1671,6 +1746,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -1965,19 +2062,6 @@ export const WIDGET_PROPS = {
       "kind": "number",
       "value": 0,
       "own": true
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
     },
     {
       "name": "filter",
@@ -2324,6 +2408,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -2373,6 +2470,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -2508,6 +2618,33 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": true,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -3637,6 +3774,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -3648,6 +3807,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -3939,19 +4120,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -4301,6 +4469,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -4350,6 +4531,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -4445,6 +4639,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -5616,6 +5837,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -5627,6 +5870,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -5918,19 +6183,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -6293,6 +6545,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -6394,6 +6659,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -6503,6 +6781,33 @@ export const WIDGET_PROPS = {
       "kind": "string",
       "value": "",
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -7626,6 +7931,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -7637,6 +7964,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -7928,19 +8277,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -8423,6 +8759,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -8472,6 +8821,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -8567,6 +8929,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -9691,6 +10080,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -9702,6 +10113,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -9993,19 +10426,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -10355,6 +10775,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -10404,6 +10837,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -10499,6 +10945,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -11627,6 +12100,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -11638,6 +12133,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -11929,19 +12446,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -12304,6 +12808,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -12353,6 +12870,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -12475,6 +13005,33 @@ export const WIDGET_PROPS = {
       "kind": "scalar",
       "value": "null",
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -13624,6 +14181,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -13635,6 +14214,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -13929,19 +14530,6 @@ export const WIDGET_PROPS = {
       "kind": "number",
       "value": 2,
       "own": true
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
     },
     {
       "name": "filter",
@@ -14314,6 +14902,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -14363,6 +14964,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -14472,6 +15086,33 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": false,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -15608,6 +16249,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -15619,6 +16282,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -15910,19 +16595,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -16272,6 +16944,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -16321,6 +17006,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -16419,6 +17117,20 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
       "name": "badgeColor",
       "aliases": [
         "badgeColor"
@@ -16430,6 +17142,19 @@ export const WIDGET_PROPS = {
       "kind": "color",
       "value": "",
       "own": true
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -17571,6 +18296,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -17582,6 +18329,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -17873,19 +18642,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -18235,6 +18991,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -18284,6 +19053,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -18379,6 +19161,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -19488,6 +20297,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -19499,6 +20330,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -19795,19 +20648,6 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
       "name": "filter",
       "aliases": [
         "filter"
@@ -19941,6 +20781,1970 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": false,
       "own": true
+    },
+    {
+      "name": "className",
+      "aliases": [
+        "className",
+        "class"
+      ],
+      "type": "string",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Identity",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "id",
+      "aliases": [
+        "id"
+      ],
+      "type": "string",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Identity",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "disableTransform",
+      "aliases": [
+        "disableTransform"
+      ],
+      "type": "boolean",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Advanced",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    }
+  ],
+  "BlurContainer": [
+    {
+      "name": "aspectRatio",
+      "aliases": [
+        "aspectRatio"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gapX",
+      "aliases": [
+        "gapX"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gapY",
+      "aliases": [
+        "gapY"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "marginBottom",
+      "aliases": [
+        "marginBottom",
+        "mb"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginLeft",
+      "aliases": [
+        "marginLeft",
+        "ml",
+        "mx",
+        "marginHorizontal"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginRight",
+      "aliases": [
+        "marginRight",
+        "mr"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginTop",
+      "aliases": [
+        "marginTop",
+        "mt",
+        "my",
+        "marginVertical"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingBottom",
+      "aliases": [
+        "paddingBottom",
+        "pb"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingLeft",
+      "aliases": [
+        "paddingLeft",
+        "pl",
+        "px",
+        "paddingHorizontal"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingRight",
+      "aliases": [
+        "paddingRight",
+        "pr"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingTop",
+      "aliases": [
+        "paddingTop",
+        "pt",
+        "py",
+        "paddingVertical"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "order",
+      "aliases": [
+        "order"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyItems",
+      "aliases": [
+        "justifyItems"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifySelf",
+      "aliases": [
+        "justifySelf"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "overflowWrap",
+      "aliases": [
+        "overflowWrap"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "backgroundClip",
+      "aliases": [
+        "backgroundClip"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
+      "own": true
+    },
+    {
+      "name": "borderBottom",
+      "aliases": [
+        "borderBottom"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderLeft",
+      "aliases": [
+        "borderLeft"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderRight",
+      "aliases": [
+        "borderRight"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderTop",
+      "aliases": [
+        "borderTop"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "appearance",
+      "aliases": [
+        "appearance"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "mixBlendMode",
+      "aliases": [
+        "mixBlendMode"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "accentColor",
+      "aliases": [
+        "accentColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": true
+    },
+    {
+      "name": "clipPath",
+      "aliases": [
+        "clipPath"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fill",
+      "aliases": [
+        "fill"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fillOpacity",
+      "aliases": [
+        "fillOpacity"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "fontStretch",
+      "aliases": [
+        "fontStretch"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "forcedColorAdjust",
+      "aliases": [
+        "forcedColorAdjust"
+      ],
+      "type": "'auto' | 'none'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "none"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "gradient",
+      "aliases": [
+        "gradient"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridArea",
+      "aliases": [
+        "gridArea"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridAutoColumns",
+      "aliases": [
+        "gridAutoColumns"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridAutoFlow",
+      "aliases": [
+        "gridAutoFlow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridColumn",
+      "aliases": [
+        "gridColumn"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridRow",
+      "aliases": [
+        "gridRow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateAreas",
+      "aliases": [
+        "gridTemplateAreas"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateColumns",
+      "aliases": [
+        "gridTemplateColumns"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateRows",
+      "aliases": [
+        "gridTemplateRows"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "isolation",
+      "aliases": [
+        "isolation"
+      ],
+      "type": "'auto' | 'isolate'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "isolate"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "lineClamp",
+      "aliases": [
+        "lineClamp"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "listStyle",
+      "aliases": [
+        "listStyle"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "overscrollBehavior",
+      "aliases": [
+        "overscrollBehavior"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "placeContent",
+      "aliases": [
+        "placeContent"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "placeItems",
+      "aliases": [
+        "placeItems"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "pressEffect",
+      "aliases": [
+        "pressEffect"
+      ],
+      "type": "boolean",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "resize",
+      "aliases": [
+        "resize"
+      ],
+      "type": "'none' | 'both' | 'horizontal' | 'vertical' | 'block' | 'inline'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "none",
+        "both",
+        "horizontal",
+        "vertical",
+        "block",
+        "inline"
+      ],
+      "value": "none",
+      "own": false
+    },
+    {
+      "name": "scrollbarWidth",
+      "aliases": [
+        "scrollbarWidth"
+      ],
+      "type": "'auto' | 'thin' | 'none'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "thin",
+        "none"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "stopColor",
+      "aliases": [
+        "stopColor"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "stopOpacity",
+      "aliases": [
+        "stopOpacity"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "stroke",
+      "aliases": [
+        "stroke"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeDasharray",
+      "aliases": [
+        "strokeDasharray"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeLinecap",
+      "aliases": [
+        "strokeLinecap"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeLinejoin",
+      "aliases": [
+        "strokeLinejoin"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textFillColor",
+      "aliases": [
+        "textFillColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textUnderlineOffset",
+      "aliases": [
+        "textUnderlineOffset"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "vectorEffect",
+      "aliases": [
+        "vectorEffect"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "verticalAlign",
+      "aliases": [
+        "verticalAlign"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "webkitBoxOrient",
+      "aliases": [
+        "webkitBoxOrient"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "willChange",
+      "aliases": [
+        "willChange"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "colorScheme",
+      "aliases": [
+        "colorScheme"
+      ],
+      "type": "'light' | 'dark' | 'light dark' | 'dark light' | 'normal' | 'only light' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fontVariantNumeric",
+      "aliases": [
+        "fontVariantNumeric"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textDecorationColor",
+      "aliases": [
+        "textDecorationColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textOverflow",
+      "aliases": [
+        "textOverflow"
+      ],
+      "type": "'clip' | 'ellipsis' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textShadow",
+      "aliases": [
+        "textShadow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "whiteSpace",
+      "aliases": [
+        "whiteSpace"
+      ],
+      "type": "'normal' | 'nowrap' | 'pre' | 'pre-wrap' | 'pre-line' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "rotate",
+      "aliases": [
+        "rotate"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "scale",
+      "aliases": [
+        "scale"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transform",
+      "aliases": [
+        "transform"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transformOrigin",
+      "aliases": [
+        "transformOrigin"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "translate",
+      "aliases": [
+        "translate"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "animation",
+      "aliases": [
+        "animation"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Animation",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transition",
+      "aliases": [
+        "transition"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Animation",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bottom",
+      "aliases": [
+        "bottom"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "end",
+      "aliases": [
+        "end"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "inset",
+      "aliases": [
+        "inset"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "left",
+      "aliases": [
+        "left"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "pos",
+      "aliases": [
+        "pos",
+        "position"
+      ],
+      "type": "'static' | 'relative' | 'absolute' | 'fixed' | 'sticky' | 'stack'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "enum",
+      "options": [
+        "static",
+        "relative",
+        "absolute",
+        "fixed",
+        "sticky",
+        "stack"
+      ],
+      "value": "static",
+      "own": false
+    },
+    {
+      "name": "right",
+      "aliases": [
+        "right"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "start",
+      "aliases": [
+        "start"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "top",
+      "aliases": [
+        "top"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "z",
+      "aliases": [
+        "z",
+        "zIndex"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "center",
+      "aliases": [
+        "center"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "centerX",
+      "aliases": [
+        "centerX"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "centerY",
+      "aliases": [
+        "centerY"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "full",
+      "aliases": [
+        "full"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "fullHeight",
+      "aliases": [
+        "fullHeight"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "fullWidth",
+      "aliases": [
+        "fullWidth"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "height",
+      "aliases": [
+        "height",
+        "h"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "width"
+    },
+    {
+      "name": "width",
+      "aliases": [
+        "width",
+        "w"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "maxHeight",
+      "aliases": [
+        "maxHeight",
+        "maxH"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "maxWidth"
+    },
+    {
+      "name": "maxWidth",
+      "aliases": [
+        "maxWidth",
+        "maxW"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "minHeight",
+      "aliases": [
+        "minHeight",
+        "minH"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "minWidth"
+    },
+    {
+      "name": "minWidth",
+      "aliases": [
+        "minWidth",
+        "minW"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "gap",
+      "aliases": [
+        "gap"
+      ],
+      "type": "number | string",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "margin",
+      "aliases": [
+        "margin",
+        "m"
+      ],
+      "type": "Margin",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "box",
+      "sides": [
+        "marginTop",
+        "marginRight",
+        "marginBottom",
+        "marginLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "own": false
+    },
+    {
+      "name": "padding",
+      "aliases": [
+        "padding",
+        "p"
+      ],
+      "type": "Padding",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "box",
+      "sides": [
+        "paddingTop",
+        "paddingRight",
+        "paddingBottom",
+        "paddingLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "own": false
+    },
+    {
+      "name": "flex",
+      "aliases": [
+        "flex",
+        "expand"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexGrow",
+      "aliases": [
+        "flexGrow"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexShrink",
+      "aliases": [
+        "flexShrink"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
+      "name": "alignSelf",
+      "aliases": [
+        "alignSelf",
+        "selfAlign"
+      ],
+      "type": "AlignSelf",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "string",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
+      "name": "boxSizing",
+      "aliases": [
+        "boxSizing"
+      ],
+      "type": "'border-box' | 'content-box'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "border-box",
+        "content-box"
+      ],
+      "value": "border-box",
+      "own": false
+    },
+    {
+      "name": "display",
+      "aliases": [
+        "display"
+      ],
+      "type": "string",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "flexDirection",
+      "aliases": [
+        "flexDirection",
+        "direction"
+      ],
+      "type": "'row' | 'column' | 'row-reverse' | 'column-reverse'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "row",
+        "column",
+        "row-reverse",
+        "column-reverse"
+      ],
+      "value": "row",
+      "own": false
+    },
+    {
+      "name": "overflow",
+      "aliases": [
+        "overflow"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "overflowX",
+      "aliases": [
+        "overflowX"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "overflowY",
+      "aliases": [
+        "overflowY"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "backgroundColor",
+      "aliases": [
+        "backgroundColor",
+        "bg",
+        "bgColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgImage",
+      "aliases": [
+        "bgImage"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgPosition",
+      "aliases": [
+        "bgPosition"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgRepeat",
+      "aliases": [
+        "bgRepeat"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgSize",
+      "aliases": [
+        "bgSize"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "border",
+      "aliases": [
+        "border"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "box",
+      "sides": [
+        "borderTop",
+        "borderRight",
+        "borderBottom",
+        "borderLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        2,
+        3,
+        1,
+        0
+      ],
+      "own": false
+    },
+    {
+      "name": "borderColor",
+      "aliases": [
+        "borderColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "borderWidth",
+      "aliases": [
+        "borderWidth"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "borderRadius",
+      "aliases": [
+        "borderRadius",
+        "rounded"
+      ],
+      "type": "number | string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Border Radius",
+      "kind": "box",
+      "sides": [
+        "borderTopLeftRadius",
+        "borderTopRightRadius",
+        "borderBottomRightRadius",
+        "borderBottomLeftRadius"
+      ],
+      "labels": [
+        "TL",
+        "TR",
+        "BR",
+        "BL"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "own": false
+    },
+    {
+      "name": "boxShadow",
+      "aliases": [
+        "boxShadow",
+        "shadow",
+        "elevation"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Shadows",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "filter",
+      "aliases": [
+        "filter"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "maskImage",
+      "aliases": [
+        "maskImage"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "opacity",
+      "aliases": [
+        "opacity"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
+      "own": false
+    },
+    {
+      "name": "cursor",
+      "aliases": [
+        "cursor"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Behavior",
+      "group": "Interactions",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "color",
+      "aliases": [
+        "color",
+        "textColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fontSize",
+      "aliases": [
+        "fontSize",
+        "size"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "fontStyle",
+      "aliases": [
+        "fontStyle"
+      ],
+      "type": "'normal' | 'italic' | 'oblique' | string",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "disabled",
+      "aliases": [
+        "disabled"
+      ],
+      "type": "boolean",
+      "section": "Visibility",
+      "category": "Behavior",
+      "group": "Visibility",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "visible",
+      "aliases": [
+        "visible"
+      ],
+      "type": "boolean",
+      "section": "Visibility",
+      "category": "Behavior",
+      "group": "Visibility",
+      "kind": "boolean",
+      "value": true,
+      "own": false
     },
     {
       "name": "className",
@@ -20165,6 +22969,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -20214,6 +23031,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -20309,6 +23139,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -21457,6 +24314,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -21468,6 +24347,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -21762,19 +24663,6 @@ export const WIDGET_PROPS = {
       "kind": "number",
       "value": 2,
       "own": true
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
     },
     {
       "name": "filter",
@@ -22599,6 +25487,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -22648,6 +25549,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -22743,6 +25657,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -23938,6 +26879,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -23949,6 +26912,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -24245,19 +27230,6 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
       "name": "filter",
       "aliases": [
         "filter"
@@ -24370,6 +27342,2043 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": false,
       "own": false
+    },
+    {
+      "name": "visible",
+      "aliases": [
+        "visible"
+      ],
+      "type": "boolean",
+      "section": "Visibility",
+      "category": "Behavior",
+      "group": "Visibility",
+      "kind": "boolean",
+      "value": true,
+      "own": false
+    },
+    {
+      "name": "className",
+      "aliases": [
+        "className",
+        "class"
+      ],
+      "type": "string",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Identity",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "id",
+      "aliases": [
+        "id"
+      ],
+      "type": "string",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Identity",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "disableTransform",
+      "aliases": [
+        "disableTransform"
+      ],
+      "type": "boolean",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Advanced",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    }
+  ],
+  "ButtonGroup": [
+    {
+      "name": "aspectRatio",
+      "aliases": [
+        "aspectRatio"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gapX",
+      "aliases": [
+        "gapX"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gapY",
+      "aliases": [
+        "gapY"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "marginBottom",
+      "aliases": [
+        "marginBottom",
+        "mb"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginLeft",
+      "aliases": [
+        "marginLeft",
+        "ml",
+        "mx",
+        "marginHorizontal"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginRight",
+      "aliases": [
+        "marginRight",
+        "mr"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginTop",
+      "aliases": [
+        "marginTop",
+        "mt",
+        "my",
+        "marginVertical"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingBottom",
+      "aliases": [
+        "paddingBottom",
+        "pb"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingLeft",
+      "aliases": [
+        "paddingLeft",
+        "pl",
+        "px",
+        "paddingHorizontal"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingRight",
+      "aliases": [
+        "paddingRight",
+        "pr"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingTop",
+      "aliases": [
+        "paddingTop",
+        "pt",
+        "py",
+        "paddingVertical"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "order",
+      "aliases": [
+        "order"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyItems",
+      "aliases": [
+        "justifyItems"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifySelf",
+      "aliases": [
+        "justifySelf"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "overflowWrap",
+      "aliases": [
+        "overflowWrap"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "backgroundClip",
+      "aliases": [
+        "backgroundClip"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "borderBottom",
+      "aliases": [
+        "borderBottom"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderLeft",
+      "aliases": [
+        "borderLeft"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderRight",
+      "aliases": [
+        "borderRight"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderTop",
+      "aliases": [
+        "borderTop"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "appearance",
+      "aliases": [
+        "appearance"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "mixBlendMode",
+      "aliases": [
+        "mixBlendMode"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "accentColor",
+      "aliases": [
+        "accentColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "clipPath",
+      "aliases": [
+        "clipPath"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fill",
+      "aliases": [
+        "fill"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fillOpacity",
+      "aliases": [
+        "fillOpacity"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "fontStretch",
+      "aliases": [
+        "fontStretch"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "forcedColorAdjust",
+      "aliases": [
+        "forcedColorAdjust"
+      ],
+      "type": "'auto' | 'none'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "none"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "gradient",
+      "aliases": [
+        "gradient"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridArea",
+      "aliases": [
+        "gridArea"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridAutoColumns",
+      "aliases": [
+        "gridAutoColumns"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridAutoFlow",
+      "aliases": [
+        "gridAutoFlow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridColumn",
+      "aliases": [
+        "gridColumn"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridRow",
+      "aliases": [
+        "gridRow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateAreas",
+      "aliases": [
+        "gridTemplateAreas"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateColumns",
+      "aliases": [
+        "gridTemplateColumns"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateRows",
+      "aliases": [
+        "gridTemplateRows"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "isolation",
+      "aliases": [
+        "isolation"
+      ],
+      "type": "'auto' | 'isolate'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "isolate"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "joined",
+      "aliases": [
+        "joined"
+      ],
+      "type": "boolean",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "boolean",
+      "value": true,
+      "own": true
+    },
+    {
+      "name": "label",
+      "aliases": [
+        "label",
+        "text",
+        "title",
+        "caption",
+        "description",
+        "message",
+        "buttonText",
+        "subtitle",
+        "textContent"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "Button group",
+      "own": true
+    },
+    {
+      "name": "lineClamp",
+      "aliases": [
+        "lineClamp"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "listStyle",
+      "aliases": [
+        "listStyle"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "overscrollBehavior",
+      "aliases": [
+        "overscrollBehavior"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "placeContent",
+      "aliases": [
+        "placeContent"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "placeItems",
+      "aliases": [
+        "placeItems"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "pressEffect",
+      "aliases": [
+        "pressEffect"
+      ],
+      "type": "boolean",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "resize",
+      "aliases": [
+        "resize"
+      ],
+      "type": "'none' | 'both' | 'horizontal' | 'vertical' | 'block' | 'inline'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "none",
+        "both",
+        "horizontal",
+        "vertical",
+        "block",
+        "inline"
+      ],
+      "value": "none",
+      "own": false
+    },
+    {
+      "name": "scrollbarWidth",
+      "aliases": [
+        "scrollbarWidth"
+      ],
+      "type": "'auto' | 'thin' | 'none'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "thin",
+        "none"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "stopColor",
+      "aliases": [
+        "stopColor"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "stopOpacity",
+      "aliases": [
+        "stopOpacity"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "stroke",
+      "aliases": [
+        "stroke"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeDasharray",
+      "aliases": [
+        "strokeDasharray"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeLinecap",
+      "aliases": [
+        "strokeLinecap"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeLinejoin",
+      "aliases": [
+        "strokeLinejoin"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textFillColor",
+      "aliases": [
+        "textFillColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textSize",
+      "aliases": [
+        "textSize"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": true
+    },
+    {
+      "name": "textUnderlineOffset",
+      "aliases": [
+        "textUnderlineOffset"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "vectorEffect",
+      "aliases": [
+        "vectorEffect"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "verticalAlign",
+      "aliases": [
+        "verticalAlign"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "webkitBoxOrient",
+      "aliases": [
+        "webkitBoxOrient"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "willChange",
+      "aliases": [
+        "willChange"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "items",
+      "aliases": [
+        "items"
+      ],
+      "type": "ButtonGroupItem[]",
+      "section": "Content",
+      "category": "Data",
+      "group": "Data",
+      "kind": "json",
+      "value": [],
+      "own": true
+    },
+    {
+      "name": "value",
+      "aliases": [
+        "value"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Data",
+      "kind": "scalar",
+      "value": "",
+      "own": true
+    },
+    {
+      "name": "colorScheme",
+      "aliases": [
+        "colorScheme"
+      ],
+      "type": "'light' | 'dark' | 'light dark' | 'dark light' | 'normal' | 'only light' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fontVariantNumeric",
+      "aliases": [
+        "fontVariantNumeric"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textDecorationColor",
+      "aliases": [
+        "textDecorationColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textOverflow",
+      "aliases": [
+        "textOverflow"
+      ],
+      "type": "'clip' | 'ellipsis' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textShadow",
+      "aliases": [
+        "textShadow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "whiteSpace",
+      "aliases": [
+        "whiteSpace"
+      ],
+      "type": "'normal' | 'nowrap' | 'pre' | 'pre-wrap' | 'pre-line' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "rotate",
+      "aliases": [
+        "rotate"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "scale",
+      "aliases": [
+        "scale"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transform",
+      "aliases": [
+        "transform"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transformOrigin",
+      "aliases": [
+        "transformOrigin"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "translate",
+      "aliases": [
+        "translate"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "animation",
+      "aliases": [
+        "animation"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Animation",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transition",
+      "aliases": [
+        "transition"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Animation",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bottom",
+      "aliases": [
+        "bottom"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "end",
+      "aliases": [
+        "end"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "inset",
+      "aliases": [
+        "inset"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "left",
+      "aliases": [
+        "left"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "pos",
+      "aliases": [
+        "pos",
+        "position"
+      ],
+      "type": "'static' | 'relative' | 'absolute' | 'fixed' | 'sticky' | 'stack'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "enum",
+      "options": [
+        "static",
+        "relative",
+        "absolute",
+        "fixed",
+        "sticky",
+        "stack"
+      ],
+      "value": "static",
+      "own": false
+    },
+    {
+      "name": "right",
+      "aliases": [
+        "right"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "start",
+      "aliases": [
+        "start"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "top",
+      "aliases": [
+        "top"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "z",
+      "aliases": [
+        "z",
+        "zIndex"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "center",
+      "aliases": [
+        "center"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "centerX",
+      "aliases": [
+        "centerX"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "centerY",
+      "aliases": [
+        "centerY"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "full",
+      "aliases": [
+        "full"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "fullHeight",
+      "aliases": [
+        "fullHeight"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "fullWidth",
+      "aliases": [
+        "fullWidth"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "height",
+      "aliases": [
+        "height",
+        "h"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "width"
+    },
+    {
+      "name": "width",
+      "aliases": [
+        "width",
+        "w"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "maxHeight",
+      "aliases": [
+        "maxHeight",
+        "maxH"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "maxWidth"
+    },
+    {
+      "name": "maxWidth",
+      "aliases": [
+        "maxWidth",
+        "maxW"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "minHeight",
+      "aliases": [
+        "minHeight",
+        "minH"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "minWidth"
+    },
+    {
+      "name": "minWidth",
+      "aliases": [
+        "minWidth",
+        "minW"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "gap",
+      "aliases": [
+        "gap"
+      ],
+      "type": "number | string",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "margin",
+      "aliases": [
+        "margin",
+        "m"
+      ],
+      "type": "Margin",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "box",
+      "sides": [
+        "marginTop",
+        "marginRight",
+        "marginBottom",
+        "marginLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "own": false
+    },
+    {
+      "name": "padding",
+      "aliases": [
+        "padding",
+        "p"
+      ],
+      "type": "Padding",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "box",
+      "sides": [
+        "paddingTop",
+        "paddingRight",
+        "paddingBottom",
+        "paddingLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "own": false
+    },
+    {
+      "name": "flex",
+      "aliases": [
+        "flex",
+        "expand"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexGrow",
+      "aliases": [
+        "flexGrow"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexShrink",
+      "aliases": [
+        "flexShrink"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
+      "name": "alignSelf",
+      "aliases": [
+        "alignSelf",
+        "selfAlign"
+      ],
+      "type": "AlignSelf",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "string",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
+      "name": "boxSizing",
+      "aliases": [
+        "boxSizing"
+      ],
+      "type": "'border-box' | 'content-box'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "border-box",
+        "content-box"
+      ],
+      "value": "border-box",
+      "own": false
+    },
+    {
+      "name": "display",
+      "aliases": [
+        "display"
+      ],
+      "type": "string",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "flexDirection",
+      "aliases": [
+        "flexDirection",
+        "direction"
+      ],
+      "type": "'row' | 'column' | 'row-reverse' | 'column-reverse'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "row",
+        "column",
+        "row-reverse",
+        "column-reverse"
+      ],
+      "value": "row",
+      "own": false
+    },
+    {
+      "name": "overflow",
+      "aliases": [
+        "overflow"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "overflowX",
+      "aliases": [
+        "overflowX"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "overflowY",
+      "aliases": [
+        "overflowY"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "backgroundColor",
+      "aliases": [
+        "backgroundColor",
+        "bg",
+        "bgColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgImage",
+      "aliases": [
+        "bgImage"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgPosition",
+      "aliases": [
+        "bgPosition"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgRepeat",
+      "aliases": [
+        "bgRepeat"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgSize",
+      "aliases": [
+        "bgSize"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "border",
+      "aliases": [
+        "border"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "box",
+      "sides": [
+        "borderTop",
+        "borderRight",
+        "borderBottom",
+        "borderLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        2,
+        3,
+        1,
+        0
+      ],
+      "own": false
+    },
+    {
+      "name": "borderColor",
+      "aliases": [
+        "borderColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "borderWidth",
+      "aliases": [
+        "borderWidth"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "borderRadius",
+      "aliases": [
+        "borderRadius",
+        "rounded"
+      ],
+      "type": "number | string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Border Radius",
+      "kind": "box",
+      "sides": [
+        "borderTopLeftRadius",
+        "borderTopRightRadius",
+        "borderBottomRightRadius",
+        "borderBottomLeftRadius"
+      ],
+      "labels": [
+        "TL",
+        "TR",
+        "BR",
+        "BL"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "own": false
+    },
+    {
+      "name": "boxShadow",
+      "aliases": [
+        "boxShadow",
+        "shadow",
+        "elevation"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Shadows",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "filter",
+      "aliases": [
+        "filter"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "maskImage",
+      "aliases": [
+        "maskImage"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "opacity",
+      "aliases": [
+        "opacity"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
+      "own": false
+    },
+    {
+      "name": "cursor",
+      "aliases": [
+        "cursor"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Behavior",
+      "group": "Interactions",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "color",
+      "aliases": [
+        "color",
+        "textColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fontStyle",
+      "aliases": [
+        "fontStyle"
+      ],
+      "type": "'normal' | 'italic' | 'oblique' | string",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "size",
+      "aliases": [
+        "size",
+        "fontSize"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "number",
+      "value": "TAP_MINIMUM",
+      "own": true
+    },
+    {
+      "name": "disabled",
+      "aliases": [
+        "disabled"
+      ],
+      "type": "boolean",
+      "section": "Visibility",
+      "category": "Behavior",
+      "group": "Visibility",
+      "kind": "boolean",
+      "value": false,
+      "own": true
     },
     {
       "name": "visible",
@@ -24607,6 +29616,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -24656,6 +29678,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -24769,6 +29804,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -25841,6 +30903,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -25852,6 +30936,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -26146,19 +31252,6 @@ export const WIDGET_PROPS = {
       "kind": "number",
       "value": 2,
       "own": true
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
     },
     {
       "name": "filter",
@@ -26518,6 +31611,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -26567,6 +31673,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -26676,6 +31795,33 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": false,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "buttonBgColor",
@@ -27890,6 +33036,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -27901,6 +33069,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -28192,19 +33382,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -28580,6 +33757,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -28629,6 +33819,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -28779,6 +33982,20 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
       "name": "barColor",
       "aliases": [
         "barColor"
@@ -28790,6 +34007,19 @@ export const WIDGET_PROPS = {
       "kind": "color",
       "value": "",
       "own": true
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "candleDownColor",
@@ -29971,6 +35201,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -29982,6 +35234,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -30273,19 +35547,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -30687,6 +35948,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -30736,6 +36010,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -30845,6 +36132,33 @@ export const WIDGET_PROPS = {
       "kind": "color",
       "value": "",
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "checked",
@@ -31967,6 +37281,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -31978,6 +37314,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -32269,19 +37627,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -32631,6 +37976,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -32680,6 +38038,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -32775,6 +38146,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -33898,6 +39296,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -33909,6 +39329,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -34203,19 +39645,6 @@ export const WIDGET_PROPS = {
       "kind": "number",
       "value": 0,
       "own": true
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
     },
     {
       "name": "filter",
@@ -34562,6 +39991,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -34611,6 +40053,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -34746,6 +40201,33 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": true,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -36134,6 +41616,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -36145,6 +41649,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -36436,19 +41962,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -36824,6 +42337,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -36886,6 +42412,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -37047,6 +42586,33 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": true,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -38248,6 +43814,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -38259,6 +43847,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -38550,19 +44160,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -38938,6 +44535,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -39000,6 +44610,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -39109,6 +44732,33 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": false,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -40292,6 +45942,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -40303,6 +45975,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -40594,19 +46288,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -40983,6 +46664,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -41045,6 +46739,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -41140,6 +46847,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -42270,6 +48004,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -42281,6 +48037,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -42572,19 +48350,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -42986,6 +48751,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -43061,6 +48839,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -43156,6 +48947,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -44241,6 +50059,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -44252,6 +50092,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -44543,19 +50405,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -44918,6 +50767,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -44967,6 +50829,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -45062,6 +50937,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -46468,19 +52370,6 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
       "name": "filter",
       "aliases": [
         "filter"
@@ -46849,6 +52738,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -46898,6 +52800,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -46993,6 +52908,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -48427,19 +54369,6 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
       "name": "filter",
       "aliases": [
         "filter"
@@ -48784,6 +54713,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -48833,6 +54775,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -48928,6 +54883,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -50204,6 +56186,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -50215,6 +56219,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -50506,19 +56532,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -50920,6 +56933,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -50969,6 +56995,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -51064,6 +57103,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -52142,6 +58208,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -52153,6 +58241,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -52444,19 +58554,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -52806,6 +58903,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -52855,6 +58965,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -52963,6 +59086,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -53338,6 +59488,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "longPressMs",
+      "aliases": [
+        "longPressMs"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 300,
+      "own": true
+    },
+    {
       "name": "overscrollBehavior",
       "aliases": [
         "overscrollBehavior"
@@ -53531,6 +59694,19 @@ export const WIDGET_PROPS = {
       "kind": "scalar",
       "value": "",
       "own": false
+    },
+    {
+      "name": "touchAction",
+      "aliases": [
+        "touchAction"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": true
     },
     {
       "name": "vectorEffect",
@@ -54178,6 +60354,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -54189,6 +60387,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -54480,19 +60700,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -55023,6 +61230,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -55072,6 +61292,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -55180,6 +61413,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -56377,6 +62637,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -56388,6 +62670,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -56679,19 +62983,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -57041,6 +63332,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -57090,6 +63394,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -57185,6 +63502,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -58361,6 +64705,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -58372,6 +64738,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -58663,19 +65051,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -59056,6 +65431,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -59105,6 +65493,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -59294,6 +65695,33 @@ export const WIDGET_PROPS = {
       "kind": "scalar",
       "value": "`0 4px 12px ${colors.primary}40`",
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -60456,6 +66884,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -60467,6 +66917,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -60733,10 +67205,10 @@ export const WIDGET_PROPS = {
         "BL"
       ],
       "values": [
-        12,
-        12,
-        12,
-        12
+        16,
+        16,
+        16,
+        16
       ],
       "mode": "sides",
       "displayOrder": [
@@ -60761,19 +67233,6 @@ export const WIDGET_PROPS = {
       "kind": "scalar",
       "value": "none",
       "own": true
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
     },
     {
       "name": "filter",
@@ -61133,6 +67592,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -61182,6 +67654,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -61321,6 +67806,33 @@ export const WIDGET_PROPS = {
       "kind": "json",
       "value": [],
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -62428,6 +68940,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -62439,6 +68973,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -62733,19 +69289,6 @@ export const WIDGET_PROPS = {
       "kind": "number",
       "value": 4,
       "own": true
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
     },
     {
       "name": "filter",
@@ -63092,6 +69635,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -63141,6 +69697,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -63236,6 +69805,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -64407,6 +71003,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -64418,6 +71036,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -64709,19 +71349,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -65084,6 +71711,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -65133,6 +71773,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -65228,6 +71881,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -66378,6 +73058,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -66389,6 +73091,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -66680,19 +73404,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -67068,6 +73779,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -67117,6 +73841,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -67212,6 +73949,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -68310,6 +75074,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -68321,6 +75107,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -68612,19 +75420,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -68974,6 +75769,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -69023,6 +75831,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -69132,6 +75953,33 @@ export const WIDGET_PROPS = {
       "kind": "scalar",
       "value": "",
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "circular",
@@ -70276,6 +77124,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -70287,6 +77157,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -70578,19 +77470,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -70940,6 +77819,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -70989,6 +77881,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -71084,6 +77989,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -72358,6 +79290,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -72369,6 +79323,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -72660,19 +79636,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -73121,6 +80084,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -73170,6 +80146,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -73265,6 +80254,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -74389,6 +81405,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -74400,6 +81438,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -74696,19 +81756,6 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
       "name": "filter",
       "aliases": [
         "filter"
@@ -74834,6 +81881,2033 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": true,
       "own": false
+    },
+    {
+      "name": "className",
+      "aliases": [
+        "className",
+        "class"
+      ],
+      "type": "string",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Identity",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "id",
+      "aliases": [
+        "id"
+      ],
+      "type": "string",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Identity",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "disableTransform",
+      "aliases": [
+        "disableTransform"
+      ],
+      "type": "boolean",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Advanced",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    }
+  ],
+  "JoinedGroup": [
+    {
+      "name": "aspectRatio",
+      "aliases": [
+        "aspectRatio"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gapX",
+      "aliases": [
+        "gapX"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gapY",
+      "aliases": [
+        "gapY"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "marginBottom",
+      "aliases": [
+        "marginBottom",
+        "mb"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginLeft",
+      "aliases": [
+        "marginLeft",
+        "ml",
+        "mx",
+        "marginHorizontal"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginRight",
+      "aliases": [
+        "marginRight",
+        "mr"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginTop",
+      "aliases": [
+        "marginTop",
+        "mt",
+        "my",
+        "marginVertical"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingBottom",
+      "aliases": [
+        "paddingBottom",
+        "pb"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingLeft",
+      "aliases": [
+        "paddingLeft",
+        "pl",
+        "px",
+        "paddingHorizontal"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingRight",
+      "aliases": [
+        "paddingRight",
+        "pr"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingTop",
+      "aliases": [
+        "paddingTop",
+        "pt",
+        "py",
+        "paddingVertical"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "order",
+      "aliases": [
+        "order"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyItems",
+      "aliases": [
+        "justifyItems"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifySelf",
+      "aliases": [
+        "justifySelf"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "overflowWrap",
+      "aliases": [
+        "overflowWrap"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "backgroundClip",
+      "aliases": [
+        "backgroundClip"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "borderBottom",
+      "aliases": [
+        "borderBottom"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderLeft",
+      "aliases": [
+        "borderLeft"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderRight",
+      "aliases": [
+        "borderRight"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderTop",
+      "aliases": [
+        "borderTop"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "outerRadius",
+      "aliases": [
+        "outerRadius"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Border Radius",
+      "kind": "number",
+      "value": "OUTER_RADIUS",
+      "own": true
+    },
+    {
+      "name": "seamRadius",
+      "aliases": [
+        "seamRadius"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Border Radius",
+      "kind": "number",
+      "value": "SEAM_RADIUS",
+      "own": true
+    },
+    {
+      "name": "appearance",
+      "aliases": [
+        "appearance"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "mixBlendMode",
+      "aliases": [
+        "mixBlendMode"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "accentColor",
+      "aliases": [
+        "accentColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "clipPath",
+      "aliases": [
+        "clipPath"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fill",
+      "aliases": [
+        "fill"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fillOpacity",
+      "aliases": [
+        "fillOpacity"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "fontStretch",
+      "aliases": [
+        "fontStretch"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "forcedColorAdjust",
+      "aliases": [
+        "forcedColorAdjust"
+      ],
+      "type": "'auto' | 'none'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "none"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "gradient",
+      "aliases": [
+        "gradient"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridArea",
+      "aliases": [
+        "gridArea"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridAutoColumns",
+      "aliases": [
+        "gridAutoColumns"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridAutoFlow",
+      "aliases": [
+        "gridAutoFlow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridColumn",
+      "aliases": [
+        "gridColumn"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridRow",
+      "aliases": [
+        "gridRow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateAreas",
+      "aliases": [
+        "gridTemplateAreas"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateColumns",
+      "aliases": [
+        "gridTemplateColumns"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateRows",
+      "aliases": [
+        "gridTemplateRows"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "grow",
+      "aliases": [
+        "grow"
+      ],
+      "type": "boolean",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "boolean",
+      "value": true,
+      "own": true
+    },
+    {
+      "name": "isolation",
+      "aliases": [
+        "isolation"
+      ],
+      "type": "'auto' | 'isolate'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "isolate"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "joined",
+      "aliases": [
+        "joined"
+      ],
+      "type": "boolean",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "boolean",
+      "value": true,
+      "own": true
+    },
+    {
+      "name": "lineClamp",
+      "aliases": [
+        "lineClamp"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "listStyle",
+      "aliases": [
+        "listStyle"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "overscrollBehavior",
+      "aliases": [
+        "overscrollBehavior"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "placeContent",
+      "aliases": [
+        "placeContent"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "placeItems",
+      "aliases": [
+        "placeItems"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "pressEffect",
+      "aliases": [
+        "pressEffect"
+      ],
+      "type": "boolean",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "resize",
+      "aliases": [
+        "resize"
+      ],
+      "type": "'none' | 'both' | 'horizontal' | 'vertical' | 'block' | 'inline'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "none",
+        "both",
+        "horizontal",
+        "vertical",
+        "block",
+        "inline"
+      ],
+      "value": "none",
+      "own": false
+    },
+    {
+      "name": "scrollbarWidth",
+      "aliases": [
+        "scrollbarWidth"
+      ],
+      "type": "'auto' | 'thin' | 'none'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "thin",
+        "none"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "stopColor",
+      "aliases": [
+        "stopColor"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "stopOpacity",
+      "aliases": [
+        "stopOpacity"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "stroke",
+      "aliases": [
+        "stroke"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeDasharray",
+      "aliases": [
+        "strokeDasharray"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeLinecap",
+      "aliases": [
+        "strokeLinecap"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeLinejoin",
+      "aliases": [
+        "strokeLinejoin"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textFillColor",
+      "aliases": [
+        "textFillColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textUnderlineOffset",
+      "aliases": [
+        "textUnderlineOffset"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "vectorEffect",
+      "aliases": [
+        "vectorEffect"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "verticalAlign",
+      "aliases": [
+        "verticalAlign"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "webkitBoxOrient",
+      "aliases": [
+        "webkitBoxOrient"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "willChange",
+      "aliases": [
+        "willChange"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "colorScheme",
+      "aliases": [
+        "colorScheme"
+      ],
+      "type": "'light' | 'dark' | 'light dark' | 'dark light' | 'normal' | 'only light' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fontVariantNumeric",
+      "aliases": [
+        "fontVariantNumeric"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textDecorationColor",
+      "aliases": [
+        "textDecorationColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textOverflow",
+      "aliases": [
+        "textOverflow"
+      ],
+      "type": "'clip' | 'ellipsis' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textShadow",
+      "aliases": [
+        "textShadow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "whiteSpace",
+      "aliases": [
+        "whiteSpace"
+      ],
+      "type": "'normal' | 'nowrap' | 'pre' | 'pre-wrap' | 'pre-line' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "rotate",
+      "aliases": [
+        "rotate"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "scale",
+      "aliases": [
+        "scale"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transform",
+      "aliases": [
+        "transform"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transformOrigin",
+      "aliases": [
+        "transformOrigin"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "translate",
+      "aliases": [
+        "translate"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "animation",
+      "aliases": [
+        "animation"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Animation",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transition",
+      "aliases": [
+        "transition"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Animation",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bottom",
+      "aliases": [
+        "bottom"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "end",
+      "aliases": [
+        "end"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "inset",
+      "aliases": [
+        "inset"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "left",
+      "aliases": [
+        "left"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "pos",
+      "aliases": [
+        "pos",
+        "position"
+      ],
+      "type": "'static' | 'relative' | 'absolute' | 'fixed' | 'sticky' | 'stack'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "enum",
+      "options": [
+        "static",
+        "relative",
+        "absolute",
+        "fixed",
+        "sticky",
+        "stack"
+      ],
+      "value": "static",
+      "own": false
+    },
+    {
+      "name": "right",
+      "aliases": [
+        "right"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "start",
+      "aliases": [
+        "start"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "top",
+      "aliases": [
+        "top"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "z",
+      "aliases": [
+        "z",
+        "zIndex"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "center",
+      "aliases": [
+        "center"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "centerX",
+      "aliases": [
+        "centerX"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "centerY",
+      "aliases": [
+        "centerY"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "full",
+      "aliases": [
+        "full"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "fullHeight",
+      "aliases": [
+        "fullHeight"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "fullWidth",
+      "aliases": [
+        "fullWidth"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "height",
+      "aliases": [
+        "height",
+        "h"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "width"
+    },
+    {
+      "name": "width",
+      "aliases": [
+        "width",
+        "w"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "maxHeight",
+      "aliases": [
+        "maxHeight",
+        "maxH"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "maxWidth"
+    },
+    {
+      "name": "maxWidth",
+      "aliases": [
+        "maxWidth",
+        "maxW"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "minHeight",
+      "aliases": [
+        "minHeight",
+        "minH"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "minWidth"
+    },
+    {
+      "name": "minWidth",
+      "aliases": [
+        "minWidth",
+        "minW"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "gap",
+      "aliases": [
+        "gap"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "number",
+      "value": 8,
+      "own": true
+    },
+    {
+      "name": "margin",
+      "aliases": [
+        "margin",
+        "m"
+      ],
+      "type": "Margin",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "box",
+      "sides": [
+        "marginTop",
+        "marginRight",
+        "marginBottom",
+        "marginLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "own": false
+    },
+    {
+      "name": "padding",
+      "aliases": [
+        "padding",
+        "p"
+      ],
+      "type": "Padding",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "box",
+      "sides": [
+        "paddingTop",
+        "paddingRight",
+        "paddingBottom",
+        "paddingLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "own": false
+    },
+    {
+      "name": "flex",
+      "aliases": [
+        "flex",
+        "expand"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexGrow",
+      "aliases": [
+        "flexGrow"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexShrink",
+      "aliases": [
+        "flexShrink"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
+      "name": "alignSelf",
+      "aliases": [
+        "alignSelf",
+        "selfAlign"
+      ],
+      "type": "AlignSelf",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "string",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
+      "name": "boxSizing",
+      "aliases": [
+        "boxSizing"
+      ],
+      "type": "'border-box' | 'content-box'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "border-box",
+        "content-box"
+      ],
+      "value": "border-box",
+      "own": false
+    },
+    {
+      "name": "direction",
+      "aliases": [
+        "direction",
+        "flexDirection"
+      ],
+      "type": "'row' | 'column'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "row",
+        "column"
+      ],
+      "value": "row",
+      "own": true
+    },
+    {
+      "name": "display",
+      "aliases": [
+        "display"
+      ],
+      "type": "string",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "overflow",
+      "aliases": [
+        "overflow"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "overflowX",
+      "aliases": [
+        "overflowX"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "overflowY",
+      "aliases": [
+        "overflowY"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "backgroundColor",
+      "aliases": [
+        "backgroundColor",
+        "bg",
+        "bgColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgImage",
+      "aliases": [
+        "bgImage"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgPosition",
+      "aliases": [
+        "bgPosition"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgRepeat",
+      "aliases": [
+        "bgRepeat"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgSize",
+      "aliases": [
+        "bgSize"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "border",
+      "aliases": [
+        "border"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "box",
+      "sides": [
+        "borderTop",
+        "borderRight",
+        "borderBottom",
+        "borderLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        2,
+        3,
+        1,
+        0
+      ],
+      "own": false
+    },
+    {
+      "name": "borderColor",
+      "aliases": [
+        "borderColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "borderWidth",
+      "aliases": [
+        "borderWidth"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "borderRadius",
+      "aliases": [
+        "borderRadius",
+        "rounded"
+      ],
+      "type": "number | string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Border Radius",
+      "kind": "box",
+      "sides": [
+        "borderTopLeftRadius",
+        "borderTopRightRadius",
+        "borderBottomRightRadius",
+        "borderBottomLeftRadius"
+      ],
+      "labels": [
+        "TL",
+        "TR",
+        "BR",
+        "BL"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "own": false
+    },
+    {
+      "name": "boxShadow",
+      "aliases": [
+        "boxShadow",
+        "shadow",
+        "elevation"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Shadows",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "filter",
+      "aliases": [
+        "filter"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "maskImage",
+      "aliases": [
+        "maskImage"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "opacity",
+      "aliases": [
+        "opacity"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
+      "own": false
+    },
+    {
+      "name": "cursor",
+      "aliases": [
+        "cursor"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Behavior",
+      "group": "Interactions",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "color",
+      "aliases": [
+        "color",
+        "textColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fontSize",
+      "aliases": [
+        "fontSize",
+        "size"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "fontStyle",
+      "aliases": [
+        "fontStyle"
+      ],
+      "type": "'normal' | 'italic' | 'oblique' | string",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "disabled",
+      "aliases": [
+        "disabled"
+      ],
+      "type": "boolean",
+      "section": "Visibility",
+      "category": "Behavior",
+      "group": "Visibility",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "visible",
+      "aliases": [
+        "visible"
+      ],
+      "type": "boolean",
+      "section": "Visibility",
+      "category": "Behavior",
+      "group": "Visibility",
+      "kind": "boolean",
+      "value": true,
+      "own": false
+    },
+    {
+      "name": "bordered",
+      "aliases": [
+        "bordered"
+      ],
+      "type": "boolean",
+      "section": "Behavior",
+      "category": "Behavior",
+      "group": "Interactions",
+      "kind": "boolean",
+      "value": false,
+      "own": true
     },
     {
       "name": "className",
@@ -75058,6 +84132,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -75107,6 +84194,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -75202,6 +84302,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -76321,6 +85448,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -76332,6 +85481,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -76623,19 +85794,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -76985,6 +86143,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -77034,6 +86205,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -77129,6 +86313,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -78292,6 +87503,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -78303,6 +87536,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -78597,19 +87852,6 @@ export const WIDGET_PROPS = {
       "kind": "number",
       "value": 0,
       "own": true
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
     },
     {
       "name": "filter",
@@ -78956,6 +88198,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -79018,6 +88273,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -79113,6 +88381,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -80237,6 +89532,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -80248,6 +89565,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -80539,19 +89878,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -80927,6 +90253,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -80989,6 +90328,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -81098,6 +90450,33 @@ export const WIDGET_PROPS = {
       "kind": "scalar",
       "value": "DEFAULT_ATTRIBUTION",
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -82315,6 +91694,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -82326,6 +91727,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -82617,19 +92040,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -83018,6 +92428,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -83067,6 +92490,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -83204,6 +92640,20 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
       "name": "blockquoteBorderColor",
       "aliases": [
         "blockquoteBorderColor"
@@ -83315,6 +92765,19 @@ export const WIDGET_PROPS = {
         2
       ],
       "own": true
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -84896,6 +94359,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -84907,6 +94392,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -85198,19 +94705,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -85587,6 +95081,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -85636,6 +95143,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -85731,6 +95251,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -86868,6 +96415,28 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -86879,6 +96448,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -87170,19 +96761,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -87545,6 +97123,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -87594,6 +97185,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -87702,6 +97306,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -88821,6 +98452,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -88832,6 +98485,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -89123,19 +98798,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -89812,7 +99474,8 @@ export const WIDGET_PROPS = {
     {
       "name": "backdropFilter",
       "aliases": [
-        "backdropFilter"
+        "backdropFilter",
+        "backdropBlur"
       ],
       "type": "string",
       "section": "Appearance",
@@ -90031,6 +99694,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -90080,6 +99756,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -90202,6 +99891,33 @@ export const WIDGET_PROPS = {
       "kind": "color",
       "value": "",
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -91333,6 +101049,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -91344,6 +101082,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -91635,19 +101395,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -91997,6 +101744,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -92046,6 +101806,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -92141,6 +101914,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -93304,6 +103104,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -93315,6 +103137,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -93606,19 +103450,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -94012,6 +103843,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -94061,6 +103905,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -94156,6 +104013,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -95311,6 +105195,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -95322,6 +105228,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -95612,19 +105540,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -95974,6 +105889,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -96023,6 +105951,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -96132,6 +106073,33 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": false,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -97280,6 +107248,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -97291,6 +107281,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -97582,19 +107594,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -97970,6 +107969,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -98019,6 +108031,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -98114,6 +108139,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -99207,6 +109259,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -99218,6 +109292,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -99509,19 +109605,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -99871,6 +109954,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -99920,6 +110016,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -100029,6 +110138,33 @@ export const WIDGET_PROPS = {
       "kind": "color",
       "value": "",
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -101147,6 +111283,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -101158,6 +111316,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -101449,19 +111629,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -101811,6 +111978,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -101860,6 +112040,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -101982,6 +112175,33 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": false,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -103157,6 +113377,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -103168,6 +113410,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -103459,19 +113723,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -103848,6 +114099,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -103910,6 +114174,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -104005,6 +114282,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -105150,6 +115454,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -105161,6 +115487,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -105428,19 +115776,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -105816,6 +116151,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -105865,6 +116213,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -105960,6 +116321,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -107380,19 +117768,6 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
       "name": "filter",
       "aliases": [
         "filter"
@@ -107750,6 +118125,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -107851,6 +118239,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -107962,6 +118363,20 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
       "name": "basePath",
       "aliases": [
         "basePath"
@@ -107973,6 +118388,19 @@ export const WIDGET_PROPS = {
       "kind": "scalar",
       "value": "",
       "own": true
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -109126,6 +119554,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -109137,6 +119587,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -109428,19 +119900,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -109790,6 +120249,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -109839,6 +120311,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -109934,6 +120419,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -111093,6 +121605,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -111104,6 +121638,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -111395,19 +121951,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -111757,6 +122300,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -111806,6 +122362,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -111915,6 +122484,33 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": false,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -113170,6 +123766,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -113181,6 +123799,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -113472,19 +124112,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -114147,6 +124774,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -114196,6 +124836,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -114291,6 +124944,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -115449,6 +126129,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -115460,6 +126162,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -115751,19 +126475,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -116150,6 +126861,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -116199,6 +126923,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -116294,6 +127031,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -117363,6 +128127,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -117374,6 +128160,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -117665,19 +128473,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -118027,6 +128822,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -118076,6 +128884,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -118187,6 +129008,20 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
       "name": "backLabel",
       "aliases": [
         "backLabel"
@@ -118198,6 +129033,19 @@ export const WIDGET_PROPS = {
       "kind": "scalar",
       "value": "Back",
       "own": true
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -119330,6 +130178,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -119341,6 +130211,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -119635,19 +130527,6 @@ export const WIDGET_PROPS = {
       "kind": "scalar",
       "value": "",
       "own": true
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
     },
     {
       "name": "filter",
@@ -120020,6 +130899,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -120069,6 +130961,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -120178,6 +131083,33 @@ export const WIDGET_PROPS = {
       "kind": "color",
       "value": "",
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -121283,6 +132215,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -121294,6 +132248,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -121585,19 +132561,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -121970,6 +132933,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -122019,6 +132995,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -122143,6 +133132,20 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
       "name": "badges",
       "aliases": [
         "badges"
@@ -122154,6 +133157,19 @@ export const WIDGET_PROPS = {
       "kind": "json",
       "value": [],
       "own": true
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "buttonColor",
@@ -123315,6 +134331,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -123326,6 +134364,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -123617,19 +134677,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -124010,6 +135057,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -124059,6 +135119,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -124154,6 +135227,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -125302,6 +136402,28 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -125313,6 +136435,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -125604,19 +136748,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -126079,6 +137210,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -126128,6 +137272,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -126237,6 +137394,33 @@ export const WIDGET_PROPS = {
       "kind": "json",
       "value": "listAccents()",
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -127342,6 +138526,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -127353,6 +138559,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -127649,19 +138877,6 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
       "name": "filter",
       "aliases": [
         "filter"
@@ -127856,6 +139071,1983 @@ export const WIDGET_PROPS = {
       "own": true
     }
   ],
+  "ThemeSystem": [
+    {
+      "name": "aspectRatio",
+      "aliases": [
+        "aspectRatio"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gapX",
+      "aliases": [
+        "gapX"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gapY",
+      "aliases": [
+        "gapY"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "marginBottom",
+      "aliases": [
+        "marginBottom",
+        "mb"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginLeft",
+      "aliases": [
+        "marginLeft",
+        "ml",
+        "mx",
+        "marginHorizontal"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginRight",
+      "aliases": [
+        "marginRight",
+        "mr"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "marginTop",
+      "aliases": [
+        "marginTop",
+        "mt",
+        "my",
+        "marginVertical"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingBottom",
+      "aliases": [
+        "paddingBottom",
+        "pb"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingLeft",
+      "aliases": [
+        "paddingLeft",
+        "pl",
+        "px",
+        "paddingHorizontal"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingRight",
+      "aliases": [
+        "paddingRight",
+        "pr"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "paddingTop",
+      "aliases": [
+        "paddingTop",
+        "pt",
+        "py",
+        "paddingVertical"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "order",
+      "aliases": [
+        "order"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyItems",
+      "aliases": [
+        "justifyItems"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifySelf",
+      "aliases": [
+        "justifySelf"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "overflowWrap",
+      "aliases": [
+        "overflowWrap"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "backgroundClip",
+      "aliases": [
+        "backgroundClip"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "borderBottom",
+      "aliases": [
+        "borderBottom"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderLeft",
+      "aliases": [
+        "borderLeft"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderRight",
+      "aliases": [
+        "borderRight"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "borderTop",
+      "aliases": [
+        "borderTop"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "appearance",
+      "aliases": [
+        "appearance"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "mixBlendMode",
+      "aliases": [
+        "mixBlendMode"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "accentColor",
+      "aliases": [
+        "accentColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "clipPath",
+      "aliases": [
+        "clipPath"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fill",
+      "aliases": [
+        "fill"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fillOpacity",
+      "aliases": [
+        "fillOpacity"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "fontStretch",
+      "aliases": [
+        "fontStretch"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "forcedColorAdjust",
+      "aliases": [
+        "forcedColorAdjust"
+      ],
+      "type": "'auto' | 'none'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "none"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "gradient",
+      "aliases": [
+        "gradient"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridArea",
+      "aliases": [
+        "gridArea"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridAutoColumns",
+      "aliases": [
+        "gridAutoColumns"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridAutoFlow",
+      "aliases": [
+        "gridAutoFlow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridColumn",
+      "aliases": [
+        "gridColumn"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridRow",
+      "aliases": [
+        "gridRow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateAreas",
+      "aliases": [
+        "gridTemplateAreas"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateColumns",
+      "aliases": [
+        "gridTemplateColumns"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "gridTemplateRows",
+      "aliases": [
+        "gridTemplateRows"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "isolation",
+      "aliases": [
+        "isolation"
+      ],
+      "type": "'auto' | 'isolate'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "isolate"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "labels",
+      "aliases": [
+        "labels"
+      ],
+      "type": "Partial<Record<string, string>>",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "json",
+      "value": {},
+      "own": true
+    },
+    {
+      "name": "lineClamp",
+      "aliases": [
+        "lineClamp"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "listStyle",
+      "aliases": [
+        "listStyle"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "overscrollBehavior",
+      "aliases": [
+        "overscrollBehavior"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "placeContent",
+      "aliases": [
+        "placeContent"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "placeItems",
+      "aliases": [
+        "placeItems"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "pressEffect",
+      "aliases": [
+        "pressEffect"
+      ],
+      "type": "boolean",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "resize",
+      "aliases": [
+        "resize"
+      ],
+      "type": "'none' | 'both' | 'horizontal' | 'vertical' | 'block' | 'inline'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "none",
+        "both",
+        "horizontal",
+        "vertical",
+        "block",
+        "inline"
+      ],
+      "value": "none",
+      "own": false
+    },
+    {
+      "name": "scrollbarWidth",
+      "aliases": [
+        "scrollbarWidth"
+      ],
+      "type": "'auto' | 'thin' | 'none'",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "thin",
+        "none"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "stopColor",
+      "aliases": [
+        "stopColor"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "stopOpacity",
+      "aliases": [
+        "stopOpacity"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "stroke",
+      "aliases": [
+        "stroke"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeDasharray",
+      "aliases": [
+        "strokeDasharray"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeLinecap",
+      "aliases": [
+        "strokeLinecap"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "strokeLinejoin",
+      "aliases": [
+        "strokeLinejoin"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textFillColor",
+      "aliases": [
+        "textFillColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textUnderlineOffset",
+      "aliases": [
+        "textUnderlineOffset"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "vectorEffect",
+      "aliases": [
+        "vectorEffect"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "verticalAlign",
+      "aliases": [
+        "verticalAlign"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "webkitBoxOrient",
+      "aliases": [
+        "webkitBoxOrient"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "willChange",
+      "aliases": [
+        "willChange"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "colorScheme",
+      "aliases": [
+        "colorScheme"
+      ],
+      "type": "'light' | 'dark' | 'light dark' | 'dark light' | 'normal' | 'only light' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fontVariantNumeric",
+      "aliases": [
+        "fontVariantNumeric"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textDecorationColor",
+      "aliases": [
+        "textDecorationColor"
+      ],
+      "type": "Color",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textOverflow",
+      "aliases": [
+        "textOverflow"
+      ],
+      "type": "'clip' | 'ellipsis' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "textShadow",
+      "aliases": [
+        "textShadow"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "whiteSpace",
+      "aliases": [
+        "whiteSpace"
+      ],
+      "type": "'normal' | 'nowrap' | 'pre' | 'pre-wrap' | 'pre-line' | string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "rotate",
+      "aliases": [
+        "rotate"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "scale",
+      "aliases": [
+        "scale"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transform",
+      "aliases": [
+        "transform"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transformOrigin",
+      "aliases": [
+        "transformOrigin"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "translate",
+      "aliases": [
+        "translate"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Transform",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "animation",
+      "aliases": [
+        "animation"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Animation",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "transition",
+      "aliases": [
+        "transition"
+      ],
+      "type": "string",
+      "section": "Content",
+      "category": "Visual",
+      "group": "Animation",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bottom",
+      "aliases": [
+        "bottom"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "end",
+      "aliases": [
+        "end"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "inset",
+      "aliases": [
+        "inset"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "left",
+      "aliases": [
+        "left"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "pos",
+      "aliases": [
+        "pos",
+        "position"
+      ],
+      "type": "'static' | 'relative' | 'absolute' | 'fixed' | 'sticky' | 'stack'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "enum",
+      "options": [
+        "static",
+        "relative",
+        "absolute",
+        "fixed",
+        "sticky",
+        "stack"
+      ],
+      "value": "static",
+      "own": false
+    },
+    {
+      "name": "right",
+      "aliases": [
+        "right"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "start",
+      "aliases": [
+        "start"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "top",
+      "aliases": [
+        "top"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "z",
+      "aliases": [
+        "z",
+        "zIndex"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Position",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "center",
+      "aliases": [
+        "center"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "centerX",
+      "aliases": [
+        "centerX"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "centerY",
+      "aliases": [
+        "centerY"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "full",
+      "aliases": [
+        "full"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "fullHeight",
+      "aliases": [
+        "fullHeight"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "fullWidth",
+      "aliases": [
+        "fullWidth"
+      ],
+      "type": "boolean",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "height",
+      "aliases": [
+        "height",
+        "h"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "width"
+    },
+    {
+      "name": "width",
+      "aliases": [
+        "width",
+        "w"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Size",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "maxHeight",
+      "aliases": [
+        "maxHeight",
+        "maxH"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "maxWidth"
+    },
+    {
+      "name": "maxWidth",
+      "aliases": [
+        "maxWidth",
+        "maxW"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "minHeight",
+      "aliases": [
+        "minHeight",
+        "minH"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "pair": "minWidth"
+    },
+    {
+      "name": "minWidth",
+      "aliases": [
+        "minWidth",
+        "minW"
+      ],
+      "type": "Size",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Constraints",
+      "kind": "scalar",
+      "value": "",
+      "own": false,
+      "redundant": true
+    },
+    {
+      "name": "gap",
+      "aliases": [
+        "gap"
+      ],
+      "type": "number | string",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "margin",
+      "aliases": [
+        "margin",
+        "m"
+      ],
+      "type": "Margin",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "box",
+      "sides": [
+        "marginTop",
+        "marginRight",
+        "marginBottom",
+        "marginLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "own": false
+    },
+    {
+      "name": "padding",
+      "aliases": [
+        "padding",
+        "p"
+      ],
+      "type": "Padding",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Spacing",
+      "kind": "box",
+      "sides": [
+        "paddingTop",
+        "paddingRight",
+        "paddingBottom",
+        "paddingLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        3,
+        0,
+        1,
+        2
+      ],
+      "own": false
+    },
+    {
+      "name": "flex",
+      "aliases": [
+        "flex",
+        "expand"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexGrow",
+      "aliases": [
+        "flexGrow"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "flexShrink",
+      "aliases": [
+        "flexShrink"
+      ],
+      "type": "number",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Flex",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
+      "name": "alignSelf",
+      "aliases": [
+        "alignSelf",
+        "selfAlign"
+      ],
+      "type": "AlignSelf",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "string",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
+      "name": "boxSizing",
+      "aliases": [
+        "boxSizing"
+      ],
+      "type": "'border-box' | 'content-box'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "border-box",
+        "content-box"
+      ],
+      "value": "border-box",
+      "own": false
+    },
+    {
+      "name": "display",
+      "aliases": [
+        "display"
+      ],
+      "type": "string",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "flexDirection",
+      "aliases": [
+        "flexDirection",
+        "direction"
+      ],
+      "type": "'row' | 'column' | 'row-reverse' | 'column-reverse'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "row",
+        "column",
+        "row-reverse",
+        "column-reverse"
+      ],
+      "value": "row",
+      "own": false
+    },
+    {
+      "name": "overflow",
+      "aliases": [
+        "overflow"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "overflowX",
+      "aliases": [
+        "overflowX"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "overflowY",
+      "aliases": [
+        "overflowY"
+      ],
+      "type": "'auto' | 'hidden' | 'visible' | 'scroll' | 'clip'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Overflow",
+      "kind": "enum",
+      "options": [
+        "auto",
+        "hidden",
+        "visible",
+        "scroll",
+        "clip"
+      ],
+      "value": "auto",
+      "own": false
+    },
+    {
+      "name": "backgroundColor",
+      "aliases": [
+        "backgroundColor",
+        "bg",
+        "bgColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgImage",
+      "aliases": [
+        "bgImage"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgPosition",
+      "aliases": [
+        "bgPosition"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgRepeat",
+      "aliases": [
+        "bgRepeat"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "bgSize",
+      "aliases": [
+        "bgSize"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Background",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "border",
+      "aliases": [
+        "border"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "box",
+      "sides": [
+        "borderTop",
+        "borderRight",
+        "borderBottom",
+        "borderLeft"
+      ],
+      "labels": [
+        "Top",
+        "Right",
+        "Bottom",
+        "Left"
+      ],
+      "values": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        2,
+        3,
+        1,
+        0
+      ],
+      "own": false
+    },
+    {
+      "name": "borderColor",
+      "aliases": [
+        "borderColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "borderWidth",
+      "aliases": [
+        "borderWidth"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Borders",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "borderRadius",
+      "aliases": [
+        "borderRadius",
+        "rounded"
+      ],
+      "type": "number | string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Border Radius",
+      "kind": "box",
+      "sides": [
+        "borderTopLeftRadius",
+        "borderTopRightRadius",
+        "borderBottomRightRadius",
+        "borderBottomLeftRadius"
+      ],
+      "labels": [
+        "TL",
+        "TR",
+        "BR",
+        "BL"
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "mode": "sides",
+      "displayOrder": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "own": false
+    },
+    {
+      "name": "boxShadow",
+      "aliases": [
+        "boxShadow",
+        "shadow",
+        "elevation"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Shadows",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "filter",
+      "aliases": [
+        "filter"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "maskImage",
+      "aliases": [
+        "maskImage"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "opacity",
+      "aliases": [
+        "opacity"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Style",
+      "group": "Effects",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "kind": "slider",
+      "value": 1,
+      "own": false
+    },
+    {
+      "name": "cursor",
+      "aliases": [
+        "cursor"
+      ],
+      "type": "string",
+      "section": "Appearance",
+      "category": "Behavior",
+      "group": "Interactions",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "color",
+      "aliases": [
+        "color",
+        "textColor"
+      ],
+      "type": "Color",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "color",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "fontSize",
+      "aliases": [
+        "fontSize",
+        "size"
+      ],
+      "type": "number",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "fontStyle",
+      "aliases": [
+        "fontStyle"
+      ],
+      "type": "'normal' | 'italic' | 'oblique' | string",
+      "section": "Appearance",
+      "category": "Visual",
+      "group": "Typography",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "disabled",
+      "aliases": [
+        "disabled"
+      ],
+      "type": "boolean",
+      "section": "Visibility",
+      "category": "Behavior",
+      "group": "Visibility",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    },
+    {
+      "name": "visible",
+      "aliases": [
+        "visible"
+      ],
+      "type": "boolean",
+      "section": "Visibility",
+      "category": "Behavior",
+      "group": "Visibility",
+      "kind": "boolean",
+      "value": true,
+      "own": false
+    },
+    {
+      "name": "className",
+      "aliases": [
+        "className",
+        "class"
+      ],
+      "type": "string",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Identity",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "id",
+      "aliases": [
+        "id"
+      ],
+      "type": "string",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Identity",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
+      "name": "disableTransform",
+      "aliases": [
+        "disableTransform"
+      ],
+      "type": "boolean",
+      "section": "Advanced",
+      "category": "Advanced",
+      "group": "Advanced",
+      "kind": "boolean",
+      "value": false,
+      "own": false
+    }
+  ],
   "ThemeToggle": [
     {
       "name": "aspectRatio",
@@ -128038,6 +141230,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -128087,6 +141292,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -128182,6 +141400,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -129275,6 +142520,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -129286,6 +142553,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -129577,19 +142866,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -129939,6 +143215,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -129988,6 +143277,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -130097,6 +143399,33 @@ export const WIDGET_PROPS = {
       "kind": "number",
       "value": 6,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -131237,6 +144566,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -131248,6 +144599,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -131542,19 +144915,6 @@ export const WIDGET_PROPS = {
       "kind": "scalar",
       "value": "0 2px 8px rgba(0,0,0,0.15)",
       "own": true
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
-      "kind": "scalar",
-      "value": "",
-      "own": false
     },
     {
       "name": "filter",
@@ -131959,6 +145319,19 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -132008,6 +145381,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -132129,6 +145515,33 @@ export const WIDGET_PROPS = {
       "group": "Content",
       "kind": "color",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -133472,6 +146885,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -133483,6 +146918,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -133774,19 +147231,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
@@ -134162,6 +147606,19 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "flexBasis",
+      "aliases": [
+        "flexBasis"
+      ],
+      "type": "Size",
+      "section": "Content",
+      "category": "Layout",
+      "group": "Advanced",
+      "kind": "scalar",
+      "value": "",
+      "own": false
+    },
+    {
       "name": "justifyItems",
       "aliases": [
         "justifyItems"
@@ -134211,6 +147668,19 @@ export const WIDGET_PROPS = {
       "group": "Background",
       "kind": "scalar",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "bgBlur",
+      "aliases": [
+        "bgBlur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Style",
+      "group": "Background",
+      "kind": "number",
+      "value": 0,
       "own": false
     },
     {
@@ -134320,6 +147790,33 @@ export const WIDGET_PROPS = {
       "kind": "boolean",
       "value": false,
       "own": true
+    },
+    {
+      "name": "backdropBlur",
+      "aliases": [
+        "backdropBlur",
+        "backdropFilter"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
+    },
+    {
+      "name": "blur",
+      "aliases": [
+        "blur"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 0,
+      "own": false
     },
     {
       "name": "clipPath",
@@ -135443,6 +148940,28 @@ export const WIDGET_PROPS = {
       "own": false
     },
     {
+      "name": "alignItems",
+      "aliases": [
+        "alignItems"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'start' | 'end' | 'baseline' | 'stretch'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "start",
+        "end",
+        "baseline",
+        "stretch"
+      ],
+      "value": "flex-start",
+      "own": false
+    },
+    {
       "name": "alignSelf",
       "aliases": [
         "alignSelf",
@@ -135454,6 +148973,28 @@ export const WIDGET_PROPS = {
       "group": "Alignment",
       "kind": "string",
       "value": "",
+      "own": false
+    },
+    {
+      "name": "justifyContent",
+      "aliases": [
+        "justifyContent",
+        "justify"
+      ],
+      "type": "'flex-start' | 'center' | 'flex-end' | 'space-between' | 'space-around' | 'space-evenly'",
+      "section": "Layout",
+      "category": "Layout",
+      "group": "Alignment",
+      "kind": "enum",
+      "options": [
+        "flex-start",
+        "center",
+        "flex-end",
+        "space-between",
+        "space-around",
+        "space-evenly"
+      ],
+      "value": "flex-start",
       "own": false
     },
     {
@@ -135745,19 +149286,6 @@ export const WIDGET_PROPS = {
       "section": "Appearance",
       "category": "Style",
       "group": "Shadows",
-      "kind": "scalar",
-      "value": "",
-      "own": false
-    },
-    {
-      "name": "backdropFilter",
-      "aliases": [
-        "backdropFilter"
-      ],
-      "type": "string",
-      "section": "Appearance",
-      "category": "Style",
-      "group": "Effects",
       "kind": "scalar",
       "value": "",
       "own": false
