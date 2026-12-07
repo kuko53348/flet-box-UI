@@ -74,7 +74,10 @@ export const HomeScreen = () => {
             goTo('/images');
             return;
         }
-        openInspectorFor(item);
+        // La selección se pinta al instante; el inspector (caro de
+        // construir) se abre tras el siguiente paint para que el contorno
+        // no espere a que el panel esté montado.
+        requestAnimationFrame(() => setTimeout(() => openInspectorFor(item), 0));
     };
     // Tiradores del lienzo: escriben width/height del nodo (sin guardar en
     // el servidor hasta pulsar Guardar, como cualquier cambio).
