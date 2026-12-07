@@ -91,21 +91,14 @@ export const HomeScreen = () => {
                 }
                 return null;
             };
-            // Cada widget arrastra en su propia moneda: el Divider engorda
-            // su `thickness` (no la caja), el Icon escala su glifo (`size` =
-            // el mayor lado) y el Avatar acompaña sus iniciales (`size` = el
-            // menor lado). El resto escribe width/height tal cual.
+            // Cada widget arrastra en su propia moneda: el Icon escala su
+            // glifo (`size` = el mayor lado) y el Avatar acompaña sus
+            // iniciales (`size` = el menor lado). El resto (Divider incluido)
+            // escribe width/height tal cual, como siempre.
             const current = findInTree(previous || []);
             const type = current?.type || current?.name;
             let patch = { ...size };
-            if (type === 'Divider') {
-                if (current?.props?.orientation === 'vertical') {
-                    if (patch.width !== undefined) { patch.thickness = patch.width; delete patch.width; }
-                } else if (patch.height !== undefined) {
-                    patch.thickness = patch.height;
-                    delete patch.height;
-                }
-            } else if (type === 'Icon') {
+            if (type === 'Icon') {
                 const glyph = Math.max(patch.width ?? 0, patch.height ?? 0);
                 if (glyph > 0) patch = { size: glyph };
             } else if (type === 'Avatar') {

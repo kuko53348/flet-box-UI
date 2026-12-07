@@ -345,23 +345,18 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             // propio widget (no el del drop del cuerpo, que inflaba widgets
             // de ancho automático como una Column al primer arrastre).
             const wrapperEl = element.parentElement || null;
-            const dropBoxEl = wrapperEl?.firstElementChild || null;
-            const widgetEl = dropBoxEl?.firstElementChild || null;
+            const widgetEl = wrapperEl?.firstElementChild || null;
+            const dropBoxEl = wrapperEl?.closest('[data-fb-drop]') || null;
             const widgetRect = widgetEl?.getBoundingClientRect() || null;
             const dropRect = dropBoxEl?.getBoundingClientRect() || null;
             const startW = typeof item.props?.width === 'number' ? item.props.width : (widgetRect?.width || dropRect?.width || 0);
             const startH = typeof item.props?.height === 'number' ? item.props.height : (widgetRect?.height || dropRect?.height || 0);
-            // En un Divider la línea manda su grosor (`thickness`), no la caja
-            // con márgenes: partir de ahí para que el arrastre vertical
-            // engorde la línea en vez de inflar una caja vacía.
-            const dividerThickness = (item.type || item.name) === 'Divider'
-                ? (typeof item.props?.thickness === 'number' ? item.props.thickness : 1)
-                : null;
             // Delimitación: el widget no puede salir de su contenedor (el drop
             // padre más cercano, o el cuerpo del teléfono). El máximo es el
             // espacio que queda desde su borde izquierdo/superior hasta el
             // interior de ese contenedor, bordes y padding incluidos.
-            const bodyDropEl = element.closest('[data-fb-drop]');
+            let bodyDropEl = dropBoxEl?.parentElement || null;
+            while (bodyDropEl && !bodyDropEl.hasAttribute('data-fb-drop')) bodyDropEl = bodyDropEl.parentElement;
             const bodyRect = bodyDropEl?.getBoundingClientRect() || null;
             const bodyStyle = bodyDropEl ? getComputedStyle(bodyDropEl) : null;
             const insetOf = (style, side) => style
@@ -398,13 +393,6 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                     width: clampSize(startW + event.clientX - down.clientX, maxW),
                     height: clampSize(startH + event.clientY - down.clientY, maxH)
                 };
-                if (dividerThickness !== null) {
-                    const vertical = item.props?.orientation === 'vertical';
-                    const raw = dividerThickness + (vertical ? event.clientX - down.clientX : event.clientY - down.clientY);
-                    const thick = Math.max(1, Math.floor(Math.min(vertical ? maxW : maxH, Math.max(1, snap4(raw))) / 4) * 4);
-                    if (vertical) pendingSize.width = thick;
-                    else pendingSize.height = thick;
-                }
                 if ((item.type || item.name) === 'Icon' && widgetEl) {
                     widgetEl.style.fontSize = `${pendingSize.width}px`;
                 }
