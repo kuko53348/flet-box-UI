@@ -320,13 +320,12 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     const hugWidget = imagePlaceholder
         || typeof item.props?.width === 'number'
         || item.props?.width === 'fit-content';
-    // Tiradores de redimensionado (sistema del lienzo M3E): los horizontales
-    // son únicos para el ancho y los verticales únicos para el alto; el de
-    // la esquina inferior derecha agranda ambas a la vez (su arrastre
-    // horizontal manda el ancho y el vertical manda el alto). El lado
-    // opuesto queda fijo. Solo con el widget seleccionado.
+    // Un solo tirador en la esquina inferior derecha (el puntico): su
+    // arrastre horizontal manda el ancho y el vertical manda el alto, así
+    // que agranda en ambas direcciones a la vez sin pasos intermedios.
+    // El lado opuesto queda fijo. Solo con el widget seleccionado.
     const snap4 = (value) => Math.round(value / 4) * 4;
-    const attachResizeDrag = (kind, side) => (element) => {
+    const attachResizeDrag = (element) => {
         if (!element || element.dataset.fbResizeAttached) return;
         element.dataset.fbResizeAttached = '1';
         element.style.touchAction = 'none';
@@ -347,20 +346,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             const startW = typeof item.props?.width === 'number' ? item.props.width : (widgetRect?.width || dropRect?.width || 0);
             const startH = typeof item.props?.height === 'number' ? item.props.height : (widgetRect?.height || dropRect?.height || 0);
             const move = (event) => {
-                const dx = event.clientX - down.clientX;
-                const dy = event.clientY - down.clientY;
-                if (kind === 'ew') {
-                    const delta = side === 'right' ? dx : - dx;
-                    handlers.onResize?. (item.id, { width: Math.max(24, snap4(startW + delta)) });
-                } else if (kind === 'ns') {
-                    const delta = side === 'bottom' ? dy : - dy;
-                    handlers.onResize?. (item.id, { height: Math.max(24, snap4(startH + delta)) });
-                } else {
-                    handlers.onResize?. (item.id, {
-                        width: Math.max(24, snap4(startW + dx)),
-                        height: Math.max(24, snap4(startH + dy))
-                    });
-                }
+                handlers.onResize?. (item.id, {
+                    width: Math.max(24, snap4(startW + event.clientX - down.clientX)),
+                    height: Math.max(24, snap4(startH + event.clientY - down.clientY))
+                });
             };
             const up = () => {
                 window.removeEventListener('pointermove', move);
@@ -370,38 +359,28 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             window.addEventListener('pointerup', up);
         });
     };
-    const makeResizeHandle = (kind, side) => Container({
-        pos: 'absolute',
-        zIndex: 6,
-        cursor: kind === 'ew' ? 'ew-resize' : kind === 'ns' ? 'ns-resize' : 'nwse-resize',
-        ...(kind === 'ew'
-            ? { width : 32, height: 48, top: '50%', marginTop: -24, [side]: -16 }
-            : kind === 'ns'
-                ? { width : 48, height: 32, left: '50%', marginLeft: -24, [side]: -16 }
-                : { width: 40, height: 40, right: -20, bottom: -20 }),
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        'aria-hidden': 'true',
-        ref: attachResizeDrag(kind, side),
-        child: Container({
-            width: kind === 'ew' ? 4 : kind === 'ns' ? 16 : 8,
-            height: kind === 'ew' ? 16 : kind === 'ns' ? 4 : 8,
-            borderRadius: 999,
-            backgroundColor: colors.primary
+    const resizeHandle = selected && !fillsHeight
+        ? Container({
+            pos : 'absolute',
+            zIndex: 6,
+            cursor: 'nwse-resize',
+            width: 40,
+            height: 40,
+            right: -20,
+            bottom: -20,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            'aria-hidden': 'true',
+            ref: attachResizeDrag,
+            child: Container({
+                width: 8,
+                height: 8,
+                borderRadius: 999,
+                backgroundColor: colors.primary
+            })
         })
-    });
-    // Los 5 tiradores en todos los widgets seleccionados: puntos medios por
-    // eje (únicos) y esquina para ambas direcciones a la vez.
-    const resizeHandles = selected && !fillsHeight
-        ? [
-            makeResizeHandle('ew', 'left'),
-            makeResizeHandle('ew', 'right'),
-            makeResizeHandle('ns', 'top'),
-            makeResizeHandle('ns', 'bottom'),
-            makeResizeHandle('corner', 'bottom-right')
-        ]
-        : [];
+        : null;
     // Contorno permanente por tipo: los que admiten children van en azul, los
     // que admiten un child en verde y el resto en gris. El inset de los
     // contenedores evita que el borde del padre y el del hijo se peguen.
@@ -503,12 +482,12 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         onDragEnd: (event) => {
             if (event && event.stopPropagation) event.stopPropagation();
         },
-        child: resizeHandles.length
+        child: resizeHandle
             ? Container({
                 pos : 'relative',
                 width: hugWidget ? 'fit-content' : '100%',
                 overflow: 'visible',
-                children: [dropBox, ...resizeHandles]
+                children: [dropBox, resizeHandle]
             })
             : dropBox
     });
