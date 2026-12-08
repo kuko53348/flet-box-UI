@@ -102,7 +102,7 @@ that tab; content editing still happens in Propiedades → Datos.
 | Widget | CRUD | Nota |
 |---|---|---|
 | Audio | C✅ R✅ U✅ D✅ | `src` con galería |
-| Video | C✅ R✅ U✅ D✅ | `src`/`poster` con galería |
+| Video | C✅ R✅ U✅ D✅ | cae con YouTube por defecto (`youtu.be/NWoesrlpb34`); `src` como enlace editable (archivo o YouTube), `poster` con galería |
 | CodeViewer | C✅ R✅ U✅ D✅ | código multilínea |
 | CodeEditor | C✅ R✅ U✅ D✅ | código multilínea |
 | Carousel | C✅ R✅ U✅ D✅ | slides = widgets arrastrados dentro |

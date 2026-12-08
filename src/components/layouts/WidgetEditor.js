@@ -730,7 +730,9 @@ export const WidgetEditor = () => {
         allProps: currentProps,
         onEdit: (patch, editedProp = prop) => updateProps(patch, editedProp)
       });
-      const isImageSrc = ((widgetName === 'Image' || widgetName === 'Audio' || widgetName === 'Video') && prop.name === 'src')
+      // El src de Video es un enlace (archivo o YouTube): se escribe a
+      // mano en su campo; la galería solo aplica a su poster.
+      const isImageSrc = ((widgetName === 'Image' || widgetName === 'Audio') && prop.name === 'src')
         || prop.name === 'bgImage'
         || (widgetName === 'Video' && prop.name === 'poster');
       const element = Container({

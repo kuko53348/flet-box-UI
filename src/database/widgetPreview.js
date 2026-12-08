@@ -268,7 +268,7 @@ const buildPreviewBase = () => ({
     ThemeToggle: {},
     Tooltip: { text: 'Ayuda', child: label('Pasa el cursor') },
     TreeView: { nodes: [{ id: 'nodo-1', label: 'Nodo' }] },
-    Video: { width: '100%', height: 180, controls: true, muted: true, poster: './src/assets/icon-192.png' }
+    Video: { src: 'https://youtu.be/NWoesrlpb34', width: '100%', height: 180, controls: true, muted: true, poster: './src/assets/icon-192.png' }
 
 });
 
