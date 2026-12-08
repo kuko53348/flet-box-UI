@@ -311,12 +311,16 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     }
     // Un hijo de GridView se autoajusta a su celda (100% × 100%), igual que
     // en runtime: solo cambia lo pintado en edición, las props del nodo no.
+    // Un hijo de Carousel llena su slide entero (la imagen toma toda la
+    // pantalla del carrusel), no su tamaño suelto centrado.
     const inGrid = parentType === 'GridView';
-    if (inGrid) {
+    const inCarousel = parentType === 'Carousel';
+    if (inGrid || inCarousel) {
         editItemProps.width = '100%';
         editItemProps.height = '100%';
+        if (inCarousel && (item.type === 'Image' || item.type === 'Video')) editItemProps.fit = 'cover';
     }
-    const editItem = hasStackPosition || inGrid ? { ...item, props: editItemProps } : item;
+    const editItem = hasStackPosition || inGrid || inCarousel ? { ...item, props: editItemProps } : item;
     const realWidget = isReusable
         ? renderNodeWidget(editItem)
         : createRealWidget(item.type || item.name, {
@@ -338,10 +342,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // widget: si no, ocupa todo el ancho del padre y la línea del tirador
     // derecho no sigue al widget al agrandar en horizontal. Un `size`
     // propio (Avatar/Icon) también abraza: su caja es ese tamaño, no la fila.
-    const hugWidget = imagePlaceholder
+    const hugWidget = !inCarousel && (imagePlaceholder
         || typeof item.props?.width === 'number'
         || item.props?.width === 'fit-content'
-        || typeof item.props?.size === 'number';
+        || typeof item.props?.size === 'number');
     // Un solo tirador en la esquina inferior derecha (el puntico): su
     // arrastre horizontal manda el ancho y el vertical manda el alto, así
     // que agranda en ambas direcciones a la vez sin pasos intermedios.
@@ -680,7 +684,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         display: fillsHeight ? 'flex' : undefined,
         flexDirection: fillsHeight ? 'column' : undefined,
         flex: fillsHeight ? 1 : undefined,
-        height: fillsHeight || inGrid ? '100%' : undefined,
+        height: fillsHeight || inGrid || inCarousel ? '100%' : undefined,
         // Sin border-box el 100% no cuenta el borde ni el padding de la
         // fila: media 338 dentro de un telefono de 336 y el recorte la
         // pegaba a la derecha.
@@ -715,7 +719,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             ? Container({
                 pos: 'relative',
                 width: '100%',
-                height: inGrid ? '100%' : undefined,
+                height: inGrid || inCarousel ? '100%' : undefined,
                 // En widgets vacíos el contenido mide 0 y el envoltorio debe
                 // igualar la caja visual del drop (su minHeight), o los
                 // tiradores inferiores caen arriba solapados con los otros.
