@@ -291,9 +291,39 @@ export const PREVIEW_BASE = new Proxy(
 
 export const resolveWidgetName = (name) => WIDGET_ALIASES[name] || name;
 
-export const basePropsFor = (name) => {
+// Las props de un nodo jamás guardan elementos DOM vivos: en cuanto el
+// lienzo los monta quedan con referencias circulares y cualquier
+// JSON.stringify del estado (guardar, snapshot) revienta; y al recargar
+// llegarían como {} inservibles. La base con elementos solo se usa al
+// renderizar (createRealWidget la repone); en el nodo se amputa.
+const WITHOUT_ELEMENTS = Symbol('withoutElements');
+const stripElements = (value) => {
+    if (value && typeof value === 'object' && value.nodeType === 1) return WITHOUT_ELEMENTS;
+    if (Array.isArray(value)) {
+        const cleaned = value.map(stripElements);
+        return cleaned.includes(WITHOUT_ELEMENTS) ? WITHOUT_ELEMENTS : cleaned;
+    }
+    if (value && typeof value === 'object') {
+        const out = {};
+        for (const [key, entry] of Object.entries(value)) {
+            const cleaned = stripElements(entry);
+            if (cleaned !== WITHOUT_ELEMENTS) out[key] = cleaned;
+        }
+        return out;
+    }
+    return value;
+};
+
+export const basePropsFor = (name, { forNode = false } = {}) => {
     const resolved = resolveWidgetName(name);
-    return { ...(PREVIEW_BASE[resolved] || { text: 'Vista previa' }) };
+    const base = PREVIEW_BASE[resolved] || { text: 'Vista previa' };
+    if (!forNode) return { ...base };
+    const out = {};
+    for (const [key, value] of Object.entries(base)) {
+        const cleaned = stripElements(value);
+        if (cleaned !== WITHOUT_ELEMENTS) out[key] = cleaned;
+    }
+    return out;
 };
 
 // Un nodo del lienzo es un widget real + sus propiedades + los widgets soltados
@@ -307,7 +337,7 @@ export const createNode = (data = {}) => {
         type: resolveWidgetName(name),
         icon: data.icon || 'widgets',
         family: data.family || '',
-        props: basePropsFor(name),
+        props: basePropsFor(name, { forNode: true }),
         children: []
     };
 };
@@ -556,7 +586,24 @@ export const createRealWidget = (name, overrides = {}, scope = {}, factoryOption
     }
     try {
         const { _action, _navigationTarget, rightActions, leadingIcon, ...safeOverrides } = overrides || {};
-        const merged = { ...basePropsFor(name), ...resolveLiveProps(safeOverrides, scope) };
+        const base = basePropsFor(name);
+        const merged = { ...base, ...resolveLiveProps(safeOverrides, scope) };
+        // Sesiones anteriores pudieron persistir {} donde vivía un elemento
+        // base (los elementos no sobreviven al JSON): toda prop cuya base
+        // contiene elementos y que llega sin ninguno real se repone desde
+        // la base (Drawer.header, Accordion.children, Carousel.items…).
+        const isElementValue = (value) => Boolean(value && typeof value === 'object' && value.nodeType === 1);
+        const baseHasElement = (value) => isElementValue(value)
+            || (Array.isArray(value) && value.some(isElementValue))
+            || Boolean(value && typeof value === 'object' && !Array.isArray(value) && Object.values(value).some(isElementValue));
+        for (const key of Object.keys(merged)) {
+            if (!(key in base) || !baseHasElement(base[key])) continue;
+            const value = merged[key];
+            const junk = Array.isArray(value)
+                ? !value.some(isElementValue)
+                : Boolean(value && typeof value === 'object' && !isElementValue(value));
+            if (junk) merged[key] = base[key];
+        }
         // A data-driven list dropped on the canvas has no row renderer (that
         // is code, and the inspector cannot write it): preview each row as
         // its label/text so the data is visible and editable. Preview-only —

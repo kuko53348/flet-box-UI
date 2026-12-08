@@ -14,6 +14,10 @@ the fix. Created 2026-12-08 after blocks 1–5.
 The data CRUD of every widget lives in the inspector's **Datos** card
 (right panel, first after Frecuentes): list/data props and main content
 scalars are routed there regardless of their descriptor group.
+Node props never hold live DOM elements (`basePropsFor(name, {forNode:true})`
+strips them at creation; the renderer re-supplies base elements and
+restores them when persisted `{}` placeholders arrive) — elements in props
+break JSON saves with circular references and render back as empty slots.
 Navigation pieces (AppBar, Drawer, BottomNav, Tabs, Sidebar,
 NavigationRail, DrawerItem, Menu) are no longer in the left catalog:
 they are created/listed/removed from the right drawer's **Navegación**
