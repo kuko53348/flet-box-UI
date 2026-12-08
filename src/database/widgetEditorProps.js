@@ -48,6 +48,10 @@ const ALIAS_CLEANUPS = {
 export const editablePropsFor = (widgetName) => {
   const props = (WIDGET_PROPS[widgetName] || []).filter(prop =>
     !prop.redundant && (prop.own || ALWAYS_BASICS.has(prop.name) || (LAYOUT_SURFACES.has(widgetName) && LAYOUT_SURFACE_PROPS.has(prop.name)) || (MEDIA_SURFACES.has(widgetName) && BORDER_PROPS.has(prop.name)) || (widgetName === 'GridView' && prop.name === 'data'))
+    // Carousel slides are canvas children (widgets mapped to items:), not
+    // JSON data: editing the seeded widget instances as JSON rows would
+    // replace them with empty objects. Slides are managed on the canvas.
+    && !(widgetName === 'Carousel' && prop.name === 'items')
   ).map(prop => {
     const drop = ALIAS_CLEANUPS[`${widgetName}.${prop.name}`];
     return drop ? { ...prop, aliases: (prop.aliases || []).filter(alias => !drop.includes(alias)) } : prop;

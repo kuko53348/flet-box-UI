@@ -498,6 +498,16 @@ export const createRealWidget = (name, overrides = {}, scope = {}) => {
     try {
         const { _action, _navigationTarget, rightActions, leadingIcon, ...safeOverrides } = overrides || {};
         const merged = { ...basePropsFor(name), ...resolveLiveProps(safeOverrides, scope) };
+        // A data-driven list dropped on the canvas has no row renderer (that
+        // is code, and the inspector cannot write it): preview each row as
+        // its label/text so the data is visible and editable. Preview-only —
+        // merged.renderItem never reaches node props or the exporter.
+        if ((resolved === 'ListView' || resolved === 'GridView')
+            && Array.isArray(merged.data) && merged.data.length
+            && typeof merged.renderItem !== 'function'
+            && !merged.children) {
+            merged.renderItem = (item) => label(String(item?.label ?? item?.title ?? item?.name ?? item ?? ''));
+        }
         if (resolved === 'Image' && (merged.src == null || String(merged.src).trim() === '' || merged.src === LEGACY_IMAGE_PLACEHOLDER_SRC)) {
             merged.src = '';
         }

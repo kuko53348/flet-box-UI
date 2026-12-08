@@ -23,6 +23,13 @@ export const ListEditor = ({ stateKey, label, value, onChange, tokens = [] }) =>
     const [tokenText, setTokenText] = useState(`${stateKey}.listToken.${initialToken}`, initialToken);
 
     const rows = parseRows(String(rowsJson.valueOf()), initialRows);
+    // An array of live widgets (a Carousel's seeded slides) is not data:
+    // never offer structured editing over it, which would serialize the
+    // elements to {} and destroy them on the first commit.
+    const holdsElements = Array.isArray(value) && value.some((entry) => entry && typeof entry === 'object' && entry.nodeType === 1);
+    if (holdsElements) {
+        return JsonEditor({ stateKey, label, value, onChange });
+    }
     const tokenMode = String(tokenText.valueOf()).includes('{{');
 
     const commitRows = (nextRows) => {
