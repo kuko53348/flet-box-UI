@@ -117,7 +117,7 @@ const trGroup = ( /** @type {string} */label) => (GROUP_KEYS[label] ? t(GROUP_KE
 // "Categorias" usa la misma memoria (su boton la cierra a proposito).
 // Frecuentes, Estilo y Posicionamiento nacen abiertas: son las tres
 // que se usan siempre; el resto se abre al pulsar su cabecera.
-const openPropertyCards = new Set(['Frecuentes', 'Estilo', 'Posicionamiento']);
+const openPropertyCards = new Set(['Frecuentes', 'Datos', 'Estilo', 'Posicionamiento']);
 // Every card title ever built, so "Expandir todo" can open the whole
 // inspector at once (the early Studio showed every editor at once;
 // the focused redesign collapsed them into cards).
@@ -648,8 +648,24 @@ export const WidgetEditor = () => {
     Animation: 'Animación',
     Identity: 'Avanzado', Accessibility: 'Avanzado', Custom: 'Avanzado', Advanced: 'Avanzado'
   };
-  const SECTION_ORDER = ['Estilo', 'Posicionamiento', 'Tipografía', 'Contenido', 'Interacciones', 'Datos', 'Visibilidad', 'Animación', 'Avanzado'];
-  const sectionOf = ( /** @type {any} */prop) => SECTION_BY_GROUP[prop.group] || 'Avanzado';
+  const SECTION_ORDER = ['Datos', 'Estilo', 'Posicionamiento', 'Tipografía', 'Contenido', 'Interacciones', 'Visibilidad', 'Animación', 'Avanzado'];
+  // La tarjeta Datos es EL CRUD de datos del widget: listas, filas y los
+  // textos/fuentes principales viven siempre ahí, sin importar el grupo
+  // técnico del descriptor (Custom/Content caían en Avanzado/Contenido).
+  const DATA_PROP_NAMES = new Set([
+    'text', 'title', 'subtitle', 'description', 'label', 'value', 'message', 'caption',
+    'name', 'src', 'poster', 'code', 'source', 'content', 'centerContent',
+    'items', 'options', 'tabs', 'badges', 'data', 'rows', 'columns', 'steps',
+    'nodes', 'series', 'labels', 'markers', 'polylines', 'marks', 'accents',
+    'defaultColors', 'areaGradientColors', 'expandedNodes', 'acceptGroups',
+    'animations', 'actions', 'icon', 'iconLeft', 'iconRight', 'alt',
+    'checked', 'selected', 'totalItems', 'pageSize', 'currentPage'
+  ]);
+  const sectionOf = ( /** @type {any} */prop) => {
+    if (DATA_PROP_NAMES.has(prop.name)) return 'Datos';
+    if (prop.kind === 'json' && Array.isArray(current?.props?.[prop.name])) return 'Datos';
+    return SECTION_BY_GROUP[prop.group] || 'Avanzado';
+  };
   const groups = SECTION_ORDER
     .map(section => [section, groupedDescriptors.filter(prop => sectionOf(prop) === section)])
     .filter(([, props]) => props.length);

@@ -10,6 +10,9 @@ dropped fine but their data often could not be added/changed/deleted.
 **How to apply:** work the ☐/◐ rows first (Stepper U, Inspector slot,
 then the ◐ notes); tick a cell only after the app `verify` passes, in
 the same commit as the fix. Created 2026-12-08 after blocks 1–5.
+The data CRUD of every widget lives in the inspector's **Datos** card
+(right panel, first after Frecuentes): list/data props and main content
+scalars are routed there regardless of their descriptor group.
 
 ## Basic
 
