@@ -150,7 +150,7 @@ export const widgetTree = (items = []) =>
         ]
     });
 
-const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth = 0, fillHeight = false, scope = null) => {
+const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth = 0, fillHeight = false, scope = null, parentType = null) => {
     // `repeat` en el lienzo de edición: se dibuja una copia por entrada y dentro
     // de cada una las props pueden leer {{item}}, {{index}} y {{number}}. La
     // vista previa ya lo hacía en renderNodeWidget; sin esto, editar mostraba
@@ -268,7 +268,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             return renderNodeWidget(item, targetId ? { onPress : () => openScreen(targetId) } : {}, scope || {}, { runActions: true, onOpenScreen: openScreen });
         }
         const previewChildren = (item.children || []).map((child) =>
-            droppedWidgetRow(child, handlers, '', ROW_TYPES.has(item.type), depth + 1, false, scope)
+            droppedWidgetRow(child, handlers, '', ROW_TYPES.has(item.type), depth + 1, false, scope, item.type)
         );
         const previewChildProps = CHILDREN_TYPES.has(item.type)
             ? { children : previewChildren }
@@ -285,7 +285,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         }, scope || {});
     }
     const children = (item.children || []).map((child) =>
-        droppedWidgetRow(child, handlers, selectedId, ROW_TYPES.has(item.type), depth + 1, false, scope)
+        droppedWidgetRow(child, handlers, selectedId, ROW_TYPES.has(item.type), depth + 1, false, scope, item.type)
     );
     const usesChildren = CHILDREN_TYPES.has(item.type);
     const usesChild = CHILD_TYPES.has(item.type);
@@ -297,10 +297,34 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 ...(appBarLeading ? { leading : appBarLeading } : {}),
                 ...(appBarActions.length ? { actions : appBarActions } : {})
             };
+    // En edición, un hijo de Stack con posición propia la lleva su envoltorio
+    // DraggBox (el hijo directo que mide el Stack), no el widget interno:
+    // si el widget interno se vuelve absolute, el envoltorio se colapsa a
+    // su borde y el Stack automático deja de crecer hasta él. La vista
+    // previa/exportación sí escriben pos/top/left en el widget (hijo real).
+    const STACK_POSITION_KEYS = ['pos', 'position', 'top', 'right', 'bottom', 'left', 'inset'];
+    const stackPositionProps = parentType === 'Stack' && !preview
+        ? Object.fromEntries(STACK_POSITION_KEYS
+            .filter((key) => item.props && Object.prototype.hasOwnProperty.call(item.props, key))
+            .map((key) => [key, item.props[key]]))
+        : {};
+    const hasStackPosition = Object.keys(stackPositionProps).length > 0;
+    const editItemProps = { ...(item.props || {}) };
+    if (hasStackPosition) {
+        for (const key of STACK_POSITION_KEYS) delete editItemProps[key];
+    }
+    // Un hijo de GridView se autoajusta a su celda (100% × 100%), igual que
+    // en runtime: solo cambia lo pintado en edición, las props del nodo no.
+    const inGrid = parentType === 'GridView';
+    if (inGrid) {
+        editItemProps.width = '100%';
+        editItemProps.height = '100%';
+    }
+    const editItem = hasStackPosition || inGrid ? { ...item, props : editItemProps } : item;
     const realWidget = isReusable
-        ? renderNodeWidget(item)
+        ? renderNodeWidget(editItem)
         : createRealWidget(item.type || item.name, {
-            ...(item.props || {}),
+            ...editItemProps,
             ...childProps
         }, scope || {});
     const canNest = !isReusable && (usesChildren || usesChild);
@@ -330,7 +354,9 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // ella) para que nunca quede recortado por el marco del teléfono.
     const snap4 = (value) => Math.round(value / 4) * 4;
     const attachResizeDrag = (element) => {
-        if (!element || element.dataset.fbResizeAttached) return;
+        if (!element) return;
+        element.dataset.fbResizeHandle = '1';
+        if (element.dataset.fbResizeAttached) return;
         element.dataset.fbResizeAttached = '1';
         element.style.touchAction = 'none';
         element.addEventListener('click', (event) => {
@@ -349,13 +375,22 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             const dropBoxEl = wrapperEl?.closest('[data-fb-drop]') || null;
             const widgetRect = widgetEl?.getBoundingClientRect() || null;
             const dropRect = dropBoxEl?.getBoundingClientRect() || null;
-            const startW = typeof item.props?.width === 'number' ? item.props.width : (widgetRect?.width || dropRect?.width || 0);
-            const startH = typeof item.props?.height === 'number' ? item.props.height : (widgetRect?.height || dropRect?.height || 0);
+            const isDividerNode = (item.type || item.name) === 'Divider';
+            const dividerVerticalNode = isDividerNode && item.props?.orientation === 'vertical';
+            const startW = typeof item.props?.width === 'number' ? item.props.width : (dividerVerticalNode && dropRect ? dropRect.width : (widgetRect?.width || dropRect?.width || 0));
+            const startH = typeof item.props?.height === 'number' ? item.props.height : (isDividerNode && !dividerVerticalNode && dropRect ? dropRect.height : (widgetRect?.height || dropRect?.height || 0));
             // Delimitación: el widget no puede salir de su contenedor (el drop
             // padre más cercano, o el cuerpo del teléfono). El máximo es el
             // espacio que queda desde su borde izquierdo/superior hasta el
             // interior de ese contenedor, bordes y padding incluidos.
-            let bodyDropEl = dropBoxEl?.parentElement || null;
+            // Dentro de un Stack se delimita contra el contenedor de ARRIBA
+            // del Stack, no contra el propio Stack: agrandar un hijo debe
+            // agrandar el Stack (su tamaño sigue al mayor), no topar en su
+            // caja actual.
+            const stackDropEl = parentType === 'Stack'
+                ? (element.closest('[data-fb-stack]')?.closest('[data-fb-drop]') || null)
+                : null;
+            let bodyDropEl = (stackDropEl || dropBoxEl)?.parentElement || null;
             while (bodyDropEl && !bodyDropEl.hasAttribute('data-fb-drop')) bodyDropEl = bodyDropEl.parentElement;
             const bodyRect = bodyDropEl?.getBoundingClientRect() || null;
             const bodyStyle = bodyDropEl ? getComputedStyle(bodyDropEl) : null;
@@ -376,6 +411,24 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                     ? Math.max(24, Math.floor(Math.min(max, clamped) / 4) * 4)
                     : clamped;
             };
+            // Igual que en el movimiento libre: el Stack se pinta creciendo
+            // durante el arrastre para que al soltar no salte si su padre
+            // lo centra.
+            const stackGrowEl = parentType === 'Stack' ? (element.closest('[data-fb-stack]') || null) : null;
+            const stackGrowRect = stackGrowEl?.getBoundingClientRect() || null;
+            const childWrapEl = dropBoxEl?.parentElement || null;
+            let resizeSiblingMaxW = 0;
+            let resizeSiblingMaxH = 0;
+            if (stackGrowEl) {
+                for (const sibling of stackGrowEl.children) {
+                    if (sibling === childWrapEl || sibling.offsetLeft < 0 || sibling.offsetTop < 0) continue;
+                    const siblingStyle = getComputedStyle(sibling);
+                    resizeSiblingMaxW = Math.max(resizeSiblingMaxW, sibling.offsetLeft + sibling.offsetWidth + (parseFloat(siblingStyle.marginRight) || 0));
+                    resizeSiblingMaxH = Math.max(resizeSiblingMaxH, sibling.offsetTop + sibling.offsetHeight + (parseFloat(siblingStyle.marginBottom) || 0));
+                }
+            }
+            const dropRelLeft = dropRect && stackGrowRect ? dropRect.left - stackGrowRect.left : 0;
+            const dropRelTop = dropRect && stackGrowRect ? dropRect.top - stackGrowRect.top : 0;
             // Durante el arrastre NO se escribe en Ram: cada escritura
             // reconstruía el lienzo y el inspector enteros (lag al soltar y
             // al seleccionar otro widget). Se pinta el tamaño directo en el
@@ -410,6 +463,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                     if (!(target === widgetEl && isDivider && !dividerVertical)) {
                         target.style.height = `${pendingSize.height}px`;
                     }
+                }
+                if (stackGrowEl) {
+                    stackGrowEl.style.minWidth = `${Math.max(resizeSiblingMaxW, dropRelLeft + pendingSize.width)}px`;
+                    stackGrowEl.style.minHeight = `${Math.max(resizeSiblingMaxH, dropRelTop + pendingSize.height)}px`;
                 }
             };
             const up = () => {
@@ -450,6 +507,139 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             })
         })
         : null;
+    // Dentro de un Stack el widget se coloca como en un lienzo: arrastrarlo
+    // mueve su posición libremente (top/left acotados al contenedor de
+    // arriba del Stack, que crece hasta contener al mayor) en vez de
+    // reordenarlo en el flujo. La vista previa se pinta con transform y las
+    // props se escriben una sola vez al soltar.
+    const inStack = parentType === 'Stack' && !preview;
+    const attachFreeDrag = (element) => {
+        if (!element || !inStack) return;
+        element.dataset.fbFreeDragRoot = '1';
+        if (element.dataset.fbFreeDragAttached) return;
+        element.dataset.fbFreeDragAttached = '1';
+        element.style.touchAction = 'none';
+        element.addEventListener('click', (event) => {
+            if (element.dataset.fbFreeDragged) {
+                delete element.dataset.fbFreeDragged;
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }, { capture: true });
+        element.addEventListener('pointerdown', (down) => {
+            if (down.button !== undefined && down.button !== 0) return;
+            // La bolita de redimensionar manda sobre el movimiento libre:
+            // sin esto, este handler en captura se la quedaba y agrandar
+            // movía el widget en vez de redimensionarlo.
+            if (down.target?.closest?. ('[data-fb-resize-handle]')) return;
+            const dragOwner = down.target?.closest?. ('[data-fb-free-drag-root]');
+            if (dragOwner && dragOwner !== element) return;
+            // Sin esto, el arrastre nativo HTML5 se queda con el gesto tras
+            // unos píxeles (el DraggBox ancestro —el Stack— sigue draggable
+            // aunque este envoltorio se apague) y el widget apenas se mueve:
+            // los pointermove dejan de llegar. Cancelar el pointerdown
+            // evita el mousedown de compatibilidad que inicia ese arrastre.
+            down.preventDefault();
+            down.stopPropagation();
+            down.stopImmediatePropagation?. ();
+            const stackEl = element.closest('[data-fb-stack]');
+            if (!stackEl) return;
+            const wasDraggable = element.draggable;
+            element.draggable = false;
+            // Respaldo de lo anterior: ningún ancestro draggable (el
+            // DraggBox del Stack, el del cuerpo…) puede quedarse con el
+            // gesto nativo mientras dura este arrastre libre.
+            const disabledAncestors = [];
+            for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+                if (ancestor.draggable) {
+                    disabledAncestors.push(ancestor);
+                    ancestor.draggable = false;
+                }
+            }
+            const startRect = element.getBoundingClientRect();
+            const stackRect = stackEl.getBoundingClientRect();
+            const relLeft0 = startRect.left - stackRect.left;
+            const relTop0 = startRect.top - stackRect.top;
+            // Límite del movimiento libre: el contenedor de ARRIBA del Stack
+            // (su drop padre o el cuerpo), no la caja actual del Stack: al
+            // colocar el widget más allá, el Stack crece hasta contenerlo.
+            const stackDropEl = stackEl.closest('[data-fb-drop]');
+            let limitEl = stackDropEl?.parentElement || null;
+            while (limitEl && !limitEl.hasAttribute('data-fb-drop')) limitEl = limitEl.parentElement;
+            const limitRect = limitEl?.getBoundingClientRect() || stackRect;
+            const limitStyle = limitEl ? getComputedStyle(limitEl) : null;
+            const limitInsetR = limitStyle ? (parseFloat(limitStyle.paddingRight) || 0) + (parseFloat(limitStyle.borderRightWidth) || 0) : 0;
+            const limitInsetB = limitStyle ? (parseFloat(limitStyle.paddingBottom) || 0) + (parseFloat(limitStyle.borderBottomWidth) || 0) : 0;
+            const maxLeft = Math.max(0, limitRect.right - limitInsetR - startRect.width - stackRect.left);
+            const maxTop = Math.max(0, limitRect.bottom - limitInsetB - startRect.height - stackRect.top);
+            // El Stack se pinta creciendo durante el arrastre (hasta el
+            // borde lejano del widget, sin bajar del mayor hermano): si
+            // creciera recién al soltar, un padre que lo centra desplazaría
+            // su origen y el widget daría un salto al quedar colocado.
+            let siblingMaxW = 0;
+            let siblingMaxH = 0;
+            for (const sibling of stackEl.children) {
+                if (sibling === element || sibling.offsetLeft < 0 || sibling.offsetTop < 0) continue;
+                const siblingStyle = getComputedStyle(sibling);
+                siblingMaxW = Math.max(siblingMaxW, sibling.offsetLeft + sibling.offsetWidth + (parseFloat(siblingStyle.marginRight) || 0));
+                siblingMaxH = Math.max(siblingMaxH, sibling.offsetTop + sibling.offsetHeight + (parseFloat(siblingStyle.marginBottom) || 0));
+            }
+            let movedFar = false;
+            let lastLeft = null;
+            let lastTop = null;
+            const move = (event) => {
+                if (event.buttons === 0) {
+                    up();
+                    return;
+                }
+                const dx = event.clientX - down.clientX;
+                const dy = event.clientY - down.clientY;
+                if (Math.hypot(dx, dy) > 4) movedFar = true;
+                lastLeft = Math.min(maxLeft, Math.max(0, relLeft0 + dx));
+                lastTop = Math.min(maxTop, Math.max(0, relTop0 + dy));
+                element.style.transform = `translate(${lastLeft - relLeft0}px, ${lastTop - relTop0}px)`;
+                stackEl.style.minWidth = `${Math.max(siblingMaxW, lastLeft + startRect.width)}px`;
+                stackEl.style.minHeight = `${Math.max(siblingMaxH, lastTop + startRect.height)}px`;
+            };
+            const up = () => {
+                window.removeEventListener('pointermove', move);
+                window.removeEventListener('pointerup', up);
+                window.removeEventListener('pointercancel', up);
+                window.removeEventListener('blur', up);
+                element.draggable = wasDraggable;
+                for (const ancestor of disabledAncestors) ancestor.draggable = true;
+                if (!movedFar || lastLeft === null) {
+                    element.style.transform = '';
+                    return;
+                }
+                element.dataset.fbFreeDragged = '1';
+                // pos absolute siempre: sin él, top/left sobre un hijo static
+                // no mueven nada (el primer hijo va en flujo y los demás los
+                // absolutiza la regla del Stack, pero el rect del widget
+                // interno sigue static y los offsets se ignoran).
+                const patch = {
+                    top: Math.round(lastTop),
+                    left: Math.round(lastLeft),
+                    pos: 'absolute',
+                    _measureWidth: Math.round(startRect.width),
+                    _measureHeight: Math.round(startRect.height)
+                };
+                handlers.onSetProps?. (item.id, patch);
+                // El transform se limpia DESPUÉS del commit: quitarlo antes
+                // dejaba ver el widget en su posición anterior durante el
+                // frame que tarda el repintado (un fantasma parpadeante en
+                // el último punto). Tras el commit, el elemento viejo ya
+                // salió del árbol o ya repintó en su nuevo sitio.
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    element.style.transform = '';
+                }));
+            };
+            window.addEventListener('pointermove', move);
+            window.addEventListener('pointerup', up);
+            window.addEventListener('pointercancel', up);
+            window.addEventListener('blur', up);
+        }, { capture: true });
+    };
     // Contorno permanente por tipo: los que admiten children van en azul, los
     // que admiten un child en verde y el resto en gris. El inset de los
     // contenedores evita que el borde del padre y el del hijo se peguen.
@@ -486,11 +676,15 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 onDrop(data, item.id);
             }
         },
-        width: hugWidget ? 'fit-content' : inline ? 'auto' : '100%',
+        width: inGrid
+            ? '100%'
+            : hasStackPosition && item.props?.width !== '100%'
+                ? 'fit-content'
+                : hugWidget ? 'fit-content' : inline ? 'auto' : '100%',
         display: fillsHeight ? 'flex' : undefined,
         flexDirection: fillsHeight ? 'column' : undefined,
         flex: fillsHeight ? 1 : undefined,
-        height: fillsHeight ? '100%' : undefined,
+        height: fillsHeight || inGrid ? '100%' : undefined,
         // Sin border-box el 100% no cuenta el borde ni el padding de la
         // fila: media 338 dentro de un telefono de 336 y el recorte la
         // pegaba a la derecha.
@@ -525,6 +719,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             ? Container({
                 pos : 'relative',
                 width: '100%',
+                height: inGrid ? '100%' : undefined,
                 // En widgets vacíos el contenido mide 0 y el envoltorio debe
                 // igualar la caja visual del drop (su minHeight), o los
                 // tiradores inferiores caen arriba solapados con los otros.
@@ -548,6 +743,12 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         longPressMs: 0,
         touchAction: 'none',
         cloneOnDrag: false,
+        ...(inStack ? { ref : attachFreeDrag } : {}),
+        ...stackPositionProps,
+        // Un GridView en edición ocupa todo el ancho (su contenido ahora se
+        // autoajusta a la celda, así que sin esto el envoltorio se encoge
+        // al contenido en columnas centradas).
+        width: (item.type || item.name) === 'GridView' ? '100%' : undefined,
         display: fillsHeight ? 'flex' : undefined,
         flexDirection: fillsHeight ? 'column' : undefined,
         flex: fillsHeight ? 1 : undefined,
@@ -567,7 +768,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     });
 };
 
-const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false, screenSelected = false, screenLayout = /** @type {any} */ ({}) }) => {
+const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false, screenSelected = false, screenLayout = /** @type {any} */ ({}) }) => {
     // Modo prueba: el lienzo no es una zona de drop, es la app. Sin borde
     // discontinuo, sin rejilla y sin capturar el arrastre.
     if (preview) {
@@ -607,7 +808,7 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                     gap: screenLayout.gap ?? 4,
                     children: items.map((item) => droppedWidgetRow(
                         item,
-                        { onDrop, onSelect, onMove, onReorder, onResize, preview },
+                        { onDrop, onSelect, onMove, onReorder, onResize, onSetProps, preview },
                         '',
                         false,
                         0,
@@ -670,7 +871,7 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                     gap: screenLayout.gap ?? 4,
                     children: items.map((item) => droppedWidgetRow(
                         item,
-                        { onDrop, onSelect, onMove, onReorder, onResize, preview },
+                        { onDrop, onSelect, onMove, onReorder, onResize, onSetProps, preview },
                         selectedId,
                         false,
                         0,
@@ -916,6 +1117,7 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
         onMove: handlers.onMove,
         onReorder: handlers.onReorder,
         onResize: handlers.onResize,
+        onSetProps: handlers.onSetProps,
         fill: true,
         selectedId,
         preview,
@@ -949,8 +1151,8 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
     });
 };
 
-export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {} } = {}) => {
-    const handlers = { onDrop, onSelect, onSelectScreen, onMove, onReorder, onResize, drawerOpen: false };
+export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {} } = {}) => {
+    const handlers = { onDrop, onSelect, onSelectScreen, onMove, onReorder, onResize, onSetProps, drawerOpen: false };
     const stackHolder = Stack({ width: '100%', height: '100%', flex: 1, minHeight: 0, overflow: 'hidden' });
     const renderStack = () => {
         const drawerOpen = !!(handlers.drawerOpen && showDrawer && drawer);

@@ -307,11 +307,11 @@ export const PiecesScreen = () => {
                         height: '100%',
                         flex: 1,
                         expand: true,
+                        overflowY: 'auto',
                         data: visible,
                         columns: isWide ? 2 : 1,
                         itemHeight: 150,
                         spacing: 8,
-                        bufferSize: 2,
                         renderItem: (piece) => card(piece)
                     })
                     : Container({

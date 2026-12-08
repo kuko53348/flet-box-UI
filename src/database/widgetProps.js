@@ -72153,6 +72153,20 @@ export const WIDGET_PROPS = {
       "own": true
     },
     {
+      "name": "itemAspectRatio",
+      "aliases": [
+        "itemAspectRatio",
+        "childAspectRatio"
+      ],
+      "type": "number",
+      "section": "Content",
+      "category": "Data",
+      "group": "Content",
+      "kind": "number",
+      "value": 1,
+      "own": true
+    },
+    {
       "name": "itemSize",
       "aliases": [
         "itemSize"

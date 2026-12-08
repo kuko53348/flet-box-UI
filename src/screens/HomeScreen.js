@@ -98,6 +98,13 @@ export const HomeScreen = () => {
             const current = findInTree(previous || []);
             const type = current?.type || current?.name;
             let patch = { ...size };
+            // El arrastre libre en un Stack adjunta su medida pintada para
+            // que un Stack explícito crezca al tamaño real del hijo; esa
+            // medida no es una prop del widget y no se persiste.
+            const measureW = patch._measureWidth;
+            const measureH = patch._measureHeight;
+            delete patch._measureWidth;
+            delete patch._measureHeight;
             if (type === 'Icon') {
                 const glyph = Math.max(patch.width ?? 0, patch.height ?? 0);
                 if (glyph > 0) patch = { size: glyph };
@@ -105,9 +112,49 @@ export const HomeScreen = () => {
                 const glyph = Math.min(patch.width ?? Infinity, patch.height ?? Infinity);
                 if (Number.isFinite(glyph)) patch = { ...patch, size: Math.max(24, glyph) };
             }
-            const update = (nodes) => (nodes || []).map((node) => node.id === id
-                ? { ...node, props : { ...node.props, ...patch } }
-                : { ...node, children: update(node.children) });
+            // Si el padre es un Stack con tamaño explícito y el hijo ya no
+            // cabe, el Stack crece hasta contenerlo (al mayor de sus hijos);
+            // uno automático ya se ajusta solo vía su min-size del framework.
+            const findParentInTree = (nodes, parent = null) => {
+                for (const node of nodes || []) {
+                    if (node.id === id) return parent;
+                    const hit = findParentInTree(node.children, node);
+                    if (hit) return hit;
+                }
+                return null;
+            };
+            const parentNode = findParentInTree(previous || []);
+            let parentPatch = null;
+            if (parentNode && (parentNode.type || parentNode.name) === 'Stack') {
+                const effW = patch.width ?? patch.size ?? current?.props?.width ?? current?.props?.size ?? measureW ?? 0;
+                const effH = patch.height ?? patch.size ?? current?.props?.height ?? current?.props?.size ?? measureH ?? 0;
+                let needW = (patch.left ?? current?.props?.left ?? 0) + effW;
+                let needH = (patch.top ?? current?.props?.top ?? 0) + effH;
+                // El Stack crece hasta el mayor de sus hijos, no solo hasta
+                // el que se está arrastrando: un hermano más grande manda.
+                for (const sibling of parentNode.children || []) {
+                    if (sibling.id === id) continue;
+                    const sibW = sibling.props?.width ?? sibling.props?.size ?? 0;
+                    const sibH = sibling.props?.height ?? sibling.props?.size ?? 0;
+                    needW = Math.max(needW, (sibling.props?.left ?? 0) + sibW);
+                    needH = Math.max(needH, (sibling.props?.top ?? 0) + sibH);
+                }
+                const grow = {};
+                if (typeof parentNode.props?.width === 'number' && needW > parentNode.props.width) {
+                    grow.width = Math.ceil(needW / 4) * 4;
+                }
+                if (typeof parentNode.props?.height === 'number' && needH > parentNode.props.height) {
+                    grow.height = Math.ceil(needH / 4) * 4;
+                }
+                if (Object.keys(grow).length) parentPatch = grow;
+            }
+            const update = (nodes) => (nodes || []).map((node) => {
+                if (node.id === id) return { ...node, props: { ...node.props, ...patch } };
+                const children = update(node.children);
+                return parentPatch && node.id === parentNode.id
+                    ? { ...node, props : { ...node.props, ...parentPatch }, children }
+                    : { ...node, children };
+            });
             return update(previous || []);
         });
     };
@@ -188,6 +235,7 @@ export const HomeScreen = () => {
                 onMove: moveWidget,
                 onReorder: reorderWidgets,
                 onResize: resizeWidget,
+                onSetProps: resizeWidget,
                 selectedId: String(selected.valueOf() || ''),
                 device: String(device.valueOf() || 'Móvil'),
                 zoom: Number(zoom.valueOf() || 100),

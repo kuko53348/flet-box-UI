@@ -317,11 +317,11 @@ export const MarketplaceScreen = () => {
                                 height: '100%',
                                 flex: 1,
                                 expand: true,
+                                overflowY: 'auto',
                                 data: filteredAll,
                                 columns: isWide ? 2 : 1,
                                 itemHeight: 228,
                                 spacing: 8,
-                                bufferSize: 2,
                                 renderItem: (item) => card(item)
                             })
                             : Container({
