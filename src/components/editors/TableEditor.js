@@ -163,21 +163,38 @@ export const TableEditor = ({ stateKey, columns: columnsProp, rows: rowsProp, to
                             minWidth: 0,
                             gap: 4,
                             children: [
-                                Input({
-                                    placeholder: 'Columna',
-                                    variant: 'filled',
-                                    validation: 'none',
-                                    showValidationIcon: false,
-                                    showValidationMessage: false,
-                                    value: col.label,
-                                    onChange: (next) => commit(
-                                        columns.map((c, i) => i === colIndex ? { ...c, label: String(next) } : c),
-                                        rows
-                                    ),
+                                Row({
+                                    gap: 4,
                                     width: '100%',
-                                    height: 36,
-                                    boxSizing: 'border-box',
-                                    borderRadius: 8
+                                    alignItems: 'center',
+                                    children: [
+                                        Input({
+                                            placeholder: 'Columna',
+                                            variant: 'filled',
+                                            validation: 'none',
+                                            showValidationIcon: false,
+                                            showValidationMessage: false,
+                                            value: col.label,
+                                            onChange: (next) => commit(
+                                                columns.map((c, i) => i === colIndex ? { ...c, label: String(next) } : c),
+                                                rows
+                                            ),
+                                            width: '100%',
+                                            height: 36,
+                                            boxSizing: 'border-box',
+                                            borderRadius: 8
+                                        }),
+                                        iconButton('close', `Quitar columna ${col.label || col.key}`, () => {
+                                            const removed = columns[colIndex];
+                                            const nextColumns = columns.filter((_, i) => i !== colIndex);
+                                            const nextRows = rows.map((row) => {
+                                                const copy = { ...row };
+                                                if (removed) delete copy[removed.key];
+                                                return copy;
+                                            });
+                                            commit(nextColumns, nextRows);
+                                        }, colors.dangerStrong)
+                                    ]
                                 }),
                                 Input({
                                     variant: 'filled',
@@ -193,17 +210,7 @@ export const TableEditor = ({ stateKey, columns: columnsProp, rows: rowsProp, to
                                     borderRadius: 8
                                 })
                             ]
-                        })),
-                        iconButton('close', 'Quitar última columna', () => {
-                            const removed = columns[columns.length - 1];
-                            const nextColumns = columns.slice(0, -1);
-                            const nextRows = rows.map((row) => {
-                                const copy = { ...row };
-                                if (removed) delete copy[removed.key];
-                                return copy;
-                            });
-                            commit(nextColumns, nextRows);
-                        }, colors.dangerStrong)
+                        }))
                     ]
                 }),
                 ...rows.map((row, rowIndex) => Row({
