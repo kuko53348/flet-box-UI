@@ -2,7 +2,7 @@
 // Convierte el árbol de nodos del lienzo en código JS modular. El mismo texto
 // se guarda en projects/<id>/screens/*.js y se muestra en CodeViewer.
 import * as fletbox from 'flet-box';
-import { CHILD_TYPES, CHILDREN_TYPES, reusableComponentFields } from '../widgetPreview.js';
+import { CHILD_TYPES, CHILDREN_TYPES, CONTENT_SLOTS, reusableComponentFields } from '../widgetPreview.js';
 import { reusableComponentModule } from './reusableModules.js';
 
 const IDENTIFIER = /^[A-Za-z_$][\w$]*$/;
@@ -473,7 +473,33 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         lines.push(`    onPress: () => goTo(${JSON.stringify(targetPath)}),`);
     }
 
-    if (CHILDREN_TYPES.has(requested) && hasRepeat) {
+    const contentSlot = CONTENT_SLOTS[requested];
+    if (contentSlot && renderedChildren.length && !hasRepeat) {
+        // The canvas children land in the slot the framework actually reads:
+        // Modal/BottomSheet `content`, Accordion `children`, Carousel `items`.
+        if (contentSlot === 'items') {
+            lines.push('    items: [');
+            for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);
+            lines.push('    ],');
+        } else if (contentSlot === 'children') {
+            lines.push('    children: [');
+            for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);
+            lines.push('    ],');
+        } else if (renderedChildren.length === 1) {
+            lines.push(`    content: ${indentBlock(renderedChildren[0], 4)},`);
+        } else {
+            imports.add('Column');
+            const wrapper = [
+                'Column({',
+                '    gap: 8,',
+                '    children: [',
+                ...renderedChildren.map((child) => `${indentBlock(child, 8)},`),
+                '    ]',
+                '})'
+            ];
+            lines.push(`    content: ${indentBlock(wrapper.join('\n'), 4)},`);
+        }
+    } else if (CHILDREN_TYPES.has(requested) && hasRepeat) {
         // One entry per item, flattened into the parent's children list.
         const sourceExpression = scopeExpression(repeatSource, level);
         if (sourceExpression.includes('getVars()')) imports.add('getVars');
@@ -498,9 +524,11 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
             '})'
         ];
         lines.push(`    child: ${indentBlock(wrapper.join('\n'), 4)},`);
-    } else if (renderedChildren.length && requested !== 'AppBar') {
+    } else if (renderedChildren.length && requested !== 'AppBar' && !contentSlot && requested !== 'ListView' && requested !== 'Menu' && requested !== 'Stepper') {
         // AppBar children were already printed as `leading` above; printing
         // them again as `children` is both duplicated and undeclared.
+        // ListView/Menu/Stepper read data arrays, not children: canvas
+        // children under them have no framework slot and must not print.
         lines.push('    children: [');
         for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);
         lines.push('    ],');

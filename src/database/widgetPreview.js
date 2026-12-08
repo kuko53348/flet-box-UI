@@ -109,8 +109,38 @@ const label = (text) => Text({ text, size: 14, color: colors.text });
 // Los mismos conjuntos que usa el lienzo para decidir si un nodo admite
 // `children` (lista) o `child` (uno). El serializador los reutiliza para que el
 // código generado respete exactamente el árbol que se ve en pantalla.
-export const CHILDREN_TYPES = new Set(['Row', 'Column', 'Stack', 'GridView', 'ListView', 'Carousel', 'Menu', 'Stepper', 'Tabs', 'BlurContainer']);
-export const CHILD_TYPES = new Set(['Container', 'Card', 'Badge', 'Tooltip', 'Accordion', 'Modal', 'BottomSheet', 'DraggBox', 'DroppBox']);
+export const CHILDREN_TYPES = new Set(['Row', 'Column', 'Stack', 'GridView', 'Tabs', 'BlurContainer', 'CollapsibleSideBar', 'ThemeProvider']);
+export const CHILD_TYPES = new Set(['Container', 'Card', 'Badge', 'Tooltip', 'DraggBox', 'DroppBox', 'AnimatedBox', 'ParallaxBox', 'AnimatedText']);
+
+// Widgets whose framework content slot is NOT child/children: canvas children
+// land in the slot the framework actually reads, or they vanish (Modal and
+// BottomSheet read `content`, Accordion `children`, Carousel `items`).
+export const CONTENT_SLOTS = {
+    Accordion: 'children',
+    Modal: 'content',
+    BottomSheet: 'content',
+    Carousel: 'items'
+};
+
+// The one place that decides that mapping — canvas edit, canvas preview and
+// (by the same table) the serializer must all agree or what you see is not
+// what exports. With no canvas children, slot widgets keep their base
+// content instead of being emptied.
+export const childPropsFor = (requested, children = []) => {
+    const slot = CONTENT_SLOTS[requested];
+    if (slot) {
+        if (!children.length) return {};
+        if (slot === 'items') return { items: children };
+        if (slot === 'children') return { children };
+        return { content: children.length === 1 ? children[0] : Column({ gap: 8, children }) };
+    }
+    if (requested === 'AppBar' && children.length) return { leading: children[0] };
+    if (CHILDREN_TYPES.has(requested)) return { children };
+    if (CHILD_TYPES.has(requested)) {
+        return { child: children.length === 1 ? children[0] : (children.length ? Column({ gap: 8, children }) : null) };
+    }
+    return {};
+};
 
 export const WIDGET_ALIASES = {
     Box: 'Container',
@@ -128,23 +158,23 @@ export const WIDGET_ALIASES = {
 let previewBaseCache = null;
 const buildPreviewBase = () => ({
 
-    Accordion: { title: 'Sección', child: label('Contenido') },
+    Accordion: { title: 'Sección', children: [label('Contenido')] },
     AdaptiveScaffold: { routes: { '/': label('Inicio') } },
     AnimatedBox: { child: label('Animado') },
-    AnimatedText: { text: 'Texto animado' },
+    AnimatedText: { child: label('Texto animado') },
     AdMob: { label: 'Vista previa de AdMob' },
     AdSense: { label: 'Vista previa de AdSense' },
     AlertDialog: { title: 'Título', content: label('Contenido') },
     AppBar: { title: 'AppBar' },
     Audio: { controls: true, muted: true },
     Avatar: { name: 'Ana', size: 64 },
-    Badge: { label: '3', child: label('Mensajes') },
+    Badge: { value: 3, child: label('Mensajes') },
     BottomNavigation: { items: [{ icon: 'home', label: 'Inicio' }] },
     BottomSheet: { title: 'Título', content: label('Contenido') },
     BlurContainer: {},
     Button: { text: 'Guardar' },
     Card: { child: label('Card') },
-    Carousel: { children: [label('Uno'), label('Dos')] },
+    Carousel: { items: [label('Uno'), label('Dos')] },
     Chart: { type: 'line', data: [18, 42, 30, 55, 46], labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'], height: 220 },
     Checkbox: { label: 'Aceptar' },
     Chip: { label: 'Chip' },
@@ -155,13 +185,13 @@ const buildPreviewBase = () => ({
         { value: 60, label: 'Directo', color: colors.primary },
         { value: 40, label: 'Referidos', color: colors.success }
     ] },
-    CollapsibleSideBar: { child: label('Sidebar') },
+    CollapsibleSideBar: { children: [label('Sidebar')] },
     Column: { gap: 8, children: [label('Uno'), label('Dos')] },
     Container: { padding: 16, borderRadius: 16, child: label('Container') },
     DataTable: { columns: ['A', 'B'], rows: [{ A: '1', B: '2' }] },
     Divider: {},
     DraggBox: { child: label('Arrastra') },
-    Drawer: { title: 'Drawer' },
+    Drawer: { header: label('Drawer'), body: [] },
     DrawerItem: { label: 'Inicio', icon: 'home' },
     DroppBox: { child: label('Suelta') },
     Dropdown: { label: 'Opciones', options: ['Uno', 'Dos'] },
@@ -175,14 +205,14 @@ const buildPreviewBase = () => ({
     InstallButton: { text: 'Instalar app' },
     KanbanBoard: { columns: [{ title: 'Por hacer', items: ['Tarea 1'] }, { title: 'Hecho', items: [] }] },
     ListTile: { title: 'Título', subtitle: 'Subtítulo' },
-    ListView: { children: [label('Uno'), label('Dos')] },
+    ListView: { data: [] },
     Maps: {},
     Markdown: { text: '# Título' },
-    Menu: { items: [{ label: 'Uno' }, { label: 'Dos' }] },
+    Menu: { items: [{ text: 'Uno', icon: 'edit' }, { text: 'Dos', icon: 'delete' }] },
     MiniBars: { data: [5, 9, 4, 12, 7], height: 64 },
     Modal: { title: 'Título', content: label('Contenido') },
     NavigationRail: { items: [{ icon: 'home', label: 'Inicio' }, { icon: 'person', label: 'Perfil' }], selectedIndex: 0 },
-    Pagination: { total: 10 },
+    Pagination: { totalItems: 50, pageSize: 10 },
     ParallaxBox: { child: label('Parallax') },
     ProgressBar: { value: 60 },
     QRCode: { value: 'https://example.com' },
@@ -193,10 +223,10 @@ const buildPreviewBase = () => ({
     Scaffold: { body: label('Contenido') },
     Skeleton: { variant: 'card', height: 120 },
     Slider: { value: 40 },
-    SnackBar: { text: 'Mensaje' },
+    SnackBar: { message: 'Mensaje' },
     Sparkline: { data: [3, 7, 4, 9, 6], height: 48 },
     Stack: { children: [label('Fondo'), label('Frente')] },
-    Stepper: { steps: ['Uno', 'Dos'] },
+    Stepper: { steps: [{ label: 'Uno', content: label('Paso uno') }, { label: 'Dos', content: label('Paso dos') }] },
     Switch: { label: 'Activo', value: true },
     Tabs: { tabs: ['Uno', 'Dos'], children: [label('Uno'), label('Dos')] },
     Text: { text: 'Hola FletBox', size: 24, weight: 'bold', color: colors.primary },
@@ -204,8 +234,8 @@ const buildPreviewBase = () => ({
     ThemePicker: {},
     ThemeProvider: { theme: 'dark', children: [label('Tema')] },
     ThemeToggle: {},
-    Tooltip: { message: 'Ayuda', child: label('Pasa el cursor') },
-    TreeView: { items: [{ label: 'Nodo' }] },
+    Tooltip: { text: 'Ayuda', child: label('Pasa el cursor') },
+    TreeView: { nodes: [{ id: 'nodo-1', label: 'Nodo' }] },
     Video: { width: '100%', height: 180, controls: true, muted: true, poster: './src/assets/icon-192.png' }
 
 });
@@ -514,13 +544,7 @@ export const renderNodeWidget = (node, overrides = {}, scope = {}, options = {})
 
     const children = (Array.isArray(node.children) ? node.children : [])
         .map((child) => renderNodeWidget(child, {}, scope, options));
-    const childProps = requested === 'AppBar' && children.length
-        ? { leading: children[0] }
-        : CHILDREN_TYPES.has(requested)
-        ? { children }
-        : CHILD_TYPES.has(requested)
-            ? { child: children.length === 1 ? children[0] : (children.length ? Column({ gap: 8, children }) : null) }
-            : {};
+    const childProps = childPropsFor(requested, children);
     // In the app preview, a widget's saved event chain runs on press with the
     // repeat scope in context, so a pressed row knows which item it is.
     const actions = Array.isArray(node.props?._actions)

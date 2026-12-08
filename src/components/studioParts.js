@@ -25,7 +25,7 @@ import {
     SnackBar
 } from 'flet-box';
 import { t } from '../database/i18n.js';
-import { CHILD_TYPES, CHILDREN_TYPES, countNodes, createRealWidget, isPlaceholderImageNode, renderNodeWidget } from '../database/widgetPreview.js';
+import { CHILD_TYPES, CHILDREN_TYPES, CONTENT_SLOTS, childPropsFor, countNodes, createRealWidget, isPlaceholderImageNode, renderNodeWidget } from '../database/widgetPreview.js';
 import { getProjectDatasets } from '../database/projects/index.js';
 import { clearActiveScreenCanvas, getScreens, openScreen } from '../database/projects/index.js';
 import { confirmAction } from './layouts/ConfirmDialog.js';
@@ -270,14 +270,12 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         const previewChildren = (item.children || []).map((child) =>
             droppedWidgetRow(child, handlers, '', ROW_TYPES.has(item.type), depth + 1, false, scope, item.type)
         );
-        const previewChildProps = CHILDREN_TYPES.has(item.type)
-            ? { children: previewChildren }
-            : CHILD_TYPES.has(item.type)
-                ? { child: previewChildren.length === 1 ? previewChildren[0] : (previewChildren.length ? Column({ children: previewChildren }) : null) }
-                : {
-                    ...(appBarLeading ? { leading: appBarLeading } : {}),
-                    ...(appBarActions.length ? { actions: appBarActions } : {})
-                };
+        const previewChildProps = item.type === 'AppBar'
+            ? {
+                ...(appBarLeading ? { leading: appBarLeading } : {}),
+                ...(appBarActions.length ? { actions: appBarActions } : {})
+            }
+            : childPropsFor(item.type, previewChildren);
         return createRealWidget(item.type || item.name, {
             ...(item.props || {}),
             ...previewChildProps,
@@ -289,14 +287,12 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     );
     const usesChildren = CHILDREN_TYPES.has(item.type);
     const usesChild = CHILD_TYPES.has(item.type);
-    const childProps = usesChildren
-        ? { children }
-        : usesChild
-            ? { child: children.length === 1 ? children[0] : (children.length ? Column({ children }) : null) }
-            : {
-                ...(appBarLeading ? { leading: appBarLeading } : {}),
-                ...(appBarActions.length ? { actions: appBarActions } : {})
-            };
+    const childProps = item.type === 'AppBar'
+        ? {
+            ...(appBarLeading ? { leading: appBarLeading } : {}),
+            ...(appBarActions.length ? { actions: appBarActions } : {})
+        }
+        : childPropsFor(item.type, children);
     // En edición, un hijo de Stack con posición propia la lleva su envoltorio
     // DraggBox (el hijo directo que mide el Stack), no el widget interno:
     // si el widget interno se vuelve absolute, el envoltorio se colapsa a
@@ -327,7 +323,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             ...editItemProps,
             ...childProps
         }, scope || {});
-    const canNest = !isReusable && (usesChildren || usesChild);
+    const canNest = !isReusable && (usesChildren || usesChild || Boolean(CONTENT_SLOTS[item.type]));
     const selected = !preview && selectedId === item.id;
     // Un widget con height:'100%' llena a su padre también cuando va dentro
     // de un Stack (p. ej. la imagen de fondo a pantalla completa): sin esto
