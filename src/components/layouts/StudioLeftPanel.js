@@ -57,7 +57,7 @@ let renameInput = null;
 
 const RAIL_WIDTH = 56;
 const PANEL_WIDTH = 320;
-const CHROME_TYPES = ['AppBar', 'BottomNavigation', 'NavigationBar', 'NavigationRail', 'NavigationDrawer', 'Drawer', 'FloatingActionButton'];
+const CHROME_TYPES = ['AppBar', 'BottomNavigation', 'NavigationBar', 'NavigationRail', 'NavigationDrawer', 'Drawer', 'FloatingActionButton', 'Tabs', 'Sidebar', 'CollapsibleSideBar', 'DrawerItem', 'Menu'];
 
 // Cada icono de la barra es un modo del panel. La clave es el texto del tooltip.
 const MODES = [

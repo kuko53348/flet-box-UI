@@ -1,19 +1,27 @@
 // components/layouts/NavigationEditor.js
 // Editor dedicado a la navegación del screen activo: AppBar, NavBar,
-// Drawer y FAB. Permite activar cada pieza y personalizar icono, color
-// y acción sin salir del drawer derecho. Los ejemplos salen de la galería
+// Drawer y FAB (chrome), más las piezas de navegación del cuerpo (Tabs,
+// Sidebar, NavigationRail, Drawer, DrawerItem, Menu), que ya no viven en
+// el catálogo izquierdo: se añaden y gestionan desde este tab del drawer
+// derecho. Permite activar cada pieza y personalizar icono, color y
+// acción sin salir del drawer derecho. Los ejemplos salen de la galería
 // real del framework (flet-box-widgets-examples).
 import {
     Accordion, Button, Card, Column, Container, Dropdown, Input, Row, Switch, Text,
-    colors
+    colors, useState
 } from 'flet-box';
 import { t } from '../../database/i18n.js';
 import {
     activeScreenChrome,
+    addComponentToCanvas,
+    getActiveScreen,
+    getCanvasFor,
     getScreens,
+    getSelectedId,
     setActiveChromeVisibility,
     setActiveChromeWidget
 } from '../../database/projects/index.js';
+import { createNode, removeNode } from '../../database/widgetPreview.js';
 import { ColorEditor } from '../editors/ColorEditor.js';
 
 const newId = (prefix) => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -1078,7 +1086,103 @@ const FabEditor = (chrome, refresh) => {
     ] : []);
 };
 
+// Piezas de navegación del cuerpo: fuera del catálogo izquierdo, se crean
+// aquí y aparecen listadas si ya están en la pantalla activa. Editar una
+// abre Propiedades con el nodo seleccionado (su contenido vive en Datos);
+// quitarla la borra del lienzo sin salir de este tab.
+const NAV_PIECES = [
+    { name: 'Tabs', icon: 'tab' },
+    { name: 'Sidebar', icon: 'view_sidebar' },
+    { name: 'NavigationRail', icon: 'side_navigation' },
+    { name: 'Drawer', icon: 'menu_open' },
+    { name: 'DrawerItem', icon: 'chevron_right' },
+    { name: 'Menu', icon: 'menu' }
+];
+const NAV_PIECE_TYPES = new Set(['Tabs', 'Sidebar', 'CollapsibleSideBar', 'NavigationRail', 'Drawer', 'DrawerItem', 'Menu']);
+
+const collectNavPieces = (nodes = [], found = []) => {
+    for (const node of nodes || []) {
+        if (!node || typeof node !== 'object') continue;
+        if (NAV_PIECE_TYPES.has(String(node.type || node.name || ''))) found.push(node);
+        collectNavPieces(node.children, found);
+    }
+    return found;
+};
+
+const NavPiecesEditor = ({ refresh, setCanvas, setSelectedId }) => {
+    const pieces = collectNavPieces(getCanvasFor(getActiveScreen()));
+    const selectedId = getSelectedId();
+    const pieceLabel = (node) => {
+        const title = node.props?.title || node.props?.label || node.props?.text;
+        return title ? `${node.name || node.type} · ${title}` : String(node.name || node.type || '');
+    };
+    return sectionCard(t('navPiecesTitle'), t('navPiecesDesc'), null, [
+        fieldLabel(t('navAddPiece')),
+        Row({
+            wrap: true,
+            gap: 8,
+            width: '100%',
+            children: NAV_PIECES.map((piece) => Button({
+                text: piece.name,
+                icon: piece.icon,
+                variant: 'outlined',
+                height: 40,
+                color: colors.primary,
+                onPress: () => {
+                    addComponentToCanvas(createNode({ name: piece.name, icon: piece.icon, family: 'Navigation' }));
+                    refresh?. ();
+                }
+            }))
+        }),
+        fieldLabel(t('navOnScreen')),
+        ...(pieces.length ? pieces.map((node) => Row({
+            gap: 8,
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            children: [
+                Text({
+                    text: pieceLabel(node),
+                    size: 14,
+                    weight: node.id === selectedId ? 700 : 500,
+                    color: node.id === selectedId ? colors.primary : colors.text,
+                    flex: 1,
+                    lineClamp: 1,
+                    overflow: 'hidden'
+                }),
+                Button({
+                    text: t('navSelect'),
+                    size: 'small',
+                    variant: 'text',
+                    height: 40,
+                    color: colors.primary,
+                    onPress: () => {
+                        setSelectedId(node.id);
+                        ( /** @type {any} */ (window)).__openWidgetEditor?. ();
+                    }
+                }),
+                Button({
+                    icon: 'close',
+                    'aria-label': t('navRemove'),
+                    size: 'small',
+                    variant: 'text',
+                    width: 40,
+                    height: 40,
+                    color: colors.dangerStrong,
+                    onPress: () => {
+                        setCanvas(removeNode(getCanvasFor(getActiveScreen()), node.id));
+                        if (node.id === getSelectedId()) setSelectedId(null);
+                        refresh?. ();
+                    }
+                })
+            ]
+        })) : [Text({ text: t('navNoneOnScreen'), size: 12, color: colors.textSecondary })])
+    ]);
+};
+
 export const NavigationEditor = () => {
+    const [, setCanvas] = useState('builder.canvas', []);
+    const [, setSelectedId] = useState('builder.selected', null);
     const root = Container({ padding: 12, overflow: 'auto' });
     // FASE UX — al modificar un input NO se resetea el scroll ni se lleva
     // arriba: `mount` reconstruye, pero guardamos/restauramos scrollTop
@@ -1139,7 +1243,8 @@ export const NavigationEditor = () => {
                 AppBarEditor(chrome, mount),
                 BottomNavEditor(chrome, mount),
                 DrawerEditor(chrome, mount),
-                FabEditor(chrome, mount)
+                FabEditor(chrome, mount),
+                NavPiecesEditor({ refresh: mount, setCanvas, setSelectedId })
             ]
         });
         root.replaceChildren(content);

@@ -3,12 +3,15 @@ import { Accordion, Button, Container, DraggBox, Column, Row, Text, Icon, colors
 import { createNode } from '../../database/widgetPreview.js';
 import { openProjectComponentsModal } from './ProjectComponentsModal.js';
 
-// WidgetCatalog muestra TODOS los widgets disponibles en el framework FletBox,
-// organizados en 10 familias con sus íconos y nombre. Cada familia es una fila
+// WidgetCatalog muestra los widgets disponibles en el framework FletBox,
+// organizados en 9 familias con sus íconos y nombre. Cada familia es una fila
 // de `Row({wrap:true,gap:8})` con tiles 64×64 bordeados. El catálogo se usa
 // tanto en el drawer izquierdo (móvil) como en el SidePanel (escritorio).
 //
-// La lista cubre 74 piezas del catálogo, sin repetirlas en familias distintas.
+// La navegación NO vive aquí: AppBar, BottomNav, Drawer, Tabs, Sidebar,
+// NavigationRail, DrawerItem y Menu se crean y gestionan desde el tab
+// Navegación del drawer derecho (NavigationEditor), que se especializa en
+// chrome y piezas de navegación. El resto suma 66 tiles.
 // Los íconos vienen de Material Symbols (nombre exacto según la fuente).
 // Si algún nombre no aparece como glifo, se ignora silenciosamente: la etiqueta
 // con el nombre del widget siempre queda visible.
@@ -81,20 +84,6 @@ const FAMILIES = [
       { icon: 'equalizer', label: 'MiniBars' },
       { icon: 'speed', label: 'Gauge' },
       { icon: 'donut_small', label: 'Rings' },
-    ]
-  },
-  {
-    title: 'Navigation',
-    // Superficies de navegación y overlay
-    items: [
-      { icon: 'web_asset', label: 'AppBar' },
-      { icon: 'menu_open', label: 'Drawer' },
-      { icon: 'navigation', label: 'BottomNav' },
-      { icon: 'tab', label: 'Tabs' },
-      { icon: 'view_sidebar', label: 'Sidebar' },
-      { icon: 'side_navigation', label: 'NavigationRail' },
-      { icon: 'chevron_right', label: 'DrawerItem' },
-      { icon: 'menu', label: 'Menu' },
     ]
   },
   {

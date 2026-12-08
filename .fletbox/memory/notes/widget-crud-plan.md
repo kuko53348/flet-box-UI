@@ -14,6 +14,11 @@ the fix. Created 2026-12-08 after blocks 1–5.
 The data CRUD of every widget lives in the inspector's **Datos** card
 (right panel, first after Frecuentes): list/data props and main content
 scalars are routed there regardless of their descriptor group.
+Navigation pieces (AppBar, Drawer, BottomNav, Tabs, Sidebar,
+NavigationRail, DrawerItem, Menu) are no longer in the left catalog:
+they are created/listed/removed from the right drawer's **Navegación**
+tab (`NavigationEditor`), and clicking one on canvas or in Capas opens
+that tab; content editing still happens in Propiedades → Datos.
 
 ## Basic
 

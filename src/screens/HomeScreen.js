@@ -52,10 +52,11 @@ export const HomeScreen = () => {
     const list = /** @type {any[]} */ (Array.isArray(stored) ? stored : []);
     const activeScreenLayout = /** @type {any} */ ({ ...getActiveScreenLayout(), ...(screenLayout.valueOf() || {}) });
 
-    // Only the real chrome slots route to the navigation editor. A FAB, a
-    // Drawer or a NavigationRail dropped as a body node is an ordinary
-    // widget: clicking it opens ITS inspector, not the chrome settings.
-    const isNavigationNode = (item) => ['AppBar', 'BottomNavigation', 'NavigationBar'].includes(String(item?.type || item?.name || ''));
+    // Toda pieza de navegación (chrome y del cuerpo) abre el tab
+    // Navegación del drawer derecho, que se especializa en ella: desde ahí
+    // se selecciona para editar su contenido en Propiedades. Un FAB del
+    // cuerpo sigue abriendo su inspector (familia Display).
+    const isNavigationNode = (item) => ['AppBar', 'BottomNavigation', 'NavigationBar', 'Tabs', 'Sidebar', 'CollapsibleSideBar', 'NavigationRail', 'Drawer', 'DrawerItem', 'Menu'].includes(String(item?.type || item?.name || ''));
     const openInspectorFor = (item) => {
         const win = /** @type {any} */ (window);
         if (isNavigationNode(item)) win.__openNavigationEditor?. ();
