@@ -5,13 +5,16 @@
 import { Button, Card, Chip, CodeViewer, Column, Container, Dropdown, Input, Row, SnackBar, Text, clearVars, colors, getVars, goTo, interpolate, runActions, useState } from 'flet-box';
 import { t } from '../database/i18n.js';
 import { getActiveScreen, getCanvasFor, getProjectDatasets, getScreens, getSelectedNode, openScreen, updateSelectedNodeProps } from '../database/projects/index.js';
+import { closeOverlayById, openOverlayById } from '../database/widgetPreview.js';
 
 const ACTION_TYPES = [
     { value: 'request', label: t('evHttpRequest') },
     { value: 'setVar', label: t('evCreateVar') },
     { value: 'deleteVar', label: t('evDeleteVar') },
     { value: 'navigate', label: t('evChangeScreen') },
-    { value: 'snackbar', label: t('evShowMessage') }
+    { value: 'snackbar', label: t('evShowMessage') },
+    { value: 'openOverlay', label: t('evOpenOverlay') },
+    { value: 'closeOverlay', label: t('evCloseOverlay') }
 ];
 
 // Los campos que pide cada tipo de acción. La clave es la del config.
@@ -27,7 +30,9 @@ const ACTION_FIELDS = {
     ],
     deleteVar: [{ key: 'key', label: 'Variable a borrar', placeholder: 'datos.tmp' }],
     navigate: [{ key: 'screenId', label: t('evRoute'), placeholder: '/home' }],
-    snackbar: [{ key: 'message', label: t('evMessage'), placeholder: t('evVarsLoaded') }]
+    snackbar: [{ key: 'message', label: t('evMessage'), placeholder: t('evVarsLoaded') }],
+    openOverlay: [{ key: 'target', label: t('evOverlayTarget'), placeholder: '' }],
+    closeOverlay: [{ key: 'target', label: t('evOverlayTarget'), placeholder: '' }]
 };
 
 // Ejemplos de una pulsación: rellenan la URL y el nombre de la variable
@@ -116,6 +121,22 @@ export const EventScreen = () => {
     const quickUnwrap = unwrapHook.value;
 
     const selected = getSelectedNode();
+
+    // Modales y hojas de la pantalla activa: el destino de open/closeOverlay
+    // se elige de la lista, nunca tecleando un id.
+    const overlayOptions = () => {
+        const found = [];
+        const walk = (nodes) => (Array.isArray(nodes) ? nodes : []).forEach((node) => {
+            const type = String(node?.type || node?.name || '');
+            if (type === 'Modal' || type === 'BottomSheet') found.push(node);
+            walk(node?.children);
+        });
+        walk(getCanvasFor(getActiveScreen()));
+        return found.map((node) => ({
+            label: `${node.type || node.name}: ${node.props?.title || node.name || node.id}`,
+            value: node.id
+        }));
+    };
 
     // La repetición más cercana decide qué nombres puede usar una acción:
     // dentro de un repeat existen item/index/number.
@@ -228,6 +249,8 @@ export const EventScreen = () => {
                 else goTo(target);
             },
             onSnack: (message) => SnackBar({ message, type: 'info' }).show(),
+            onOpenOverlay: (id) => openOverlayById(id),
+            onCloseOverlay: (id) => closeOverlayById(id),
             context: {
                 datasets,
                 ...(repeatSource ? { item: repeatItem, index: 0, number: 1 } : {})
@@ -319,6 +342,14 @@ export const EventScreen = () => {
                                 options: getScreens().map((screen) => ({ label: screen.name, value: screen.id })),
                                 value: config.screenId || '',
                                 onPress: (value) => changeField('screenId', value),
+                                fullWidth: true
+                            })
+                            : (type === 'openOverlay' || type === 'closeOverlay') && field.key === 'target'
+                            ? Dropdown({
+                                label: field.label,
+                                options: overlayOptions(),
+                                value: config.target || '',
+                                onPress: (value) => changeField('target', value),
                                 fullWidth: true
                             })
                             : Input({

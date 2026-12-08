@@ -531,9 +531,24 @@ export const isPlaceholderImageNode = (node) => {
     return src == null || String(src).trim() === '' || src === LEGACY_IMAGE_PLACEHOLDER_SRC;
 };
 
+// Controladores reales de overlays en preview, por id de nodo: una acción
+// openOverlay los abre y closeOverlay los cierra. Al re-renderizar el mismo
+// id se destruye el controlador anterior para no apilar overlays en el body.
+const overlayInstances = new Map();
+export const registerOverlay = (id, controller) => {
+    if (!id || !controller) return;
+    const previous = overlayInstances.get(id);
+    if (previous && previous !== controller && typeof previous.destroy === 'function') {
+        try { previous.destroy(); } catch (e) {}
+    }
+    overlayInstances.set(id, controller);
+};
+export const openOverlayById = (id) => { overlayInstances.get(String(id || ''))?.open?. (); };
+export const closeOverlayById = (id) => { overlayInstances.get(String(id || ''))?.close?. (); };
+
 // Construye el widget real. Si una entrada del catálogo no se puede crear con
 // sus props base, degrada a un contenedor legible en lugar de romper el lienzo.
-export const createRealWidget = (name, overrides = {}, scope = {}) => {
+export const createRealWidget = (name, overrides = {}, scope = {}, factoryOptions = {}) => {
     const resolved = resolveWidgetName(name);
     const make = fletbox[resolved];
     if (typeof make !== 'function') {
@@ -591,7 +606,7 @@ export const createRealWidget = (name, overrides = {}, scope = {}) => {
         // throws "parameter 1 is not of type 'Node'" on canvas. Same
         // static-representative treatment as SnackBar/AlertDialog above —
         // preview only; the exporter prints the real calls from node props.
-        if (resolved === 'Modal' || resolved === 'BottomSheet') {
+        if ((resolved === 'Modal' || resolved === 'BottomSheet') && !factoryOptions.realOverlay) {
             const isElement = (value) => Boolean(value && typeof value === 'object' && value.nodeType === 1);
             const actions = (Array.isArray(merged.actions) ? merged.actions : []).filter(isElement);
             const contentEl = isElement(merged.content)
@@ -613,6 +628,11 @@ export const createRealWidget = (name, overrides = {}, scope = {}) => {
                     ]
                 })
             });
+        }
+        // Preview real mode: the factory returns the controller itself
+        // (hidden by default); renderNodeWidget registers it by node id.
+        if ((resolved === 'Modal' || resolved === 'BottomSheet') && factoryOptions.realOverlay) {
+            return make(merged);
         }
         // InstallButton is display:none until the browser offers the PWA
         // install, which never reaches the edit canvas: show its button
@@ -717,11 +737,22 @@ export const renderNodeWidget = (node, overrides = {}, scope = {}, options = {})
                 fletbox.runActions(actions, {
                     onNavigate: (path) => fletbox.goTo(path),
                     onSnack: (message) => fletbox.SnackBar({ message }).show(),
+                    onOpenOverlay: (id) => openOverlayById(id),
+                    onCloseOverlay: (id) => closeOverlayById(id),
                     context: scope
                 });
             }
         }
         : {};
+    // En preview el overlay es el real: nace oculto y lo abre una acción
+    // openOverlay sobre el id del nodo. En edición queda el representante.
+    if ((requested === 'Modal' || requested === 'BottomSheet') && options?.runActions) {
+        const controller = createRealWidget(node.name || requested, { ...(node.props || {}), ...overrides, ...childProps }, scope, { realOverlay: true });
+        if (controller && typeof controller.open === 'function') {
+            registerOverlay(node.id, controller);
+            return Container({ width: 0, height: 0 });
+        }
+    }
     return createRealWidget(node.name || requested, { ...(node.props || {}), ...overrides, ...childProps, ...actionProps }, scope);
 };
 

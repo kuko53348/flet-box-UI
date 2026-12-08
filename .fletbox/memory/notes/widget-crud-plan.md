@@ -118,8 +118,8 @@ that tab; content editing still happens in Propiedades → Datos.
 
 | Widget | CRUD | Nota |
 |---|---|---|
-| Modal | C✅ R✅ U✅ D✅ | título en inspector; contenido y botones de pie por arrastre (1er hijo = contenido, resto = `actions`); representante estático en lienzo (el factory devuelve controlador, no elemento) |
-| BottomSheet | C✅ R✅ U✅ D✅ | idem Modal (con su tirador de arrastre en el representante) |
+| Modal | C✅ R✅ U✅ D✅ | oculto por defecto en preview/export: lo abre una acción `openOverlay` (botón → Eventos → Mostrar ventana); en edición, representante para arrastrar contenido (1er hijo) y botones de pie (resto = `actions`) |
+| BottomSheet | C✅ R✅ U✅ D✅ | idem Modal (con su tirador en el representante de edición) |
 | AlertDialog | C✅ R✅ U✅ D✅ | título/mensaje/botones en inspector; representante estático fiel en lienzo (el controlador real va en el export) |
 | Tooltip | C✅ R✅ U✅ D✅ | texto e hijo |
 | ProgressBar | C✅ R✅ U✅ D✅ | |
