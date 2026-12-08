@@ -13,7 +13,7 @@ const build = () => {
     const columns = window.innerWidth < 640 ? 1 : 2;
     const grid = components.length
         ? GridView({
-            width : '100%',
+            width: '100%',
             height: '100%',
             columns,
             itemHeight: 228,

@@ -63,7 +63,7 @@ const applyActionToProps = (props = {}, value) => {
         next._action = { type: 'snackbar', config: { message: t('navActionDone'), type: 'success', duration: 3000 } };
         return next;
     }
-    next._action = { type: value, config: value === 'openDrawer' ? { side : 'left' } : {} };
+    next._action = { type: value, config: value === 'openDrawer' ? { side: 'left' } : {} };
     return next;
 };
 
@@ -201,8 +201,8 @@ const sectionCard = (title, description, right, children) => Accordion({
                 justifyContent: 'space-between',
                 width: '100%',
                 children: [
-                    description ? Text({ text : description, size: 12, color: colors.textSecondary, flex: 1 }): Container({ flex: 1 }),
-                    right ? Container({ onClick : (e) => e?.stopPropagation?. (), child: right }): null
+                    description ? Text({ text: description, size: 12, color: colors.textSecondary, flex: 1 }) : Container({ flex: 1 }),
+                    right ? Container({ onClick: (e) => e?.stopPropagation?. (), child: right }) : null
                 ].filter(Boolean)
             }),
             ...(children?.length ? children : [Text({ text: t('navSectionInactive'), size: 12, color: colors.textSecondary })])
@@ -367,7 +367,7 @@ const NavItemEditor = ({ item, index, onChange, onRemove, showRoute = true }) =>
                     onChange: (label) => onChange({ ...item, label })
                 }),
                 showRoute ? selectRow({
-                    label : t('navActionRoute'),
+                    label: t('navActionRoute'),
                     value: String(item.screenId || item.route || ''),
                     options: routeOptions,
                     onChange: (value) => {
@@ -377,7 +377,7 @@ const NavItemEditor = ({ item, index, onChange, onRemove, showRoute = true }) =>
                         if (value) next.screenId = value;
                         onChange(next);
                     }
-                }): null
+                }) : null
             ].filter(Boolean)
         })
     });
@@ -402,7 +402,7 @@ const AppBarEditor = (chrome, refresh) => {
             return;
         }
         const leading = children[0]?.type === 'Icon'
-            ? { ...children[0], props : { ...(children[0].props || {}), name: icon } }
+            ? { ...children[0], props: { ...(children[0].props || {}), name: icon } }
             : { id: newId('widget'), name: 'Icon', type: 'Icon', props: { name: icon, size: 24 }, children: [] };
         children[0] = leading;
         setActiveChromeWidget('appBar', { ...updateNodeProps(current, { icon }), children });
@@ -432,7 +432,7 @@ const AppBarEditor = (chrome, refresh) => {
     }), visible ? [
         presetChips([
             {
-                label : t('navClassic'),
+                label: t('navClassic'),
                 icon: 'web_asset',
                 onPress: () => applyPreset({
                     title: 'flet-box',
@@ -648,7 +648,7 @@ const AppBarEditor = (chrome, refresh) => {
                 ]
             })
         })
-    ]: []);
+    ] : []);
 };
 
 const BottomNavEditor = (chrome, refresh) => {
@@ -677,7 +677,7 @@ const BottomNavEditor = (chrome, refresh) => {
     }), visible ? [
         presetChips([
             {
-                label : '4 pestañas',
+                label: '4 pestañas',
                 icon: 'dock',
                 onPress: () => applyPreset(
                     { showLabels: true, height: 65 },
@@ -772,7 +772,7 @@ const BottomNavEditor = (chrome, refresh) => {
             height: 40,
             onPress: () => commitItems([...items, { icon: 'circle', label: `Ítem ${items.length + 1}` }], true)
         })
-    ]: []);
+    ] : []);
 };
 
 const DrawerEditor = (chrome, refresh) => {
@@ -806,7 +806,7 @@ const DrawerEditor = (chrome, refresh) => {
     }), visible ? [
         presetChips([
             {
-                label : t('navLeft'),
+                label: t('navLeft'),
                 icon: 'menu_open',
                 onPress: () => commit({ position: 'left', width: 280, margin: 0, borderRadius: 24, blur: true, blurIntensity: 4 }, true)
             },
@@ -843,23 +843,23 @@ const DrawerEditor = (chrome, refresh) => {
                 onChange: (value) => commitHeader({ type: value }, true)
             }),
             header.type !== 'none' ? textInput({
-                label : t('navTitleShort'),
+                label: t('navTitleShort'),
                 value: header.title,
                 placeholder: t('navMyApp'),
                 onChange: (title) => commitHeader({ title })
-            }): null,
+            }) : null,
             header.type !== 'none' ? textInput({
-                label : t('navSubtitle'),
+                label: t('navSubtitle'),
                 value: header.subtitle,
                 placeholder: t('navMainMenu'),
                 onChange: (subtitle) => commitHeader({ subtitle })
-            }): null,
+            }) : null,
             header.type === 'image' ? textInput({
-                label : t('navImageUrl'),
+                label: t('navImageUrl'),
                 value: header.image,
                 placeholder: 'https://… o assets/header.png',
                 onChange: (image) => commitHeader({ image })
-            }): null
+            }) : null
         ]),
         selectRow({
             label: t('wePosition'),
@@ -935,34 +935,34 @@ const DrawerEditor = (chrome, refresh) => {
                 onChange: (value) => commitFooter({ type: value }, true)
             }),
             footer.type === 'text' ? textInput({
-                label : t('navFooterText'),
+                label: t('navFooterText'),
                 value: footer.text,
                 placeholder: 'v1.0.0',
                 onChange: (text) => commitFooter({ text })
-            }): null,
+            }) : null,
             footer.type === 'button' ? textInput({
-                label : t('navFabLabel'),
+                label: t('navFabLabel'),
                 value: footer.label,
                 placeholder: t('navSignOut'),
                 onChange: (label) => commitFooter({ label })
-            }): null,
+            }) : null,
             footer.type === 'button' ? iconInput({
-                stateKey : 'nav.drawer.footer.icon',
+                stateKey: 'nav.drawer.footer.icon',
                 label: t('navButtonIcon'),
                 value: footer.icon || 'arrow_forward',
                 onChange: (icon) => commitFooter({ icon })
-            }): null,
+            }) : null,
             footer.type === 'button' ? selectRow({
-                label : t('navDestination'),
+                label: t('navDestination'),
                 value: footer.screenId,
                 options: [
                     { value: '', label: t('navNoDestination') },
                     ...getScreens().map((screen) => ({ value: screen.id, label: t('navScreenOf')(screen.name) }))
                 ],
                 onChange: (screenId) => commitFooter({ screenId })
-            }): null
+            }) : null
         ])
-    ]: []);
+    ] : []);
 };
 
 const FabEditor = (chrome, refresh) => {
@@ -992,7 +992,7 @@ const FabEditor = (chrome, refresh) => {
     }), visible ? [
         presetChips([
             {
-                label : t('navClassic'),
+                label: t('navClassic'),
                 icon: 'add_circle',
                 onPress: () => applyPreset({
                     icon: 'add',
@@ -1075,7 +1075,7 @@ const FabEditor = (chrome, refresh) => {
                 refresh?. ();
             }
         })
-    ]: []);
+    ] : []);
 };
 
 export const NavigationEditor = () => {

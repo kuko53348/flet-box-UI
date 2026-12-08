@@ -221,7 +221,7 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
         fullWidth: true,
         onPress: openProjectComponentsModal
       }), ...(families.length ? families.map((group, index) => Accordion({
-        title : group.title,
+        title: group.title,
         expanded: index === 0,
         variant: 'outlined',
         borderRadius: 16,
@@ -241,7 +241,7 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
           justifyContent: 'center',
           children: group.items.map((item) => WidgetTile(item, addWidget, setDragging, group.title, onPick))
         })
-      })): [Text({ text: 'Sin resultados', size: 12, color: colors.textSecondary, align: 'center' })])]
+      })) : [Text({ text: 'Sin resultados', size: 12, color: colors.textSecondary, align: 'center' })])]
     })
   });
 };

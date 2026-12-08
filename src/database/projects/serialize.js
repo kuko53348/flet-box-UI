@@ -200,7 +200,7 @@ const withRouteTargets = (chain, routeByScreen) => (Array.isArray(chain) ? chain
     if (action?.type !== 'navigate') return action;
     const target = action.config?.screenId;
     const route = target ? routeByScreen?.get(String(target)) : null;
-    return route ? { ...action, config : { ...action.config, screenId: route } } : action;
+    return route ? { ...action, config: { ...action.config, screenId: route } } : action;
 });
 
 // Generated modules must themselves pass `flet-box verify` in the exported
@@ -383,7 +383,7 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     const repeatSource = node?.props?.repeat;
     const hasRepeat = repeatSource !== undefined && repeatSource !== null && repeatSource !== '';
     const level = context.repeatLevel ?? -1;
-    const childContext = hasRepeat ? { ...context, repeatScope : true, repeatLevel: level + 1 } : context;
+    const childContext = hasRepeat ? { ...context, repeatScope: true, repeatLevel: level + 1 } : context;
     const renderedChildren = children.map((child, index) => renderNode(
         child,
         imports,

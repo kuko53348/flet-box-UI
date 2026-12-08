@@ -81,7 +81,7 @@ export const PositionEditor = ({ position, values, onChange }) => {
 
     const sideField = (side) => sides[side]
         ? OffsetField({
-            stateKey : `position.${side}`,
+            stateKey: `position.${side}`,
             label: side.charAt(0).toUpperCase() + side.slice(1),
             value: values[sides[side].name],
             onCommit: (next) => onChange({ [sides[side].name]: next }, sides[side])
@@ -115,7 +115,7 @@ export const PositionEditor = ({ position, values, onChange }) => {
                     }),
                     ...(z
                         ? [Column({
-                            flex : 1,
+                            flex: 1,
                             minWidth: 0,
                             alignItems: 'stretch',
                             children: [
@@ -152,7 +152,7 @@ export const PositionEditor = ({ position, values, onChange }) => {
                             sideField('left'),
                             inset
                                 ? OffsetField({
-                                    stateKey : `position.${inset.name}`,
+                                    stateKey: `position.${inset.name}`,
                                     label: 'All',
                                     value: values[inset.name],
                                     onCommit: (next) => onChange({ [inset.name]: next }, inset)
@@ -169,7 +169,7 @@ export const PositionEditor = ({ position, values, onChange }) => {
                         children: [spacer(), sideField('bottom'), spacer()]
                     }),
                     ...(logicalSides.length ? [Column({
-                        gap : 8,
+                        gap: 8,
                         alignItems: 'stretch',
                         width: '100%',
                         children: [
@@ -190,7 +190,7 @@ export const PositionEditor = ({ position, values, onChange }) => {
                                 }))
                             })
                         ]
-                    })]: []),
+                    })] : []),
                     Text({
                         text: 'All escribe inset; los lados escriben top, right, bottom y left.',
                         size: 12,

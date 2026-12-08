@@ -136,9 +136,9 @@ export const EventScreen = () => {
     }
     const itemFields = repeatSource
         ? [
-            { value : '{{item}}', label: 'el elemento completo' },
+            { value: '{{item}}', label: 'el elemento completo' },
             ...(repeatItem && typeof repeatItem === 'object'
-                ? Object.keys(repeatItem).map((key) => ({ value : `{{item.${key}}}`, label: `item.${key}` }))
+                ? Object.keys(repeatItem).map((key) => ({ value: `{{item.${key}}}`, label: `item.${key}` }))
                 : []),
             { value: '{{index}}', label: 'index (posición)' },
             { value: '{{number}}', label: 'number (posición + 1)' }
@@ -170,10 +170,10 @@ export const EventScreen = () => {
         ]),
         ...(repeatSource
             ? [
-                { token : "item", preview: "la entrada actual del repeat" },
+                { token: "item", preview: "la entrada actual del repeat" },
                 ...(repeatItem && typeof repeatItem === "object"
                     ? Object.keys(repeatItem).slice(0, 8).map((key) => ({
-                        token : `item.${key}`,
+                        token: `item.${key}`,
                         preview: String(repeatItem[key]).slice(0, 32)
                     }))
                     : []),
@@ -200,7 +200,7 @@ export const EventScreen = () => {
     const tokenRow = () =>
         tokens.length
             ? Row({
-                gap : 8,
+                gap: 8,
                 wrap: true,
                 alignItems: "center",
                 children: tokens.flatMap((entry) => [
@@ -230,7 +230,7 @@ export const EventScreen = () => {
             onSnack: (message) => SnackBar({ message, type: 'info' }).show(),
             context: {
                 datasets,
-                ...(repeatSource ? { item : repeatItem, index: 0, number: 1 } : {})
+                ...(repeatSource ? { item: repeatItem, index: 0, number: 1 } : {})
             }
         });
         const summary = result.results
@@ -245,9 +245,9 @@ export const EventScreen = () => {
         const type = action?.type || 'request';
         const config = action?.config || {};
         const changeType = (next) =>
-            write(actions.map((entry, i) => (i === index ? { type : next, config: {} } : entry)));
+            write(actions.map((entry, i) => (i === index ? { type: next, config: {} } : entry)));
         const changeField = (key, value) =>
-            write(actions.map((entry, i) => (i === index ? { ...entry, config : { ...entry.config, [key]: value } } : entry)));
+            write(actions.map((entry, i) => (i === index ? { ...entry, config: { ...entry.config, [key]: value } } : entry)));
         return Card({
             padding: 12,
             borderRadius: 12,
@@ -296,7 +296,7 @@ export const EventScreen = () => {
                     ...(ACTION_FIELDS[type] || []).map((field) =>
                         type === 'request' && field.key === 'unwrapList'
                             ? Dropdown({
-                                label : field.label,
+                                label: field.label,
                                 options: [
                                     { value: '', label: 'La respuesta completa' },
                                     { value: '1', label: 'Solo la lista (si la API la envía dentro de un sobre)' }
@@ -307,7 +307,7 @@ export const EventScreen = () => {
                             })
                             : type === 'setVar' && field.key === 'value' && itemFields.length
                             ? Dropdown({
-                                label : t('evWhatToSave'),
+                                label: t('evWhatToSave'),
                                 options: itemFields,
                                 value: config.value ?? '',
                                 onPress: (value) => changeField('value', value),
@@ -315,7 +315,7 @@ export const EventScreen = () => {
                             })
                             : type === 'navigate' && field.key === 'screenId'
                             ? Dropdown({
-                                label : field.label,
+                                label: field.label,
                                 options: getScreens().map((screen) => ({ label: screen.name, value: screen.id })),
                                 value: config.screenId || '',
                                 onPress: (value) => changeField('screenId', value),
@@ -332,7 +332,7 @@ export const EventScreen = () => {
                     ),
                     type === 'request'
                         ? Text({
-                            text : config.saveAs
+                            text: config.saveAs
                                 ? `La respuesta se guarda en \u00ab${config.saveAs}\u00bb: luego un repeat puede leer {{vars.${config.saveAs}}}.`
                                 : 'Escribe dónde guardar la respuesta y luego un repeat podrá leer esos datos.',
                             size: 12,
@@ -347,7 +347,7 @@ export const EventScreen = () => {
 
     const quickRequest = async() => {
         setStatus(t('evRequesting'));
-        await run([{ type: 'request', config: { url: quickUrl, saveAs: quickSave, ...(quickUnwrap === '1' ? { unwrapList : true } : {}) } }]);
+        await run([{ type: 'request', config: { url: quickUrl, saveAs: quickSave, ...(quickUnwrap === '1' ? { unwrapList: true } : {}) } }]);
     };
 
     return Container({
@@ -539,7 +539,7 @@ export const EventScreen = () => {
                     })
                 ),
                 status
-                    ? Text({ text : status, size: 14, color: colors.textSecondary })
+                    ? Text({ text: status, size: 14, color: colors.textSecondary })
                     : Container({ height: 0 })
             ]
         })

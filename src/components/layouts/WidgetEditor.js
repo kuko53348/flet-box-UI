@@ -153,7 +153,7 @@ const ensureTokenPickerListener = () => {
       children: sections.map(([label, test]) => {
         const groupTokens = tokens.filter(test);
         return groupTokens.length ? Column({
-          gap : 4,
+          gap: 4,
           alignItems: 'stretch',
           width: '100%',
           children: [
@@ -170,7 +170,7 @@ const ensureTokenPickerListener = () => {
               }
             })))
           ]
-        }): null;
+        }) : null;
       }).filter(Boolean)
     });
     if (!tokenPickerModal) {
@@ -341,7 +341,7 @@ export const WidgetEditor = () => {
   const list = /** @type {any[]} */ (Array.isArray(items.valueOf()) ? items.valueOf() : []);
   const isScreenSelected = selectedId === SCREEN_SELECTION_ID;
   const current = isScreenSelected
-    ? { id : SCREEN_SELECTION_ID, name: 'Pantalla', type: 'Column', icon: 'phone_iphone', isScreen: true, props: { ...getActiveScreenLayout(), ...(screenLayout.valueOf() || {}) } }
+    ? { id: SCREEN_SELECTION_ID, name: 'Pantalla', type: 'Column', icon: 'phone_iphone', isScreen: true, props: { ...getActiveScreenLayout(), ...(screenLayout.valueOf() || {}) } }
     : findNode(list, selectedId);
   const widgetName = current ? resolveWidgetName(current.type || current.name) : '';
   // Tokens que los campos de texto pueden insertar con un clic: los de la
@@ -547,7 +547,7 @@ export const WidgetEditor = () => {
       });
       const isFieldImageSrc = (field.widgetName === 'Image' && field.prop.name === 'src') || field.prop.name === 'bgImage';
       const wrappedElement = isFieldImageSrc ? Column({
-        gap : 8,
+        gap: 8,
         children: [
           element,
           Button({
@@ -561,7 +561,7 @@ export const WidgetEditor = () => {
             }
           })
         ]
-      }): element;
+      }) : element;
       return { element: wrappedElement, searchText: `${field.label} ${field.key} ${reusableDefinition.name} ${field.prop.category} ${field.prop.group}`.toLowerCase(), category: field.prop.category };
     });
     const componentCard = PropertyCard('Props del componente', rows.length, rows.map((row) => row.element));
@@ -691,7 +691,7 @@ export const WidgetEditor = () => {
         flexShrink: 0,
         'aria-label': pairedProp ? `${prop.name} ${pairedProp.name} properties` : `${prop.name} property`,
         child: isImageSrc ? Column({
-          gap : 8,
+          gap: 8,
           children: [
             control,
             Button({
@@ -705,7 +705,7 @@ export const WidgetEditor = () => {
               }
             })
           ]
-        }): control
+        }) : control
       });
       const row = {
         element,
@@ -781,7 +781,7 @@ export const WidgetEditor = () => {
       ...(entry.keys || []).slice(0, 4).map((key) => `datasets.${entry.name}.rows.0.${key}`),
     ]),
   ].slice(0, 20);
-  const repeatData = repeatValue ? interpolate(repeatValue, { datasets : datasetScope }): null;
+  const repeatData = repeatValue ? interpolate(repeatValue, { datasets: datasetScope }) : null;
   const repeatSample = Array.isArray(repeatData) ? repeatData[0] : repeatData;
   const repeatFields = repeatSample && typeof repeatSample === 'object'
     ? ['item', ...Object.keys(repeatSample).map((key) => `item.${key}`), 'index', 'number']
@@ -823,7 +823,7 @@ export const WidgetEditor = () => {
   const repeatCard = current && !current.isScreen
     ? PropertyCard('Repetición', 1, [
       Input({
-        id : 'repeat-source',
+        id: 'repeat-source',
         label: t('weRepeatOn'),
         placeholder: '{{vars.lista}}',
         value: repeatDraftText,
@@ -844,7 +844,7 @@ export const WidgetEditor = () => {
       }),
       ...(repeatPaused.valueOf() && Array.isArray(repeatData)
         ? [Text({
-            text : `Iteración pausada: en el lienzo se muestra 1 de ${repeatData.length} (la vista previa y la app llevan todos)`,
+            text: `Iteración pausada: en el lienzo se muestra 1 de ${repeatData.length} (la vista previa y la app llevan todos)`,
             size: 12,
             color: colors.textSecondary
           })]
@@ -856,7 +856,7 @@ export const WidgetEditor = () => {
       }),
       ...(repeatSources.length
         ? [
-          Text({ text : t('weFonts'), size: 12, color: colors.textSecondary }),
+          Text({ text: t('weFonts'), size: 12, color: colors.textSecondary }),
           Row({
             gap: 8,
             wrap: true,
@@ -875,7 +875,7 @@ export const WidgetEditor = () => {
       ...(repeatFields.length
         ? [
           Text({
-            text : `Dentro puedes usar: ${repeatFields.map((field) => `{{${field}}}`).join(' · ')}`,
+            text: `Dentro puedes usar: ${repeatFields.map((field) => `{{${field}}}`).join(' · ')}`,
             size: 12,
             color: colors.textSecondary
           })
@@ -931,7 +931,7 @@ export const WidgetEditor = () => {
       const rounded = Math.round(Number(value));
       chipText.textContent = String(rounded);
       pendingSize = dim === 'width'
-        ? { patch : { width: String(rounded) }, prop: { name: 'width' } }
+        ? { patch: { width: String(rounded) }, prop: { name: 'width' } }
         : { patch: { height: rounded }, prop: { name: 'height' } };
     };
     return {
@@ -953,7 +953,7 @@ export const WidgetEditor = () => {
   const sizeCard = current && !current.isScreen
     ? PropertyCard('Tamaño', 2, [
       Row({
-        gap : 8,
+        gap: 8,
         alignItems: 'center',
         children: [
           Icon({ name: 'swap_horiz', size: 18, color: colors.textSecondary }),

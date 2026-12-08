@@ -258,11 +258,11 @@ export const DatasetScreen = () => {
                                 ]
                             }),
                             status
-                                ? Text({ text : status, size: 14, color: colors.textSecondary })
+                                ? Text({ text: status, size: 14, color: colors.textSecondary })
                                 : null,
                             editor,
                             parsed.error
-                                ? Text({ text : `JSON inválido: ${parsed.error}`, size: 14, color: colors.dangerStrong })
+                                ? Text({ text: `JSON inválido: ${parsed.error}`, size: 14, color: colors.dangerStrong })
                                 : Text({
                                     text: parsed.rows.length
                                         ? `${parsed.rows.length} fila(s) · ${parsed.keys.length} clave(s) · ${types.join(' · ')}`
@@ -271,7 +271,7 @@ export const DatasetScreen = () => {
                                     color: colors.textSecondary
                                 }),
                             parsed.rows.length
-                                ? DataTable({ columns : parsed.keys, rows: parsed.rows.slice(0, 20) })
+                                ? DataTable({ columns: parsed.keys, rows: parsed.rows.slice(0, 20) })
                                 : null
                         ]
                     })
@@ -284,7 +284,7 @@ export const DatasetScreen = () => {
                         wrap: true,
                         children: saved.length
                             ? saved.map((dataset) => Chip({
-                                label : `${dataset.name} · ${dataset.rows.length} fila(s)`,
+                                label: `${dataset.name} · ${dataset.rows.length} fila(s)`,
                                 onDelete: () => deleteProjectDataset(dataset.name)
                             }))
                             : [Text({ text: t('dsNoSaved'), size: 14, color: colors.textSecondary })]

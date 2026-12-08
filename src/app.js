@@ -398,7 +398,7 @@ const MyApp = () => {
         // FAB `Volver` SOLO en /settings (no en /home ni otras).
         // `fab` en esquina inferior derecha; en /settings el route no desactiva fab.
         fab: () => (['/settings', '/dataset', '/events'].includes(getCurrentPath())
-            ? FloatingActionButton({ icon : 'arrow_back', label: t('back'), mini: true, margin: 16, onPress: () => goTo('/home') })
+            ? FloatingActionButton({ icon: 'arrow_back', label: t('back'), mini: true, margin: 16, onPress: () => goTo('/home') })
             : null)
     });
 };

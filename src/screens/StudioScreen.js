@@ -51,7 +51,7 @@ const studioAppBar = (isWide, onPreview, onPublish) =>
         elevation: 1,
         actions: isWide
             ? [
-                    studioChip({ label : 'Guardado', icon: 'cloud_done', active: true }),
+                    studioChip({ label: 'Guardado', icon: 'cloud_done', active: true }),
                     Button({
                         text: 'Previsualizar',
                         icon: 'play_arrow',
@@ -229,7 +229,7 @@ export const StudioScreen = () => {
         children: [
             ...(!isWide
                 ? [Row({
-                    width : '100%',
+                    width: '100%',
                     maxWidth: 640,
                     gap: 8,
                     children: [
@@ -277,7 +277,7 @@ export const StudioScreen = () => {
         body: body,
         leftNavBar: isWide
             ? () => buildLeftPanel({
-                page : page.valueOf(),
+                page: page.valueOf(),
                 setPage: selectPage,
                 category: category.valueOf(),
                 setCategory: selectCategory,
@@ -286,7 +286,7 @@ export const StudioScreen = () => {
             })
             : null,
         leftNavBarWidth: 252,
-        rightNavBar: isWide ? () => buildRightPanel({ items, selected : selectedItem }): null,
+        rightNavBar: isWide ? () => buildRightPanel({ items, selected: selectedItem }) : null,
         rightNavBarWidth: 300,
         bottomBar: studioBottomBar(),
         backgroundColor: colors.background

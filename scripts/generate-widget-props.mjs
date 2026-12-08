@@ -197,7 +197,7 @@ for (const [name, entry] of Object.entries(api.widgets)) {
     if (p.structural) continue;
     const described = describe(p.type);
     const boxLike = p.prop === 'border' || p.prop === 'borderRadius' || described?.kind === 'box' || /(?:Padding|Margin)$/.test(p.prop);
-    let info = boxLike ? { kind : 'box' } : described;
+    let info = boxLike ? { kind: 'box' } : described;
     if (!info) continue;
     if (SLIDER[p.prop]) info = { ...SLIDER[p.prop], kind: 'slider' };
     // One control per alias group: replace inherited aliases with the prop the

@@ -247,7 +247,7 @@ export const hydrate = async() => {
                 // loadScreen(getActiveScreen()) posterior del arranque debe
                 // encontrarla a ella, no la del estado guardado en servidor.
                 getStore().projects[1](getProjects().map((project) => project.id === chosenProjectId
-                    ? { ...project, activeScreen : preferredScreen.id }
+                    ? { ...project, activeScreen: preferredScreen.id }
                     : project));
             }
             loadScreen(preferredScreen || getActiveScreen() || getScreens()[0]);
@@ -375,7 +375,7 @@ export const previewScreenCode = (source) => {
     projects[1](getProjects().map((project) => project.id === current.id
         ? {
             ...project,
-            screens : asArray(project.screens, []).map((screen) => {
+            screens: asArray(project.screens, []).map((screen) => {
                 if (screen.id !== current.activeScreen) return screen;
                 const isRootColumn = (parsedRoot.type || parsedRoot.name) === 'Column';
                 const updated = {
@@ -408,7 +408,7 @@ export const saveScreenCodeOverride = async(source) => {
     projects[1](getProjects().map((project) => project.id === current.id
         ? {
             ...project,
-            screens : asArray(project.screens, []).map((screen) => {
+            screens: asArray(project.screens, []).map((screen) => {
                 if (screen.id !== current.activeScreen) return screen;
                 if (!parsedRoot) return { ...screen, codeOverride: code };
                 const isRootColumn = (parsedRoot.type || parsedRoot.name) === 'Column';
@@ -434,7 +434,7 @@ export const clearScreenCodeOverride = async() => {
     projects[1](getProjects().map((project) => project.id === current.id
         ? {
             ...project,
-            screens : asArray(project.screens, []).map((screen) => {
+            screens: asArray(project.screens, []).map((screen) => {
                 if (screen.id !== current.activeScreen) return screen;
                 const generated = { ...screen };
                 delete generated.codeOverride;
@@ -541,7 +541,7 @@ const saveCanvas = () => {
     const next = getProjects().map((project) => project.id === id
         ? {
             ...project,
-            chrome : {
+            chrome: {
                 ...(project.chrome || {}),
                 appBar: asArray(read(canvas), []).find((node) => node?.type === 'AppBar') || project.chrome?.appBar || null,
                 bottomNav: asArray(read(canvas), []).find((node) => node?.type === 'BottomNavigation') || project.chrome?.bottomNav || null
@@ -549,7 +549,7 @@ const saveCanvas = () => {
             screens: asArray(project.screens, []).map((screen) => screen.id === project.activeScreen
                 ? {
                     ...screen,
-                    layout : normalizeScreenLayout(read(screenLayout) || {}),
+                    layout: normalizeScreenLayout(read(screenLayout) || {}),
                     canvas: asArray(read(canvas), []).filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
                     chrome: {
                         ...(screen.chrome || {}),
@@ -595,11 +595,11 @@ const loadScreen = (screen) => {
         projects[1](getProjects().map((project) => project.id === activeProject.id
             ? {
                 ...project,
-                chrome : { ...(project.chrome || {}), appBar: appBar || null, bottomNav: bottomNav || null },
+                chrome: { ...(project.chrome || {}), appBar: appBar || null, bottomNav: bottomNav || null },
                 screens: asArray(project.screens, []).map((entry) => entry.id === screen?.id
                     ? {
                         ...entry,
-                        canvas : asArray(entry.canvas, []).filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
+                        canvas: asArray(entry.canvas, []).filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
                         chrome: { ...(entry.chrome || {}), showAppBar: entry.chrome?.showAppBar === true, showBottomNav: entry.chrome?.showBottomNav === true }
                     }
                     : entry)
@@ -611,11 +611,11 @@ const loadScreen = (screen) => {
         projects[1](getProjects().map((project) => project.id === activeProject.id
             ? {
                 ...project,
-                screens : asArray(project.screens, []).map((entry) => entry.id === screen?.id
+                screens: asArray(project.screens, []).map((entry) => entry.id === screen?.id
                     ? {
                         ...entry,
-                        ...(normalized.changed ? { canvas : normalized.nodes } : {}),
-                        ...(layoutChanged ? { layout : normalizedLayout } : {})
+                        ...(normalized.changed ? { canvas: normalized.nodes } : {}),
+                        ...(layoutChanged ? { layout: normalizedLayout } : {})
                     }
                     : entry)
             }
@@ -636,8 +636,8 @@ export const setActiveChromeVisibility = (slot, visible) => {
         projects[1](getProjects().map((project) => project.id === current.id
             ? {
                 ...project,
-                screens : asArray(project.screens, []).map((screen) => screen.id === current.activeScreen
-                    ? { ...screen, chrome : { ...(screen.chrome || {}), [key]: Boolean(visible) } }
+                screens: asArray(project.screens, []).map((screen) => screen.id === current.activeScreen
+                    ? { ...screen, chrome: { ...(screen.chrome || {}), [key]: Boolean(visible) } }
                     : screen)
             }
             : project));
@@ -671,16 +671,16 @@ export const setActiveChromeWidget = (slot, value) => { if (!['appBar', 'bottomN
         projects[1](getProjects().map((project) => project.id === current.id
             ? {
                 ...project,
-                chrome : slot === 'appBar'
-                    ? { ...(project.chrome || {}), appBar : value || null }
+                chrome: slot === 'appBar'
+                    ? { ...(project.chrome || {}), appBar: value || null }
                     : { ...(project.chrome || {}), bottomNav: value || null },
                 screens: asArray(project.screens, []).map((screen) => screen.id === current.activeScreen
                     ? {
                         ...screen,
-                        canvas : next.filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
+                        canvas: next.filter((node) => node?.type !== 'AppBar' && node?.type !== 'BottomNavigation'),
                         chrome: {
                             ...(screen.chrome || {}),
-                            ...(slot === 'appBar' ? { showAppBar : show } : { showBottomNav: show })
+                            ...(slot === 'appBar' ? { showAppBar: show } : { showBottomNav: show })
                         },
                         selected: read(selected) ?? null
                     }
@@ -701,8 +701,8 @@ export const setActiveChromeWidget = (slot, value) => { if (!['appBar', 'bottomN
     projects[1](getProjects().map((project) => project.id === current.id
         ? {
             ...project,
-            screens : asArray(project.screens, []).map((screen) => screen.id === current.activeScreen
-                ? { ...screen, chrome : { ...(screen.chrome || {}), [key]: value || null, [visibleKey]: Boolean(value) } }
+            screens: asArray(project.screens, []).map((screen) => screen.id === current.activeScreen
+                ? { ...screen, chrome: { ...(screen.chrome || {}), [key]: value || null, [visibleKey]: Boolean(value) } }
                 : screen)
         }
         : project));
@@ -761,7 +761,7 @@ export const updateProjectIcon = (id, source) => {
     const data = String(source || '');
     if (data && (!/^data:image\/webp;base64,/.test(data) || data.length > 450_000)) return false;
     projects[1](getProjects().map((project) => project.id === id
-        ? { ...project, appIcon : data ? { source : data } : null }
+        ? { ...project, appIcon: data ? { source: data } : null }
         : project));
     persist();
     return true;
@@ -772,7 +772,7 @@ export const updateProjectExportSettings = (id, settings) => {
     const current = getProjects().find((project) => project.id === id);
     if (!current) return false;
     projects[1](getProjects().map((project) => project.id === id
-        ? { ...project, exportSettings : { ...(project.exportSettings || {}), ...settings } }
+        ? { ...project, exportSettings: { ...(project.exportSettings || {}), ...settings } }
         : project));
     persist();
     return true;
@@ -797,7 +797,7 @@ export const saveProjectDataset = ({ name, keys = [], rows = [] } = {}) => {
         { name: cleanName, keys: asArray(keys, []), rows }
     ];
     projects[1](getProjects().map((entry) => entry.id === project.id
-        ? { ...entry, datasets : next }
+        ? { ...entry, datasets: next }
         : entry));
     persist();
     return true;
@@ -811,7 +811,7 @@ export const deleteProjectDataset = (name) => {
     const rest = getProjectDatasets(project).filter((entry) => entry.name !== key);
     if (rest.length === getProjectDatasets(project).length) return false;
     projects[1](getProjects().map((entry) => entry.id === project.id
-        ? { ...entry, datasets : rest }
+        ? { ...entry, datasets: rest }
         : entry));
     persist();
     return true;
@@ -841,7 +841,7 @@ export const addScreen = (rawName = '') => {
     entry.chrome.showAppBar = Boolean(current.chrome?.appBar);
     entry.chrome.showBottomNav = Boolean(current.chrome?.bottomNav || current.screens?.some((screen) => screen?.chrome?.bottomNav));
     projects[1](getProjects().map((project) => project.id === current.id
-        ? { ...project, screens : [...asArray(project.screens, []), entry], activeScreen: entry.id }
+        ? { ...project, screens: [...asArray(project.screens, []), entry], activeScreen: entry.id }
         : project));
     loadScreen(entry);
     return entry;
@@ -856,7 +856,7 @@ export const openScreen = (id) => {
     const screen = asArray(fresh.screens, []).find((item) => item.id === id);
     if (!screen) return;
     getStore().projects[1](getProjects().map((project) => project.id === fresh.id
-        ? { ...project, activeScreen : screen.id }
+        ? { ...project, activeScreen: screen.id }
         : project));
     loadScreen(screen);
     goTo('/home');
@@ -877,7 +877,7 @@ export const renameScreen = (id, rawName) => {
     projects[1](getProjects().map((project) => project.id === current.id
         ? {
             ...project,
-            screens : asArray(project.screens, []).map((screen) => screen.id === id ? { ...screen, name } : screen)
+            screens: asArray(project.screens, []).map((screen) => screen.id === id ? { ...screen, name } : screen)
         }
         : project));
 };
@@ -895,7 +895,7 @@ export const deleteScreen = (id) => {
     const rest = asArray(fresh.screens, []).filter((screen) => screen.id !== id);
     const nextActive = rest.find((screen) => screen.id === fresh.activeScreen) || rest[0];
     projects[1](getProjects().map((project) => project.id === fresh.id
-        ? { ...project, screens : rest, activeScreen: nextActive?.id || '' }
+        ? { ...project, screens: rest, activeScreen: nextActive?.id || '' }
         : project));
     if (id === fresh.activeScreen) loadScreen(nextActive);
 };

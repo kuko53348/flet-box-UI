@@ -239,7 +239,7 @@ export const MarketplaceScreen = () => {
             children: [
                 ...(statusValue === 'offline'
                     ? [Container({
-                        width : '100%',
+                        width: '100%',
                         direction: isWide ? 'row' : 'column',
                         gap: 8,
                         alignItems: isWide ? 'center' : 'stretch',
@@ -268,7 +268,7 @@ export const MarketplaceScreen = () => {
                     : []),
                 statusValue === 'loading'
                     ? Row({
-                        wrap : true,
+                        wrap: true,
                         gap: 12,
                         children: Array.from({ length: isWide ? 2 : 3 }, () =>
                             Container({
@@ -285,7 +285,7 @@ export const MarketplaceScreen = () => {
                     })
                     : statusValue === 'error'
                         ? Container({
-                            backgroundColor : colors.surface,
+                            backgroundColor: colors.surface,
                             border: `1px solid ${colors.border}`,
                             borderRadius: 16,
                             padding: isWide ? 24 : 16,
@@ -313,7 +313,7 @@ export const MarketplaceScreen = () => {
                         })
                         : filteredAll.length
                             ? GridView({
-                                width : '100%',
+                                width: '100%',
                                 height: '100%',
                                 flex: 1,
                                 expand: true,
@@ -350,7 +350,7 @@ export const MarketplaceScreen = () => {
                                             align: 'center'
                                         }),
                                         items.length
-                                            ? Button({ text : t('piClearFilters'), iconLeft: 'filter_alt_off', variant: 'outlined', color: colors.primary, onPress: clearFilters })
+                                            ? Button({ text: t('piClearFilters'), iconLeft: 'filter_alt_off', variant: 'outlined', color: colors.primary, onPress: clearFilters })
                                             : Button({ text: 'Publicar componente', iconLeft: 'publish', variant: 'outlined', color: colors.primary, onPress: openPublish })
                                     ]
                                 })

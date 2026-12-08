@@ -41,7 +41,7 @@ export const NumberEditor = ({ stateKey, label, value, onChange, step = 1, scale
 
     const presets = Array.isArray(scale) && scale.length
         ? Row({
-            gap : 4,
+            gap: 4,
             wrap: 'wrap',
             width: '100%',
             children: scale.map((size) => Button({

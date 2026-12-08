@@ -20,7 +20,7 @@ export const FieldHeader = ({ label = '', value = null, action = null }) => Row(
             overflow: 'hidden'
         }),
         ...(value !== undefined && value !== null && String(value) !== ''
-            ? [Text({ text : String(value), size: 12, weight: 600, color: colors.text })]
+            ? [Text({ text: String(value), size: 12, weight: 600, color: colors.text })]
             : []),
         ...(action ? [action] : [])
     ]

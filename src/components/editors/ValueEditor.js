@@ -39,7 +39,7 @@ export const ValueEditor = ({ stateKey, label, kind, value, placeholder, inputTy
                 borderRadius: 8,
                 borderColor: colors.border
             }),
-            hint ? Text({ text : hint, size: 12, color: colors.textSecondary }): null
+            hint ? Text({ text: hint, size: 12, color: colors.textSecondary }) : null
         ].filter(Boolean)
     });
 };

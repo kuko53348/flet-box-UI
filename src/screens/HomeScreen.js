@@ -152,7 +152,7 @@ export const HomeScreen = () => {
                 if (node.id === id) return { ...node, props: { ...node.props, ...patch } };
                 const children = update(node.children);
                 return parentPatch && node.id === parentNode.id
-                    ? { ...node, props : { ...node.props, ...parentPatch }, children }
+                    ? { ...node, props: { ...node.props, ...parentPatch }, children }
                     : { ...node, children };
             });
             return update(previous || []);
@@ -205,7 +205,7 @@ export const HomeScreen = () => {
             // Ajustes de navegación: AppBar, navbar, FAB y drawer.
             { icon: 'navigation', label: t('customizeNav'), onPress: () => /** @type {any} */ (window).__openNavigationEditor?. () },
             { icon: 'widgets', label: t('navGallery'), onPress: () => goTo('/pieces') },
-            ...(selectedNodeForPublish ? [{ icon : 'publish', label: t('publishComponent'), onPress: publishSelectedComponent }]: []),
+            ...(selectedNodeForPublish ? [{ icon: 'publish', label: t('publishComponent'), onPress: publishSelectedComponent }] : []),
             { icon: 'storefront', label: 'Marketplace', onPress: () => goTo('/marketplace') },
             { icon: 'folder_open', label: t('projects'), onPress: () => goTo('/projects') }
         ]
@@ -253,7 +253,7 @@ export const HomeScreen = () => {
     });
     const savedPosition = fabPosition.valueOf();
     const initialPosition = savedPosition && Number.isFinite(savedPosition.x) && Number.isFinite(savedPosition.y)
-        ? { left : savedPosition.x, top: savedPosition.y }
+        ? { left: savedPosition.x, top: savedPosition.y }
         : { right: 20, bottom: 20 };
     stackPosition(fab, { position: 'stack', ...initialPosition });
     // Salida visible del modo prueba: mientras se navega no hay chrome, así

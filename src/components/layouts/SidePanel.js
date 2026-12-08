@@ -30,12 +30,12 @@ export const SidePanel = ({ side = 'left', title = '', subtitle = '', actions = 
                             children: [
                                 title
                                     ? typeof title === 'string'
-                                        ? Text({ text : title, size : 18, weight: 'bold', color: colors.text })
+                                        ? Text({ text: title, size: 18, weight: 'bold', color: colors.text })
                                         : title
                                     : null,
                                 subtitle
                                     ? typeof subtitle === 'string'
-                                        ? Text({ text : subtitle, size : 12, color: colors.textSecondary })
+                                        ? Text({ text: subtitle, size: 12, color: colors.textSecondary })
                                         : subtitle
                                     : null
                             ].filter(Boolean)
@@ -50,10 +50,10 @@ export const SidePanel = ({ side = 'left', title = '', subtitle = '', actions = 
                 child: child
             }),
             footer ? Container({
-                padding : 12,
+                padding: 12,
                 borderTop: `1px solid ${colors.border}`,
                 child: Text({ text: footer, size: 12, color: colors.textSecondary, align: 'center' })
-            }): null
+            }) : null
         ].filter(Boolean)
     });
 };

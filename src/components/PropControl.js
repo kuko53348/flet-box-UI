@@ -36,7 +36,7 @@ export const insertTokenIntoField = ( /** @type {any} */fieldKey, /** @type {any
 // de chips bajo cada campo, que ensuciaba todo el panel.
 const tokenPickerButton = ( /** @type {any} */fieldKey, /** @type {any} */tokens) => tokens.length
     ? Button( /** @type {any} */ ({
-        text : 'Variables',
+        text: 'Variables',
         iconLeft: 'data_object',
         variant: 'text',
         size: 'small',
@@ -62,14 +62,14 @@ const PairedValueEditor = ({ stateKey, fields, onChange, tokens = [] }) => Row({
       placeholder: '',
       onChange: next => onChange(field, next)
     }), ...(field.prop.kind === 'color' ? [Button({
-      icon : 'palette',
+      icon: 'palette',
       variant: 'outlined',
       width: 40,
       height: 40,
       padding: 0,
       'aria-label': field.prop.name,
       onPress: () => openColorPicker(String(field.value ?? ''), (next) => onChange(field, next))
-    })]: []), ...(tokens.length ? [tokenPickerButton(`${stateKey}.${field.prop.name}`, tokens)] : [])]
+    })] : []), ...(tokens.length ? [tokenPickerButton(`${stateKey}.${field.prop.name}`, tokens)] : [])]
   }))
 });
 
@@ -142,7 +142,7 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
       ['left', 'center', 'right', 'justify'].includes(String(option))
     );
     return compact || alignment
-      ? SegmentedEditor({ label : prop.name, options: prop.options, value, onChange: editValue })
+      ? SegmentedEditor({ label: prop.name, options: prop.options, value, onChange: editValue })
       : SelectEditor({ label: prop.name, options: prop.options, value, onChange: editValue });
   }
   if (prop.kind === 'json') {

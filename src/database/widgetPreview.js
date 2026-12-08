@@ -323,7 +323,7 @@ export const appendNode = (nodes = [], parentId = null, node = {}) => {
     const current = Array.isArray(nodes) ? nodes : [];
     if (!parentId) return [...current, node];
     return current.map((item) => item.id === parentId
-        ? { ...item, children : [...(Array.isArray(item.children) ? item.children : []), node] }
+        ? { ...item, children: [...(Array.isArray(item.children) ? item.children : []), node] }
         : { ...item, children: appendNode(item.children || [], parentId, node) });
 };
 
@@ -515,11 +515,11 @@ export const renderNodeWidget = (node, overrides = {}, scope = {}, options = {})
     const children = (Array.isArray(node.children) ? node.children : [])
         .map((child) => renderNodeWidget(child, {}, scope, options));
     const childProps = requested === 'AppBar' && children.length
-        ? { leading : children[0] }
+        ? { leading: children[0] }
         : CHILDREN_TYPES.has(requested)
         ? { children }
         : CHILD_TYPES.has(requested)
-            ? { child : children.length === 1 ? children[0] : (children.length ? Column({ gap : 8, children }): null) }
+            ? { child: children.length === 1 ? children[0] : (children.length ? Column({ gap: 8, children }) : null) }
             : {};
     // In the app preview, a widget's saved event chain runs on press with the
     // repeat scope in context, so a pressed row knows which item it is.
@@ -528,7 +528,7 @@ export const renderNodeWidget = (node, overrides = {}, scope = {}, options = {})
         : node.props?._action ? [node.props._action] : [];
     const actionProps = options.runActions && actions.length
         ? {
-            onPress : () => {
+            onPress: () => {
                 fletbox.runActions(actions, {
                     onNavigate: (path) => fletbox.goTo(path),
                     onSnack: (message) => fletbox.SnackBar({ message }).show(),
@@ -836,7 +836,7 @@ export const parseWidgetTreeFromCode = (source) => {
             family: 'Código',
             props: { ...(node.props || {}) },
             children: (node.children || []).map(toCanvasNode),
-            ...(node.componentId ? { componentId : node.componentId, componentProps: { ...(node.componentProps || {}) } } : {})
+            ...(node.componentId ? { componentId: node.componentId, componentProps: { ...(node.componentProps || {}) } } : {})
         });
         return toCanvasNode(parsed);
     } catch {

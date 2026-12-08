@@ -227,7 +227,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     const appBarLeading = leadingNode
         ? createRealWidget(leadingNode.type || leadingNode.name, {
             ...leadingProps,
-            ...(opensWidgetDrawer && handlers.onOpenDrawer ? { onPress : handlers.onOpenDrawer } : {})
+            ...(opensWidgetDrawer && handlers.onOpenDrawer ? { onPress: handlers.onOpenDrawer } : {})
         })
         : null;
     const rightActions = Array.isArray(item.props?.rightActions) ? item.props.rightActions : [];
@@ -239,7 +239,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 const screenId = action.screenId || (actionValue.startsWith('screen:') ? actionValue.slice('screen:'.length) : action.route || '');
                 const onPress = screenId ? () => openScreen(screenId) : undefined;
                 return createRealWidget('Icon', {
-                    name : String(action.icon || 'more_vert'),
+                    name: String(action.icon || 'more_vert'),
                     size: 24,
                     color: item.props?.iconColor || item.props?.color || colors.onPrimary,
                     'aria-label': String(action.label || action.icon || 'Acción'),
@@ -265,23 +265,23 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // selección y sin arrastre; cada widget con destino navega al tocarlo.
     if (preview) {
         if (isReusable) {
-            return renderNodeWidget(item, targetId ? { onPress : () => openScreen(targetId) } : {}, scope || {}, { runActions: true, onOpenScreen: openScreen });
+            return renderNodeWidget(item, targetId ? { onPress: () => openScreen(targetId) } : {}, scope || {}, { runActions: true, onOpenScreen: openScreen });
         }
         const previewChildren = (item.children || []).map((child) =>
             droppedWidgetRow(child, handlers, '', ROW_TYPES.has(item.type), depth + 1, false, scope, item.type)
         );
         const previewChildProps = CHILDREN_TYPES.has(item.type)
-            ? { children : previewChildren }
+            ? { children: previewChildren }
             : CHILD_TYPES.has(item.type)
-                ? { child : previewChildren.length === 1 ? previewChildren[0] : (previewChildren.length ? Column({ children : previewChildren }): null) }
+                ? { child: previewChildren.length === 1 ? previewChildren[0] : (previewChildren.length ? Column({ children: previewChildren }) : null) }
                 : {
-                    ...(appBarLeading ? { leading : appBarLeading } : {}),
-                    ...(appBarActions.length ? { actions : appBarActions } : {})
+                    ...(appBarLeading ? { leading: appBarLeading } : {}),
+                    ...(appBarActions.length ? { actions: appBarActions } : {})
                 };
         return createRealWidget(item.type || item.name, {
             ...(item.props || {}),
             ...previewChildProps,
-            ...(actionChain.length ? { onPress : runChain } : targetId ? { onPress : () => openScreen(targetId) } : {})
+            ...(actionChain.length ? { onPress: runChain } : targetId ? { onPress: () => openScreen(targetId) } : {})
         }, scope || {});
     }
     const children = (item.children || []).map((child) =>
@@ -292,10 +292,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     const childProps = usesChildren
         ? { children }
         : usesChild
-            ? { child : children.length === 1 ? children[0] : (children.length ? Column({ children }) : null) }
+            ? { child: children.length === 1 ? children[0] : (children.length ? Column({ children }) : null) }
             : {
-                ...(appBarLeading ? { leading : appBarLeading } : {}),
-                ...(appBarActions.length ? { actions : appBarActions } : {})
+                ...(appBarLeading ? { leading: appBarLeading } : {}),
+                ...(appBarActions.length ? { actions: appBarActions } : {})
             };
     // En edición, un hijo de Stack con posición propia la lleva su envoltorio
     // DraggBox (el hijo directo que mide el Stack), no el widget interno:
@@ -320,7 +320,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         editItemProps.width = '100%';
         editItemProps.height = '100%';
     }
-    const editItem = hasStackPosition || inGrid ? { ...item, props : editItemProps } : item;
+    const editItem = hasStackPosition || inGrid ? { ...item, props: editItemProps } : item;
     const realWidget = isReusable
         ? renderNodeWidget(editItem)
         : createRealWidget(item.type || item.name, {
@@ -484,7 +484,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     };
     const resizeHandle = selected && !fillsHeight
         ? Container({
-            pos : 'absolute',
+            pos: 'absolute',
             zIndex: 6,
             cursor: 'nwse-resize',
             width: 40,
@@ -717,7 +717,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         },
         child: resizeHandle
             ? Container({
-                pos : 'relative',
+                pos: 'relative',
                 width: '100%',
                 height: inGrid ? '100%' : undefined,
                 // En widgets vacíos el contenido mide 0 y el envoltorio debe
@@ -743,7 +743,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         longPressMs: 0,
         touchAction: 'none',
         cloneOnDrag: false,
-        ...(inStack ? { ref : attachFreeDrag } : {}),
+        ...(inStack ? { ref: attachFreeDrag } : {}),
         ...stackPositionProps,
         // Un GridView en edición ocupa todo el ancho (su contenido ahora se
         // autoajusta a la celda, así que sin esto el envoltorio se encoge
@@ -786,11 +786,11 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
             overflowX: 'hidden',
             padding: screenLayout.padding ?? 8,
             backgroundColor: screenLayout.backgroundColor || colors.card,
-            ...(screenLayout.bgImage ? { bgImage : screenLayout.bgImage } : {}),
-            ...(screenLayout.bgSize ? { bgSize : screenLayout.bgSize } : {}),
-            ...(screenLayout.bgPosition ? { bgPosition : screenLayout.bgPosition } : {}),
-            ...(screenLayout.bgRepeat ? { bgRepeat : screenLayout.bgRepeat } : {}),
-            ...(screenLayout.bgBlur ? { bgBlur : screenLayout.bgBlur } : {}),
+            ...(screenLayout.bgImage ? { bgImage: screenLayout.bgImage } : {}),
+            ...(screenLayout.bgSize ? { bgSize: screenLayout.bgSize } : {}),
+            ...(screenLayout.bgPosition ? { bgPosition: screenLayout.bgPosition } : {}),
+            ...(screenLayout.bgRepeat ? { bgRepeat: screenLayout.bgRepeat } : {}),
+            ...(screenLayout.bgBlur ? { bgBlur: screenLayout.bgBlur } : {}),
             flexDirection: screenLayout.flexDirection || 'column',
             justifyContent: screenLayout.justifyContent || 'flex-start',
             alignItems: screenLayout.alignItems || 'stretch',
@@ -843,11 +843,11 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         gap: screenLayout.gap ?? 4,
         borderRadius: 12,
         bgColor: screenLayout.backgroundColor || colors.card,
-        ...(screenLayout.bgImage ? { bgImage : screenLayout.bgImage } : {}),
-        ...(screenLayout.bgSize ? { bgSize : screenLayout.bgSize } : {}),
-        ...(screenLayout.bgPosition ? { bgPosition : screenLayout.bgPosition } : {}),
-        ...(screenLayout.bgRepeat ? { bgRepeat : screenLayout.bgRepeat } : {}),
-        ...(screenLayout.bgBlur ? { bgBlur : screenLayout.bgBlur } : {}),
+        ...(screenLayout.bgImage ? { bgImage: screenLayout.bgImage } : {}),
+        ...(screenLayout.bgSize ? { bgSize: screenLayout.bgSize } : {}),
+        ...(screenLayout.bgPosition ? { bgPosition: screenLayout.bgPosition } : {}),
+        ...(screenLayout.bgRepeat ? { bgRepeat: screenLayout.bgRepeat } : {}),
+        ...(screenLayout.bgBlur ? { bgBlur: screenLayout.bgBlur } : {}),
         borderColor: screenSelected && !preview ? colors.primary : colors.border,
         borderWidth: screenSelected && !preview ? 2 : 1,
         borderStyle: screenSelected && !preview ? 'solid' : 'dashed',
@@ -994,7 +994,7 @@ const previewDrawer = (drawerConfig, onClose) => {
     const headerSubtitle = String(header.subtitle || '');
     const headerImage = String(header.image || '');
     const headerBlock = headerType === 'none'
-        ? Text({ text : 'Menú', size: 16, weight: 700, color: colors.text })
+        ? Text({ text: 'Menú', size: 16, weight: 700, color: colors.text })
         : Column({
             gap: 8,
             alignItems: 'stretch',
@@ -1002,8 +1002,8 @@ const previewDrawer = (drawerConfig, onClose) => {
                 headerType === 'image'
                     ? (headerImage
                         ? Image({
-                            src : headerImage,
-                            alt : headerTitle || 'Header del drawer',
+                            src: headerImage,
+                            alt: headerTitle || 'Header del drawer',
                             width: '100%',
                             height: 120,
                             fit: 'cover',
@@ -1020,8 +1020,8 @@ const previewDrawer = (drawerConfig, onClose) => {
                             child: Icon({ name: 'image', size: 28, color: colors.textSecondary })
                         }))
                     : null,
-                headerTitle ? Text({ text : headerTitle, size: 16, weight: 700, color: colors.text }): null,
-                headerSubtitle ? Text({ text : headerSubtitle, size: 12, color: colors.textSecondary }): null
+                headerTitle ? Text({ text: headerTitle, size: 16, weight: 700, color: colors.text }) : null,
+                headerSubtitle ? Text({ text: headerSubtitle, size: 12, color: colors.textSecondary }) : null
             ].filter(Boolean)
         });
 
@@ -1034,7 +1034,7 @@ const previewDrawer = (drawerConfig, onClose) => {
         children: [
             Divider({ thickness: 1, color: colors.textSecondary }),
             footerType === 'text'
-                ? Text({ text : String(footer.text || 'Footer'), size: 12, color: colors.textSecondary })
+                ? Text({ text: String(footer.text || 'Footer'), size: 12, color: colors.textSecondary })
                 : Button( /** @type {any} */ ({
                     text: String(footer.label || 'Acción'),
                     icon: String(footer.icon || 'arrow_forward'),
@@ -1126,7 +1126,7 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
     });
     const fabLayer = showFab && fab
         ? stackPosition(droppedWidgetRow(fab, { ...handlers, preview }, preview ? '' : selectedId, false, 0, false), {
-            position : 'stack',
+            position: 'stack',
             right: 16,
             bottom: 16
         })

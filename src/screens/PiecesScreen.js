@@ -234,7 +234,7 @@ export const PiecesScreen = () => {
                         }),
                         isWide
                             ? Input({
-                                value : term,
+                                value: term,
                                 placeholder: t('piSearch'),
                                 iconLeft: 'search',
                                 clearable: true,
@@ -303,7 +303,7 @@ export const PiecesScreen = () => {
                 }),
                 visible.length
                     ? GridView({
-                        width : '100%',
+                        width: '100%',
                         height: '100%',
                         flex: 1,
                         expand: true,

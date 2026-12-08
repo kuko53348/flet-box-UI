@@ -785,7 +785,7 @@ const menuItems = (project, total) => {
             onPress: () => chooseProjectIcon(project)
         },
         ...(project.appIcon?.source
-            ? [{ text : s.removeIcon, icon: 'hide_image', onPress: () => updateProjectIcon(project.id, '') }]
+            ? [{ text: s.removeIcon, icon: 'hide_image', onPress: () => updateProjectIcon(project.id, '') }]
             : []),
         { text: s.exportZip, icon: 'download', onPress: () => exportProject(project) },
         {
@@ -839,7 +839,7 @@ const projectThumb = (project, onOpen) => {
         onClick: onOpen,
         child: hasContent
             ? Container({
-                width : 400,
+                width: 400,
                 height: 800,
                 flexShrink: 0,
                 transform: 'scale(0.42)',
@@ -923,7 +923,7 @@ const projectCard = (project, activeId, total) => {
                         }),
                         isActive
                             ? Container({
-                                padding : '4px 8px',
+                                padding: '4px 8px',
                                 borderRadius: 999,
                                 bgColor: colors.primaryBg,
                                 child: Text({ text: s.active, size: 12, weight: 600, color: colors.primary })
@@ -1066,7 +1066,7 @@ export const ProjectsScreen = () => {
             children: [
                 iconAction('arrow_back', s.back, () => goTo('/home')),
                 iconAction('edit', s.rename, () => activeProject && openRename(activeProject), !activeProject),
-                isWide ? Text({ text : 'flet-box Studio', size: 18, weight: 700, color: colors.text }): null,
+                isWide ? Text({ text: 'flet-box Studio', size: 18, weight: 700, color: colors.text }) : null,
                 Button({
                     text: s.github,
                     icon: 'code',

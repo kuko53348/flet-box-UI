@@ -34,7 +34,7 @@ export const rememberInspector = () => {
             // The id is the only unique identity: two JSON fields can share the
             // same aria-label ("[]") and the key alone focused the first one,
             // which is the input above the one being edited.
-            id : active.id || '',
+            id: active.id || '',
             key: active.getAttribute('aria-label') || active.getAttribute('placeholder') || '',
             start: active.selectionStart,
             end: active.selectionEnd

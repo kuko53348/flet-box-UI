@@ -172,7 +172,7 @@ const screenRow = (screen, activeId, isRoot) => Container({
             ]
         }),
         isRoot
-            ? Text({ text : 'Root', size: 12, weight: 600, color: colors.primary })
+            ? Text({ text: 'Root', size: 12, weight: 600, color: colors.primary })
             : Icon({ name: 'chevron_right', size: 16, color: colors.textSecondary })
     ]
 });
@@ -228,7 +228,7 @@ const screensPanel = (onRefresh = () => {}) => {
             }),
             renamingScreen
                 ? Row({
-                    gap : 8,
+                    gap: 8,
                     alignItems: 'center',
                     children: [
                         Container({

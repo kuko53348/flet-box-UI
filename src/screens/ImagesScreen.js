@@ -98,10 +98,10 @@ export const ImagesScreen = () => {
             gap: 24,
             alignItems: 'stretch',
             children: filtered.length ? imageRows.map((rowImages) => Row({
-                gap : 16,
+                gap: 16,
                 alignItems: 'flex-start',
                 children: rowImages.map(imageCard)
-            })): [Text({ text: t('imageGalleryEmpty'), size: 14, color: colors.textSecondary })]
+            })) : [Text({ text: t('imageGalleryEmpty'), size: 14, color: colors.textSecondary })]
         })
     });
 };
