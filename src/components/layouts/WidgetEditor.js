@@ -277,7 +277,11 @@ export const WidgetEditorDeleteAction = () => {
         onConfirm: () => {
           const id = String(selected.valueOf() || '');
           if (!id || id === SCREEN_SELECTION_ID) return;
-          setItems(previous => removeById(Array.isArray(previous) ? previous : [], id));
+          setItems(previous => {
+            const base = Array.isArray(previous) ? previous : [];
+            recordUndo(base);
+            return removeById(base, id);
+          });
           setSelected(null);
         }
       });

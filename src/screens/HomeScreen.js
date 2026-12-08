@@ -11,7 +11,18 @@ import { openScreenCode } from '../components/layouts/CodeModal.js';
 import { openStudioModal } from '../components/layouts/studioModals.js';
 import { getPublishModal } from '../components/layouts/MarketplacePublishModal.js';
 import { activeScreenChrome, getActiveScreenLayout, SCREEN_SELECTION_ID, setActiveChromeVisibility } from '../database/projects/index.js';
-import { appendNode, createNode, isPlaceholderImageNode, moveNode, reorderNode } from '../database/widgetPreview.js';
+import { appendNode, createNode, duplicateNode, isPlaceholderImageNode, moveNode, removeNode, reorderNode } from '../database/widgetPreview.js';
+import { recordUndo, undo as historyUndo, redo as historyRedo } from '../database/projects/history.js';
+import { confirmAction } from '../components/layouts/ConfirmDialog.js';
+
+// La prop de texto principal de cada widget: el doble clic la enfoca en el
+// inspector en vez de obligar a buscarla entre las tarjetas.
+const TEXT_PROP_BY_TYPE = {
+    Text: 'text', Button: 'text', Chip: 'label', Input: 'label',
+    Checkbox: 'label', Switch: 'label', Radio: 'label',
+    ListTile: 'title', Accordion: 'title', AppBar: 'title',
+    FloatingActionButton: 'label', Menu: 'label', Icon: 'name'
+};
 import { getSelectedNode } from '../database/projects/index.js';
 import { nodeModule } from '../database/projects/serialize.js';
 
@@ -52,6 +63,7 @@ export const HomeScreen = () => {
         const entry = createNode(data);
         setItems((previous) => {
             const current = previous || [];
+            recordUndo(current);
             if (parentId === null && ['AppBar', 'BottomNavigation'].includes(entry.type)) {
                 return [...current.filter((item) => item.type !== entry.type), entry];
             }
@@ -79,10 +91,34 @@ export const HomeScreen = () => {
         // no espere a que el panel esté montado.
         requestAnimationFrame(() => setTimeout(() => openInspectorFor(item), 0));
     };
+    // Doble clic: seleccionar y dejar el cursor en el campo de texto
+    // principal del inspector, sin buscarlo entre tarjetas.
+    const editTextOf = (item) => {
+        selectItem(item);
+        if (isPlaceholderImageNode(item)) return;
+        const type = item.type || item.name;
+        const props = item.props || {};
+        const preferred = TEXT_PROP_BY_TYPE[type];
+        const propName = (preferred && preferred in props)
+            ? preferred
+            : ['text', 'label', 'title', 'value', 'name', 'placeholder'].find((k) => typeof props[k] === 'string');
+        if (!propName) return;
+        const focusField = () => {
+            const el = [...document.querySelectorAll('input')]
+                .find((input) => input.id.includes(String(item.id)) && input.id.includes(propName));
+            if (el) {
+                el.focus();
+                el.select?. ();
+            }
+        };
+        requestAnimationFrame(() => setTimeout(focusField, 40));
+        setTimeout(focusField, 220);
+    };
     // Tiradores del lienzo: escriben width/height del nodo (sin guardar en
     // el servidor hasta pulsar Guardar, como cualquier cambio).
     const resizeWidget = (id, size) => {
         setItems((previous) => {
+            recordUndo(previous || []);
             const findInTree = (nodes) => {
                 for (const node of nodes || []) {
                     if (node.id === id) return node;
@@ -163,11 +199,17 @@ export const HomeScreen = () => {
         /** @type {any} */ (window).__openWidgetEditor?. ();
     };
     const moveWidget = (sourceId, targetId) => {
-        setItems((previous) => moveNode(previous || [], sourceId, targetId));
+        setItems((previous) => {
+            recordUndo(previous || []);
+            return moveNode(previous || [], sourceId, targetId);
+        });
         setSelected(sourceId);
     };
     const reorderWidgets = (sourceId, targetId) => {
-        setItems((previous) => reorderNode(previous || [], sourceId, targetId));
+        setItems((previous) => {
+            recordUndo(previous || []);
+            return reorderNode(previous || [], sourceId, targetId);
+        });
     };
 
     const selectedNodeForPublish = selected.valueOf() && String(selected.valueOf()) !== SCREEN_SELECTION_ID
@@ -231,6 +273,7 @@ export const HomeScreen = () => {
                 items: list,
                 onDrop: addWidget,
                 onSelect: selectItem,
+                onEditText: editTextOf,
                 onSelectScreen: selectScreen,
                 onMove: moveWidget,
                 onReorder: reorderWidgets,
@@ -361,6 +404,61 @@ export const HomeScreen = () => {
     };
     fab.addEventListener('pointerup', endDrag);
     fab.addEventListener('pointercancel', endDrag);
+
+    // Atajos del lienzo: deshacer/rehacer, duplicar y borrar lo seleccionado.
+    // Nunca mientras se escribe en un campo (ahí mandan los atajos del texto)
+    // ni en vista previa (la app no se edita).
+    const onCanvasKeyDown = (event) => {
+        const target = /** @type {any} */ (event.target);
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+        if (preview.valueOf()) return;
+        const mod = event.metaKey || event.ctrlKey;
+        const key = String(event.key || '');
+        const currentCanvas = /** @type {any[]} */ (items.valueOf() || []);
+        if (mod && key.toLowerCase() === 'z' && !event.shiftKey) {
+            const previous = historyUndo(currentCanvas);
+            if (previous) {
+                event.preventDefault();
+                setItems(previous.value);
+            }
+            return;
+        }
+        if (mod && (key.toLowerCase() === 'y' || (key.toLowerCase() === 'z' && event.shiftKey))) {
+            const next = historyRedo(currentCanvas);
+            if (next) {
+                event.preventDefault();
+                setItems(next.value);
+            }
+            return;
+        }
+        const selectedIdNow = String(selected.valueOf() || '');
+        if (!selectedIdNow || selectedIdNow === SCREEN_SELECTION_ID) return;
+        if (mod && key.toLowerCase() === 'd') {
+            event.preventDefault();
+            recordUndo(currentCanvas);
+            setItems(duplicateNode(currentCanvas, selectedIdNow));
+            return;
+        }
+        if (key === 'Delete' || key === 'Backspace') {
+            event.preventDefault();
+            confirmAction({
+                key: 'delete-widget',
+                title: t('weDeleteWidget'),
+                message: t('weDeleteConfirm'),
+                confirmText: 'Eliminar',
+                cancelText: 'Cancelar',
+                variant: 'danger',
+                onConfirm: () => {
+                    const now = /** @type {any[]} */ (items.valueOf() || []);
+                    recordUndo(now);
+                    setItems(removeNode(now, selectedIdNow));
+                    setSelected(null);
+                }
+            });
+        }
+    };
+    canvas.onMount(() => window.addEventListener('keydown', onCanvasKeyDown));
+    canvas.onUnmount(async() => window.removeEventListener('keydown', onCanvasKeyDown));
 
     return canvas;
 };

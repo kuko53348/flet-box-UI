@@ -216,7 +216,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             ]
         });
     }
-    const { onDrop, onSelect, onMove, onReorder, preview = false } = handlers;
+    const { onDrop, onSelect, onMove, onReorder, onEditText, preview = false } = handlers;
     const isReusable = Boolean(item.componentId);
     const targetId = String(item.props?._navigationTarget || '');
     const leadingNode = item.type === 'AppBar' ? item.children?.[0] : null;
@@ -726,6 +726,15 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             : realWidget
     });
 
+    // Doble clic: editar el texto principal sin buscar el campo en el
+    // inspector (el handler abre el inspector y enfoca ese campo).
+    if (onEditText) {
+        dropBox.addEventListener('dblclick', (event) => {
+            if (event && event.stopPropagation) event.stopPropagation();
+            onEditText(item);
+        });
+    }
+
     // Los tiradores viven dentro del DroppBox, anclados a su envoltorio
     // interno; ese envoltorio lleva el mismo minHeight que el drop (48 en
     // contenedores) para que en un widget vacío los tiradores inferiores no
@@ -764,7 +773,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     });
 };
 
-const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false, screenSelected = false, screenLayout = /** @type {any} */ ({}) }) => {
+const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onEditText = null, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false, screenSelected = false, screenLayout = /** @type {any} */ ({}) }) => {
     // Modo prueba: el lienzo no es una zona de drop, es la app. Sin borde
     // discontinuo, sin rejilla y sin capturar el arrastre.
     if (preview) {
@@ -804,7 +813,7 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                     gap: screenLayout.gap ?? 4,
                     children: items.map((item) => droppedWidgetRow(
                         item,
-                        { onDrop, onSelect, onMove, onReorder, onResize, onSetProps, preview },
+                        { onDrop, onSelect, onMove, onReorder, onResize, onSetProps, onEditText, preview },
                         '',
                         false,
                         0,
@@ -867,7 +876,7 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
                     gap: screenLayout.gap ?? 4,
                     children: items.map((item) => droppedWidgetRow(
                         item,
-                        { onDrop, onSelect, onMove, onReorder, onResize, onSetProps, preview },
+                        { onDrop, onSelect, onMove, onReorder, onResize, onSetProps, onEditText, preview },
                         selectedId,
                         false,
                         0,
@@ -1147,8 +1156,8 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
     });
 };
 
-export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {} } = {}) => {
-    const handlers = { onDrop, onSelect, onSelectScreen, onMove, onReorder, onResize, onSetProps, drawerOpen: false };
+export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onEditText = null, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {} } = {}) => {
+    const handlers = { onDrop, onSelect, onEditText, onSelectScreen, onMove, onReorder, onResize, onSetProps, drawerOpen: false };
     const stackHolder = Stack({ width: '100%', height: '100%', flex: 1, minHeight: 0, overflow: 'hidden' });
     const renderStack = () => {
         const drawerOpen = !!(handlers.drawerOpen && showDrawer && drawer);

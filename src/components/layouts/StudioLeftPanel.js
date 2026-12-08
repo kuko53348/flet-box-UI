@@ -29,7 +29,9 @@ import { WidgetCatalog } from './WidgetCatalog.js';
 import { SidePanel } from './SidePanel.js';
 import { getCodeModal } from './CodeModal.js';
 import { openStudioModal } from './studioModals.js';
-import { countNodes, reorderNode } from '../../database/widgetPreview.js';
+import { countNodes, duplicateNode, removeNode, reorderNode } from '../../database/widgetPreview.js';
+import { recordUndo } from '../../database/projects/history.js';
+import { confirmAction } from './ConfirmDialog.js';
 import { projectPrompt } from '../../database/projects/prompt.js';
 import { exportProjectZip } from '../../database/projects/projectExport.js';
 import {
@@ -303,7 +305,46 @@ const screensPanel = (onRefresh = () => {}) => {
 const reorderLayer = (sourceId, targetId) => {
     const hook = useState('builder.canvas', []);
     const current = /** @type {any[]} */ (hook[0].valueOf() || []);
+    recordUndo(current);
     hook[1](reorderNode(current, sourceId, targetId));
+};
+
+const duplicateLayerNode = (nodeId) => {
+    const hook = useState('builder.canvas', []);
+    const current = /** @type {any[]} */ (hook[0].valueOf() || []);
+    recordUndo(current);
+    hook[1](duplicateNode(current, nodeId));
+};
+
+const deleteLayerNode = (nodeId) => {
+    confirmAction({
+        key: 'delete-layer',
+        title: 'Eliminar widget',
+        message: 'Se eliminará este widget y todo su contenido.',
+        confirmText: 'Eliminar',
+        cancelText: 'Cancelar',
+        variant: 'danger',
+        onConfirm: () => {
+            const hook = useState('builder.canvas', []);
+            const current = /** @type {any[]} */ (hook[0].valueOf() || []);
+            recordUndo(current);
+            hook[1](removeNode(current, nodeId));
+            const selHook = useState('builder.selected', null);
+            if (String(selHook[0].valueOf() || '') === nodeId) selHook[1](null);
+        }
+    });
+};
+
+const toggleLayerVisible = ( /** @type {any} */node) => {
+    const hook = useState('builder.canvas', []);
+    const current = /** @type {any[]} */ (hook[0].valueOf() || []);
+    recordUndo(current);
+    const nextVisible = node.props?.visible === false;
+    const patch = ( /** @type {any[]} */nodes) => (nodes || []).map((item) =>
+        item.id === node.id
+            ? { ...item, props: { ...(item.props || {}), visible: nextVisible } }
+            : { ...item, children: patch(item.children || []) });
+    hook[1](patch(current));
 };
 
 // Fila estilo M3E: asa de arrastre, icono del widget, nombre y candado.
@@ -368,6 +409,40 @@ const layerRow = (node, depth, selectedId) => {
                             'aria-label': locked ? t('unlock') : t('lock'),
                             'aria-pressed': locked ? 'true' : 'false',
                             onPress: () => setNodeLocked(node.id, !locked)
+                        }),
+                        Button({
+                            icon: node.props?.visible === false ? 'visibility_off' : 'visibility',
+                            variant: 'text',
+                            width: 40,
+                            height: 40,
+                            padding: 0,
+                            borderRadius: 999,
+                            color: colors.textSecondary,
+                            'aria-label': node.props?.visible === false ? 'Mostrar' : 'Ocultar',
+                            'aria-pressed': node.props?.visible === false ? 'false' : 'true',
+                            onPress: () => toggleLayerVisible(node)
+                        }),
+                        Button({
+                            icon: 'content_copy',
+                            variant: 'text',
+                            width: 40,
+                            height: 40,
+                            padding: 0,
+                            borderRadius: 999,
+                            color: colors.textSecondary,
+                            'aria-label': 'Duplicar',
+                            onPress: () => duplicateLayerNode(node.id)
+                        }),
+                        Button({
+                            icon: 'delete',
+                            variant: 'text',
+                            width: 40,
+                            height: 40,
+                            padding: 0,
+                            borderRadius: 999,
+                            color: colors.dangerStrong,
+                            'aria-label': 'Eliminar',
+                            onPress: () => deleteLayerNode(node.id)
                         })
                     ]
                 })
