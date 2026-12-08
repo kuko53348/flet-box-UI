@@ -698,7 +698,9 @@ export const WidgetEditor = () => {
         allProps: currentProps,
         onEdit: (patch, editedProp = prop) => updateProps(patch, editedProp)
       });
-      const isImageSrc = (widgetName === 'Image' && prop.name === 'src') || prop.name === 'bgImage';
+      const isImageSrc = ((widgetName === 'Image' || widgetName === 'Audio' || widgetName === 'Video') && prop.name === 'src')
+        || prop.name === 'bgImage'
+        || (widgetName === 'Video' && prop.name === 'poster');
       const element = Container({
         id: `property-${prop.name}`,
         width: '100%',

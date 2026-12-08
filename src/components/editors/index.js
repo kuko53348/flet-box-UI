@@ -5,6 +5,7 @@ export { ColorEditor } from './ColorEditor.js';
 export { FieldHeader } from './FieldHeader.js';
 export { JsonEditor } from './JsonEditor.js';
 export { ListEditor } from './ListEditor.js';
+export { MultilineEditor } from './MultilineEditor.js';
 export { TableEditor } from './TableEditor.js';
 export { LayoutEditor, layoutSelection } from './LayoutEditor.js';
 export { NumberEditor } from './NumberEditor.js';

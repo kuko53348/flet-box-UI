@@ -5,6 +5,7 @@ import {
   ColorEditor,
   JsonEditor,
   ListEditor,
+  MultilineEditor,
   NumberEditor,
   SegmentedEditor,
   SelectEditor,
@@ -171,10 +172,48 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
         onEdit: (patch) => onEdit(patch, prop)
       });
     }
+    if (widgetName === 'Skeleton' && prop.name === 'animation' && typeof value === 'string') {
+      return SegmentedEditor({ label: prop.name, options: ['pulse', 'wave', 'none'], value, onChange: editValue });
+    }
+    if (widgetName === 'ThemeProvider' && prop.name === 'theme' && typeof value === 'string') {
+      return (value === 'light' || value === 'dark')
+        ? SegmentedEditor({ label: prop.name, options: ['light', 'dark'], value, onChange: editValue })
+        : ValueEditor({ stateKey: controlKey, label: prop.name, kind: 'scalar', value, placeholder: 'light', onChange: editValue });
+    }
     if (LIST_ARRAY_PROPS.has(prop.name) || Array.isArray(value)) {
       return ListEditor({ stateKey: controlKey, label: prop.name, value, tokens, onChange: editValue });
     }
     return JsonEditor({ stateKey: controlKey, label: prop.name, value, onChange: editValue });
+  }
+  if ((widgetName === 'CodeEditor' || widgetName === 'CodeViewer' || widgetName === 'Markdown')
+    && ['value', 'code', 'text', 'source', 'content'].includes(prop.name)) {
+    return Column({
+      gap: 4,
+      width: '100%',
+      alignItems: 'stretch',
+      children: [MultilineEditor({
+        stateKey: controlKey,
+        label: prop.name,
+        value,
+        placeholder: '',
+        onChange: editValue
+      }), ...(tokens.length ? [tokenPickerButton(controlKey, tokens)] : [])]
+    });
+  }
+  if (widgetName === 'GridView' && prop.name === 'columns') {
+    return Column({
+      gap: 4,
+      width: '100%',
+      alignItems: 'stretch',
+      children: [ValueEditor({
+        stateKey: controlKey,
+        label: prop.name,
+        kind: 'scalar',
+        value,
+        placeholder: '2 o "1fr 2fr"',
+        onChange: editValue
+      })]
+    });
   }
   if (prop.kind === 'color') {
     return ColorEditor({ stateKey: controlKey, label: prop.name, value, onChange: editValue });
@@ -205,6 +244,27 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
       onChange: editValue
     });
   }
+  if (widgetName === 'Input' && prop.name === 'error') {
+    return typeof value === 'boolean'
+      ? BoolEditor({ label: prop.name, value, onChange: editValue })
+      : Column({
+          gap: 4,
+          width: '100%',
+          alignItems: 'stretch',
+          children: [ValueEditor({
+            stateKey: controlKey,
+            label: prop.name,
+            kind: prop.kind,
+            value,
+            placeholder: '',
+            onChange: editValue
+          }), ...(tokens.length ? [tokenPickerButton(controlKey, tokens)] : [])]
+        });
+  }
+  if (Array.isArray(value)) {
+    return ListEditor({ stateKey: controlKey, label: prop.name, value, tokens, onChange: editValue });
+  }
+  const iconHint = /icon/i.test(prop.name) || (widgetName === 'Icon' && prop.name === 'name');
   return Column({
     gap: 4,
     width: '100%',
@@ -214,7 +274,8 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
       label: prop.name,
       kind: prop.kind,
       value,
-      placeholder: '',
+      placeholder: iconHint ? 'star' : '',
+      hint: iconHint ? 'Nombre del icono (Material Icons).' : '',
       onChange: editValue
     }), ...(tokens.length ? [tokenPickerButton(controlKey, tokens)] : [])]
   });

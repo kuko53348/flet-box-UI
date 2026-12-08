@@ -119,7 +119,8 @@ export const CONTENT_SLOTS = {
     Accordion: 'children',
     Modal: 'content',
     BottomSheet: 'content',
-    Carousel: 'items'
+    Carousel: 'items',
+    ListTile: 'slots'
 };
 
 // The one place that decides that mapping — canvas edit, canvas preview and
@@ -130,6 +131,12 @@ export const childPropsFor = (requested, children = []) => {
     const slot = CONTENT_SLOTS[requested];
     if (slot) {
         if (!children.length) return {};
+        if (slot === 'slots') {
+            const props = {};
+            if (children[0]) props.leftItem = children[0];
+            if (children[1]) props.rightItem = children[1];
+            return props;
+        }
         if (slot === 'items') return { items: children };
         if (slot === 'children') return { children };
         return { content: children.length === 1 ? children[0] : Column({ gap: 8, children }) };

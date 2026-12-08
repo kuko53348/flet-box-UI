@@ -24,10 +24,42 @@ const ALWAYS_BASICS = new Set([
   'backgroundColor', 'bgColor', 'borderRadius', 'borderColor', 'borderWidth', 'opacity', 'padding', 'margin'
 ]);
 
+// Props the API generator drops because their type mentions Widget
+// (`string | Widget` titles, subtitles, icons, center content): as text
+// they are perfectly editable in the inspector, so they are declared here
+// the same way bgBlur is. The alias cleanup matters as much: AlertDialog's
+// `message` descriptor carries `title` as an alias, so editing the message
+// used to delete the title prop (and CircularBar's label ate `subtitle`).
+const SYNTHETIC_TEXT_PROPS = {
+  Accordion: ['title'],
+  AppBar: ['title'],
+  ListTile: ['title', 'subtitle', 'description'],
+  AlertDialog: ['title'],
+  CircularBar: ['subtitle'],
+  FloatingActionButton: ['icon'],
+  CircularChart: ['centerContent'],
+  Rings: ['centerContent']
+};
+const ALIAS_CLEANUPS = {
+  'AlertDialog.message': ['title'],
+  'CircularBar.label': ['subtitle']
+};
+
 export const editablePropsFor = (widgetName) => {
   const props = (WIDGET_PROPS[widgetName] || []).filter(prop =>
     !prop.redundant && (prop.own || ALWAYS_BASICS.has(prop.name) || (LAYOUT_SURFACES.has(widgetName) && LAYOUT_SURFACE_PROPS.has(prop.name)) || (MEDIA_SURFACES.has(widgetName) && BORDER_PROPS.has(prop.name)) || (widgetName === 'GridView' && prop.name === 'data'))
-  );
+  ).map(prop => {
+    const drop = ALIAS_CLEANUPS[`${widgetName}.${prop.name}`];
+    return drop ? { ...prop, aliases: (prop.aliases || []).filter(alias => !drop.includes(alias)) } : prop;
+  });
+  for (const name of SYNTHETIC_TEXT_PROPS[widgetName] || []) {
+    if (!props.some((prop) => prop.name === name)) {
+      props.push({
+        name, aliases: [name], type: 'string', section: 'Content',
+        category: 'Data', group: 'Content', kind: 'scalar', value: '', own: true
+      });
+    }
+  }
   // bgBlur is a special engine prop (it moves bgImage onto a blurred layer),
   // so the API generator never lists it as a widget prop. Surface widgets
   // get the descriptor here until the generator includes specials.

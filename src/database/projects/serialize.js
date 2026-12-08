@@ -476,8 +476,12 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     const contentSlot = CONTENT_SLOTS[requested];
     if (contentSlot && renderedChildren.length && !hasRepeat) {
         // The canvas children land in the slot the framework actually reads:
-        // Modal/BottomSheet `content`, Accordion `children`, Carousel `items`.
-        if (contentSlot === 'items') {
+        // Modal/BottomSheet `content`, Accordion `children`, Carousel `items`,
+        // ListTile `leftItem`/`rightItem`.
+        if (contentSlot === 'slots') {
+            if (renderedChildren[0]) lines.push(`    leftItem: ${indentBlock(renderedChildren[0], 4)},`);
+            if (renderedChildren[1]) lines.push(`    rightItem: ${indentBlock(renderedChildren[1], 4)},`);
+        } else if (contentSlot === 'items') {
             lines.push('    items: [');
             for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);
             lines.push('    ],');
