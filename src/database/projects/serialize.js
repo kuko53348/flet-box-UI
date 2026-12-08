@@ -425,6 +425,8 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         if (key === 'scale' && typeof value === 'number' && !bindingPath) printedValue = JSON.stringify(String(value));
         // Stepper steps print below with their canvas content merged in.
         if (requested === 'Stepper' && key === 'steps' && renderedChildren.length) continue;
+        // Modal/BottomSheet actions print from canvas children below.
+        if ((requested === 'Modal' || requested === 'BottomSheet') && key === 'actions' && renderedChildren.length > 1) continue;
         // Long centered copy fails the exported project's own UI gate
         // (CENTERED_BODY_TEXT): print it left-aligned instead.
         if (requested === 'Text' && (key === 'align' || key === 'textAlign') && value === 'center' && printedValue.length > 75) continue;
@@ -517,6 +519,13 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         } else if (contentSlot === 'children') {
             lines.push('    children: [');
             for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);
+            lines.push('    ],');
+        } else if ((requested === 'Modal' || requested === 'BottomSheet') && renderedChildren.length > 1) {
+            // Footer actions are widgets too: first child is the content,
+            // the rest print as the actions list.
+            lines.push(`    content: ${indentBlock(renderedChildren[0], 4)},`);
+            lines.push('    actions: [');
+            for (const child of renderedChildren.slice(1)) lines.push(`${indentBlock(child, 8)},`);
             lines.push('    ],');
         } else if (renderedChildren.length === 1) {
             lines.push(`    content: ${indentBlock(renderedChildren[0], 4)},`);

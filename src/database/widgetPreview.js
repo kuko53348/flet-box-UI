@@ -145,6 +145,12 @@ export const childPropsFor = (requested, children = [], props = {}) => {
         });
         return { steps };
     }
+    // Modal/BottomSheet footers are widget lists too: the first canvas
+    // child is the content, every child after it is a footer action
+    // (usually a Button dragged onto the overlay).
+    if ((requested === 'Modal' || requested === 'BottomSheet') && children.length > 1) {
+        return { content: children[0], actions: children.slice(1) };
+    }
     const slot = CONTENT_SLOTS[requested];
     if (slot) {
         if (!children.length) return {};

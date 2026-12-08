@@ -8,9 +8,9 @@ their editors). ✅ done, ◐ partial (see note), ☐ missing.
 **Why:** the audits showed content editing was the broken axis — widgets
 dropped fine but their data often could not be added/changed/deleted.
 **How to apply:** work the ◐ rows first (Chip `onDelete`, FAB/Menu
-per-item `onPress`, Modal/BottomSheet `actions`, TreeView nested nodes,
-SnackBar representative); tick a cell only after the app `verify`
-passes, in the same commit as the fix. Created 2026-12-08 after blocks 1–5.
+per-item `onPress`, TreeView nested nodes, SnackBar representative);
+tick a cell only after the app `verify` passes, in the same commit as
+the fix. Created 2026-12-08 after blocks 1–5.
 The data CRUD of every widget lives in the inspector's **Datos** card
 (right panel, first after Frecuentes): list/data props and main content
 scalars are routed there regardless of their descriptor group.
@@ -113,8 +113,8 @@ scalars are routed there regardless of their descriptor group.
 
 | Widget | CRUD | Nota |
 |---|---|---|
-| Modal | C✅ R✅ U◐ D✅ | contenido/título por arrastre e inspector; `actions` sin editor |
-| BottomSheet | C✅ R✅ U◐ D✅ | idem Modal |
+| Modal | C✅ R✅ U✅ D✅ | título en inspector; contenido y botones de pie por arrastre (1er hijo = contenido, resto = `actions`) |
+| BottomSheet | C✅ R✅ U✅ D✅ | idem Modal |
 | AlertDialog | C✅ R✅ U✅ D✅ | título/mensaje/botones en inspector; representante estático fiel en lienzo (el controlador real va en el export) |
 | Tooltip | C✅ R✅ U✅ D✅ | texto e hijo |
 | ProgressBar | C✅ R✅ U✅ D✅ | |
@@ -147,6 +147,6 @@ scalars are routed there regardless of their descriptor group.
 
 ## Resumen
 
-- ✅ CRUD completo: **67** de 74 piezas.
-- ◐ Parcial (funciona, con una limitación apuntada): **7** — Chip, FAB, SnackBar, TreeView, Menu, Modal, BottomSheet.
+- ✅ CRUD completo: **69** de 74 piezas.
+- ◐ Parcial (funciona, con una limitación apuntada): **5** — Chip, FAB, SnackBar, TreeView, Menu.
 - ☐ Falta un eje: **0**.
