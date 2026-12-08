@@ -8,8 +8,7 @@ import { openProjectComponentsModal } from './ProjectComponentsModal.js';
 // de `Row({wrap:true,gap:8})` con tiles 64×64 bordeados. El catálogo se usa
 // tanto en el drawer izquierdo (móvil) como en el SidePanel (escritorio).
 //
-// La lista cubre 60 widgets únicos exportados por FletBox, sin repetirlos en
-// familias distintas.
+// La lista cubre 74 piezas del catálogo, sin repetirlas en familias distintas.
 // Los íconos vienen de Material Symbols (nombre exacto según la fuente).
 // Si algún nombre no aparece como glifo, se ignora silenciosamente: la etiqueta
 // con el nombre del widget siempre queda visible.
@@ -53,6 +52,7 @@ const FAMILIES = [
       { icon: 'arrow_drop_down_circle', label: 'Dropdown' },
       { icon: 'tune', label: 'Slider' },
       { icon: 'label', label: 'Chip' },
+      { icon: 'segment', label: 'ButtonGroup' },
       { icon: 'format_list_numbered', label: 'Stepper' },
     ]
   },
@@ -74,8 +74,13 @@ const FAMILIES = [
       { icon: 'table_chart', label: 'DataTable' },
       { icon: 'last_page', label: 'Pagination' },
       { icon: 'account_tree', label: 'TreeView' },
+      { icon: 'view_kanban', label: 'KanbanBoard' },
       { icon: 'list_alt', label: 'ListTile' },
       { icon: 'bar_chart', label: 'Chart' },
+      { icon: 'show_chart', label: 'Sparkline' },
+      { icon: 'equalizer', label: 'MiniBars' },
+      { icon: 'speed', label: 'Gauge' },
+      { icon: 'donut_small', label: 'Rings' },
     ]
   },
   {
@@ -87,6 +92,8 @@ const FAMILIES = [
       { icon: 'navigation', label: 'BottomNav' },
       { icon: 'tab', label: 'Tabs' },
       { icon: 'view_sidebar', label: 'Sidebar' },
+      { icon: 'side_navigation', label: 'NavigationRail' },
+      { icon: 'chevron_right', label: 'DrawerItem' },
       { icon: 'menu', label: 'Menu' },
     ]
   },
@@ -97,10 +104,15 @@ const FAMILIES = [
       { icon: 'audiotrack', label: 'Audio' },
       { icon: 'video_library', label: 'Video' },
       { icon: 'code', label: 'CodeViewer' },
+      { icon: 'terminal', label: 'CodeEditor' },
       { icon: 'view_carousel', label: 'Carousel' },
       { icon: 'map', label: 'Maps' },
       { icon: 'qr_code', label: 'QRCode' },
       { icon: 'download', label: 'InstallButton' },
+      { icon: 'blur_on', label: 'BlurContainer' },
+      { icon: 'animation', label: 'AnimatedBox' },
+      { icon: 'abc', label: 'AnimatedText' },
+      { icon: 'parallax', label: 'ParallaxBox' },
     ]
   },
   {
@@ -122,6 +134,7 @@ const FAMILIES = [
       { icon: 'expand_more', label: 'Accordion' },
       { icon: 'visibility', label: 'Inspector' },
       { icon: 'palette', label: 'ThemePicker' },
+      { icon: 'dark_mode', label: 'ThemeToggle' },
       { icon: 'donut_large', label: 'CircularBar' },
       { icon: 'pie_chart', label: 'CircularChart' },
       { icon: 'article', label: 'Markdown' },
