@@ -23,3 +23,4 @@ Read this at the start of every session; open the files it points at.
 - [Transpile coverage](notes/transpile-coverage.md) — flet-box real + Flet/Flutter/React copy-paste strings, 21 explicit/46 fallback no placeholder, verifiedRunnable false, no 100%
 - [CROWDED_FORM refactor](notes/crowded-form-refactor.md) — Stepper API (label+content), ActionEditor 3-step + ActionFields* split, NavigationEditor switchRow, stylePane extraction
 - [Framework improvements](notes/framework-improvements.md) — framework-level changes made in `~/Desktop/framework/flet-box` and consumed via the local npm link
+- [Widget CRUD plan](notes/widget-crud-plan.md) — plan por widget (drawer→lienzo): Crear/Leer/Actualizar/Borrar por pieza, con lo ya cumplido tachado y lo que falta
