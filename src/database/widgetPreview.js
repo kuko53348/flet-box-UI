@@ -2,7 +2,7 @@
 // que corresponde a cada entrada del catálogo. Se usa tanto en el playground
 // de edición como en el lienzo de arrastrar y soltar.
 import * as fletbox from 'flet-box';
-import { Column, Container, Row, Text, colors } from 'flet-box';
+import { Button, Column, Container, Row, Text, colors } from 'flet-box';
 import { WIDGET_PROPS } from './widgetProps.js';
 import { reusableComponentModule } from './projects/reusableModules.js';
 
@@ -169,7 +169,10 @@ export const childPropsFor = (requested, children = [], props = {}) => {
     if (requested === 'AppBar' && children.length) return { leading: children[0] };
     if (CHILDREN_TYPES.has(requested)) return { children };
     if (CHILD_TYPES.has(requested)) {
-        return { child: children.length === 1 ? children[0] : (children.length ? Column({ gap: 8, children }) : null) };
+        // Sin hijos NO se pisa el child base: un `child: null` aquí hacía
+        // que Tooltip devolviera null y el null reventara en el padre.
+        if (!children.length) return {};
+        return { child: children.length === 1 ? children[0] : Column({ gap: 8, children }) };
     }
     return {};
 };
@@ -583,10 +586,62 @@ export const createRealWidget = (name, overrides = {}, scope = {}) => {
                 })
             });
         }
+        // Modal and BottomSheet also return controllers (open/close/...),
+        // not elements: putting the instance into a Container's children
+        // throws "parameter 1 is not of type 'Node'" on canvas. Same
+        // static-representative treatment as SnackBar/AlertDialog above —
+        // preview only; the exporter prints the real calls from node props.
+        if (resolved === 'Modal' || resolved === 'BottomSheet') {
+            const isElement = (value) => Boolean(value && typeof value === 'object' && value.nodeType === 1);
+            const actions = (Array.isArray(merged.actions) ? merged.actions : []).filter(isElement);
+            const contentEl = isElement(merged.content)
+                ? merged.content
+                : label(merged.content ? String(merged.content) : 'Contenido');
+            return Container({
+                padding: 16,
+                borderRadius: 16,
+                backgroundColor: colors.card,
+                border: `1px solid ${colors.border}`,
+                child: Column({
+                    gap: 12,
+                    alignItems: 'stretch',
+                    children: [
+                        ...(resolved === 'BottomSheet' ? [Row({ justifyContent: 'center', children: [Container({ width: 40, height: 4, borderRadius: 999, bgColor: colors.border })] })] : []),
+                        ...(merged.title ? [Text({ text: String(merged.title), size: 18, weight: 'bold', color: colors.text })] : []),
+                        contentEl,
+                        ...(actions.length ? [Row({ gap: 8, justifyContent: 'flex-end', children: actions })] : [])
+                    ]
+                })
+            });
+        }
+        // InstallButton is display:none until the browser offers the PWA
+        // install, which never reaches the edit canvas: show its button
+        // statically so it can be seen, selected and edited. Preview only.
+        if (resolved === 'InstallButton') {
+            return Container({
+                width: '100%',
+                alignItems: 'center',
+                children: [Button({
+                    text: String(merged.text ?? 'Install'),
+                    icon: merged.icon || 'get_app',
+                    variant: merged.variant || 'filled',
+                    size: merged.size || 'medium',
+                    bgColor: merged.backgroundColor || merged.bgColor,
+                    color: merged.color,
+                    borderRadius: merged.borderRadius ?? 16
+                })]
+            });
+        }
         if (resolved === 'Image' && (merged.src == null || String(merged.src).trim() === '' || merged.src === LEGACY_IMAGE_PLACEHOLDER_SRC)) {
             merged.src = '';
         }
-        return make(merged);
+        const made = make(merged);
+        // Backstop: a factory that returns a controller (or anything that
+        // is not an element) must never reach a parent's children list.
+        if (!made || typeof made !== 'object' || made.nodeType !== 1) {
+            return Container({ child: label(`${name}`) });
+        }
+        return made;
     } catch (error) {
         return Container({ child: label(`No se pudo crear ${name}`) });
     }

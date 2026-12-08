@@ -108,7 +108,7 @@ that tab; content editing still happens in Propiedades → Datos.
 | Carousel | C✅ R✅ U✅ D✅ | slides = widgets arrastrados dentro |
 | Maps | C✅ R✅ U✅ D✅ | marcadores como lista; el centro con editor lat/lng (conserva forma array/objeto) |
 | QRCode | C✅ R✅ U✅ D✅ | |
-| InstallButton | C✅ R✅ U✅ D✅ | |
+| InstallButton | C✅ R✅ U✅ D✅ | oculto por diseño hasta que el navegador ofrece instalar: representante visible en el lienzo; `color` editable |
 | BlurContainer | C✅ R✅ U✅ D✅ | hijos por arrastre |
 | AnimatedBox | C✅ R✅ U✅ D✅ | hijo por arrastre |
 | AnimatedText | C✅ R✅ U✅ D✅ | hijo (Text) por arrastre |
@@ -118,8 +118,8 @@ that tab; content editing still happens in Propiedades → Datos.
 
 | Widget | CRUD | Nota |
 |---|---|---|
-| Modal | C✅ R✅ U✅ D✅ | título en inspector; contenido y botones de pie por arrastre (1er hijo = contenido, resto = `actions`) |
-| BottomSheet | C✅ R✅ U✅ D✅ | idem Modal |
+| Modal | C✅ R✅ U✅ D✅ | título en inspector; contenido y botones de pie por arrastre (1er hijo = contenido, resto = `actions`); representante estático en lienzo (el factory devuelve controlador, no elemento) |
+| BottomSheet | C✅ R✅ U✅ D✅ | idem Modal (con su tirador de arrastre en el representante) |
 | AlertDialog | C✅ R✅ U✅ D✅ | título/mensaje/botones en inspector; representante estático fiel en lienzo (el controlador real va en el export) |
 | Tooltip | C✅ R✅ U✅ D✅ | texto e hijo |
 | ProgressBar | C✅ R✅ U✅ D✅ | |

@@ -21,7 +21,7 @@ const BORDER_PROPS = new Set(['border', 'borderColor', 'borderWidth', 'borderRad
 // aunque el framework los herede (own:false). Sin esto, un Text no
 // tenía backgroundColor en el inspector y una foto no tenía radio.
 const ALWAYS_BASICS = new Set([
-  'backgroundColor', 'bgColor', 'borderRadius', 'borderColor', 'borderWidth', 'opacity', 'padding', 'margin'
+  'backgroundColor', 'bgColor', 'borderRadius', 'borderColor', 'borderWidth', 'opacity', 'padding', 'margin', 'color'
 ]);
 
 // Props the API generator drops because their type mentions Widget
