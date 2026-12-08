@@ -1,13 +1,15 @@
-import { Button, Column, Row, colors } from 'flet-box';
+import { Button, Column, Container, Row, colors } from 'flet-box';
 import {
   BoxEditor,
   BoolEditor,
   ColorEditor,
   JsonEditor,
+  ListEditor,
   NumberEditor,
   SegmentedEditor,
   SelectEditor,
   SliderEditor,
+  TableEditor,
   ValueEditor
 } from './editors/index.js';
 import { openColorPicker } from './editors/ColorEditor.js';
@@ -73,7 +75,15 @@ const PairedValueEditor = ({ stateKey, fields, onChange, tokens = [] }) => Row({
   }))
 });
 
-export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairValue = null, onEdit, stateKey = null, tokens = [] }) => {
+// Array-shaped props get the structured list editor; everything else that
+// is json-kind (records, tuples, objects) keeps the raw JSON field.
+const LIST_ARRAY_PROPS = new Set([
+  'items', 'options', 'tabs', 'badges', 'data', 'labels', 'series', 'nodes',
+  'actions', 'markers', 'polylines', 'marks', 'accents', 'defaultColors',
+  'expandedNodes', 'acceptGroups', 'animations', 'areaGradientColors'
+]);
+
+export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairValue = null, onEdit, stateKey = null, tokens = [], allProps = {} }) => {
   const controlKey = stateKey || `kit.${widgetName}.${prop.name}`;
   const editValue = (next) => onEdit({ [prop.name]: next });
 
@@ -146,6 +156,24 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
       : SelectEditor({ label: prop.name, options: prop.options, value, onChange: editValue });
   }
   if (prop.kind === 'json') {
+    // DataTable edits columns+rows as one grid, hosted on the columns row;
+    // the rows row stays empty so the table is edited in a single place.
+    if (widgetName === 'DataTable' && prop.name === 'rows') {
+      return Container({});
+    }
+    if (widgetName === 'DataTable' && prop.name === 'columns') {
+      const safeAllProps = /** @type {any} */ (allProps || {});
+      return TableEditor({
+        stateKey: controlKey,
+        columns: safeAllProps.columns ?? value,
+        rows: safeAllProps.rows ?? [],
+        tokens,
+        onEdit: (patch) => onEdit(patch, prop)
+      });
+    }
+    if (LIST_ARRAY_PROPS.has(prop.name) || Array.isArray(value)) {
+      return ListEditor({ stateKey: controlKey, label: prop.name, value, tokens, onChange: editValue });
+    }
     return JsonEditor({ stateKey: controlKey, label: prop.name, value, onChange: editValue });
   }
   if (prop.kind === 'color') {

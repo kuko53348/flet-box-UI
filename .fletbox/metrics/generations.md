@@ -661,3 +661,6 @@ findings back.
 | 2026-12-08T02:18:30.413Z | flet-box-UI | ✓ | — | — |
 | 2026-12-08T02:18:37.372Z | flet-box-UI | ✓ | — | — |
 | 2026-12-08T02:38:16.973Z | flet-box-UI | ✓ | — | — |
+| 2026-12-08T02:42:29.831Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, UNLABELED_TOGGLE, UNLABELED_FIELD, SMALL_TAP_TARGET, OFF_SCALE_SPACING, OFF_SCALE_TYPE |
+| 2026-12-08T02:42:57.058Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, OFF_SCALE_SPACING |
+| 2026-12-08T02:43:10.818Z | flet-box-UI | ✓ | — | — |

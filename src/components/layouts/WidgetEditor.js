@@ -2,7 +2,7 @@ import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { t } from '../../database/i18n.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
-import { findNode, reusableComponentFields, resolveWidgetName, duplicateNode } from '../../database/widgetPreview.js';
+import { findNode, reusableComponentFields, resolveWidgetName, duplicateNode, createNode } from '../../database/widgetPreview.js';
 import { recordUndo, undo as historyUndo, redo as historyRedo } from '../../database/projects/history.js';
 import { getActiveScreenLayout, getProjectComponents, getProjectDatasets, getScreens, SCREEN_SELECTION_ID, updateActiveScreenLayout } from '../../database/projects/index.js';
 import { PropControl, insertTokenIntoField } from '../PropControl.js';
@@ -470,7 +470,20 @@ export const WidgetEditor = () => {
       if (item.id === selectedId) {
         const nextProps = { ...(item.props || {}) };
         for (const alias of aliases) delete nextProps[alias];
-        return { ...item, props: { ...nextProps, ...patch } };
+        const patched = { ...item, props: { ...nextProps, ...patch } };
+        // Tabs: editing the tab labels creates/removes panes to match.
+        if ((patched.type || patched.name) === 'Tabs' && Array.isArray(patch.tabs)) {
+          const kids = [...(patched.children || [])];
+          while (kids.length < patch.tabs.length) {
+            const tab = patch.tabs[kids.length];
+            const label = typeof tab === 'string' ? tab : tab?.label || tab?.text || `Pestaña ${kids.length + 1}`;
+            const pane = createNode({ name: 'Text', icon: 'text_fields' });
+            pane.props = { ...pane.props, text: String(label) };
+            kids.push(pane);
+          }
+          patched.children = kids.slice(0, patch.tabs.length);
+        }
+        return patched;
       }
       return { ...item, children: patchSelected(item.children || []) };
     });
@@ -653,6 +666,7 @@ export const WidgetEditor = () => {
           pairedProp,
           pairValue: pairedProp ? readPropValue(currentProps, pairedProp) : null,
           tokens: textTokens,
+          allProps: currentProps,
           onEdit: (patch, editedProp = prop) => updateProps(patch, editedProp)
         })
       });
@@ -681,6 +695,7 @@ export const WidgetEditor = () => {
         pairedProp,
         pairValue: pairedProp ? readPropValue(currentProps, pairedProp) : null,
         tokens: textTokens,
+        allProps: currentProps,
         onEdit: (patch, editedProp = prop) => updateProps(patch, editedProp)
       });
       const isImageSrc = (widgetName === 'Image' && prop.name === 'src') || prop.name === 'bgImage';

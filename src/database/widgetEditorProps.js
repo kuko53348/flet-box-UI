@@ -26,7 +26,7 @@ const ALWAYS_BASICS = new Set([
 
 export const editablePropsFor = (widgetName) => {
   const props = (WIDGET_PROPS[widgetName] || []).filter(prop =>
-    !prop.redundant && (prop.own || ALWAYS_BASICS.has(prop.name) || (LAYOUT_SURFACES.has(widgetName) && LAYOUT_SURFACE_PROPS.has(prop.name)) || (MEDIA_SURFACES.has(widgetName) && BORDER_PROPS.has(prop.name)))
+    !prop.redundant && (prop.own || ALWAYS_BASICS.has(prop.name) || (LAYOUT_SURFACES.has(widgetName) && LAYOUT_SURFACE_PROPS.has(prop.name)) || (MEDIA_SURFACES.has(widgetName) && BORDER_PROPS.has(prop.name)) || (widgetName === 'GridView' && prop.name === 'data'))
   );
   // bgBlur is a special engine prop (it moves bgImage onto a blurred layer),
   // so the API generator never lists it as a widget prop. Surface widgets
