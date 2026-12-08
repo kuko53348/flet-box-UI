@@ -2,7 +2,7 @@
 // que corresponde a cada entrada del catálogo. Se usa tanto en el playground
 // de edición como en el lienzo de arrastrar y soltar.
 import * as fletbox from 'flet-box';
-import { Column, Container, Text, colors } from 'flet-box';
+import { Column, Container, Row, Text, colors } from 'flet-box';
 import { WIDGET_PROPS } from './widgetProps.js';
 import { reusableComponentModule } from './projects/reusableModules.js';
 
@@ -120,7 +120,9 @@ export const CONTENT_SLOTS = {
     Modal: 'content',
     BottomSheet: 'content',
     Carousel: 'items',
-    ListTile: 'slots'
+    ListTile: 'slots',
+    Drawer: 'body',
+    Inspector: 'widget'
 };
 
 // The one place that decides that mapping — canvas edit, canvas preview and
@@ -152,6 +154,8 @@ export const childPropsFor = (requested, children = [], props = {}) => {
             if (children[1]) props.rightItem = children[1];
             return props;
         }
+        if (slot === 'body') return { body: children };
+        if (slot === 'widget') return { widget: children[0] };
         if (slot === 'items') return { items: children };
         if (slot === 'children') return { children };
         return { content: children.length === 1 ? children[0] : Column({ gap: 8, children }) };
@@ -538,6 +542,40 @@ export const createRealWidget = (name, overrides = {}, scope = {}) => {
             && typeof merged.renderItem !== 'function'
             && !merged.children) {
             merged.renderItem = (item) => label(String(item?.label ?? item?.title ?? item?.name ?? item ?? ''));
+        }
+        // SnackBar and AlertDialog return controllers, not elements: on
+        // canvas they show a faithful static representative instead of a
+        // toast/dialog hijacking the real document body. Preview only —
+        // the exporter prints the real calls from node props.
+        if (resolved === 'SnackBar') {
+            return Container({
+                padding: 12,
+                borderRadius: 16,
+                backgroundColor: merged.backgroundColor || merged.bgColor || colors.secondary,
+                child: label(String(merged.message ?? 'SnackBar'))
+            });
+        }
+        if (resolved === 'AlertDialog') {
+            return Container({
+                padding: 16,
+                borderRadius: 16,
+                backgroundColor: colors.card,
+                child: Column({
+                    gap: 8,
+                    children: [
+                        Text({ text: String(merged.title ?? 'AlertDialog'), size: 18, weight: 'bold', color: colors.text }),
+                        label(String(merged.message ?? '')),
+                        Row({
+                            gap: 8,
+                            justifyContent: 'flex-end',
+                            children: [
+                                ...(merged.cancelText ? [label(String(merged.cancelText))] : []),
+                                label(String(merged.confirmText ?? 'Accept'))
+                            ]
+                        })
+                    ]
+                })
+            });
         }
         if (resolved === 'Image' && (merged.src == null || String(merged.src).trim() === '' || merged.src === LEGACY_IMAGE_PLACEHOLDER_SRC)) {
             merged.src = '';

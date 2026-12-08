@@ -73,6 +73,19 @@ export const editablePropsFor = (widgetName) => {
       category: 'Data', group: 'Content', kind: 'json', value: [], own: true
     });
   }
+  // List props whose element type mentions a callback (BottomNavigation
+  // items carry onPress) or that are Studio-side props (AppBar
+  // rightActions): the generator drops both, the list editor handles the
+  // plain fields and the serializer prints only what can be printed.
+  const SYNTHETIC_LIST_PROPS = { BottomNavigation: ['items'], AppBar: ['rightActions'] };
+  for (const name of SYNTHETIC_LIST_PROPS[widgetName] || []) {
+    if (!props.some((prop) => prop.name === name)) {
+      props.push({
+        name, aliases: [name], type: 'any[]', section: 'Content',
+        category: 'Data', group: 'Content', kind: 'json', value: [], own: true
+      });
+    }
+  }
   // bgBlur is a special engine prop (it moves bgImage onto a blurred layer),
   // so the API generator never lists it as a widget prop. Surface widgets
   // get the descriptor here until the generator includes specials.

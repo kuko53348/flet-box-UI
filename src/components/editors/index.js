@@ -8,6 +8,7 @@ export { ListEditor } from './ListEditor.js';
 export { MultilineEditor } from './MultilineEditor.js';
 export { TableEditor } from './TableEditor.js';
 export { LayoutEditor, layoutSelection } from './LayoutEditor.js';
+export { LatLngEditor } from './LatLngEditor.js';
 export { NumberEditor } from './NumberEditor.js';
 export { PositionEditor, positionSelection } from './PositionEditor.js';
 export { SegmentedEditor } from './SegmentedEditor.js';

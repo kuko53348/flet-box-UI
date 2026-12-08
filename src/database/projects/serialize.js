@@ -504,6 +504,12 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         if (contentSlot === 'slots') {
             if (renderedChildren[0]) lines.push(`    leftItem: ${indentBlock(renderedChildren[0], 4)},`);
             if (renderedChildren[1]) lines.push(`    rightItem: ${indentBlock(renderedChildren[1], 4)},`);
+        } else if (contentSlot === 'widget') {
+            lines.push(`    widget: ${indentBlock(renderedChildren[0], 4)},`);
+        } else if (contentSlot === 'body') {
+            lines.push('    body: [');
+            for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);
+            lines.push('    ],');
         } else if (contentSlot === 'items') {
             lines.push('    items: [');
             for (const child of renderedChildren) lines.push(`${indentBlock(child, 8)},`);

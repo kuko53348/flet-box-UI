@@ -4,6 +4,7 @@ import {
   BoolEditor,
   ColorEditor,
   JsonEditor,
+  LatLngEditor,
   ListEditor,
   MultilineEditor,
   NumberEditor,
@@ -221,6 +222,9 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
         onChange: editValue
       }), ...(tokens.length ? [tokenPickerButton(controlKey, tokens)] : [])]
     });
+  }
+  if (widgetName === 'Maps' && prop.name === 'center') {
+    return LatLngEditor({ stateKey: controlKey, label: prop.name, value, onChange: editValue });
   }
   if (widgetName === 'GridView' && prop.name === 'columns') {
     return Column({

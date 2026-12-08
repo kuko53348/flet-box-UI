@@ -7,9 +7,10 @@ drawer, drops on canvas), **R**ead (canvas shows its real content),
 their editors). ✅ done, ◐ partial (see note), ☐ missing.
 **Why:** the audits showed content editing was the broken axis — widgets
 dropped fine but their data often could not be added/changed/deleted.
-**How to apply:** work the ☐/◐ rows first (Stepper U, Inspector slot,
-then the ◐ notes); tick a cell only after the app `verify` passes, in
-the same commit as the fix. Created 2026-12-08 after blocks 1–5.
+**How to apply:** work the ◐ rows first (Chip `onDelete`, FAB/Menu
+per-item `onPress`, Modal/BottomSheet `actions`, TreeView nested nodes,
+SnackBar representative); tick a cell only after the app `verify`
+passes, in the same commit as the fix. Created 2026-12-08 after blocks 1–5.
 The data CRUD of every widget lives in the inspector's **Datos** card
 (right panel, first after Frecuentes): list/data props and main content
 scalars are routed there regardless of their descriptor group.
@@ -60,7 +61,7 @@ scalars are routed there regardless of their descriptor group.
 | Button | C✅ R✅ U✅ D✅ | texto/iconos/variante vivos |
 | FAB | C✅ R✅ U◐ D✅ | acciones como lista; el `onPress` por acción no es editable |
 | Rating | C✅ R✅ U✅ D✅ | `max` reconstruye las estrellas |
-| SnackBar | C✅ R◐ U◐ D✅ | es un controlador, no un elemento: presencia en lienzo limitada |
+| SnackBar | C✅ R◐ U◐ D✅ | controlador: el lienzo muestra un representante con su `message`; los callbacks van por Eventos |
 
 ## Data
 
@@ -82,9 +83,9 @@ scalars are routed there regardless of their descriptor group.
 
 | Widget | CRUD | Nota |
 |---|---|---|
-| AppBar | C✅ R✅ U◐ D✅ | chrome completo; como nodo genérico: título y `leading` por arrastre |
-| Drawer | C✅ R✅ U◐ D✅ | chrome completo; como nodo genérico sin editor de cabecera/cuerpo |
-| BottomNav | C✅ R✅ U◐ D✅ | chrome completo; como nodo genérico sin editor de ítems |
+| AppBar | C✅ R✅ U✅ D✅ | como nodo genérico: título, `leading` por arrastre y `rightActions` como lista en Datos |
+| Drawer | C✅ R✅ U✅ D✅ | cuerpo por arrastre (slot `body`); cabecera/pie en el editor de chrome |
+| BottomNav | C✅ R✅ U✅ D✅ | `items` como lista en Datos (o en el editor de chrome) |
 | Tabs | C✅ R✅ U✅ D✅ | etiquetas ↔ paneles sincronizados |
 | Sidebar | C✅ R✅ U✅ D✅ | hijos por arrastre |
 | NavigationRail | C✅ R✅ U✅ D✅ | `items` como lista |
@@ -100,7 +101,7 @@ scalars are routed there regardless of their descriptor group.
 | CodeViewer | C✅ R✅ U✅ D✅ | código multilínea |
 | CodeEditor | C✅ R✅ U✅ D✅ | código multilínea |
 | Carousel | C✅ R✅ U✅ D✅ | slides = widgets arrastrados dentro |
-| Maps | C✅ R✅ U◐ D✅ | marcadores como lista; el centro es texto libre |
+| Maps | C✅ R✅ U✅ D✅ | marcadores como lista; el centro con editor lat/lng (conserva forma array/objeto) |
 | QRCode | C✅ R✅ U✅ D✅ | |
 | InstallButton | C✅ R✅ U✅ D✅ | |
 | BlurContainer | C✅ R✅ U✅ D✅ | hijos por arrastre |
@@ -114,7 +115,7 @@ scalars are routed there regardless of their descriptor group.
 |---|---|---|
 | Modal | C✅ R✅ U◐ D✅ | contenido/título por arrastre e inspector; `actions` sin editor |
 | BottomSheet | C✅ R✅ U◐ D✅ | idem Modal |
-| AlertDialog | C✅ R◐ U✅ D✅ | título/mensaje/botones sí; en lienzo es controlador |
+| AlertDialog | C✅ R✅ U✅ D✅ | título/mensaje/botones en inspector; representante estático fiel en lienzo (el controlador real va en el export) |
 | Tooltip | C✅ R✅ U✅ D✅ | texto e hijo |
 | ProgressBar | C✅ R✅ U✅ D✅ | |
 | Skeleton | C✅ R✅ U✅ D✅ | variante/animación como opciones |
@@ -124,7 +125,7 @@ scalars are routed there regardless of their descriptor group.
 | Widget | CRUD | Nota |
 |---|---|---|
 | Accordion | C✅ R✅ U✅ D✅ | título en inspector, cuerpo por arrastre |
-| Inspector | C✅ R✅ U☐ D✅ | **falta**: el slot `widget` no tiene vía de edición (herramienta de depuración) |
+| Inspector | C✅ R✅ U✅ D✅ | el widget inspeccionado es su hijo en el lienzo (slot `widget`) |
 | ThemePicker | C✅ R✅ U✅ D✅ | `accents` como lista |
 | ThemeToggle | C✅ R✅ U✅ D✅ | |
 | CircularBar | C✅ R✅ U✅ D✅ | valor/etiqueta/subtítulo |
@@ -146,6 +147,6 @@ scalars are routed there regardless of their descriptor group.
 
 ## Resumen
 
-- ✅ CRUD completo: **61** de 74 piezas.
-- ◐ Parcial (funciona, con una limitación apuntada): **12** — Chip, FAB, SnackBar, TreeView, AppBar, Drawer, BottomNav, Menu, Maps, Modal, BottomSheet, AlertDialog.
-- ☐ Falta un eje: **1** — Inspector (Update: slot `widget` sin vía; herramienta de depuración).
+- ✅ CRUD completo: **67** de 74 piezas.
+- ◐ Parcial (funciona, con una limitación apuntada): **7** — Chip, FAB, SnackBar, TreeView, Menu, Modal, BottomSheet.
+- ☐ Falta un eje: **0**.
