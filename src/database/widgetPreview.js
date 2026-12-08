@@ -110,7 +110,7 @@ const label = (text) => Text({ text, size: 14, color: colors.text });
 // `children` (lista) o `child` (uno). El serializador los reutiliza para que el
 // código generado respete exactamente el árbol que se ve en pantalla.
 export const CHILDREN_TYPES = new Set(['Row', 'Column', 'Stack', 'GridView', 'Tabs', 'BlurContainer', 'CollapsibleSideBar', 'ThemeProvider']);
-export const CHILD_TYPES = new Set(['Container', 'Card', 'Badge', 'Tooltip', 'DraggBox', 'DroppBox', 'AnimatedBox', 'ParallaxBox', 'AnimatedText']);
+export const CHILD_TYPES = new Set(['Container', 'Card', 'Badge', 'Tooltip', 'DraggBox', 'DroppBox', 'AnimatedBox', 'ParallaxBox', 'AnimatedText', 'Stepper']);
 
 // Widgets whose framework content slot is NOT child/children: canvas children
 // land in the slot the framework actually reads, or they vanish (Modal and
@@ -127,7 +127,22 @@ export const CONTENT_SLOTS = {
 // (by the same table) the serializer must all agree or what you see is not
 // what exports. With no canvas children, slot widgets keep their base
 // content instead of being emptied.
-export const childPropsFor = (requested, children = []) => {
+export const childPropsFor = (requested, children = [], props = {}) => {
+    // Stepper steps carry their content as canvas children by index: the
+    // plain step fields come from props, the content widget from the child.
+    if (requested === 'Stepper') {
+        if (!children.length) return {};
+        const base = Array.isArray(props.steps) ? props.steps : [];
+        const count = Math.max(base.length, children.length);
+        const steps = Array.from({ length: count }, (_, index) => {
+            const plain = { ...(base[index] && typeof base[index] === 'object' ? base[index] : {}) };
+            delete plain.content;
+            if (children[index]) plain.content = children[index];
+            else if (base[index]?.content) plain.content = base[index].content;
+            return plain;
+        });
+        return { steps };
+    }
     const slot = CONTENT_SLOTS[requested];
     if (slot) {
         if (!children.length) return {};
@@ -360,8 +375,11 @@ export const countNodes = (nodes = []) =>
 // earns it a label, removing one loses it, so the count never desyncs.
 const syncTabsPanes = (item) => {
     if (item.type !== 'Tabs') return item;
-    const tabs = Array.isArray(item.props?.tabs) ? [...item.props.tabs] : [];
     const kids = Array.isArray(item.children) ? item.children : [];
+    // With no panes on canvas the labels are the only content there is
+    // (a freshly dropped Tabs): never trim them away.
+    if (!kids.length) return item;
+    const tabs = Array.isArray(item.props?.tabs) ? [...item.props.tabs] : [];
     while (tabs.length < kids.length) {
         const kid = kids[tabs.length];
         tabs.push(String(kid?.props?.text || kid?.name || `Pestaña ${tabs.length + 1}`));
@@ -370,18 +388,31 @@ const syncTabsPanes = (item) => {
     return { ...item, props: { ...(item.props || {}), tabs } };
 };
 
+const syncStepperSteps = (item) => {
+    if (item.type !== 'Stepper') return item;
+    const kids = Array.isArray(item.children) ? item.children : [];
+    if (!kids.length) return item;
+    const steps = Array.isArray(item.props?.steps) ? [...item.props.steps] : [];
+    while (steps.length < kids.length) {
+        const kid = kids[steps.length];
+        steps.push({ label: String(kid?.props?.text || kid?.name || `Paso ${steps.length + 1}`) });
+    }
+    if (steps.length > kids.length) steps.length = kids.length;
+    return { ...item, props: { ...(item.props || {}), steps } };
+};
+
 export const appendNode = (nodes = [], parentId = null, node = {}) => {
     const current = Array.isArray(nodes) ? nodes : [];
     if (!parentId) return [...current, node];
     return current.map((item) => item.id === parentId
-        ? syncTabsPanes({ ...item, children: [...(Array.isArray(item.children) ? item.children : []), node] })
+        ? syncStepperSteps(syncTabsPanes({ ...item, children: [...(Array.isArray(item.children) ? item.children : []), node] }))
         : { ...item, children: appendNode(item.children || [], parentId, node) });
 };
 
 export const removeNode = (nodes = [], id = '') =>
     (Array.isArray(nodes) ? nodes : [])
         .filter((item) => item.id !== id)
-        .map((item) => syncTabsPanes({ ...item, children: removeNode(item.children || [], id) }));
+        .map((item) => syncStepperSteps(syncTabsPanes({ ...item, children: removeNode(item.children || [], id) })));
 
 // Duplica un nodo (deep clone) con ids nuevos; inserta la copia justo después.
 const freshIds = (node) => ({
@@ -575,7 +606,7 @@ export const renderNodeWidget = (node, overrides = {}, scope = {}, options = {})
 
     const children = (Array.isArray(node.children) ? node.children : [])
         .map((child) => renderNodeWidget(child, {}, scope, options));
-    const childProps = childPropsFor(requested, children);
+    const childProps = childPropsFor(requested, children, node.props || {});
     // In the app preview, a widget's saved event chain runs on press with the
     // repeat scope in context, so a pressed row knows which item it is.
     const actions = Array.isArray(node.props?._actions)

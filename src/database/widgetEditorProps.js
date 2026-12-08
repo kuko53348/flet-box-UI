@@ -64,6 +64,15 @@ export const editablePropsFor = (widgetName) => {
       });
     }
   }
+  // Stepper steps carry a Widget content per step, so the generator drops
+  // the whole prop; the inspector edits the plain fields and the content
+  // widgets live as canvas children (see PropControl's Stepper branch).
+  if (widgetName === 'Stepper' && !props.some((prop) => prop.name === 'steps')) {
+    props.push({
+      name: 'steps', aliases: ['steps'], type: 'StepperStep[]', section: 'Content',
+      category: 'Data', group: 'Content', kind: 'json', value: [], own: true
+    });
+  }
   // bgBlur is a special engine prop (it moves bgImage onto a blurred layer),
   // so the API generator never lists it as a widget prop. Surface widgets
   // get the descriptor here until the generator includes specials.

@@ -423,6 +423,8 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         // `scale` is typed as a string in the declarations (the factory
         // accepts a number too, but the type gate does not).
         if (key === 'scale' && typeof value === 'number' && !bindingPath) printedValue = JSON.stringify(String(value));
+        // Stepper steps print below with their canvas content merged in.
+        if (requested === 'Stepper' && key === 'steps' && renderedChildren.length) continue;
         // Long centered copy fails the exported project's own UI gate
         // (CENTERED_BODY_TEXT): print it left-aligned instead.
         if (requested === 'Text' && (key === 'align' || key === 'textAlign') && value === 'center' && printedValue.length > 75) continue;
@@ -474,7 +476,28 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     }
 
     const contentSlot = CONTENT_SLOTS[requested];
-    if (contentSlot && renderedChildren.length && !hasRepeat) {
+    if (requested === 'Stepper' && renderedChildren.length && !hasRepeat) {
+        // Canvas children are the steps' contents, by index: plain step
+        // fields from props, content from the child on canvas.
+        const plainSteps = Array.isArray(node.props?.steps) ? node.props.steps : [];
+        const stepCount = Math.max(plainSteps.length, renderedChildren.length);
+        lines.push('    steps: [');
+        for (let index = 0; index < stepCount; index++) {
+            const raw = plainSteps[index] && typeof plainSteps[index] === 'object' ? plainSteps[index] : {};
+            const { content: _ignored, ...plain } = raw;
+            const parts = Object.entries(plain)
+                .filter(([, entry]) => canPrint(entry))
+                .map(([key, entry]) => `${keyName(key)}: ${printValue(entry, 12)}`);
+            if (!parts.length && renderedChildren[index]) {
+                const kid = (node.children || [])[index];
+                const label = kid?.props?.text || kid?.name || `Paso ${index + 1}`;
+                parts.push(`label: ${JSON.stringify(String(label))}`);
+            }
+            if (renderedChildren[index]) parts.push(`content: ${indentBlock(renderedChildren[index], 12)}`);
+            lines.push(`        { ${parts.join(', ')} },`);
+        }
+        lines.push('    ],');
+    } else if (contentSlot && renderedChildren.length && !hasRepeat) {
         // The canvas children land in the slot the framework actually reads:
         // Modal/BottomSheet `content`, Accordion `children`, Carousel `items`,
         // ListTile `leftItem`/`rightItem`.

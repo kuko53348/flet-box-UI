@@ -48,7 +48,7 @@ the same commit as the fix. Created 2026-12-08 after blocks 1–5.
 | Slider | C✅ R✅ U✅ D✅ | `marks` como lista |
 | Chip | C✅ R✅ U◐ D✅ | `onDelete` solo vía pantalla de Eventos |
 | ButtonGroup | C✅ R✅ U✅ D✅ | `items` como lista |
-| Stepper | C✅ R✅ U☐ D✅ | **falta**: editar `steps` (etiquetas/contenido) desde el inspector |
+| Stepper | C✅ R✅ U✅ D✅ | `steps` como lista (etiqueta/descripción/icono); el contenido son hijos del lienzo, sincronizados por índice |
 
 ## Display
 
@@ -143,6 +143,6 @@ the same commit as the fix. Created 2026-12-08 after blocks 1–5.
 
 ## Resumen
 
-- ✅ CRUD completo: **60** de 74 piezas.
+- ✅ CRUD completo: **61** de 74 piezas.
 - ◐ Parcial (funciona, con una limitación apuntada): **12** — Chip, FAB, SnackBar, TreeView, AppBar, Drawer, BottomNav, Menu, Maps, Modal, BottomSheet, AlertDialog.
-- ☐ Falta un eje: **2** — Stepper (Update: sin editor de `steps`), Inspector (Update: slot sin vía).
+- ☐ Falta un eje: **1** — Inspector (Update: slot `widget` sin vía; herramienta de depuración).

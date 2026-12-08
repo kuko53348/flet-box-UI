@@ -475,6 +475,18 @@ export const WidgetEditor = () => {
         const nextProps = { ...(item.props || {}) };
         for (const alias of aliases) delete nextProps[alias];
         const patched = { ...item, props: { ...nextProps, ...patch } };
+        // Stepper: editing the steps creates/removes their content panes.
+        if ((patched.type || patched.name) === 'Stepper' && Array.isArray(patch.steps)) {
+          const kids = [...(patched.children || [])];
+          while (kids.length < patch.steps.length) {
+            const step = patch.steps[kids.length];
+            const label = typeof step === 'string' ? step : step?.label || step?.text || `Paso ${kids.length + 1}`;
+            const pane = createNode({ name: 'Text', icon: 'text_fields' });
+            pane.props = { ...pane.props, text: String(label) };
+            kids.push(pane);
+          }
+          patched.children = kids.slice(0, patch.steps.length);
+        }
         // Tabs: editing the tab labels creates/removes panes to match.
         if ((patched.type || patched.name) === 'Tabs' && Array.isArray(patch.tabs)) {
           const kids = [...(patched.children || [])];

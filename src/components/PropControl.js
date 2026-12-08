@@ -172,6 +172,28 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
         onEdit: (patch) => onEdit(patch, prop)
       });
     }
+    if (widgetName === 'Stepper' && prop.name === 'steps') {
+      const plainSteps = (Array.isArray(value) ? value : []).map((step) => {
+        if (!step || typeof step !== 'object') return { label: String(step ?? '') };
+        const { content: _content, ...plain } = step;
+        return plain;
+      });
+      return ListEditor({
+        stateKey: controlKey,
+        label: prop.name,
+        value: plainSteps,
+        tokens,
+        onChange: (nextRows) => {
+          const merged = nextRows.map((step, index) => {
+            const previous = Array.isArray(value) ? value[index] : null;
+            const out = { ...(step && typeof step === 'object' ? step : { label: String(step ?? '') }) };
+            if (previous && typeof previous === 'object' && previous.content !== undefined) out.content = previous.content;
+            return out;
+          });
+          editValue(merged);
+        }
+      });
+    }
     if (widgetName === 'Skeleton' && prop.name === 'animation' && typeof value === 'string') {
       return SegmentedEditor({ label: prop.name, options: ['pulse', 'wave', 'none'], value, onChange: editValue });
     }

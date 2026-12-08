@@ -275,7 +275,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 ...(appBarLeading ? { leading: appBarLeading } : {}),
                 ...(appBarActions.length ? { actions: appBarActions } : {})
             }
-            : childPropsFor(item.type, previewChildren);
+            : childPropsFor(item.type, previewChildren, item.props || {});
         return createRealWidget(item.type || item.name, {
             ...(item.props || {}),
             ...previewChildProps,
@@ -292,7 +292,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             ...(appBarLeading ? { leading: appBarLeading } : {}),
             ...(appBarActions.length ? { actions: appBarActions } : {})
         }
-        : childPropsFor(item.type, children);
+        : childPropsFor(item.type, children, item.props || {});
     // En edición, un hijo de Stack con posición propia la lleva su envoltorio
     // DraggBox (el hijo directo que mide el Stack), no el widget interno:
     // si el widget interno se vuelve absolute, el envoltorio se colapsa a
