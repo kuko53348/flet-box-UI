@@ -101,7 +101,7 @@ that tab; content editing still happens in Propiedades → Datos.
 
 | Widget | CRUD | Nota |
 |---|---|---|
-| Audio | C✅ R✅ U✅ D✅ | `src` con galería |
+| Audio | C✅ R✅ U✅ D✅ | cae con MP3 de internet por defecto (SoundHelix); `src` como enlace editable |
 | Video | C✅ R✅ U✅ D✅ | cae con YouTube por defecto (`youtu.be/NWoesrlpb34`); `src` como enlace editable (archivo o YouTube), `poster` con galería |
 | CodeViewer | C✅ R✅ U✅ D✅ | código multilínea |
 | CodeEditor | C✅ R✅ U✅ D✅ | código multilínea |

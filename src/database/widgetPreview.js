@@ -198,7 +198,7 @@ const buildPreviewBase = () => ({
     AdSense: { label: 'Vista previa de AdSense' },
     AlertDialog: { title: 'Título', content: label('Contenido') },
     AppBar: { title: 'AppBar' },
-    Audio: { controls: true, muted: true },
+    Audio: { src: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', controls: true },
     Avatar: { name: 'Ana', size: 64 },
     Badge: { value: 3, child: label('Mensajes') },
     BottomNavigation: { items: [{ icon: 'home', label: 'Inicio' }] },
