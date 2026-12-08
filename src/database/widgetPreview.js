@@ -349,18 +349,32 @@ export const findNode = (nodes = [], id = '') => {
 export const countNodes = (nodes = []) =>
     (nodes || []).reduce((total, node) => total + 1 + countNodes(node.children || []), 0);
 
+// Tabs panes and tab labels are two views of one list: dropping a pane in
+// earns it a label, removing one loses it, so the count never desyncs.
+const syncTabsPanes = (item) => {
+    if (item.type !== 'Tabs') return item;
+    const tabs = Array.isArray(item.props?.tabs) ? [...item.props.tabs] : [];
+    const kids = Array.isArray(item.children) ? item.children : [];
+    while (tabs.length < kids.length) {
+        const kid = kids[tabs.length];
+        tabs.push(String(kid?.props?.text || kid?.name || `Pestaña ${tabs.length + 1}`));
+    }
+    if (tabs.length > kids.length) tabs.length = kids.length;
+    return { ...item, props: { ...(item.props || {}), tabs } };
+};
+
 export const appendNode = (nodes = [], parentId = null, node = {}) => {
     const current = Array.isArray(nodes) ? nodes : [];
     if (!parentId) return [...current, node];
     return current.map((item) => item.id === parentId
-        ? { ...item, children: [...(Array.isArray(item.children) ? item.children : []), node] }
+        ? syncTabsPanes({ ...item, children: [...(Array.isArray(item.children) ? item.children : []), node] })
         : { ...item, children: appendNode(item.children || [], parentId, node) });
 };
 
 export const removeNode = (nodes = [], id = '') =>
     (Array.isArray(nodes) ? nodes : [])
         .filter((item) => item.id !== id)
-        .map((item) => ({ ...item, children: removeNode(item.children || [], id) }));
+        .map((item) => syncTabsPanes({ ...item, children: removeNode(item.children || [], id) }));
 
 // Duplica un nodo (deep clone) con ids nuevos; inserta la copia justo después.
 const freshIds = (node) => ({
