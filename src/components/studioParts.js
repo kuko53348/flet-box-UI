@@ -873,7 +873,8 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         ...(screenLayout.bgBlur ? { bgBlur: screenLayout.bgBlur } : {}),
         borderColor: screenSelected && !preview ? colors.primary : colors.border,
         borderWidth: screenSelected && !preview ? 2 : 1,
-        borderStyle: screenSelected && !preview ? 'solid' : 'dashed',
+        // Sólido también en reposo: el dashed del cuerpo se veía picado.
+        borderStyle: 'solid',
         activeBgColor: colors.primaryBg,
         activeBorderColor: colors.primary,
         activeBorderStyle: 'solid',
