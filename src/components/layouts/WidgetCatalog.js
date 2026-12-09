@@ -2,6 +2,7 @@
 import { Accordion, Button, Container, DraggBox, Column, Row, Text, Icon, colors, useState } from 'flet-box';
 import { appendNode, createNode, findNode } from '../../database/widgetPreview.js';
 import { recordUndo } from '../../database/projects/history.js';
+import { setContentTarget } from '../../database/projects/index.js';
 import { openProjectComponentsModal } from './ProjectComponentsModal.js';
 
 // WidgetCatalog muestra los widgets disponibles en el framework FletBox,
@@ -220,6 +221,14 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
       return [...current, entry];
     });
     setSelected(entry.id);
+    // Un overlay recién creado no se ve en el lienzo: el modal/hoja abre su
+    // lienzo de contenido y el aviso/mensaje su inspector (mismo gesto que
+    // soltarlo arrastrando, en HomeScreen.addWidget).
+    if (entry.type === 'Modal' || entry.type === 'BottomSheet') {
+        setContentTarget(String(entry.id));
+    } else if (entry.type === 'AlertDialog' || entry.type === 'SnackBar') {
+        requestAnimationFrame(() => setTimeout(() => { /** @type {any} */ (window).__openWidgetEditor?. (); }, 0));
+    }
   };
 
   const term = String(query || '').trim().toLowerCase();

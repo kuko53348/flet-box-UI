@@ -25,7 +25,7 @@ import {
     SnackBar
 } from 'flet-box';
 import { t } from '../database/i18n.js';
-import { CHILD_TYPES, CHILDREN_TYPES, CONTENT_SLOTS, childPropsFor, countNodes, createRealWidget, isPlaceholderImageNode, renderNodeWidget } from '../database/widgetPreview.js';
+import { CHILD_TYPES, CHILDREN_TYPES, CONTENT_SLOTS, childPropsFor, closeOverlayById, countNodes, createRealWidget, isPlaceholderImageNode, openOverlayById, registerOverlay, renderNodeWidget } from '../database/widgetPreview.js';
 import { getProjectDatasets } from '../database/projects/index.js';
 import { clearActiveScreenCanvas, getScreens, openScreen } from '../database/projects/index.js';
 import { confirmAction } from './layouts/ConfirmDialog.js';
@@ -259,6 +259,8 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             else goTo(target);
         },
         onSnack: ( /** @type {any} */message, /** @type {any} */type) => SnackBar({ message, type }).show(),
+        onOpenOverlay: ( /** @type {any} */id) => openOverlayById(id),
+        onCloseOverlay: ( /** @type {any} */id) => closeOverlayById(id),
         context: scope || {}
     });
     // Modo prueba: el lienzo es la app de verdad. Sin marcos, sin bordes de
@@ -276,6 +278,16 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 ...(appBarActions.length ? { actions: appBarActions } : {})
             }
             : childPropsFor(item.type, previewChildren, item.props || {});
+        // Overlay/feedback en preview: controlador real oculto y registrado
+        // por id (lo abre una acción Abrir ventana); nada de representantes
+        // apilados en el lienzo.
+        if (['Modal', 'BottomSheet', 'AlertDialog', 'SnackBar'].includes(String(item.type || item.name || ''))) {
+            const controller = createRealWidget(item.type || item.name, { ...(item.props || {}), ...previewChildProps }, scope || {}, { realOverlay: true });
+            if (controller && (typeof controller.open === 'function' || typeof controller.show === 'function')) {
+                registerOverlay(item.id, controller);
+                return Container({ width: 0, height: 0 });
+            }
+        }
         return createRealWidget(item.type || item.name, {
             ...(item.props || {}),
             ...previewChildProps,
@@ -666,6 +678,13 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             : usesChild
                 ? `color-mix(in srgb, ${colors.success} 12%, transparent)`
                 : `color-mix(in srgb, ${colors.gray300} 15%, transparent)`;
+
+    // Overlay/feedback (Modal, BottomSheet, AlertDialog, SnackBar): en el
+    // lienzo principal no se dibujan — solo existen al ejecutarlos (preview).
+    // Se crean y modifican desde el tab Modales (o Capas), sin ocupar sitio.
+    if (['Modal', 'BottomSheet', 'AlertDialog', 'SnackBar'].includes(String(item.type || item.name || '')) && !preview) {
+        return Container({ width: 0, height: 0, 'aria-hidden': 'true' });
+    }
 
     // Bloqueado desde Capas: en edición se dibuja como en la app publicada,
     // sin DraggBox ni selección. Se desbloquea desde el panel Capas.

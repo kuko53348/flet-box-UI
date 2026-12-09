@@ -93,6 +93,14 @@ export const HomeScreen = () => {
         // inspector: se abre al volver a presionar el widget en el
         // lienzo (selectItem), no por defecto tras cada drop.
         setSelected(entry.id);
+        // Un overlay recién creado no se ve en el lienzo: el modal/hoja abre
+        // su lienzo de contenido y el aviso/mensaje su inspector, para que
+        // crearlos desde el catálogo tenga feedback inmediato.
+        if (entry.type === 'Modal' || entry.type === 'BottomSheet') {
+            setContentTarget(String(entry.id));
+        } else if (entry.type === 'AlertDialog' || entry.type === 'SnackBar') {
+            requestAnimationFrame(() => setTimeout(() => { /** @type {any} */ (window).__openWidgetEditor?. (); }, 0));
+        }
         // Widgets complejos (Carousel, Tabs, Stepper, Modal…): en vez de
         // tragarlo dentro de una diapositiva diminuta, se abre su editor de
         // contenido y lo soltado aparece a tamaño completo. Se sale con
