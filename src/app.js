@@ -11,6 +11,7 @@ import { SidePanel } from './components/layouts/SidePanel.js';
 import { SideDrawer } from './components/layouts/SideDrawer.js';
 import { WidgetEditor, WidgetEditorDeleteAction, WidgetEditorDuplicateAction, WidgetEditorRedoAction, WidgetEditorUndoAction, WidgetEditorUndoRedoAction } from './components/layouts/WidgetEditor.js';
 import { NavigationEditor } from './components/layouts/NavigationEditor.js';
+import { ModalsEditor } from './components/layouts/ModalsEditor.js';
 import { openLeftDrawer } from './components/layouts/LeftDrawerController.js';
 
 // make sure to export all screens in screens/index.js for easier imports
@@ -207,14 +208,17 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
     const renderContent = () => {
         const body = currentMode === 'navigation'
             ? NavigationEditor()
-            : WidgetEditor();
+            : currentMode === 'modals'
+                ? ModalsEditor()
+                : WidgetEditor();
         content.replaceChildren(body);
         const tabWidget = Tabs({
             tabs: [
                 { label: t('properties'), icon: 'tune' },
-                { label: t('navigation'), icon: 'navigation' }
+                { label: t('navigation'), icon: 'navigation' },
+                { label: t('modalsTab'), icon: 'web_asset' }
             ],
-            activeIndex: currentMode === 'navigation' ? 1 : 0,
+            activeIndex: currentMode === 'navigation' ? 1 : currentMode === 'modals' ? 2 : 0,
             variant: 'pills',
             size: 'small',
             fullWidth: true,
@@ -223,7 +227,7 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
             activeTextColor: colors.onPrimary,
             textColor: colors.textSecondary,
             bgColor: colors.surface,
-            onChange: (index) => setMode(Number(index) === 1 ? 'navigation' : 'properties'),
+            onChange: (index) => setMode(Number(index) === 1 ? 'navigation' : Number(index) === 2 ? 'modals' : 'properties'),
             children: []
         });
         tabs.replaceChildren(tabWidget);
@@ -247,7 +251,7 @@ const buildRightInspector = (mode = rightDrawerMode, onModeChange) => {
 
     const syncMode = (event) => {
         const next = event?.detail?.mode;
-        if (next === 'properties' || next === 'navigation') setMode(next);
+        if (next === 'properties' || next === 'navigation' || next === 'modals') setMode(next);
     };
     if (typeof window !== 'undefined') window.addEventListener('fb:rightPanelMode', syncMode);
 

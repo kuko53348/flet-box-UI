@@ -700,3 +700,5 @@ findings back.
 | 2026-12-09T00:36:40.978Z | flet-box-UI | ✓ | — | — |
 | 2026-12-09T00:50:55.999Z | flet-box-UI | ✓ | — | — |
 | 2026-12-09T01:00:57.889Z | flet-box-UI | ✓ | — | — |
+| 2026-12-09T01:03:30.571Z | flet-box-UI | ✗ | ui | OFF_SCALE_SPACING |
+| 2026-12-09T01:03:42.301Z | flet-box-UI | ✓ | — | — |
