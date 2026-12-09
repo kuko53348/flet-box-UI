@@ -245,8 +245,10 @@ const buildPreviewBase = () => ({
         { value: 40, label: 'Referidos', color: colors.success }
     ] },
     CollapsibleSideBar: { children: [label('Sidebar')] },
-    Column: { gap: 8, children: [label('Uno'), label('Dos')] },
-    Container: { padding: 16, borderRadius: 16, child: label('Container') },
+    // Vacío por defecto: un Row/Column/Container recién soltado no trae
+    // widgets internos; el usuario mete dentro lo que quiera.
+    Column: { gap: 8 },
+    Container: { padding: 16, borderRadius: 16 },
     DataTable: { columns: ['A', 'B'], rows: [{ A: '1', B: '2' }] },
     Divider: {},
     DraggBox: { child: label('Arrastra') },
@@ -278,7 +280,7 @@ const buildPreviewBase = () => ({
     Radio: { label: 'Opción' },
     Rating: { value: 4 },
     Rings: { data: [{ value: 70, label: 'Directo' }, { value: 45, label: 'Referidos' }], size: 120 },
-    Row: { gap: 8, children: [label('Uno'), label('Dos')] },
+    Row: { gap: 8 },
     Scaffold: { body: label('Contenido') },
     Skeleton: { variant: 'card', height: 120 },
     Slider: { value: 40 },
@@ -574,7 +576,7 @@ const resolveLiveProps = (value, scope = {}) => {
 
 // El src que las primeras versiones del catálogo daban a una Image recién
 // soltada: un icono de app de 64px que no es una imagen elegida por nadie.
-// Se pinta como placeholder (caja con el icono de imagen) hasta que el
+// Se pinta como placeholder (solo el icono de foto, sin caja) hasta que el
 // usuario pone una src de verdad en el inspector o la galería.
 const LEGACY_IMAGE_PLACEHOLDER_SRC = './src/assets/icon-192.png';
 

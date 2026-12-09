@@ -112,11 +112,14 @@ export const HomeScreen = () => {
         }, 0));
     };
     const selectItem = (item) => {
+        // Primer toque: seleccionar (se ve el puntico de redimensionar y se
+        // abre el inspector). Segundo toque sobre una imagen placeholder
+        // (sin src real): cambiarla en la galería, como desde su botón del
+        // inspector. Si el primer toque saltara a la galería, el widget
+        // nunca se vería seleccionado en el lienzo.
+        const wasSelected = String(selected.valueOf() || '') === String(item.id || '');
         setSelected(item.id);
-        // Una imagen placeholder (sin src real) se cambia al presionarla:
-        // la galería se abre con este nodo como destino, igual que desde
-        // el botón de galería del inspector. Con src real, manda el inspector.
-        if (isPlaceholderImageNode(item)) {
+        if (isPlaceholderImageNode(item) && wasSelected) {
             saveRam('builder.imageGalleryTarget', { nodeId: item.id, prop: 'src' });
             goTo('/images');
             return;

@@ -504,11 +504,14 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             ref: attachResizeDrag,
             child: Container({
                 pos: 'absolute',
-                right: 20,
-                bottom: 20,
-                width: 8,
-                height: 8,
+                right: 18,
+                bottom: 18,
+                // Puntico visible sobre cualquier fondo: 12px con anillo de
+                // superficie (el de 8px blanco se perdía sobre fotos claras).
+                width: 12,
+                height: 12,
                 borderRadius: 999,
+                border: `2px solid ${colors.surface}`,
                 backgroundColor: colors.primary
             })
         })
@@ -671,9 +674,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // va a 32, su borde interior también va a 32 en vez de quedarse en 8.
     const ownRadius = Number(item.props?.borderRadius ?? item.props?.rounded);
     const wrapRadius = Number.isFinite(ownRadius) && ownRadius > 0 ? ownRadius : 8;
-    // Una imagen no lleva borde de color en el lienzo: sin anillo de edición
-    // alrededor; manda el radio de la propia foto. Al seleccionarla queda el
-    // tirador, y al arrastrar sobre ella, el feedback de drop.
+    // Una imagen no lleva borde de color en el lienzo cuando no está
+    // seleccionada: sin anillo de edición alrededor; manda el radio de la
+    // propia foto. Al seleccionarla, su borde SÍ aparece (primario entero,
+    // 2px sólido) junto al puntico de redimensionar.
     const isImageNode = String(item.type || item.name || '') === 'Image';
 
     const dropBox = DroppBox({
@@ -713,7 +717,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         // lo de atrás (su padre/pantalla), como en la app publicada —
         // con fondo opaco del envoltorio se pintaba negro.
         bgColor: 'transparent',
-        borderColor: isImageNode ? 'transparent' : outlineColor,
+        borderColor: isImageNode ? (selected ? colors.primary : 'transparent') : outlineColor,
         borderWidth: selected ? 2 : 1,
         // Sólido siempre: el dashed del seleccionado se veía picado/troceado,
         // sobre todo con radios grandes. El dashed queda solo en el feedback
