@@ -23,7 +23,7 @@ export const EDITOR_STRINGS = {
         weRepeatOn: 'Repetir sobre',
         weRepeatHint: 'Dentro del nodo puedes usar {{item}}, {{index}} y {{number}}.',
         weEditContent: 'Editar contenido',
-        weOverlayName: 'Nombre del modal',
+        weOverlayName: 'Nombre del overlay',
         weEditContentHint: 'Abre un lienzo en blanco con lo que va dentro de este widget. Suelta ahí el contenido y pulsa Listo.',
         weEditingContent: ( /** @type {string} */name) => `Contenido de ${name}`,
         weContentDone: 'Listo',

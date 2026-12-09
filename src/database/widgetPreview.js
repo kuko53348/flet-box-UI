@@ -598,7 +598,12 @@ export const registerOverlay = (id, controller) => {
     }
     overlayInstances.set(id, controller);
 };
-export const openOverlayById = (id) => { overlayInstances.get(String(id || ''))?.open?. (); };
+export const openOverlayById = (id) => {
+    const controller = overlayInstances.get(String(id || ''));
+    // Modal/BottomSheet/AlertDialog abren con open(); SnackBar, con show().
+    if (controller?.open) controller.open();
+    else controller?.show?. ();
+};
 export const closeOverlayById = (id) => { overlayInstances.get(String(id || ''))?.close?. (); };
 
 // Construye el widget real. Si una entrada del catálogo no se puede crear con
@@ -643,7 +648,7 @@ export const createRealWidget = (name, overrides = {}, scope = {}, factoryOption
         // canvas they show a faithful static representative instead of a
         // toast/dialog hijacking the real document body. Preview only —
         // the exporter prints the real calls from node props.
-        if (resolved === 'SnackBar') {
+        if (resolved === 'SnackBar' && !factoryOptions.realOverlay) {
             return Container({
                 padding: 12,
                 borderRadius: 16,
@@ -651,7 +656,7 @@ export const createRealWidget = (name, overrides = {}, scope = {}, factoryOption
                 child: label(String(merged.message ?? 'SnackBar'))
             });
         }
-        if (resolved === 'AlertDialog') {
+        if (resolved === 'AlertDialog' && !factoryOptions.realOverlay) {
             return Container({
                 padding: 16,
                 borderRadius: 16,
@@ -703,7 +708,7 @@ export const createRealWidget = (name, overrides = {}, scope = {}, factoryOption
         }
         // Preview real mode: the factory returns the controller itself
         // (hidden by default); renderNodeWidget registers it by node id.
-        if ((resolved === 'Modal' || resolved === 'BottomSheet') && factoryOptions.realOverlay) {
+        if ((resolved === 'Modal' || resolved === 'BottomSheet' || resolved === 'AlertDialog' || resolved === 'SnackBar') && factoryOptions.realOverlay) {
             return make(merged);
         }
         // InstallButton is display:none until the browser offers the PWA
@@ -818,9 +823,9 @@ export const renderNodeWidget = (node, overrides = {}, scope = {}, options = {})
         : {};
     // En preview el overlay es el real: nace oculto y lo abre una acción
     // openOverlay sobre el id del nodo. En edición queda el representante.
-    if ((requested === 'Modal' || requested === 'BottomSheet') && options?.runActions) {
+    if ((requested === 'Modal' || requested === 'BottomSheet' || requested === 'AlertDialog' || requested === 'SnackBar') && options?.runActions) {
         const controller = createRealWidget(node.name || requested, { ...(node.props || {}), ...overrides, ...childProps }, scope, { realOverlay: true });
-        if (controller && typeof controller.open === 'function') {
+        if (controller && (typeof controller.open === 'function' || typeof controller.show === 'function')) {
             registerOverlay(node.id, controller);
             return Container({ width: 0, height: 0 });
         }

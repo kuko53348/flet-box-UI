@@ -737,7 +737,7 @@ export const WidgetEditor = () => {
   // los overlays por este nombre («modal menú») en vez de por su título o id.
   // Borrador local con commit al salir del campo, como la fuente del repeat:
   // teclear no repinta el panel ni pierde el foco.
-  const overlayNameRow = current && !current.isScreen && ['Modal', 'BottomSheet'].includes(String(current.type || current.name || ''))
+  const overlayNameRow = current && !current.isScreen && ['Modal', 'BottomSheet', 'AlertDialog', 'SnackBar'].includes(String(current.type || current.name || ''))
     ? (() => {
       const commitOverlayName = (value) => {
         overlayNameDrafts.delete (current.id);

@@ -14,9 +14,15 @@ import {
     openScreen,
     setContentTarget
 } from '../../database/projects/index.js';
-import { createNode } from '../../database/widgetPreview.js';
+import { canEditContent, createNode } from '../../database/widgetPreview.js';
 
-const OVERLAY_TYPES = new Set(['Modal', 'BottomSheet']);
+const OVERLAY_TYPES = new Set(['Modal', 'BottomSheet', 'AlertDialog', 'SnackBar']);
+const OVERLAY_ICONS = {
+    Modal: 'open_in_full',
+    BottomSheet: 'vertical_align_bottom',
+    AlertDialog: 'error_outline',
+    SnackBar: 'notifications'
+};
 
 const collectOverlays = () => {
     const found = [];
@@ -34,7 +40,7 @@ const collectOverlays = () => {
 const friendlyName = (node, counts) => {
     const type = String(node.type || node.name || '');
     counts[type] = (counts[type] || 0) + 1;
-    return node.props?._overlayName || node.props?.title || `${type} ${counts[type]}`;
+    return node.props?._overlayName || node.props?.title || node.props?.message?.toString().slice(0, 28) || `${type} ${counts[type]}`;
 };
 
 export const ModalsEditor = () => {
@@ -48,6 +54,7 @@ export const ModalsEditor = () => {
         if (getActiveScreen()?.id !== screen.id) openScreen(screen.id);
         setSelected(node.id);
         if (withContent) setContentTarget(String(node.id));
+        else /** @type {any} */ (window).__openWidgetEditor?. ();
         closeDrawer();
         goTo('/home');
     };
@@ -55,7 +62,10 @@ export const ModalsEditor = () => {
     const createOverlay = (name, icon) => {
         const added = addComponentToCanvas(createNode({ name, icon }));
         if (!added) return;
-        setContentTarget(String(added.id));
+        // Solo Modal/BottomSheet tienen lienzo de contenido: un aviso o un
+        // mensaje se quedan seleccionados para retocarlos en Propiedades.
+        if (canEditContent(name)) setContentTarget(String(added.id));
+        else /** @type {any} */ (window).__openWidgetEditor?. ();
         closeDrawer();
         goTo('/home');
     };
@@ -92,6 +102,33 @@ export const ModalsEditor = () => {
                     })
                 ]
             }),
+            Row({
+                gap: 8,
+                children: [
+                    Container({
+                        flex: 1,
+                        child: Button({
+                            text: t('newAlert'),
+                            iconLeft: 'error_outline',
+                            variant: 'outlined',
+                            size: 'small',
+                            fullWidth: true,
+                            onPress: () => createOverlay('AlertDialog', 'error_outline')
+                        })
+                    }),
+                    Container({
+                        flex: 1,
+                        child: Button({
+                            text: t('newSnack'),
+                            iconLeft: 'notifications',
+                            variant: 'outlined',
+                            size: 'small',
+                            fullWidth: true,
+                            onPress: () => createOverlay('SnackBar', 'notifications')
+                        })
+                    })
+                ]
+            }),
             Text({
                 text: t('modalsHint'),
                 size: 12,
@@ -111,7 +148,7 @@ export const ModalsEditor = () => {
                         alignItems: 'center',
                         children: [
                             Icon({
-                                name: type === 'Modal' ? 'open_in_full' : 'vertical_align_bottom',
+                                name: OVERLAY_ICONS[type] || 'web_asset',
                                 size: 20,
                                 color: colors.primary
                             }),
@@ -134,20 +171,32 @@ export const ModalsEditor = () => {
                                     })
                                 ]
                             }),
-                            Button({
-                                text: t('weEditContent'),
-                                iconLeft: 'dashboard_customize',
-                                variant: 'outlined',
-                                size: 'small',
-                                onPress: () => openOverlay(item, true)
-                            }),
-                            Button({
-                                icon: 'tune',
-                                'aria-label': t('properties'),
-                                variant: 'text',
-                                size: 'small',
-                                onPress: () => openOverlay(item, false)
-                            })
+                            ...(canEditContent(type) ? [
+                                Button({
+                                    text: t('weEditContent'),
+                                    iconLeft: 'dashboard_customize',
+                                    variant: 'outlined',
+                                    size: 'small',
+                                    onPress: () => openOverlay(item, true)
+                                }),
+                                Button({
+                                    icon: 'tune',
+                                    'aria-label': t('properties'),
+                                    variant: 'text',
+                                    size: 'small',
+                                    onPress: () => openOverlay(item, false)
+                                })
+                            ] : [
+                                // Sin lienzo de contenido (AlertDialog/SnackBar): se
+                                // modifica desde Propiedades (título/mensaje/botones).
+                                Button({
+                                    text: t('properties'),
+                                    iconLeft: 'tune',
+                                    variant: 'outlined',
+                                    size: 'small',
+                                    onPress: () => openOverlay(item, false)
+                                })
+                            ])
                         ]
                     })
                 });

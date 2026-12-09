@@ -128,7 +128,7 @@ export const EventScreen = () => {
         const found = [];
         const walk = (nodes) => (Array.isArray(nodes) ? nodes : []).forEach((node) => {
             const type = String(node?.type || node?.name || '');
-            if (type === 'Modal' || type === 'BottomSheet') found.push(node);
+            if (type === 'Modal' || type === 'BottomSheet' || type === 'AlertDialog' || type === 'SnackBar') found.push(node);
             walk(node?.children);
         });
         walk(getCanvasFor(getActiveScreen()));
@@ -136,7 +136,7 @@ export const EventScreen = () => {
         return found.map((node) => {
             const type = String(node.type || node.name || '');
             counts[type] = (counts[type] || 0) + 1;
-            const friendly = node.props?._overlayName || node.props?.title;
+            const friendly = node.props?._overlayName || node.props?.title || node.props?.message?.toString().slice(0, 28);
             return {
                 label: friendly ? `${type}: ${friendly}` : `${type} ${counts[type]}`,
                 value: node.id

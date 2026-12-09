@@ -367,7 +367,7 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
             if (/\bdatasets\./.test(chainCode)) contextEntries.push('datasets');
             contextEntries.push(...iterationContextEntries(context.repeatLevel ?? -1));
             const contextCode = contextEntries.length ? `, context: { ${contextEntries.join(', ')} }` : '';
-            return `${reusable.exportName}({ ...${printValue(instanceProps, 4)}, onPress: () => runActions(${chainCode}, { onNavigate: goTo, onSnack: (message, type) => SnackBar({ message, type }).show(), onOpenOverlay: (id) => overlays[id]?.open(), onCloseOverlay: (id) => overlays[id]?.close()${contextCode} }) })`;
+            return `${reusable.exportName}({ ...${printValue(instanceProps, 4)}, onPress: () => runActions(${chainCode}, { onNavigate: goTo, onSnack: (message, type) => SnackBar({ message, type }).show(), onOpenOverlay: (id) => { const overlay = overlays[id]; if (overlay?.open) overlay.open(); else overlay?.show?.(); }, onCloseOverlay: (id) => overlays[id]?.close()${contextCode} }) })`;
         }
         if (targetPath) {
             imports.add('goTo');
@@ -471,7 +471,7 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
         if (/\bdatasets\./.test(chainCode)) contextEntries.push('datasets');
         contextEntries.push(...iterationContextEntries(level));
         const contextCode = contextEntries.length ? `, context: { ${contextEntries.join(', ')} }` : '';
-        lines.push(`    onPress: () => runActions(${chainCode}, { onNavigate: goTo, onSnack: (message, type) => SnackBar({ message, type }).show(), onOpenOverlay: (id) => overlays[id]?.open(), onCloseOverlay: (id) => overlays[id]?.close()${contextCode} }),`);
+        lines.push(`    onPress: () => runActions(${chainCode}, { onNavigate: goTo, onSnack: (message, type) => SnackBar({ message, type }).show(), onOpenOverlay: (id) => { const overlay = overlays[id]; if (overlay?.open) overlay.open(); else overlay?.show?.(); }, onCloseOverlay: (id) => overlays[id]?.close()${contextCode} }),`);
     } else if (targetPath) {
         imports.add('goTo');
         lines.push(`    onPress: () => goTo(${JSON.stringify(targetPath)}),`);
@@ -581,7 +581,7 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     // Un overlay devuelve un controlador, no un elemento: meterlo como hijo
     // reventaría en runtime. Se iza a constante del módulo (nace oculto; lo
     // abre una acción openOverlay) y en el árbol queda un placeholder vacío.
-    if ((requested === 'Modal' || requested === 'BottomSheet') && level < 0 && Array.isArray(context.overlayDefs)) {
+    if ((requested === 'Modal' || requested === 'BottomSheet' || requested === 'AlertDialog' || requested === 'SnackBar') && level < 0 && Array.isArray(context.overlayDefs)) {
         let varName = `overlay_${String(node.id || 'overlay').replace(/[^A-Za-z0-9_$]/g, '_')}`;
         if (context.overlays?.has(varName)) varName = `${varName}_${context.overlayDefs.length}`;
         context.overlays?.set(varName, String(node.id || varName));
