@@ -348,10 +348,13 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // widget: si no, ocupa todo el ancho del padre y la línea del tirador
     // derecho no sigue al widget al agrandar en horizontal. Un `size`
     // propio (Avatar/Icon) también abraza: su caja es ese tamaño, no la fila.
+    // Ojo: en Text y similares `size` es la fuente, no la caja — solo abrazan
+    // los tipos cuyo `size` ES el tamaño de su caja.
+    const BOX_SIZE_TYPES = new Set(['Avatar', 'Icon', 'CircularBar', 'CircularChart', 'Gauge', 'Rings']);
     const hugWidget = !inCarousel && (imagePlaceholder
         || typeof item.props?.width === 'number'
         || item.props?.width === 'fit-content'
-        || typeof item.props?.size === 'number');
+        || (BOX_SIZE_TYPES.has(String(item.type || item.name || '')) && typeof item.props?.size === 'number'));
     // Un solo tirador en la esquina inferior derecha (el puntico): su
     // arrastre horizontal manda el ancho y el vertical manda el alto, así
     // que agranda en ambas direcciones a la vez sin pasos intermedios.
@@ -688,6 +691,15 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // propia foto. Al seleccionarla, su borde SÍ aparece (primario entero,
     // 2px sólido) junto al puntico de redimensionar.
     const isImageNode = String(item.type || item.name || '') === 'Image';
+    // Ancho del envoltorio de drop, decidido una sola vez: el DraggBox externo
+    // lo comparte (abajo). Sin compartirlo, el DraggBox se encoge al contenido
+    // en columnas alineadas al inicio y el 100% interior se resuelve contra
+    // nada: Box/Text/Card/Checkbox… salían de 40-140px en vez de full width.
+    const dropWidth = inGrid
+        ? '100%'
+        : hasStackPosition && item.props?.width !== '100%'
+            ? 'fit-content'
+            : hugWidget ? 'fit-content' : inline ? 'auto' : '100%';
 
     const dropBox = DroppBox({
         acceptGroups: canNest ? ['studio-widgets', 'studio.canvas'] : ['studio.canvas'],
@@ -704,11 +716,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 onDrop(data, item.id);
             }
         },
-        width: inGrid
-            ? '100%'
-            : hasStackPosition && item.props?.width !== '100%'
-                ? 'fit-content'
-                : hugWidget ? 'fit-content' : inline ? 'auto' : '100%',
+        width: dropWidth,
         display: fillsHeight ? 'flex' : undefined,
         flexDirection: fillsHeight ? 'column' : undefined,
         flex: fillsHeight ? 1 : undefined,
@@ -785,10 +793,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         cloneOnDrag: false,
         ...(inStack ? { ref: attachFreeDrag } : {}),
         ...stackPositionProps,
-        // Un GridView (y todo widget que el framework pinta a width:100%)
-        // ocupa todo el ancho en edición: sin esto el envoltorio se encoge
-        // al contenido en columnas centradas.
-        width: fillsWidth || (item.type || item.name) === 'GridView' ? '100%' : undefined,
+        // Todo widget cuyo drop va a full width ocupa todo el ancho también
+        // en edición (Box, Text, Card, Checkbox…): sin esto el envoltorio se
+        // encoge al contenido en columnas alineadas al inicio.
+        width: dropWidth === '100%' || fillsWidth ? '100%' : undefined,
         display: fillsHeight ? 'flex' : undefined,
         flexDirection: fillsHeight ? 'column' : undefined,
         flex: fillsHeight ? 1 : undefined,
