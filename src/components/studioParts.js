@@ -671,6 +671,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // va a 32, su borde interior también va a 32 en vez de quedarse en 8.
     const ownRadius = Number(item.props?.borderRadius ?? item.props?.rounded);
     const wrapRadius = Number.isFinite(ownRadius) && ownRadius > 0 ? ownRadius : 8;
+    // Una imagen no lleva borde de color en el lienzo: sin anillo de edición
+    // alrededor; manda el radio de la propia foto. Al seleccionarla queda el
+    // tirador, y al arrastrar sobre ella, el feedback de drop.
+    const isImageNode = String(item.type || item.name || '') === 'Image';
 
     const dropBox = DroppBox({
         acceptGroups: canNest ? ['studio-widgets', 'studio.canvas'] : ['studio.canvas'],
@@ -709,7 +713,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         // lo de atrás (su padre/pantalla), como en la app publicada —
         // con fondo opaco del envoltorio se pintaba negro.
         bgColor: 'transparent',
-        borderColor: outlineColor,
+        borderColor: isImageNode ? 'transparent' : outlineColor,
         borderWidth: selected ? 2 : 1,
         // Sólido siempre: el dashed del seleccionado se veía picado/troceado,
         // sobre todo con radios grandes. El dashed queda solo en el feedback
