@@ -194,6 +194,11 @@ const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
   })
 });
 
+// Grupos abiertos del catálogo, recordados por título: un repintado (tocar
+// un widget del lienzo cambia la selección y reconstruye el drawer) no debe
+// cerrarlo todo y dejar solo el primero abierto.
+const openCatalogGroups = new Set(['Basic']);
+
 export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
   const [, setItems] = useState('builder.canvas', []);
   const [, setSelected] = useState('builder.selected', null);
@@ -235,9 +240,16 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
         variant: 'outlined',
         fullWidth: true,
         onPress: openProjectComponentsModal
-      }), ...(families.length ? families.map((group, index) => Accordion({
+      }), ...(families.length ? families.map((group) => Accordion({
         title: group.title,
-        expanded: index === 0,
+        // Con búsqueda se abren los grupos con coincidencias; sin ella, se
+        // recuerda dónde estaba cada grupo antes del repintado.
+        expanded: term ? true : openCatalogGroups.has(group.title),
+        onPress: (expanded) => {
+          if (term) return;
+          if (expanded) openCatalogGroups.add(group.title);
+          else openCatalogGroups.delete (group.title);
+        },
         variant: 'outlined',
         borderRadius: 16,
         borderColor: colors.border,
