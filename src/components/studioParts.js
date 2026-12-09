@@ -711,7 +711,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         bgColor: 'transparent',
         borderColor: outlineColor,
         borderWidth: selected ? 2 : 1,
-        borderStyle: selected ? 'dashed' : 'solid',
+        // Sólido siempre: el dashed del seleccionado se veía picado/troceado,
+        // sobre todo con radios grandes. El dashed queda solo en el feedback
+        // de arrastre (activeBorderStyle), que es temporal.
+        borderStyle: 'solid',
         activeBgColor: colors.primaryBg,
         activeBorderColor: colors.primary,
         activeBorderStyle: 'dashed',
