@@ -403,7 +403,8 @@ export const HomeScreen = () => {
                     })
                 ]
             })
-        }), { top: 12, left: 12 })
+        // Centrada arriba: es un modo de edición, no un aviso de esquina.
+        }), { top: 12, centerX: true })
         : null;
 
     const canvas = Stack({
