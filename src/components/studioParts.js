@@ -667,6 +667,11 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         return renderNodeWidget(item, {}, scope || {});
     }
 
+    // El contorno de edición sigue el radio del propio widget: si la imagen
+    // va a 32, su borde interior también va a 32 en vez de quedarse en 8.
+    const ownRadius = Number(item.props?.borderRadius ?? item.props?.rounded);
+    const wrapRadius = Number.isFinite(ownRadius) && ownRadius > 0 ? ownRadius : 8;
+
     const dropBox = DroppBox({
         acceptGroups: canNest ? ['studio-widgets', 'studio.canvas'] : ['studio.canvas'],
         onDrop: (data, group, event) => {
@@ -699,7 +704,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         minHeight: canNest ? 48 : undefined,
         padding: canNest ? 4 : 0,
         gap: canNest ? 4 : undefined,
-        borderRadius: 8,
+        borderRadius: wrapRadius,
         // Fondo transparente: si el widget no trae bgColor, debe verse
         // lo de atrás (su padre/pantalla), como en la app publicada —
         // con fondo opaco del envoltorio se pintaba negro.

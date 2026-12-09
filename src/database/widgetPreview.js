@@ -258,7 +258,7 @@ const buildPreviewBase = () => ({
     Gauge: { value: 72, min: 0, max: 100, size: 96 },
     GridView: { columns: 2, spacing: 8, itemAspectRatio: 1, children: [label('Uno'), label('Dos'), label('Tres'), label('Cuatro')] },
     Icon: { name: 'star', size: 32 },
-    Image: { src: '', width: 200, height: 144, borderRadius: 20, alt: '' },
+    Image: { src: '', width: 200, height: 144, borderRadius: 32, alt: '' },
     Input: { label: 'Nombre', placeholder: 'Escribe aquí' },
     Inspector: { widget: label('Vista previa'), indent: 0 },
     InstallButton: { text: 'Instalar app' },
