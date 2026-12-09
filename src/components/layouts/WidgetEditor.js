@@ -136,6 +136,9 @@ const allPropertyCardTitles = new Set();
 // Borradores sin aplicar del campo de fuente del repeat, por nodo:
 // sobreviven a los repintados del panel sin escribir estado.
 const repeatDrafts = new Map();
+// Borradores del nombre de un overlay (Modal/BottomSheet): mismo patrón, el
+// nombre se reconoce luego en la lista de destinos de los eventos.
+const overlayNameDrafts = new Map();
 const repeatCommitTimers = new Map();
 // Modal de tokens: los campos de texto avisan por evento y este único
 // listener (registrado una vez) abre el selector como un singleton
@@ -730,6 +733,33 @@ export const WidgetEditor = () => {
       category: 'Layout'
     }
     : null;
+  // Nombre del overlay (Modal/BottomSheet): en Eventos, Abrir/Cerrar lista
+  // los overlays por este nombre («modal menú») en vez de por su título o id.
+  // Borrador local con commit al salir del campo, como la fuente del repeat:
+  // teclear no repinta el panel ni pierde el foco.
+  const overlayNameRow = current && !current.isScreen && ['Modal', 'BottomSheet'].includes(String(current.type || current.name || ''))
+    ? (() => {
+      const commitOverlayName = (value) => {
+        overlayNameDrafts.delete (current.id);
+        updateProps({ _overlayName: String(value || '').trim() }, { name: '_overlayName' });
+      };
+      return {
+        element: Input({
+          id: `overlay-name-${current.id}`,
+          label: t('weOverlayName'),
+          placeholder: 'modal menú',
+          value: overlayNameDrafts.get(current.id) ?? current.props?._overlayName ?? '',
+          fullWidth: true,
+          onChange: (value) => { overlayNameDrafts.set(current.id, String(value || '')); },
+          onEnter: (value) => commitOverlayName(value),
+          onBlur: () => commitOverlayName(overlayNameDrafts.get(current.id) ?? current.props?._overlayName ?? '')
+        }),
+        searchText: 'overlay name nombre modal ventana sheet',
+        category: 'Data'
+      };
+    })()
+    : null;
+  const datosLeadRows = [overlayNameRow, contentEditorRow].filter(Boolean);
 
   // FASE 2 — "Frecuentes" al tope: 4-5 props más usadas del widget.
   const FREQUENT_PROPS = new Set([
@@ -829,8 +859,8 @@ export const WidgetEditor = () => {
     });
     // La acción de abrir el lienzo de contenido vive arriba de Datos: es la
     // primera cosa que se busca al querer meter algo dentro del widget.
-    const dataRows = group === 'Datos' && contentEditorRow ? [contentEditorRow, ...rows] : rows;
-    if (group === 'Datos' && contentEditorRow) controlRows.push(contentEditorRow);
+    const dataRows = group === 'Datos' ? [...datosLeadRows, ...rows] : rows;
+    if (group === 'Datos') controlRows.push(...datosLeadRows);
     const element = PropertyCard(GROUP_LABELS[group] || group, dataRows.length, dataRows.map(row => row.element));
     cards.push({ element, category: props[0].category, rows: dataRows });
   }
@@ -839,12 +869,12 @@ export const WidgetEditor = () => {
   }
   // Widgets sin datos (Card, Container, Accordion…) igual necesitan la
   // tarjeta Datos: es el acceso a su contenido.
-  if (contentEditorRow && !groups.some(([group]) => group === 'Datos')) {
-    controlRows.push(contentEditorRow);
+  if (datosLeadRows.length && !groups.some(([group]) => group === 'Datos')) {
+    controlRows.push(...datosLeadRows);
     cards.unshift({
-      element: PropertyCard('Datos', 1, [contentEditorRow.element]),
+      element: PropertyCard('Datos', datosLeadRows.length, datosLeadRows.map(row => row.element)),
       category: 'Layout',
-      rows: [contentEditorRow]
+      rows: datosLeadRows
     });
   }
 

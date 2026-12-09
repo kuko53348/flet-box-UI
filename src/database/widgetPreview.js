@@ -610,7 +610,7 @@ export const createRealWidget = (name, overrides = {}, scope = {}, factoryOption
         return Container({ child: label(`Widget no disponible: ${name}`) });
     }
     try {
-        const { _action, _navigationTarget, rightActions, leadingIcon, ...safeOverrides } = overrides || {};
+        const { _action, _navigationTarget, _overlayName, rightActions, leadingIcon, ...safeOverrides } = overrides || {};
         const base = basePropsFor(name);
         const merged = { ...base, ...resolveLiveProps(safeOverrides, scope) };
         // Sesiones anteriores pudieron persistir {} donde vivía un elemento

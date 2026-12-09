@@ -132,10 +132,16 @@ export const EventScreen = () => {
             walk(node?.children);
         });
         walk(getCanvasFor(getActiveScreen()));
-        return found.map((node) => ({
-            label: `${node.type || node.name}: ${node.props?.title || node.name || node.id}`,
-            value: node.id
-        }));
+        const counts = {};
+        return found.map((node) => {
+            const type = String(node.type || node.name || '');
+            counts[type] = (counts[type] || 0) + 1;
+            const friendly = node.props?._overlayName || node.props?.title;
+            return {
+                label: friendly ? `${type}: ${friendly}` : `${type} ${counts[type]}`,
+                value: node.id
+            };
+        });
     };
 
     // La repetición más cercana decide qué nombres puede usar una acción:
@@ -345,13 +351,15 @@ export const EventScreen = () => {
                                 fullWidth: true
                             })
                             : (type === 'openOverlay' || type === 'closeOverlay') && field.key === 'target'
-                            ? Dropdown({
-                                label: field.label,
-                                options: overlayOptions(),
-                                value: config.target || '',
-                                onPress: (value) => changeField('target', value),
-                                fullWidth: true
-                            })
+                            ? overlayOptions().length
+                                ? Dropdown({
+                                    label: field.label,
+                                    options: overlayOptions(),
+                                    value: config.target || '',
+                                    onPress: (value) => changeField('target', value),
+                                    fullWidth: true
+                                })
+                                : Text({ text: t('evNoOverlays'), size: 12, color: colors.textSecondary })
                             : Input({
                             id: `event-${index}-${field.key}`,
                             label: field.label,
