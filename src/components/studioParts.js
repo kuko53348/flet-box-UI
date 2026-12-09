@@ -671,9 +671,18 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     }
 
     // El contorno de edición sigue el radio del propio widget: si la imagen
-    // va a 32, su borde interior también va a 32 en vez de quedarse en 8.
+    // va a 32, su borde interior también va a 32 en vez de quedarse en 8. Un
+    // contenedor sin radio propio hereda el mayor de sus hijos directos: el
+    // contorno de la fila que envuelve imágenes a 32 va a 32, y sus curvas
+    // siguen a las de las fotos en vez de cruzarlas en líneas picadas.
     const ownRadius = Number(item.props?.borderRadius ?? item.props?.rounded);
-    const wrapRadius = Number.isFinite(ownRadius) && ownRadius > 0 ? ownRadius : 8;
+    const childRadius = (item.children || []).reduce((max, child) => {
+        const r = Number(child?.props?.borderRadius ?? child?.props?.rounded);
+        return Number.isFinite(r) && r > max ? r : max;
+    }, 0);
+    const wrapRadius = Number.isFinite(ownRadius) && ownRadius > 0
+        ? ownRadius
+        : (childRadius > 0 ? childRadius : 8);
     // Una imagen no lleva borde de color en el lienzo cuando no está
     // seleccionada: sin anillo de edición alrededor; manda el radio de la
     // propia foto. Al seleccionarla, su borde SÍ aparece (primario entero,
