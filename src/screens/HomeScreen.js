@@ -347,7 +347,12 @@ export const HomeScreen = () => {
                 showFab: !isolating && chrome.showFab,
                 drawer: chrome.drawer,
                 showDrawer: chrome.showDrawer,
-                screenLayout: activeScreenLayout
+                screenLayout: activeScreenLayout,
+                // Lienzo de un overlay: el cuerpo se vuelve su escenario
+                // (scrim + panel) para verlo como se ejecutará en el teléfono.
+                isolateOverlay: isolating && ['Modal', 'BottomSheet'].includes(String(targetNode.type || targetNode.name || ''))
+                    ? { type: String(targetNode.type || targetNode.name || ''), props: targetNode.props || {} }
+                    : null
             })]
         })
     });

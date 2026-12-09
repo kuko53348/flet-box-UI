@@ -844,7 +844,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     });
 };
 
-const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onEditText = null, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false, screenSelected = false, screenLayout = /** @type {any} */ ({}) }) => {
+const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onEditText = null, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', preview = false, screenSelected = false, screenLayout = /** @type {any} */ ({}), isolateOverlay = null }) => {
     // Modo prueba: el lienzo no es una zona de drop, es la app. Sin borde
     // discontinuo, sin rejilla y sin capturar el arrastre.
     if (preview) {
@@ -894,6 +894,59 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         });
     }
 
+    // Lienzo de un overlay (Modal/BottomSheet): se visualiza como se ejecutará
+    // dentro del teléfono — scrim en el cuerpo y panel (centrado, o la hoja
+    // abajo) con título y el contenido editable dentro, no widgets sueltos
+    // flotando sobre el fondo de la pantalla.
+    const stageProps = isolateOverlay?.props || {};
+    const stageColumn = Column({
+        width: '100%',
+        height: !isolateOverlay && fill ? '100%' : undefined,
+        minHeight: !isolateOverlay && fill ? '100%' : (isolateOverlay ? 48 : undefined),
+        flexDirection: screenLayout.flexDirection || 'column',
+        alignItems: isolateOverlay ? 'stretch' : (screenLayout.alignItems || 'stretch'),
+        justifyContent: isolateOverlay ? 'flex-start' : (screenLayout.justifyContent || 'flex-start'),
+        gap: screenLayout.gap ?? 4,
+        children: items.map((item) => droppedWidgetRow(
+            item,
+            { onDrop, onSelect, onMove, onReorder, onResize, onSetProps, onEditText, preview },
+            selectedId,
+            false,
+            0,
+            fill && items.length === 1 && item.props?.height === '100%'
+        ))
+    });
+    const stageTitle = stageProps.title
+        ? Text({ text: String(stageProps.title), size: 18, weight: 'bold', color: stageProps.headerTextColor || colors.text })
+        : null;
+    const stageChild = !isolateOverlay
+        ? (items.length === 0 ? null : stageColumn)
+        : isolateOverlay.type === 'BottomSheet'
+            ? Column({
+                width: '100%',
+                bgColor: stageProps.backgroundColor || colors.card,
+                borderRadius: '16px 16px 0 0',
+                padding: 16,
+                gap: 12,
+                alignItems: 'stretch',
+                children: [
+                    Row({ justifyContent: 'center', children: [Container({ width: 40, height: 4, borderRadius: 999, bgColor: colors.border })] }),
+                    stageTitle,
+                    stageColumn
+                ].filter(Boolean)
+            })
+            : Column({
+                width: typeof stageProps.width === 'number' || typeof stageProps.width === 'string' ? stageProps.width : 320,
+                maxWidth: '92%',
+                bgColor: stageProps.backgroundColor || colors.card,
+                borderRadius: typeof stageProps.borderRadius === 'number' ? stageProps.borderRadius : 16,
+                padding: typeof stageProps.padding === 'number' ? stageProps.padding : 16,
+                gap: 12,
+                alignItems: 'stretch',
+                boxShadow: '0 12px 32px rgba(0,0,0,0.35)',
+                children: [stageTitle, stageColumn].filter(Boolean)
+            });
+
     return DroppBox({
         acceptGroups: ['studio-widgets', 'studio.canvas'],
         onDrop: (data, group, event) => {
@@ -905,6 +958,9 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         minHeight: 72,
         display: fill ? 'flex' : undefined,
         flexDirection: fill ? 'column' : undefined,
+        // El panel del overlay va centrado (modal) o abajo (hoja) en el cuerpo.
+        alignItems: isolateOverlay ? 'center' : undefined,
+        justifyContent: isolateOverlay ? (isolateOverlay.type === 'BottomSheet' ? 'flex-end' : 'center') : undefined,
         flex: fill ? 1 : undefined,
         height: fill ? fillHeight : undefined,
         minWidth: 0,
@@ -915,15 +971,17 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         overflowX: 'hidden',
         // Un margen interior real: sin el, los widgets tocaban el marco del
         // telefono y su borde se confundia con el de la zona de drop.
-        padding: screenLayout.padding ?? 8,
+        // En el lienzo de una hoja el panel va pegado al borde inferior.
+        padding: isolateOverlay?.type === 'BottomSheet' ? 0 : (screenLayout.padding ?? 8),
         gap: screenLayout.gap ?? 4,
         borderRadius: 12,
-        bgColor: screenLayout.backgroundColor || colors.card,
-        ...(screenLayout.bgImage ? { bgImage: screenLayout.bgImage } : {}),
-        ...(screenLayout.bgSize ? { bgSize: screenLayout.bgSize } : {}),
-        ...(screenLayout.bgPosition ? { bgPosition: screenLayout.bgPosition } : {}),
-        ...(screenLayout.bgRepeat ? { bgRepeat: screenLayout.bgRepeat } : {}),
-        ...(screenLayout.bgBlur ? { bgBlur: screenLayout.bgBlur } : {}),
+        // En el lienzo de un overlay el cuerpo es el scrim del diálogo.
+        bgColor: isolateOverlay ? (stageProps.overlayColor || colors.overlay) : (screenLayout.backgroundColor || colors.card),
+        ...(!isolateOverlay && screenLayout.bgImage ? { bgImage: screenLayout.bgImage } : {}),
+        ...(!isolateOverlay && screenLayout.bgSize ? { bgSize: screenLayout.bgSize } : {}),
+        ...(!isolateOverlay && screenLayout.bgPosition ? { bgPosition: screenLayout.bgPosition } : {}),
+        ...(!isolateOverlay && screenLayout.bgRepeat ? { bgRepeat: screenLayout.bgRepeat } : {}),
+        ...(!isolateOverlay && screenLayout.bgBlur ? { bgBlur: screenLayout.bgBlur } : {}),
         borderColor: screenSelected && !preview ? colors.primary : colors.border,
         borderWidth: screenSelected && !preview ? 2 : 1,
         // Sólido también en reposo: el dashed del cuerpo se veía picado.
@@ -934,27 +992,7 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         activeBorderWidth: 2,
         showFeedback: true,
         onClick: preview ? undefined : onSelectScreen,
-        child: items.length === 0
-            ? null
-            : Column({
-                    width: '100%',
-                    // minHeight (no height): con más contenido que el marco,
-                    // la columna crece y el DroppBox scrollea por dentro.
-                    height: fill ? '100%' : undefined,
-                    minHeight: fill ? '100%' : undefined,
-                    flexDirection: screenLayout.flexDirection || 'column',
-                    alignItems: screenLayout.alignItems || 'stretch',
-                    justifyContent: screenLayout.justifyContent || 'flex-start',
-                    gap: screenLayout.gap ?? 4,
-                    children: items.map((item) => droppedWidgetRow(
-                        item,
-                        { onDrop, onSelect, onMove, onReorder, onResize, onSetProps, onEditText, preview },
-                        selectedId,
-                        false,
-                        0,
-                        fill && items.length === 1 && item.props?.height === '100%'
-                    ))
-                })
+        child: stageChild
     });
 };
 
@@ -1184,7 +1222,7 @@ const previewDrawer = (drawerConfig, onClose) => {
     }), { position: 'stack', top: 0, right: 0, bottom: 0, left: 0 });
 };
 
-const phoneStack = ({ items, handlers, selectedId = '', preview = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {} }) => {
+const phoneStack = ({ items, handlers, selectedId = '', preview = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {}, isolateOverlay = null }) => {
     const { appBar, bottomNav, body } = splitChrome(items);
     const bodyLayer = dropZone({
         items: body,
@@ -1199,7 +1237,8 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
         selectedId,
         preview,
         screenSelected: selectedId === '__screen__',
-        screenLayout
+        screenLayout,
+        isolateOverlay
     });
     const fabLayer = showFab && fab
         ? stackPosition(droppedWidgetRow(fab, { ...handlers, preview }, preview ? '' : selectedId, false, 0, false), {
@@ -1228,13 +1267,13 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
     });
 };
 
-export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onEditText = null, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {} } = {}) => {
+export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onEditText = null, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {}, isolateOverlay = null } = {}) => {
     const handlers = { onDrop, onSelect, onEditText, onSelectScreen, onMove, onReorder, onResize, onSetProps, drawerOpen: false };
     const stackHolder = Stack({ width: '100%', height: '100%', flex: 1, minHeight: 0, overflow: 'hidden' });
     const renderStack = () => {
         const drawerOpen = !!(handlers.drawerOpen && showDrawer && drawer);
         stackHolder.replaceChildren(
-            phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab, drawer, showDrawer, screenLayout }),
+            phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab, drawer, showDrawer, screenLayout, isolateOverlay }),
             ...(drawerOpen ? [previewDrawer(drawer, handlers.onCloseDrawer)] : [])
         );
     };
