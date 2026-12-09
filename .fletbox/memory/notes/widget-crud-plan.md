@@ -18,6 +18,16 @@ Node props never hold live DOM elements (`basePropsFor(name, {forNode:true})`
 strips them at creation; the renderer re-supplies base elements and
 restores them when persisted `{}` placeholders arrive) — elements in props
 break JSON saves with circular references and render back as empty slots.
+Widgets whose content is structured (Carousel, Tabs, Stepper, Accordion,
+Modal, BottomSheet, Drawer, Inspector, ListTile, Card/Container…) also get
+a **content canvas**: the Datos card opens a blank canvas holding only that
+widget's children (`builder.contentTarget`), so a slide or a dialog body is
+edited full size instead of inside a tiny nested frame. Dropping a new
+widget straight onto one of the "complex" ones opens that canvas
+automatically with the widget already inside; the floating **Listo** bar
+(closing the editor) returns to the screen with the parent selected, the
+catalog inserts into the isolated widget while it is open, and the canvas
+clear action empties only the slot.
 Navigation pieces (AppBar, Drawer, BottomNav, Tabs, Sidebar,
 NavigationRail, DrawerItem, Menu) are no longer in the left catalog:
 they are created/listed/removed from the right drawer's **Navegación**

@@ -1,6 +1,7 @@
 // components/layouts/WidgetCatalog.js
 import { Accordion, Button, Container, DraggBox, Column, Row, Text, Icon, colors, useState } from 'flet-box';
-import { createNode } from '../../database/widgetPreview.js';
+import { appendNode, createNode, findNode } from '../../database/widgetPreview.js';
+import { recordUndo } from '../../database/projects/history.js';
 import { openProjectComponentsModal } from './ProjectComponentsModal.js';
 
 // WidgetCatalog muestra los widgets disponibles en el framework FletBox,
@@ -197,10 +198,22 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
   const [, setItems] = useState('builder.canvas', []);
   const [, setSelected] = useState('builder.selected', null);
   const [, setDragging] = useState('builder.dragging', false);
+  // En el editor de contenido la raíz del lienzo es el widget aislado: un
+  // clic en una pieza del catálogo la agrega DENTRO de ese widget, no a la
+  // pantalla.
+  const [contentTarget] = useState('builder.contentTarget', '');
+  const targetId = String(contentTarget.valueOf() || '');
 
   const addWidget = (item, family) => {
     const entry = createNode({ name: item.label, icon: item.icon, family: family || '' });
-    setItems((previous) => [...( /** @type {any} */ (previous) || []), entry]);
+    setItems((previous) => {
+      const current = /** @type {any[]} */ (previous || []);
+      recordUndo(current);
+      if (targetId && findNode(current, targetId)) {
+        return appendNode(current, targetId, entry);
+      }
+      return [...current, entry];
+    });
     setSelected(entry.id);
   };
 

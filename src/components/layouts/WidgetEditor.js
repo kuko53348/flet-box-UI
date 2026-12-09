@@ -2,9 +2,9 @@ import { Accordion, Button, Card, Chip, Column, Container, Dropdown, Icon, Input
 import { WIDGET_PROPS } from '../../database/widgetProps.js';
 import { t } from '../../database/i18n.js';
 import { editablePropsFor } from '../../database/widgetEditorProps.js';
-import { findNode, reusableComponentFields, resolveWidgetName, duplicateNode, createNode } from '../../database/widgetPreview.js';
+import { canEditContent, findNode, reusableComponentFields, resolveWidgetName, duplicateNode, createNode } from '../../database/widgetPreview.js';
 import { recordUndo, undo as historyUndo, redo as historyRedo } from '../../database/projects/history.js';
-import { getActiveScreenLayout, getProjectComponents, getProjectDatasets, getScreens, SCREEN_SELECTION_ID, updateActiveScreenLayout } from '../../database/projects/index.js';
+import { getActiveScreenLayout, getContentTargetId, getProjectComponents, getProjectDatasets, getScreens, SCREEN_SELECTION_ID, setContentTarget, updateActiveScreenLayout } from '../../database/projects/index.js';
 import { PropControl, insertTokenIntoField } from '../PropControl.js';
 import { LayoutEditor, layoutSelection } from '../editors/LayoutEditor.js';
 import { PositionEditor, positionSelection } from '../editors/PositionEditor.js';
@@ -282,6 +282,12 @@ export const WidgetEditorDeleteAction = () => {
             recordUndo(base);
             return removeById(base, id);
           });
+          // Si se borra el widget cuyo contenido estaba aislado (o un padre
+          // suyo), el lienzo vuelve a la pantalla completa en vez de quedarse
+          // apuntando a un nodo inexistente.
+          const target = getContentTargetId();
+          const baseNow = /** @type {any[]} */ (Array.isArray(items.valueOf()) ? items.valueOf() : []);
+          if (target && !findNode(removeById(baseNow, id), target)) setContentTarget('');
           setSelected(null);
         }
       });
@@ -670,6 +676,50 @@ export const WidgetEditor = () => {
     .map(section => [section, groupedDescriptors.filter(prop => sectionOf(prop) === section)])
     .filter(([, props]) => props.length);
 
+  // Editor de contenido: un Carousel, Tabs, Stepper, Modal, Accordion… no se
+  // rellena cómodamente soltando dentro en el lienzo (la diapositiva/panel es
+  // diminuta). Este botón convierte su slot en un lienzo en blanco a tamaño
+  // completo: se suelta ahí todo el contenido y «Listo» vuelve con el widget
+  // ya sabiendo lo que tiene dentro.
+  const contentEditorRow = current && !current.isScreen && !current.isScreen && !current.componentId
+    && canEditContent(current.type || current.name)
+    ? {
+      element: Container({
+        id: 'content-editor-action',
+        width: '100%',
+        padding: 12,
+        borderRadius: 12,
+        bgColor: colors.primaryBg,
+        border: `1px solid ${colors.primary}`,
+        child: Column({
+          gap: 8,
+          alignItems: 'stretch',
+          children: [
+            Button({
+              text: t('weEditContent'),
+              iconLeft: 'dashboard_customize',
+              variant: 'filled',
+              fullWidth: true,
+              onPress: () => {
+                setContentTarget(String(current.id));
+                // En móvil el drawer taparía el lienzo que se acaba de abrir.
+                closeDrawer();
+                goTo('/home');
+              }
+            }),
+            Text({
+              text: t('weEditContentHint'),
+              size: 12,
+              color: colors.textSecondary
+            })
+          ]
+        })
+      }),
+      searchText: 'content children slot carousel tabs stepper modal contenido lienzo',
+      category: 'Layout'
+    }
+    : null;
+
   // FASE 2 — "Frecuentes" al tope: 4-5 props más usadas del widget.
   const FREQUENT_PROPS = new Set([
     'text', 'value', 'title', 'label', 'name',
@@ -766,11 +816,25 @@ export const WidgetEditor = () => {
       controlRows.push(row);
       return row;
     });
-    const element = PropertyCard(GROUP_LABELS[group] || group, props.length, rows.map(row => row.element));
-    cards.push({ element, category: props[0].category, rows });
+    // La acción de abrir el lienzo de contenido vive arriba de Datos: es la
+    // primera cosa que se busca al querer meter algo dentro del widget.
+    const dataRows = group === 'Datos' && contentEditorRow ? [contentEditorRow, ...rows] : rows;
+    if (group === 'Datos' && contentEditorRow) controlRows.push(contentEditorRow);
+    const element = PropertyCard(GROUP_LABELS[group] || group, dataRows.length, dataRows.map(row => row.element));
+    cards.push({ element, category: props[0].category, rows: dataRows });
   }
   if (positioningCards.length && !groups.some(([group]) => group === 'Posicionamiento')) {
     cards.push(...positioningCards);
+  }
+  // Widgets sin datos (Card, Container, Accordion…) igual necesitan la
+  // tarjeta Datos: es el acceso a su contenido.
+  if (contentEditorRow && !groups.some(([group]) => group === 'Datos')) {
+    controlRows.push(contentEditorRow);
+    cards.unshift({
+      element: PropertyCard('Datos', 1, [contentEditorRow.element]),
+      category: 'Layout',
+      rows: [contentEditorRow]
+    });
   }
 
 

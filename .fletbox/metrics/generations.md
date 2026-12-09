@@ -684,3 +684,7 @@ findings back.
 | 2026-12-08T03:34:40.240Z | flet-box-UI | ✓ | — | — |
 | 2026-12-08T03:40:33.112Z | flet-box-UI | ✓ | — | — |
 | 2026-12-08T03:45:41.318Z | flet-box-UI | ✓ | — | — |
+| 2026-12-08T23:57:43.417Z | flet-box-UI | ✗ | api, types, ui | UNKNOWN_PROP, TYPE_ERROR, OFF_SCALE_TYPE |
+| 2026-12-08T23:58:09.690Z | flet-box-UI | ✓ | — | — |
+| 2026-12-09T00:01:33.368Z | flet-box-UI | ✓ | — | — |
+| 2026-12-09T00:03:20.672Z | flet-box-UI | ✓ | — | — |

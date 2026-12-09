@@ -327,6 +327,12 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             ...editItemProps,
             ...childProps
         }, scope || {});
+    // Widgets que se pintan a todo el ancho por sí mismos (Carousel, ListView,
+    // Chart, Video, Maps…): el framework les pone width:100%. En una columna
+    // centrada el envoltorio DraggBox se encogía al contenido (un Carousel de
+    // 96px con la diapositiva dentro) porque ningún ancestro le daba ancho.
+    // Si el widget pide 100%, el envoltorio también.
+    const fillsWidth = String(realWidget?.style?.width || '') === '100%';
     const canNest = !isReusable && (usesChildren || usesChild || Boolean(CONTENT_SLOTS[item.type]));
     const selected = !preview && selectedId === item.id;
     // Un widget con height:'100%' llena a su padre también cuando va dentro
@@ -754,10 +760,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         cloneOnDrag: false,
         ...(inStack ? { ref: attachFreeDrag } : {}),
         ...stackPositionProps,
-        // Un GridView en edición ocupa todo el ancho (su contenido ahora se
-        // autoajusta a la celda, así que sin esto el envoltorio se encoge
-        // al contenido en columnas centradas).
-        width: (item.type || item.name) === 'GridView' ? '100%' : undefined,
+        // Un GridView (y todo widget que el framework pinta a width:100%)
+        // ocupa todo el ancho en edición: sin esto el envoltorio se encoge
+        // al contenido en columnas centradas.
+        width: fillsWidth || (item.type || item.name) === 'GridView' ? '100%' : undefined,
         display: fillsHeight ? 'flex' : undefined,
         flexDirection: fillsHeight ? 'column' : undefined,
         flex: fillsHeight ? 1 : undefined,

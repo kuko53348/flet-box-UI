@@ -27,7 +27,7 @@ import { PiecesScreen } from './screens/PiecesScreen.js';
 import { ImagesScreen } from './screens/ImagesScreen.js';
 import { IMAGE_CATEGORIES } from './database/imageGallery.js';
 import { ProjectsScreen } from './screens/ProjectsScreen.js';
-import { hydrate, clearActiveScreenCanvas } from './database/projects/index.js';
+import { hydrate, clearActiveScreenCanvas, clearContentTargetCanvas, getContentTargetId } from './database/projects/index.js';
 import { confirmAction } from './components/layouts/ConfirmDialog.js';
 
 
@@ -164,15 +164,23 @@ const CanvasClearAction = () => Button({
     padding: 0,
     borderRadius: '20px 16px 16px 20px',
     color: colors.dangerStrong,
-    onPress: () => confirmAction({
-        key: 'clear-screen',
-        title: t('clearScreen'),
-        message: t('clearScreenMsg'),
-        confirmText: t('clear'),
-        cancelText: t('cancel'),
-        variant: 'danger',
-        onConfirm: () => clearActiveScreenCanvas()
-    })
+    onPress: () => {
+        // En el editor de contenido «limpiar» vacía el widget aislado, no la
+        // pantalla entera que está detrás.
+        const isolated = Boolean(getContentTargetId());
+        confirmAction({
+            key: isolated ? 'clear-content' : 'clear-screen',
+            title: isolated ? t('weClearContent') : t('clearScreen'),
+            message: isolated ? t('weClearContentMsg') : t('clearScreenMsg'),
+            confirmText: t('clear'),
+            cancelText: t('cancel'),
+            variant: 'danger',
+            onConfirm: () => {
+                if (isolated) clearContentTargetCanvas();
+                else clearActiveScreenCanvas();
+            }
+        });
+    }
 });
 
 

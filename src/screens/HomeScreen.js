@@ -2,7 +2,7 @@
 // Lienzo principal: el catálogo de la izquierda arrastra widgets al teléfono
 // centrado. Cada widget soltado es un nodo con hijos, así que se pueden soltar
 // widgets dentro de otros widgets. El inspector sigue la selección.
-import { Chip, Column, Container, FloatingActionButton, Stack, atLeast, colors, goTo, onBreakpointChange, saveRam, stackPosition, useState } from 'flet-box';
+import { Button, Card, Chip, Column, Container, FloatingActionButton, Icon, Row, Stack, Text, atLeast, colors, goTo, onBreakpointChange, saveRam, stackPosition, useState } from 'flet-box';
 import { phoneScreen } from '../components/studioParts.js';
 import { t } from '../database/i18n.js';
 import { openLeftDrawer } from '../components/layouts/LeftDrawerController.js';
@@ -11,7 +11,7 @@ import { openScreenCode } from '../components/layouts/CodeModal.js';
 import { openStudioModal } from '../components/layouts/studioModals.js';
 import { getPublishModal } from '../components/layouts/MarketplacePublishModal.js';
 import { activeScreenChrome, getActiveScreenLayout, SCREEN_SELECTION_ID, setActiveChromeVisibility } from '../database/projects/index.js';
-import { appendNode, createNode, duplicateNode, isPlaceholderImageNode, moveNode, removeNode, reorderNode } from '../database/widgetPreview.js';
+import { ENTER_CONTENT_ON_DROP, appendNode, createNode, duplicateNode, findNode, isPlaceholderImageNode, moveNode, removeNode, reorderNode } from '../database/widgetPreview.js';
 import { recordUndo, undo as historyUndo, redo as historyRedo } from '../database/projects/history.js';
 import { confirmAction } from '../components/layouts/ConfirmDialog.js';
 
@@ -39,6 +39,11 @@ export const HomeScreen = () => {
     // Este contador es la señal: /WidgetEditor lo sube en cada toggle.
     const [repeatVersion] = useState('builder.repeatVersion', 0);
     void repeatVersion.valueOf();
+    // Editor de contenido: cuando hay destino, el lienzo deja de ser la
+    // pantalla y pasa a ser SOLO los hijos de ese widget (las diapositivas de
+    // un Carousel, los paneles de un Tabs, el cuerpo de un Modal…). Es la
+    // forma limpia de rellenar widgets complejos sin soltar dentro de ellos.
+    const [contentTarget, setContentTarget] = useState('builder.contentTarget', '');
     const [fabPosition, setFabPosition] = useState('builder.homeFabPosition', null);
     const [wide, setWide] = useState('home.wide', atLeast('md'));
     onBreakpointChange(() => setWide(atLeast('md')));
@@ -50,6 +55,12 @@ export const HomeScreen = () => {
 
     const stored = /** @type {any} */ (items.valueOf() || []);
     const list = /** @type {any[]} */ (Array.isArray(stored) ? stored : []);
+    // Un id huérfano (el widget se borró) no debe secuestrar el lienzo: si el
+    // nodo ya no existe se vuelve a la pantalla completa.
+    const targetId = String(contentTarget.valueOf() || '');
+    const targetNode = targetId ? findNode(list, targetId) : null;
+    const isolating = Boolean(targetNode);
+    const visibleItems = isolating ? (targetNode.children || []) : list;
     const activeScreenLayout = /** @type {any} */ ({ ...getActiveScreenLayout(), ...(screenLayout.valueOf() || {}) });
 
     // Toda pieza de navegación (chrome y del cuerpo) abre el tab
@@ -65,13 +76,16 @@ export const HomeScreen = () => {
 
     const addWidget = (data, parentId = null) => {
         const entry = createNode(data);
+        // En modo contenido, la raíz del lienzo es el widget aislado: soltar
+        // en el fondo agrega otro hijo suyo, no otro nivel de la pantalla.
+        const effectiveParent = isolating && parentId === null ? targetNode.id : parentId;
         setItems((previous) => {
             const current = previous || [];
             recordUndo(current);
-            if (parentId === null && ['AppBar', 'BottomNavigation'].includes(entry.type)) {
+            if (effectiveParent === null && ['AppBar', 'BottomNavigation'].includes(entry.type)) {
                 return [...current.filter((item) => item.type !== entry.type), entry];
             }
-            return appendNode(current, parentId, entry);
+            return appendNode(current, effectiveParent, entry);
         });
         if (entry.type === 'AppBar') setActiveChromeVisibility('appBar', true);
         if (entry.type === 'BottomNavigation') setActiveChromeVisibility('bottomNav', true);
@@ -79,6 +93,23 @@ export const HomeScreen = () => {
         // inspector: se abre al volver a presionar el widget en el
         // lienzo (selectItem), no por defecto tras cada drop.
         setSelected(entry.id);
+        // Widgets complejos (Carousel, Tabs, Stepper, Modal…): en vez de
+        // tragarlo dentro de una diapositiva diminuta, se abre su editor de
+        // contenido y lo soltado aparece a tamaño completo. Se sale con
+        // «Listo».
+        const parent = effectiveParent ? findNode(list, effectiveParent) : null;
+        const parentType = String(parent?.type || parent?.name || '');
+        if (parent && ENTER_CONTENT_ON_DROP.has(parentType)) {
+            setContentTarget(String(parent.id));
+        }
+    };
+    const exitContent = () => {
+        const id = String(contentTarget.valueOf() || '');
+        setContentTarget('');
+        if (id) setSelected(id);
+        requestAnimationFrame(() => setTimeout(() => {
+            /** @type {any} */ (window).__openWidgetEditor?. ();
+        }, 0));
     };
     const selectItem = (item) => {
         setSelected(item.id);
@@ -199,13 +230,17 @@ export const HomeScreen = () => {
         });
     };
     const selectScreen = () => {
-        setSelected(SCREEN_SELECTION_ID);
+        // Editar el fondo del lienzo en modo contenido edita el contenedor
+        // dueño del contenido, no la pantalla.
+        setSelected(isolating ? targetNode.id : SCREEN_SELECTION_ID);
         /** @type {any} */ (window).__openWidgetEditor?. ();
     };
     const moveWidget = (sourceId, targetId) => {
+        // Soltar en el fondo estando aislado mueve dentro del widget dueño.
+        const effectiveTarget = isolating && targetId === null ? targetNode.id : targetId;
         setItems((previous) => {
             recordUndo(previous || []);
-            return moveNode(previous || [], sourceId, targetId);
+            return moveNode(previous || [], sourceId, effectiveTarget);
         });
         setSelected(sourceId);
     };
@@ -235,6 +270,11 @@ export const HomeScreen = () => {
         label: t('canvasActions'),
         actionRadius: 88,
         actions: [
+            ...(isolating ? [{
+                icon: 'check_circle',
+                label: t('weContentDone'),
+                onPress: exitContent
+            }] : []),
             {
                 icon: isPreview ? 'stop' : 'play_arrow',
                 label: isPreview ? t('backToEdit') : t('tryApp'),
@@ -274,7 +314,7 @@ export const HomeScreen = () => {
             justifyContent: isMobile ? 'flex-start' : 'center',
             gap: isMobile ? 0 : 12,
             children: [phoneScreen({
-                items: list,
+                items: visibleItems,
                 onDrop: addWidget,
                 onSelect: selectItem,
                 onEditText: editTextOf,
@@ -286,12 +326,14 @@ export const HomeScreen = () => {
                 selectedId: String(selected.valueOf() || ''),
                 device: String(device.valueOf() || 'Móvil'),
                 zoom: Number(zoom.valueOf() || 100),
-                preview: isPreview,
+                preview: isPreview && !isolating,
                 fullscreen: isMobile,
-                showAppBar: chrome.showAppBar,
-                showBottomNav: chrome.showBottomNav,
+                // En modo contenido no hay chrome de la pantalla: el lienzo
+                // es el contenido del widget, nada más.
+                showAppBar: !isolating && chrome.showAppBar,
+                showBottomNav: !isolating && chrome.showBottomNav,
                 fab: chrome.fab,
-                showFab: chrome.showFab,
+                showFab: !isolating && chrome.showFab,
                 drawer: chrome.drawer,
                 showDrawer: chrome.showDrawer,
                 screenLayout: activeScreenLayout
@@ -315,6 +357,54 @@ export const HomeScreen = () => {
         elevation: 2,
         onPress: () => setPreview(false)
     }), { top: 12, right: 12 });
+    // Barra del editor de contenido: dice qué widget se está rellenando y
+    // ofrece la salida («Listo») siempre a la vista, también en móvil.
+    const contentBadge = isolating
+        ? stackPosition(Card({
+            maxWidth: 420,
+            padding: 8,
+            borderRadius: 16,
+            bgColor: colors.surface,
+            borderColor: colors.primary,
+            elevation: 4,
+            child: Row({
+                gap: 8,
+                alignItems: 'center',
+                children: [
+                    Icon({ name: 'dashboard_customize', size: 20, color: colors.primary }),
+                    Column({
+                        gap: 0,
+                        alignItems: 'flex-start',
+                        minWidth: 0,
+                        flex: 1,
+                        children: [
+                            Text({
+                                text: t('weEditingContent')(String(targetNode.name || targetNode.type)),
+                                size: 14,
+                                weight: 'bold',
+                                color: colors.text,
+                                lineClamp: 1,
+                                overflow: 'hidden'
+                            }),
+                            Text({
+                                text: t('weEditContentHint'),
+                                size: 12,
+                                color: colors.textSecondary,
+                                lineClamp: 2
+                            })
+                        ]
+                    }),
+                    Button({
+                        text: t('weContentDone'),
+                        iconLeft: 'check',
+                        variant: 'filled',
+                        size: 'small',
+                        onPress: exitContent
+                    })
+                ]
+            })
+        }), { top: 12, left: 12 })
+        : null;
 
     const canvas = Stack({
         width: '100%',
@@ -324,7 +414,7 @@ export const HomeScreen = () => {
         backgroundColor: colors.background,
         bgImage: !isMobile && !isPreview && grid.valueOf() ? `radial-gradient(circle, ${colors.border} 1px, transparent 1px)` : 'none',
         bgSize: '16px 16px',
-        children: [content, isPreview ? previewBadge : null, fab]
+        children: [content, isolating ? contentBadge : null, isPreview && !isolating ? previewBadge : null, fab]
     });
     fab.style.touchAction = 'none';
     fab.style.cursor = 'grab';

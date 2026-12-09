@@ -113,6 +113,9 @@ const getStore = () => {
             screenLayout: useState('builder.screenLayout', {}),
             showAppBar: useState('builder.showAppBar', false),
             showBottomNav: useState('builder.showBottomNav', false),
+            // Contenido aislado: id del widget cuyos hijos ocupan el lienzo
+            // entero (el editor de contenido de un Carousel, Tabs, Modal…).
+            contentTarget: useState('builder.contentTarget', ''),
             dirty: useState('builder.dirty', false)
         };
         store.canvas[2](persistCanvasChanges);
@@ -318,6 +321,48 @@ export const getCanvasFor = (screen) => {
     return screen.id === getActiveScreen()?.id
         ? asArray(read(getStore().canvas), [])
         : asArray(screen.canvas, []);
+};
+
+// Editor de contenido aislado: el widget cuyo slot ocupa el lienzo. Se
+// escribe como estado reactivo para que el lienzo y el catálogo lo vean
+// al instante; el nodo se busca siempre en el lienzo vivo (nunca se guarda
+// una copia del árbol).
+export const getContentTargetId = () => String(read(getStore().contentTarget) || '');
+export const useContentTargetId = () => getStore().contentTarget[0];
+export const setContentTarget = (id = '') => {
+    getStore().contentTarget[1](String(id || ''));
+    return String(id || '');
+};
+export const getContentTargetNode = () =>
+    findNode(asArray(read(getStore().canvas), []), getContentTargetId());
+// Edita los hijos del widget aislado dentro del árbol completo: el lienzo
+// solo los muestra, el proyecto sigue siendo un único árbol serializable.
+export const updateContentTargetChildren = (updater) => {
+    const id = getContentTargetId();
+    if (!id || typeof updater !== 'function') return false;
+    const { canvas } = getStore();
+    const patch = (nodes) => asArray(nodes, []).map((node) => node.id === id
+        ? { ...node, children: updater(asArray(node.children, [])) }
+        : { ...node, children: patch(node.children) });
+    canvas[1](patch(asArray(read(canvas), [])));
+    return true;
+};
+// Limpiar desde la barra superior en modo contenido vacía el slot, no la
+// pantalla: las etiquetas de Tabs/Stepper acompañan a sus paneles.
+export const clearContentTargetCanvas = () => {
+    const id = getContentTargetId();
+    if (!id) return false;
+    const { canvas } = getStore();
+    const patch = (nodes) => asArray(nodes, []).map((node) => {
+        if (node.id !== id) return { ...node, children: patch(node.children) };
+        const type = node.type || node.name;
+        const props = { ...(node.props || {}) };
+        if (type === 'Tabs') props.tabs = [];
+        if (type === 'Stepper') props.steps = [];
+        return { ...node, props, children: [] };
+    });
+    canvas[1](patch(asArray(read(canvas), [])));
+    return true;
 };
 
 export const getSelectedId = () => String(read(getStore().selected) || '');
@@ -566,7 +611,10 @@ const saveCanvas = () => {
 };
 
 const loadScreen = (screen) => {
-    const { canvas, selected, screenLayout, showAppBar, showBottomNav, projects } = getStore();
+    const { canvas, selected, screenLayout, showAppBar, showBottomNav, contentTarget, projects } = getStore();
+    // El contenido aislado pertenece a la pantalla abierta: al cambiar de
+    // pantalla o proyecto se vuelve al lienzo completo.
+    contentTarget[1]('');
     const activeProject = getActiveProject();
     if (screen?.id) rememberActiveScreen(activeProject.id, screen.id);
     const rawNodes = asArray(screen?.canvas, []);

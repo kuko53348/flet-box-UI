@@ -177,6 +177,29 @@ export const childPropsFor = (requested, children = [], props = {}) => {
     return {};
 };
 
+// Widgets whose content is a list of canvas children. Dropping onto them
+// nests the widget but the result is hard to read in place (a slide, a tab
+// pane, a dialog body), so the Studio offers a dedicated blank canvas for
+// that content: enter it from the inspector's Datos card (or automatically
+// when a new widget is dropped on one of these).
+export const SLOT_CONTENT_TYPES = new Set([
+    ...CHILDREN_TYPES,
+    ...CHILD_TYPES,
+    ...Object.keys(CONTENT_SLOTS),
+    // Tabs and Stepper keep labels/steps beside the panes: their children
+    // are structured content too, not free-flowing layers.
+    'Tabs',
+    'Stepper'
+]);
+export const canEditContent = (type = '') => SLOT_CONTENT_TYPES.has(String(type || ''));
+// Dropping on one of these switches the canvas to the slot editor: the
+// content of a carousel, a tab strip or a dialog is edited alone, full size.
+export const ENTER_CONTENT_ON_DROP = new Set([
+    ...Object.keys(CONTENT_SLOTS),
+    'Tabs',
+    'Stepper'
+]);
+
 export const WIDGET_ALIASES = {
     Box: 'Container',
     FAB: 'FloatingActionButton',
@@ -210,7 +233,7 @@ const buildPreviewBase = () => ({
     Button: { text: 'Guardar' },
     ButtonGroup: { items: [{ value: 'uno', label: 'Uno' }, { value: 'dos', label: 'Dos' }], value: 'uno' },
     Card: { child: label('Card') },
-    Carousel: { items: [label('Uno'), label('Dos')] },
+    Carousel: { items: [fletbox.Image({ src: '', alt: '' }), fletbox.Image({ src: '', alt: '' })] },
     Chart: { type: 'line', data: [18, 42, 30, 55, 46], labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'], height: 220 },
     Checkbox: { label: 'Aceptar' },
     Chip: { label: 'Chip' },
