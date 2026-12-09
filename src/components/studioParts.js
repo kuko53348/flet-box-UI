@@ -285,7 +285,16 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             const controller = createRealWidget(item.type || item.name, { ...(item.props || {}), ...previewChildProps }, scope || {}, { realOverlay: true });
             if (controller && (typeof controller.open === 'function' || typeof controller.show === 'function')) {
                 registerOverlay(item.id, controller);
-                return Container({ width: 0, height: 0 });
+                const placeholder = Container({ width: 0, height: 0, overflow: 'visible' });
+                // El overlay nace en document.body (pantalla completa): se
+                // reparenta dentro del teléfono y el marco es su bloque
+                // contenedor (ver phoneScreen), así al ejecutarlo se muestra
+                // dentro del teléfono, no tapando todo el navegador.
+                const rootEl = typeof controller.getElement === 'function'
+                    ? controller.getElement()
+                    : controller.modal?.getElement?. ();
+                if (rootEl instanceof HTMLElement) placeholder.appendChild(rootEl);
+                return placeholder;
             }
         }
         return createRealWidget(item.type || item.name, {
@@ -1249,6 +1258,9 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
                 height: '100%',
                 borderRadius: 0,
                 overflow: 'hidden',
+                // En preview el marco es el bloque contenedor de los fixed:
+                // los overlays llenan el teléfono, no el viewport entero.
+                ...(preview ? { transform: 'translateZ(0)' } : {}),
                 bgColor: colors.card,
                 display: 'flex',
                 flexDirection: 'column',
@@ -1281,6 +1293,9 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
             height: '100%',
             borderRadius: 20,
             overflow: 'hidden',
+            // Ídem en el marco con esquinas: en preview los overlays se
+            // anclan a este contenedor (dentro del teléfono).
+            ...(preview ? { transform: 'translateZ(0)' } : {}),
             bgColor: colors.card,
             display: 'flex',
             flexDirection: 'column',
