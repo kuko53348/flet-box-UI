@@ -44,6 +44,9 @@ export const HomeScreen = () => {
     // un Carousel, los paneles de un Tabs, el cuerpo de un Modal…). Es la
     // forma limpia de rellenar widgets complejos sin soltar dentro de ellos.
     const [contentTarget, setContentTarget] = useState('builder.contentTarget', '');
+    // Escenario de aviso/mensaje: id del AlertDialog/SnackBar que se visualiza
+    // dentro del teléfono al abrirlo desde el tab Modales (sin bloquear el lienzo).
+    const [overlayStage, setOverlayStage] = useState('builder.overlayStage', '');
     const [fabPosition, setFabPosition] = useState('builder.homeFabPosition', null);
     const [wide, setWide] = useState('home.wide', atLeast('md'));
     onBreakpointChange(() => setWide(atLeast('md')));
@@ -61,6 +64,12 @@ export const HomeScreen = () => {
     const targetNode = targetId ? findNode(list, targetId) : null;
     const isolating = Boolean(targetNode);
     const visibleItems = isolating ? (targetNode.children || []) : list;
+    const stageId = String(overlayStage.valueOf() || '');
+    const stageNode = stageId ? findNode(list, stageId) : null;
+    const stageType = String(stageNode?.type || stageNode?.name || '');
+    const overlayStageInfo = !isolating && stageNode && ['AlertDialog', 'SnackBar'].includes(stageType)
+        ? { type: stageType, props: stageNode.props || {} }
+        : null;
     const activeScreenLayout = /** @type {any} */ ({ ...getActiveScreenLayout(), ...(screenLayout.valueOf() || {}) });
 
     // Toda pieza de navegación (chrome y del cuerpo) abre el tab
@@ -93,6 +102,7 @@ export const HomeScreen = () => {
         // inspector: se abre al volver a presionar el widget en el
         // lienzo (selectItem), no por defecto tras cada drop.
         setSelected(entry.id);
+        if (String(overlayStage.valueOf() || '')) setOverlayStage('');
         // Un overlay recién creado no se ve en el lienzo: el modal/hoja abre
         // su lienzo de contenido y el aviso/mensaje su inspector, para que
         // crearlos desde el catálogo tenga feedback inmediato.
@@ -120,6 +130,7 @@ export const HomeScreen = () => {
         }, 0));
     };
     const selectItem = (item) => {
+        if (String(overlayStage.valueOf() || '')) setOverlayStage('');
         // Primer toque: seleccionar (se ve el puntico de redimensionar y se
         // abre el inspector). Segundo toque sobre una imagen placeholder
         // (sin src real): cambiarla en la galería, como desde su botón del
@@ -352,7 +363,8 @@ export const HomeScreen = () => {
                 // (scrim + panel) para verlo como se ejecutará en el teléfono.
                 isolateOverlay: isolating && ['Modal', 'BottomSheet'].includes(String(targetNode.type || targetNode.name || ''))
                     ? { type: String(targetNode.type || targetNode.name || ''), props: targetNode.props || {} }
-                    : null
+                    : null,
+                overlayStage: overlayStageInfo
             })]
         })
     });

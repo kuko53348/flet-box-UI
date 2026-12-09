@@ -708,3 +708,5 @@ findings back.
 | 2026-12-09T01:16:20.885Z | flet-box-UI | ✗ | format | FORMAT_NEEDED |
 | 2026-12-09T01:16:28.919Z | flet-box-UI | ✓ | — | — |
 | 2026-12-09T01:19:11.653Z | flet-box-UI | ✓ | — | — |
+| 2026-12-09T01:23:27.013Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, OFF_SCALE_SPACING |
+| 2026-12-09T01:23:43.292Z | flet-box-UI | ✓ | — | — |

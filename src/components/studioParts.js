@@ -1222,7 +1222,7 @@ const previewDrawer = (drawerConfig, onClose) => {
     }), { position: 'stack', top: 0, right: 0, bottom: 0, left: 0 });
 };
 
-const phoneStack = ({ items, handlers, selectedId = '', preview = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {}, isolateOverlay = null }) => {
+const phoneStack = ({ items, handlers, selectedId = '', preview = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {}, isolateOverlay = null, overlayStage = null }) => {
     const { appBar, bottomNav, body } = splitChrome(items);
     const bodyLayer = dropZone({
         items: body,
@@ -1247,6 +1247,69 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
             bottom: 16
         })
         : null;
+    // Visualización de un aviso/mensaje dentro del teléfono: capa sobre el
+    // cuerpo (diálogo centrado con scrim, o píldora abajo) que no intercepta
+    // toques ni drops — se ve como se ejecutará sin salir de la edición.
+    const stageLayer = !preview && overlayStage
+        ? stackPosition(overlayStage.type === 'SnackBar'
+            ? Container({
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                padding: 16,
+                ref: (el) => { if (el) el.style.pointerEvents = 'none'; },
+                child: Container({
+                    bgColor: overlayStage.props?.backgroundColor || overlayStage.props?.bgColor || colors.secondary,
+                    borderRadius: 16,
+                    padding: '12px 16px',
+                    child: Row({
+                        gap: 12,
+                        alignItems: 'center',
+                        children: [
+                            Text({ text: String(overlayStage.props?.message ?? 'SnackBar'), size: 14, color: colors.text }),
+                            ...((overlayStage.props?.actionLabel || overlayStage.props?.actionText)
+                                ? [Text({ text: String(overlayStage.props.actionLabel || overlayStage.props.actionText), size: 14, weight: '600', color: colors.primary })]
+                                : []),
+                            Icon({ name: 'close', size: 16, color: colors.textSecondary })
+                        ]
+                    })
+                })
+            })
+            : Container({
+                width: '100%',
+                height: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: 16,
+                ref: (el) => { if (el) el.style.pointerEvents = 'none'; },
+                bgColor: overlayStage.props?.overlayColor || colors.overlay,
+                child: Column({
+                    width: typeof overlayStage.props?.width === 'number' ? overlayStage.props.width : 320,
+                    maxWidth: '100%',
+                    bgColor: overlayStage.props?.backgroundColor || colors.card,
+                    borderRadius: typeof overlayStage.props?.borderRadius === 'number' ? overlayStage.props.borderRadius : 24,
+                    padding: 16,
+                    gap: 12,
+                    alignItems: 'stretch',
+                    boxShadow: '0 12px 32px rgba(0,0,0,0.35)',
+                    children: [
+                        ...(overlayStage.props?.title ? [Text({ text: String(overlayStage.props.title), size: 18, weight: 'bold', color: colors.text })] : []),
+                        ...(overlayStage.props?.message ? [Text({ text: String(overlayStage.props.message), size: 14, color: colors.textSecondary })] : []),
+                        Row({
+                            justifyContent: 'flex-end',
+                            gap: 16,
+                            children: [
+                                ...(overlayStage.props?.showCancel === false ? [] : [Text({ text: String(overlayStage.props?.cancelText || 'Cancel'), size: 14, weight: '600', color: colors.textSecondary })]),
+                                Text({ text: String(overlayStage.props?.confirmText || 'Accept'), size: 14, weight: '600', color: colors.primary })
+                            ]
+                        })
+                    ]
+                })
+            }), { position: 'stack', top: 0, right: 0, bottom: 0, left: 0 })
+        : null;
     return Column({
         width: '100%',
         height: '100%',
@@ -1260,20 +1323,20 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
                 flex: 1,
                 minHeight: 0,
                 overflow: 'visible',
-                children: [bodyLayer, fabLayer].filter(Boolean)
+                children: [bodyLayer, stageLayer, fabLayer].filter(Boolean)
             }),
             chromeBand({ slot: 'bottomNav', item: bottomNav, handlers, selectedId, preview, enabled: showBottomNav, height: 68 })
         ]
     });
 };
 
-export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onEditText = null, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {}, isolateOverlay = null } = {}) => {
+export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onEditText = null, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {}, isolateOverlay = null, overlayStage = null } = {}) => {
     const handlers = { onDrop, onSelect, onEditText, onSelectScreen, onMove, onReorder, onResize, onSetProps, drawerOpen: false };
     const stackHolder = Stack({ width: '100%', height: '100%', flex: 1, minHeight: 0, overflow: 'hidden' });
     const renderStack = () => {
         const drawerOpen = !!(handlers.drawerOpen && showDrawer && drawer);
         stackHolder.replaceChildren(
-            phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab, drawer, showDrawer, screenLayout, isolateOverlay }),
+            phoneStack({ items, handlers, selectedId, preview, showAppBar, showBottomNav, fab, showFab, drawer, showDrawer, screenLayout, isolateOverlay, overlayStage }),
             ...(drawerOpen ? [previewDrawer(drawer, handlers.onCloseDrawer)] : [])
         );
     };

@@ -45,16 +45,25 @@ const friendlyName = (node, counts) => {
 
 export const ModalsEditor = () => {
     const [, setSelected] = useState('builder.selected', null);
+    const [, setOverlayStage] = useState('builder.overlayStage', '');
     const overlays = collectOverlays();
     const counts = {};
 
     const openOverlay = ({ node, screen }, withContent) => {
+        const nodeType = String(node.type || node.name || '');
         // Primero se carga su pantalla (openScreen limpia el destino de
         // contenido), luego se selecciona y, si toca, se abre su lienzo.
         if (getActiveScreen()?.id !== screen.id) openScreen(screen.id);
         setSelected(node.id);
-        if (withContent) setContentTarget(String(node.id));
-        else /** @type {any} */ (window).__openWidgetEditor?. ();
+        if (withContent) {
+            setContentTarget(String(node.id));
+            setOverlayStage('');
+        } else {
+            /** @type {any} */ (window).__openWidgetEditor?. ();
+            // Sin lienzo de contenido (aviso/mensaje): se visualiza dentro
+            // del teléfono como se ejecutará, sin bloquear la edición.
+            setOverlayStage(canEditContent(nodeType) ? '' : String(node.id));
+        }
         closeDrawer();
         goTo('/home');
     };
@@ -65,7 +74,10 @@ export const ModalsEditor = () => {
         // Solo Modal/BottomSheet tienen lienzo de contenido: un aviso o un
         // mensaje se quedan seleccionados para retocarlos en Propiedades.
         if (canEditContent(name)) setContentTarget(String(added.id));
-        else /** @type {any} */ (window).__openWidgetEditor?. ();
+        else {
+            setOverlayStage(String(added.id));
+            /** @type {any} */ (window).__openWidgetEditor?. ();
+        }
         closeDrawer();
         goTo('/home');
     };
