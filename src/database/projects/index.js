@@ -296,12 +296,15 @@ export const getActiveScreen = () => {
     return screens.find((screen) => screen.id === getActiveProject().activeScreen) || screens[0] || null;
 };
 
+// Un lienzo nuevo arranca en la esquina superior izquierda, no centrado: el
+// usuario coloca cada widget donde quiere y la rejilla de alineación del
+// inspector enseña la celda activa (arriba a la izquierda) desde el minuto uno.
 const defaultScreenLayout = () => ({
     width: '100%',
     height: '100%',
     gap: 4,
     padding: 8,
-    alignItems: 'stretch',
+    alignItems: 'flex-start',
     justifyContent: 'flex-start',
     backgroundColor: colors.card
 });

@@ -28,6 +28,12 @@ automatically with the widget already inside; the floating **Listo** bar
 (closing the editor) returns to the screen with the parent selected, the
 catalog inserts into the isolated widget while it is open, and the canvas
 clear action empties only the slot.
+A new screen's canvas layout defaults to `flex-start`/`flex-start`
+(top-left, never centered) in `defaultScreenLayout` and in both export
+roots; the screen inspector (`SCREEN_PROP_NAMES`) shows the Column surface
+props by default — background/image, borders, radius, opacity, overflow —
+and the Distribución card is open by default, so nothing needs a search
+before it is visible.
 Navigation pieces (AppBar, Drawer, BottomNav, Tabs, Sidebar,
 NavigationRail, DrawerItem, Menu) are no longer in the left catalog:
 they are created/listed/removed from the right drawer's **Navegación**

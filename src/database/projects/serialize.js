@@ -617,7 +617,7 @@ export const screenModule = (screen, projectName = '', projectScreens = [screen]
             height: '100%',
             gap: 4,
             padding: 8,
-            alignItems: 'stretch',
+            alignItems: 'flex-start',
             justifyContent: 'flex-start',
             backgroundColor: fletbox.colors.card,
             ...(screen?.layout || {})
@@ -784,7 +784,7 @@ export const projectModule = (project, { externalScreens = false, appName = proj
                 height: '100%',
                 gap: 4,
                 padding: 8,
-                alignItems: 'stretch',
+                alignItems: 'flex-start',
                 justifyContent: 'flex-start',
                 backgroundColor: fletbox.colors.card,
                 ...(screen?.layout || {})

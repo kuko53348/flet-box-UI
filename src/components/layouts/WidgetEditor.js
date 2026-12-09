@@ -20,7 +20,16 @@ const GROUP_LABELS = {
   Icons: 'Iconos', Images: 'Imágenes', Transform: 'Transformación', Animation: 'Animación',
   Identity: 'Identidad', Accessibility: 'Accesibilidad', Custom: 'Personalizadas', Advanced: 'Avanzado'
 };
-const SCREEN_PROP_NAMES = new Set(['padding', 'backgroundColor', 'bgColor', 'bgImage', 'bgBlur', 'bgSize', 'bgPosition', 'bgRepeat', 'alignItems', 'justifyContent', 'gap', 'flexDirection']);
+// La pantalla es un Column como cualquier otro: el inspector le enseña sus
+// props de superficie SIN tener que buscarlas (fondo, imagen, bordes, radio,
+// opacidad, desbordamiento, alineación). Solo quedan fuera las de identidad
+// (id/clase), las de tamaño (la raíz siempre ocupa el teléfono) y las de
+// flujo interno (flex, alignSelf), que romperían la simulación del marco.
+const SCREEN_PROP_NAMES = new Set([
+  'padding', 'gap', 'flexDirection', 'alignItems', 'justifyContent', 'alignContent', 'overflow',
+  'backgroundColor', 'bgColor', 'bgImage', 'bgBlur', 'blur', 'backdropBlur', 'bgSize', 'bgPosition', 'bgRepeat',
+  'border', 'borderColor', 'borderWidth', 'borderRadius', 'opacity', 'color'
+]);
 let inspectorQuery = '';
 
 const propSearchText = (prop) => [
@@ -115,9 +124,11 @@ const trGroup = ( /** @type {string} */label) => (GROUP_KEYS[label] ? t(GROUP_KE
 // cerradas: tocar cualquier control echaba al usuario de la seccion que
 // estaba usando. Las abiertas se recuerdan por titulo y renacen abiertas;
 // "Categorias" usa la misma memoria (su boton la cierra a proposito).
-// Frecuentes, Estilo y Posicionamiento nacen abiertas: son las tres
-// que se usan siempre; el resto se abre al pulsar su cabecera.
-const openPropertyCards = new Set(['Frecuentes', 'Datos', 'Estilo', 'Posicionamiento']);
+// Frecuentes, Datos, Estilo, Posicionamiento y Distribución nacen abiertas:
+// son las que se usan siempre (la alineación, con flex-start/flex-start por
+// defecto, es lo primero que se toca en un lienzo); el resto se abre al
+// pulsar su cabecera.
+const openPropertyCards = new Set(['Frecuentes', 'Datos', 'Estilo', 'Posicionamiento', 'Distribución']);
 // Every card title ever built, so "Expandir todo" can open the whole
 // inspector at once (the early Studio showed every editor at once;
 // the focused redesign collapsed them into cards).
