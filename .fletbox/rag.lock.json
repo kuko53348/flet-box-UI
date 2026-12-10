@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-12-10T22:45:26.129Z",
+  "builtAt": "2026-12-10T23:55:16.537Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "9240d2a25cfcb132767fd79b4fa2f1241bd0c627f9a90e4ab97da7e911320b21",
+  "indexHash": "26b37d66f7809df48d08c3d8a91a09d03b8af40ab3f38bfbf171e42e215ca32e",
   "chunkCount": 884,
   "framework": {
     "version": "1.1.3",
@@ -76,7 +76,7 @@
     "src/database/supportLinks.js": "a91fb3ff19e491e5c0220bc71c077769814d3fc160c3a97436164262152477f8",
     "src/database/themes.js": "5d2a0daf992c3a7ebefb472867ccfa4f76eafbd7b884261b43c8783d435cb573",
     "src/database/widgetEditorProps.js": "02b5b9a360e9ed9c7d4cb916ba2e8592e7cdf0e611e594b45aad9369197123fd",
-    "src/database/widgetPreview.js": "7d9a96bd19404ddd22ef9413634d5da65d1fe63b40ac8149ec7287d1f1cde939",
+    "src/database/widgetPreview.js": "0997e9b3ae3ac0a1e4fde9de0738e81cee998b11ab4422ed70aff3cf6e58420d",
     "src/database/widgetRegistry.js": "e3fd95e4e76efb95d6d3b922166c548a344d1432036adec83e66fda9bc2487e6",
     "src/screens/AboutScreen.js": "c264d0b95340169d53912cfddeb059d35c0401a541e8739f0e0ce1c864a6e640",
     "src/screens/DatasetScreen.js": "075d8bd8b1213eceed5a710220ce85b7b86a008993b406cc8f30ea4ca73f9165",

@@ -109,7 +109,7 @@ const label = (text) => Text({ text, size: 14, color: colors.text });
 // Los mismos conjuntos que usa el lienzo para decidir si un nodo admite
 // `children` (lista) o `child` (uno). El serializador los reutiliza para que el
 // código generado respete exactamente el árbol que se ve en pantalla.
-export const CHILDREN_TYPES = new Set(['Row', 'Column', 'Stack', 'GridView', 'Tabs', 'BlurContainer', 'CollapsibleSideBar', 'ThemeProvider']);
+export const CHILDREN_TYPES = new Set(['Row', 'Column', 'Stack', 'GridView', 'Tabs', 'BlurContainer', 'CollapsibleSideBar', 'ThemeProvider', 'ListView']);
 export const CHILD_TYPES = new Set(['Container', 'Card', 'Badge', 'Tooltip', 'DraggBox', 'DroppBox', 'AnimatedBox', 'ParallaxBox', 'AnimatedText', 'Stepper']);
 
 // Widgets whose framework content slot is NOT child/children: canvas children
