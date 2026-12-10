@@ -14,7 +14,7 @@ import { openProjectComponentsModal } from './ProjectComponentsModal.js';
 // La navegación NO vive aquí: AppBar, BottomNav, Drawer, Tabs, Sidebar,
 // NavigationRail, DrawerItem y Menu se crean y gestionan desde el tab
 // Navegación del drawer derecho (NavigationEditor), que se especializa en
-// chrome y piezas de navegación. El resto suma 54 tiles.
+// chrome y piezas de navegación. El resto suma 55 tiles.
 // Los íconos vienen de Material Symbols (nombre exacto según la fuente).
 // Si algún nombre no aparece como glifo, se ignora silenciosamente: la etiqueta
 // con el nombre del widget siempre queda visible.
@@ -97,6 +97,7 @@ const FAMILIES = [
       { icon: 'view_carousel', label: 'Carousel' },
       { icon: 'map', label: 'Maps' },
       { icon: 'qr_code', label: 'QRCode' },
+      { icon: 'download', label: 'InstallButton' },
       { icon: 'blur_on', label: 'BlurContainer' },
     ]
   },
