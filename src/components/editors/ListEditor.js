@@ -4,6 +4,7 @@
 // first field is the data source: a {{token}} there binds the whole array
 // to a dataset/variable, type-preservingly, like every other prop.
 import { Button, Column, Input, Row, Switch, Text, colors, useState } from 'flet-box';
+import { t } from '../../database/i18n.js';
 import { FieldHeader } from './FieldHeader.js';
 import { JsonEditor } from './JsonEditor.js';
 
@@ -204,7 +205,7 @@ export const ListEditor = ({ stateKey, label, value, onChange, tokens = [] }) =>
                     setTokenText(next);
                     if (String(next).trim() !== String(tokenDone.valueOf())) setTokenDone('');
                     // Texto plano: solo borrador local (sin repintar el padre
-                    // por tecla). El alta llega con Enter o al salir del campo.
+                    // por tecla). El alta llega con Enter o con +Añadir.
                     if (String(next).includes('{{')) onChange(next);
                 },
                 // Texto plano en este campo (no un {{token}}): Enter lo añade
@@ -224,6 +225,7 @@ export const ListEditor = ({ stateKey, label, value, onChange, tokens = [] }) =>
                 borderRadius: 8,
                 iconLeft: 'data_object'
             }),
+            ...(tokenMode ? [] : [Text({ text: t('weListAddHint'), size: 12, color: colors.textSecondary })]),
             ...(tokens.length ? [Button({
                 text: 'Variables',
                 iconLeft: 'data_object',

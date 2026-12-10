@@ -768,7 +768,7 @@ export const WidgetEditor = () => {
     'backgroundColor', 'bgColor', 'padding', 'width', 'height', 'gap',
     'borderRadius', 'borderColor', 'borderWidth'
   ]);
-  const frequent = groupedDescriptors.filter(prop => FREQUENT_PROPS.has(prop.name)).slice(0, 6);
+  const frequent = groupedDescriptors.filter(prop => FREQUENT_PROPS.has(prop.name)).slice(0, 8);
   if (frequent.length) {
     const currentProps = current?.props || {};
     const rows = frequent.map((prop) => {
