@@ -21,7 +21,6 @@ export const ListEditor = ({ stateKey, label, value, onChange, tokens = [] }) =>
     const initialToken = typeof value === 'string' && value.includes('{{') ? value : '';
     const [rowsJson, setRowsJson] = useState(`${stateKey}.list.${JSON.stringify(initialRows)}`, JSON.stringify(initialRows));
     const [tokenText, setTokenText] = useState(`${stateKey}.listToken.${initialToken}`, initialToken);
-    const [tokenDone, setTokenDone] = useState(`${stateKey}.listTokenDone`, '');
 
     const rows = parseRows(String(rowsJson.valueOf()), initialRows);
     // An array of live widgets (a Carousel's seeded slides) is not data:
@@ -195,23 +194,15 @@ export const ListEditor = ({ stateKey, label, value, onChange, tokens = [] }) =>
                 placeholder: '{{datasets.miLista.rows}}',
                 onChange: (next) => {
                     setTokenText(next);
-                    if (String(next).trim() !== String(tokenDone.valueOf())) setTokenDone('');
                     if (String(next).includes('{{')) onChange(next);
                     else onChange(rows);
                 },
-                // Texto plano en este campo (no un {{token}}): se añade como
-                // opción nueva al salir/Enter — antes se tecleaba y no agregaba nada.
+                // Texto plano en este campo (no un {{token}}): Enter lo añade
+                // como opción nueva. Nada en blur: al repintar por tecla el
+                // campo se destruye y su blur disparaba un alta por carácter.
                 onEnter: (next) => {
                     const trimmed = String(next || '').trim();
-                    if (!trimmed || trimmed.includes('{{') || trimmed === String(tokenDone.valueOf())) return;
-                    setTokenDone(trimmed);
-                    commitRows([...rows, trimmed]);
-                    setTokenText('');
-                },
-                onBlur: (event) => {
-                    const trimmed = String(( /** @type {any} */ (event?.target))?.value || '').trim();
-                    if (!trimmed || trimmed.includes('{{') || trimmed === String(tokenDone.valueOf())) return;
-                    setTokenDone(trimmed);
+                    if (!trimmed || trimmed.includes('{{')) return;
                     commitRows([...rows, trimmed]);
                     setTokenText('');
                 },
