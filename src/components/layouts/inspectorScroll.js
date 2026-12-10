@@ -14,6 +14,8 @@
 const ROOT_IDS = ['inspector-root', 'studio-left-root', 'dataset-screen-root', 'events-screen-root'];
 
 const savedTops = new Map();
+const savedScrollers = new Map();
+const lastHeights = new Map();
 let savedFocus = null;
 
 const findScroller = (root) => {
@@ -41,10 +43,26 @@ const findScroller = (root) => {
 const rootOf = ( /** @type {string} */rootId) => document.getElementById(rootId);
 
 export const rememberInspector = () => {
+    focusDone = false;
+    // A mitad de una restauración, un remember nuevo NO borra el objetivo:
+    // el repintado desconecta los paneles por unos frames y capturaría
+    // vacío (sin scroller), perdiendo la posición que se está restaurando.
+    // Se conservan los objetivos previos de las raíces no encontradas y el
+    // mayor entre el guardado y el actual cuando el scroller sí aparece.
+    const previousTops = new Map(savedTops);
+    const previousFocus = savedFocus;
     savedTops.clear();
+    savedScrollers.clear();
+    lastHeights.clear();
     for (const rootId of ROOT_IDS) {
         const scroller = findScroller(rootOf(rootId));
-        if (scroller) savedTops.set(rootId, scroller.scrollTop);
+        if (scroller) {
+            const previous = previousTops.get(rootId);
+            savedTops.set(rootId, restoring && previous !== undefined ? Math.max(previous, scroller.scrollTop) : scroller.scrollTop);
+            savedScrollers.set(rootId, scroller);
+        } else if (restoring && previousTops.has(rootId)) {
+            savedTops.set(rootId, previousTops.get(rootId));
+        }
     }
     const active = document.activeElement;
     savedFocus = null;
@@ -66,29 +84,55 @@ export const rememberInspector = () => {
             }
         }
     }
+    if (!savedFocus && restoring) savedFocus = previousFocus;
 };
 
-const apply = () => {
-    let restoredAny = false;
+let focusDone = false;
+let restoring = false;
+
+const apply = ( /** @type {boolean} */force = false) => {
+    // Devuelve true solo cuando cada superficie guardada quedó en su sitio
+    // (o no hay scroller que restaurar). OJO: tras un repintado multi-frame,
+    // la altura final del contenido tarda unos frames en llegar; fijar el
+    // scroll antes clampa contra el máximo de ese instante (a menudo 0) y
+    // se queda ahí — de ahí los reintentos de restoreInspector.
+    let settled = true;
     for (const [rootId, top] of savedTops) {
-        const scroller = findScroller(rootOf(rootId));
-        if (!scroller) continue;
-        restoredAny = true;
-        if (top && scroller.scrollTop !== top) scroller.scrollTop = top;
+        const root = rootOf(rootId);
+        const scroller = findScroller(root);
+        if (!scroller) {
+            if (root) settled = false;
+            continue;
+        }
+        // Sin force, solo se restaura cuando el scroller es OTRO (el repintado
+        // lo recreó): si es el mismo elemento, el observer no debe pelear con
+        // lo que el usuario haga en los siguientes milisegundos.
+        if (!force && savedScrollers.get(rootId) === scroller) continue;
+        const wanted = Math.min(top, Math.max(0, scroller.scrollHeight - scroller.clientHeight));
+        if (scroller.scrollTop !== wanted) scroller.scrollTop = wanted;
+        if (Math.abs(scroller.scrollTop - wanted) > 2) settled = false;
+        // La altura aún puede estar creciendo entre frames: no dar por
+        // asentado hasta ver la misma altura dos veces seguidas.
+        if (top > 0) {
+            if (lastHeights.get(rootId) !== scroller.scrollHeight) settled = false;
+            lastHeights.set(rootId, scroller.scrollHeight);
+        }
     }
-    if (!savedFocus) return restoredAny;
-    const scroller = findScroller(rootOf(savedFocus.rootId));
-    if (!scroller) return restoredAny;
+    if (!savedFocus || focusDone) return settled;
+    const focusScroller = findScroller(rootOf(savedFocus.rootId));
+    if (!focusScroller) return settled;
+    if (!force && savedScrollers.get(savedFocus.rootId) === focusScroller) return settled;
     /** @type {HTMLInputElement|null} */
     const byId = savedFocus.id
-        ? /** @type {HTMLInputElement|null} */ (scroller.querySelector(`#${CSS.escape(savedFocus.id)}`))
+        ? /** @type {HTMLInputElement|null} */ (focusScroller.querySelector(`#${CSS.escape(savedFocus.id)}`))
         : null;
-    const byKey = [...scroller.querySelectorAll('input, textarea')].filter((input) =>
+    const byKey = [...focusScroller.querySelectorAll('input, textarea')].filter((input) =>
         (input.getAttribute('aria-label') || input.getAttribute('placeholder') || '') === savedFocus.key);
     // An ambiguous key is worse than no restore: it moves the caret to a
     // different field. Only a unique match is trusted.
     const target = byId || (byKey.length === 1 ? byKey[0] : null);
-    if (!target) return true;
+    if (!target) return settled;
+    focusDone = true;
     target.focus({ preventScroll: true });
     if (savedFocus.start !== null && savedFocus.start !== undefined) {
         try {
@@ -97,14 +141,33 @@ const apply = () => {
             // Los inputs sin seleccion de texto no aceptan rango.
         }
     }
-    return true;
+    return settled;
 };
 
 export const restoreInspector = () => {
-    // El render del app va en un timeout de 0, asi que el nodo nuevo ya existe
-    // en el primer frame. Se repite una vez por si ese frame llego antes que el
-    // render: sin la segunda pasada el panel se quedaba arriba en equipos lentos.
-    requestAnimationFrame(() => {
-        if (!apply()) requestAnimationFrame(apply);
-    });
+    restoring = true;
+    // El repintado llega en un timeout y tarda varios frames en tener su
+    // altura final: si restauramos en el primero, el scroll se clampa contra
+    // el máximo de ese instante (a menudo 0) y el panel salta arriba con
+    // tembleque. Se reintenta por frame hasta quedar en su sitio (o agotar
+    // ~600ms), y un MutationObserver aplica en microtarea tras cada cambio
+    // del DOM — antes del paint — para que el salto ni siquiera se vea.
+    apply();
+    let observer = null;
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+        observer = new MutationObserver(() => { apply(); });
+        observer.observe(document.body, { childList: true, subtree: true });
+    }
+    const deadline = Date.now() + 700;
+    const attempt = () => {
+        const settled = apply(true);
+        if (settled || Date.now() > deadline) {
+            restoring = false;
+            observer?.disconnect();
+            return;
+        }
+        requestAnimationFrame(attempt);
+    };
+    requestAnimationFrame(attempt);
+    setTimeout(() => { observer?.disconnect(); restoring = false; }, 750);
 };

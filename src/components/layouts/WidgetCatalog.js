@@ -3,6 +3,7 @@ import { Accordion, Button, Container, DraggBox, Column, Row, Text, Icon, colors
 import { appendNode, createNode, findNode } from '../../database/widgetPreview.js';
 import { recordUndo } from '../../database/projects/history.js';
 import { setContentTarget } from '../../database/projects/index.js';
+import { rememberInspector, restoreInspector } from './inspectorScroll.js';
 import { openProjectComponentsModal } from './ProjectComponentsModal.js';
 
 // WidgetCatalog muestra los widgets disponibles en el framework FletBox,
@@ -154,10 +155,16 @@ const WidgetTile = (item, onAdd, onDragState, family, onPick) => DraggBox({
   dragBorderColor: colors.primary,
   dragOverlayColor: colors.primaryBg,
   onDragStart: () => {
+    rememberInspector();
     onDragState(true);
+    restoreInspector();
     onPick();
   },
-  onDragEnd: () => onDragState(false),
+  onDragEnd: () => {
+    rememberInspector();
+    onDragState(false);
+    restoreInspector();
+  },
   child: Container({
     width: 80,
     height: 72,

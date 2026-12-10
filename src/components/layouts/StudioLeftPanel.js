@@ -710,7 +710,14 @@ export const StudioLeftPanel = () => {
         rememberInspector();
         if (mode === 'widgets') {
             const catalogHost = Container({ width: '100%', height: '100%', overflow: 'auto' });
-            const renderCatalog = () => catalogHost.replaceChildren(WidgetCatalog({ query }));
+            const renderCatalog = () => {
+                // Síncrono: replaceChildren vacía el host y el navegador pone
+                // el scroll a 0; se devuelve antes del paint (sin tembleque).
+                const top = catalogHost.scrollTop;
+                catalogHost.replaceChildren(WidgetCatalog({ query }));
+                catalogHost.scrollTop = top;
+                restoreInspector();
+            };
             renderCatalog();
             const search = Input({
                 placeholder: t('searchWidgets'),
