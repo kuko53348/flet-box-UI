@@ -157,6 +157,11 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
       ? SegmentedEditor({ label: prop.name, options: prop.options, value, onChange: editValue })
       : SelectEditor({ label: prop.name, options: prop.options, value, onChange: editValue });
   }
+  if (widgetName === 'Dropdown' && prop.name === 'value') {
+    // Un valor libre: el editor JSON lo rechazaba (sin JSON válido no commitea
+    // nunca y quedaba null). Como texto escalar: se escribe y se muestra tal cual.
+    return ValueEditor({ stateKey: controlKey, label: prop.name, kind: 'scalar', value, placeholder: '', onChange: editValue });
+  }
   if (prop.kind === 'json') {
     // DataTable edits columns+rows as one grid, hosted on the columns row;
     // the rows row stays empty so the table is edited in a single place.
