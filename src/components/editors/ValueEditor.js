@@ -8,11 +8,14 @@ export const ValueEditor = ({ stateKey, label, kind, value, placeholder, inputTy
     const initial = String(value ?? '');
     const [current, setCurrent] = useState(`${stateKey}.${initial}`, initial);
     const commit = (next) => {
-        setCurrent(next);
-        const numeric = next.trim() !== '' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(next.trim());
+        // Enter llega con el currentValue del Input, que puede ser numérico
+        // si la prop lo era (p. ej. value=123): sin coerción, .trim() rompe.
+        const text = String(next ?? '');
+        setCurrent(text);
+        const numeric = text.trim() !== '' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(text.trim());
         onChange(kind === 'number'
-            ? (Number(next) || 0)
-            : kind === 'scalar' && numeric ? Number(next) : next);
+            ? (Number(text) || 0)
+            : kind === 'scalar' && numeric ? Number(text) : text);
     };
 
     return Column({

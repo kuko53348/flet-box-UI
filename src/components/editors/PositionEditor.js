@@ -8,8 +8,9 @@ import { NumberEditor } from './NumberEditor.js';
 const SIDES = ['top', 'right', 'bottom', 'left'];
 
 const parseOffset = (next) => {
-    const numeric = next.trim() !== '' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(next.trim());
-    return numeric ? Number(next) : next;
+    const text = String(next ?? '');
+    const numeric = text.trim() !== '' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(text.trim());
+    return numeric ? Number(text) : text;
 };
 
 const OffsetField = ({ stateKey, label, value, onCommit }) => {

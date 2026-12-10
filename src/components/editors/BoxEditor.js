@@ -20,8 +20,9 @@ export const BoxEditor = ({ stateKey, label, sides, labels, values, displayOrder
     const inputElements = [];
 
     const parse = (next) => {
-        const numeric = label !== 'border' && next.trim() !== '' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(next.trim());
-        return numeric ? Number(next) : next;
+        const text = String(next ?? '');
+        const numeric = label !== 'border' && text.trim() !== '' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(text.trim());
+        return numeric ? Number(text) : text;
     };
 
     const applyAll = (next) => {

@@ -11,9 +11,10 @@ export const NumberEditor = ({ stateKey, label, value, onChange, step = 1, scale
     const presetButtons = [];
 
     const apply = (next, syncInput = false) => {
-        setCurrent(next);
-        if (syncInput) inputElement?.setValue(next);
-        onChange(next.trim() === '' ? 0 : Number(next) || 0);
+        const text = String(next ?? '');
+        setCurrent(text);
+        if (syncInput) inputElement?.setValue(text);
+        onChange(text.trim() === '' ? 0 : Number(text) || 0);
     };
 
     const shift = (direction) => {
