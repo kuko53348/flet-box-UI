@@ -5,6 +5,7 @@
 import { Button, Chip, CodeEditor, Column, Container, DataTable, Dropdown, Input, Row, Text, colors, goTo, httpGet, useState } from 'flet-box';
 import { t } from '../database/i18n.js';
 import { addComponentToCanvas, deleteProjectDataset, getProjectDatasets, saveProjectDataset } from '../database/projects/index.js';
+import { rememberInspector, restoreInspector } from '../components/layouts/inspectorScroll.js';
 
 const SAMPLE = `[
   { "id": 1, "nombre": "Ana", "plan": "pro", "gasto": 120 },
@@ -135,7 +136,11 @@ export const DatasetScreen = () => {
         }
     });
 
-    const process = () => setDraft(draftText);
+    // Commitear sin perder el sitio: el repintado recrea la pantalla y el
+    // scroll volvería arriba (mismo problema que el inspector, ya resuelto allí).
+    const withScrollKept = (fn) => { rememberInspector(); fn(); restoreInspector(); };
+
+    const process = () => withScrollKept(() => setDraft(draftText));
 
     // La fuente puede ser una API: se trae el JSON con el cliente HTTP del
     // framework y cae en el mismo editor y el mismo procesamiento que pegar a
@@ -143,6 +148,7 @@ export const DatasetScreen = () => {
     const loadFromApi = async() => {
         const url = String(apiDraft || apiUrl || '').trim();
         if (!url) return;
+        rememberInspector();
         setStatus(t('dsLoading'));
         try {
             const payload = await httpGet(url, { timeout: 15000 });
@@ -151,12 +157,13 @@ export const DatasetScreen = () => {
         } catch (error) {
             setStatus(`No se pudo cargar: ${friendlyError(error)}.`);
         }
+        restoreInspector();
     };
-    const save = () => {
+    const save = () => withScrollKept(() => {
         if (saveProjectDataset({ name: String(nameDraft || name || '').trim(), keys: parsed.keys, rows: parsed.rows })) {
             setDraft(draft);
         }
-    };
+    });
     const insertTable = () => {
         if (!parsed.rows.length) return;
         addComponentToCanvas({
@@ -172,6 +179,7 @@ export const DatasetScreen = () => {
     };
 
     return Container({
+        id: 'dataset-screen-root',
         width: '100%',
         minHeight: '100%',
         padding: 24,
@@ -212,8 +220,8 @@ export const DatasetScreen = () => {
                                         label: t('dsName'),
                                         value: name,
                                         onChange: (value) => { nameDraft = value; },
-                                        onEnter: (value) => { nameDraft = value; setName(value); },
-                                        onBlur: () => setName(nameDraft),
+                                        onEnter: (value) => { nameDraft = value; withScrollKept(() => setName(value)); },
+                                        onBlur: () => withScrollKept(() => setName(nameDraft)),
                                         width: 240
                                     }),
                                     Button({ text: t('dsProcess'), iconLeft: 'play_arrow', onPress: process }),
@@ -243,10 +251,10 @@ export const DatasetScreen = () => {
                                         value: '',
                                         onPress: (value) => {
                                             const example = API_EXAMPLES.find((entry) => entry.value === value);
-                                            if (example) {
+                                            if (example) withScrollKept(() => {
                                                 setApiUrl(example.url);
                                                 setName(example.name);
-                                            }
+                                            });
                                         },
                                         width: 200
                                     }),
@@ -256,8 +264,8 @@ export const DatasetScreen = () => {
                                         placeholder: 'https://api.ejemplo.com/ventas',
                                         value: apiUrl,
                                         onChange: (value) => { apiDraft = value; },
-                                        onEnter: (value) => { apiDraft = value; setApiUrl(value); },
-                                        onBlur: () => setApiUrl(apiDraft),
+                                        onEnter: (value) => { apiDraft = value; withScrollKept(() => setApiUrl(value)); },
+                                        onBlur: () => withScrollKept(() => setApiUrl(apiDraft)),
                                         flex: 1,
                                         minWidth: 260
                                     }),
@@ -292,7 +300,7 @@ export const DatasetScreen = () => {
                         children: saved.length
                             ? saved.map((dataset) => Chip({
                                 label: `${dataset.name} · ${dataset.rows.length} fila(s)`,
-                                onDelete: () => deleteProjectDataset(dataset.name)
+                                onDelete: () => withScrollKept(() => deleteProjectDataset(dataset.name))
                             }))
                             : [Text({ text: t('dsNoSaved'), size: 14, color: colors.textSecondary })]
                     })

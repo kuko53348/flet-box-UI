@@ -13,6 +13,7 @@ import { getPublishModal } from '../components/layouts/MarketplacePublishModal.j
 import { activeScreenChrome, getActiveScreenLayout, SCREEN_SELECTION_ID, setActiveChromeVisibility } from '../database/projects/index.js';
 import { ENTER_CONTENT_ON_DROP, appendNode, createNode, duplicateNode, findNode, isPlaceholderImageNode, moveNode, removeNode, reorderNode } from '../database/widgetPreview.js';
 import { recordUndo, undo as historyUndo, redo as historyRedo } from '../database/projects/history.js';
+import { rememberInspector, restoreInspector } from '../components/layouts/inspectorScroll.js';
 import { confirmAction } from '../components/layouts/ConfirmDialog.js';
 
 // La prop de texto principal de cada widget: el doble clic la enfoca en el
@@ -88,6 +89,7 @@ export const HomeScreen = () => {
         // En modo contenido, la raíz del lienzo es el widget aislado: soltar
         // en el fondo agrega otro hijo suyo, no otro nivel de la pantalla.
         const effectiveParent = isolating && parentId === null ? targetNode.id : parentId;
+        rememberInspector();
         setItems((previous) => {
             const current = previous || [];
             recordUndo(current);
@@ -120,6 +122,7 @@ export const HomeScreen = () => {
         if (parent && ENTER_CONTENT_ON_DROP.has(parentType)) {
             setContentTarget(String(parent.id));
         }
+        restoreInspector();
     };
     const exitContent = () => {
         const id = String(contentTarget.valueOf() || '');
@@ -174,6 +177,7 @@ export const HomeScreen = () => {
     // Tiradores del lienzo: escriben width/height del nodo (sin guardar en
     // el servidor hasta pulsar Guardar, como cualquier cambio).
     const resizeWidget = (id, size) => {
+        rememberInspector();
         setItems((previous) => {
             recordUndo(previous || []);
             const findInTree = (nodes) => {
@@ -250,6 +254,7 @@ export const HomeScreen = () => {
             });
             return update(previous || []);
         });
+        restoreInspector();
     };
     const selectScreen = () => {
         // Editar el fondo del lienzo en modo contenido edita el contenedor
@@ -260,17 +265,21 @@ export const HomeScreen = () => {
     const moveWidget = (sourceId, targetId) => {
         // Soltar en el fondo estando aislado mueve dentro del widget dueño.
         const effectiveTarget = isolating && targetId === null ? targetNode.id : targetId;
+        rememberInspector();
         setItems((previous) => {
             recordUndo(previous || []);
             return moveNode(previous || [], sourceId, effectiveTarget);
         });
         setSelected(sourceId);
+        restoreInspector();
     };
     const reorderWidgets = (sourceId, targetId) => {
+        rememberInspector();
         setItems((previous) => {
             recordUndo(previous || []);
             return reorderNode(previous || [], sourceId, targetId);
         });
+        restoreInspector();
     };
 
     const selectedNodeForPublish = selected.valueOf() && String(selected.valueOf()) !== SCREEN_SELECTION_ID

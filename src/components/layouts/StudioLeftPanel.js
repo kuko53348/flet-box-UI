@@ -25,6 +25,7 @@ import {
     Menu,
     useState
 } from 'flet-box';
+import { rememberInspector, restoreInspector } from './inspectorScroll.js';
 import { WidgetCatalog } from './WidgetCatalog.js';
 import { SidePanel } from './SidePanel.js';
 import { getCodeModal } from './CodeModal.js';
@@ -706,6 +707,7 @@ export const StudioLeftPanel = () => {
     };
 
     const renderPanel = () => {
+        rememberInspector();
         if (mode === 'widgets') {
             const catalogHost = Container({ width: '100%', height: '100%', overflow: 'auto' });
             const renderCatalog = () => catalogHost.replaceChildren(WidgetCatalog({ query }));
@@ -731,6 +733,7 @@ export const StudioLeftPanel = () => {
                     child: catalogHost
                 })
             }));
+            restoreInspector();
             return;
         }
         const config = panelFor(mode, renderPanel);
@@ -745,6 +748,7 @@ export const StudioLeftPanel = () => {
                 child: Container({ padding: 16, child: config.child })
             })
         }));
+        restoreInspector();
     };
 
     const setMode = (next) => {
@@ -770,6 +774,7 @@ export const StudioLeftPanel = () => {
     renderPanel();
 
     return Row({
+        id: 'studio-left-root',
         width: '100%',
         height: '100%',
         alignItems: 'stretch',

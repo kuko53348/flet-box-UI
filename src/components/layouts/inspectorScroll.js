@@ -1,19 +1,23 @@
 // components/layouts/inspectorScroll.js
 // El shell se repinta entero en cada edicion: el lienzo tiene que mostrar el
-// cambio y eso rehace el panel del inspector, asi que el contenedor de scroll
-// es nuevo y vuelve a 0. Guardar la posicion (y el foco, con su cursor) antes
-// de escribir y devolverla despues es lo que evita que el panel salte arriba a
-// media edicion.
+// cambio y eso rehace los paneles, asi que sus contenedores de scroll son
+// nuevos y vuelven a 0. Guardar la posicion (y el foco, con su cursor) antes
+// de escribir y devolverla despues es lo que evita que el panel salte arriba
+// a media edicion — en el inspector derecho, en el drawer izquierdo y en las
+// pantallas con inputs propios (Datasets, Eventos).
+//
+// Cada superficie se identifica por el id de su raiz; el scroller es el
+// ancestro (o la propia raiz) que de verdad desborda: el panel cambia entre
+// SidePanel (escritorio) y Drawer (movil), asi que buscarlo por comportamiento
+// y no por clase sobrevive a los dos.
 
-let savedTop = 0;
+const ROOT_IDS = ['inspector-root', 'studio-left-root', 'dataset-screen-root', 'events-screen-root'];
+
+const savedTops = new Map();
 let savedFocus = null;
 
-// El scroller es el ancestro del inspector que de verdad desborda: el panel
-// cambia entre SidePanel (escritorio) y Drawer (movil), asi que buscarlo por
-// comportamiento y no por clase sobrevive a los dos.
-const findScroller = () => {
-    const root = document.getElementById('inspector-root');
-    let element = root ? root.parentElement : null;
+const findScroller = (root) => {
+    let element = root || null;
     while (element && element !== document.body) {
         const overflow = getComputedStyle(element).overflowY;
         if ((overflow === 'auto' || overflow === 'scroll') && element.scrollHeight > element.clientHeight) {
@@ -21,37 +25,65 @@ const findScroller = () => {
         }
         element = element.parentElement;
     }
+    // El scroller puede vivir DENTRO de la raíz (el host del catálogo en el
+    // panel izquierdo): el descendiente con más contenido que desborda manda.
+    if (root) {
+        const candidates = [...root.querySelectorAll('*')].filter((node) => {
+            const overflow = getComputedStyle(node).overflowY;
+            return (overflow === 'auto' || overflow === 'scroll') && node.scrollHeight > node.clientHeight + 4;
+        });
+        candidates.sort((a, b) => b.scrollHeight - a.scrollHeight);
+        return candidates[0] || null;
+    }
     return null;
 };
 
+const rootOf = ( /** @type {string} */rootId) => document.getElementById(rootId);
+
 export const rememberInspector = () => {
-    const scroller = findScroller();
-    savedTop = scroller ? scroller.scrollTop : 0;
+    savedTops.clear();
+    for (const rootId of ROOT_IDS) {
+        const scroller = findScroller(rootOf(rootId));
+        if (scroller) savedTops.set(rootId, scroller.scrollTop);
+    }
     const active = document.activeElement;
-    const isField = active instanceof HTMLInputElement && scroller && scroller.contains(active);
-    savedFocus = isField
-        ? {
-            // The id is the only unique identity: two JSON fields can share the
-            // same aria-label ("[]") and the key alone focused the first one,
-            // which is the input above the one being edited.
-            id: active.id || '',
-            key: active.getAttribute('aria-label') || active.getAttribute('placeholder') || '',
-            start: active.selectionStart,
-            end: active.selectionEnd
+    savedFocus = null;
+    if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) {
+        for (const rootId of ROOT_IDS) {
+            const scroller = findScroller(rootOf(rootId));
+            if (scroller && scroller.contains(active)) {
+                savedFocus = {
+                    rootId,
+                    // The id is the only unique identity: two JSON fields can share the
+                    // same aria-label ("[]") and the key alone focused the first one,
+                    // which is the input above the one being edited.
+                    id: active.id || '',
+                    key: active.getAttribute('aria-label') || active.getAttribute('placeholder') || '',
+                    start: active.selectionStart,
+                    end: active.selectionEnd
+                };
+                break;
+            }
         }
-        : null;
+    }
 };
 
 const apply = () => {
-    const scroller = findScroller();
-    if (!scroller) return false;
-    if (savedTop && scroller.scrollTop !== savedTop) scroller.scrollTop = savedTop;
-    if (!savedFocus) return true;
+    let restoredAny = false;
+    for (const [rootId, top] of savedTops) {
+        const scroller = findScroller(rootOf(rootId));
+        if (!scroller) continue;
+        restoredAny = true;
+        if (top && scroller.scrollTop !== top) scroller.scrollTop = top;
+    }
+    if (!savedFocus) return restoredAny;
+    const scroller = findScroller(rootOf(savedFocus.rootId));
+    if (!scroller) return restoredAny;
     /** @type {HTMLInputElement|null} */
     const byId = savedFocus.id
         ? /** @type {HTMLInputElement|null} */ (scroller.querySelector(`#${CSS.escape(savedFocus.id)}`))
         : null;
-    const byKey = [...scroller.querySelectorAll('input')].filter((input) =>
+    const byKey = [...scroller.querySelectorAll('input, textarea')].filter((input) =>
         (input.getAttribute('aria-label') || input.getAttribute('placeholder') || '') === savedFocus.key);
     // An ambiguous key is worse than no restore: it moves the caret to a
     // different field. Only a unique match is trusted.

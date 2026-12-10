@@ -6,6 +6,7 @@ import { Button, Card, Chip, CodeViewer, Column, Container, Dropdown, Input, Row
 import { t } from '../database/i18n.js';
 import { getActiveScreen, getCanvasFor, getProjectDatasets, getScreens, getSelectedNode, openScreen, updateSelectedNodeProps } from '../database/projects/index.js';
 import { closeOverlayById, openOverlayById } from '../database/widgetPreview.js';
+import { rememberInspector, restoreInspector } from '../components/layouts/inspectorScroll.js';
 
 const ACTION_TYPES = [
     { value: 'request', label: t('evHttpRequest') },
@@ -181,7 +182,11 @@ export const EventScreen = () => {
         : legacy
             ? [legacy]
             : [];
-    const write = (next) => updateSelectedNodeProps({ _actions: next });
+    const write = (next) => {
+        rememberInspector();
+        updateSelectedNodeProps({ _actions: next });
+        restoreInspector();
+    };
 
     // `tick` no se usa: es la dependencia que fuerza el repintado cuando las
     // variables cambian fuera de esta pantalla.
@@ -394,6 +399,7 @@ export const EventScreen = () => {
     };
 
     return Container({
+        id: 'events-screen-root',
         width: '100%',
         minHeight: '100%',
         padding: 24,
@@ -511,8 +517,8 @@ export const EventScreen = () => {
                                         label: 'URL',
                                         value: quickUrl,
                                         onChange: (value) => { urlDraft = value; },
-                                        onEnter: (value) => { urlDraft = value; setUrl(value); },
-                                        onBlur: () => setUrl(urlDraft),
+                                        onEnter: (value) => { urlDraft = value; rememberInspector(); setUrl(value); restoreInspector(); },
+                                        onBlur: () => { rememberInspector(); setUrl(urlDraft); restoreInspector(); },
                                         flex: 1,
                                         minWidth: 280
                                     }),
@@ -521,8 +527,8 @@ export const EventScreen = () => {
                                         label: t('evSaveIn'),
                                         value: quickSave,
                                         onChange: (value) => { saveDraft = value; },
-                                        onEnter: (value) => { saveDraft = value; setSave(value); },
-                                        onBlur: () => setSave(saveDraft),
+                                        onEnter: (value) => { saveDraft = value; rememberInspector(); setSave(value); restoreInspector(); },
+                                        onBlur: () => { rememberInspector(); setSave(saveDraft); restoreInspector(); },
                                         width: 160
                                     }),
                                     Dropdown({
