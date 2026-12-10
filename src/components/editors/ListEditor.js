@@ -38,6 +38,13 @@ export const ListEditor = ({ stateKey, label, value, onChange, tokens = [] }) =>
         onChange(nextRows);
     };
 
+    // Tras añadir una fila, el foco va a su primer campo: sin esto el tecleo
+    // seguía en el campo anterior (el de datos) y la fila quedaba vacía.
+    const focusRow = (rowIndex, key) => {
+        const id = `value-${String(`${stateKey}.row${rowIndex}.${key || 'value'}`).replace(/[^A-Za-z0-9_-]/g, '-')}-input`;
+        setTimeout(() => document.getElementById(id)?.focus(), 60);
+    };
+
     const keysOf = () => {
         const keys = [];
         for (const row of rows) {
@@ -209,6 +216,7 @@ export const ListEditor = ({ stateKey, label, value, onChange, tokens = [] }) =>
                     setTokenDone(trimmed);
                     commitRows([...rows, trimmed]);
                     setTokenText('');
+                    focusRow(rows.length, null);
                 },
                 width: '100%',
                 height: 36,
@@ -231,7 +239,12 @@ export const ListEditor = ({ stateKey, label, value, onChange, tokens = [] }) =>
                     iconLeft: 'add',
                     variant: 'outlined',
                     fullWidth: true,
-                    onPress: () => commitRows([...rows, blankFor(rows[rows.length - 1])])
+                    onPress: () => {
+                        const sample = rows[rows.length - 1];
+                        commitRows([...rows, blankFor(sample)]);
+                        const focusKey = sample && typeof sample === 'object' && !Array.isArray(sample) ? Object.keys(sample)[0] : null;
+                        focusRow(rows.length, focusKey);
+                    }
                 })
             ])
         ]
