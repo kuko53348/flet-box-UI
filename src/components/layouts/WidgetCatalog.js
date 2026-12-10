@@ -14,7 +14,7 @@ import { openProjectComponentsModal } from './ProjectComponentsModal.js';
 // La navegación NO vive aquí: AppBar, BottomNav, Drawer, Tabs, Sidebar,
 // NavigationRail, DrawerItem y Menu se crean y gestionan desde el tab
 // Navegación del drawer derecho (NavigationEditor), que se especializa en
-// chrome y piezas de navegación. El resto suma 66 tiles.
+// chrome y piezas de navegación. El resto suma 54 tiles.
 // Los íconos vienen de Material Symbols (nombre exacto según la fuente).
 // Si algún nombre no aparece como glifo, se ignora silenciosamente: la etiqueta
 // con el nombre del widget siempre queda visible.
@@ -28,7 +28,6 @@ const FAMILIES = [
       { icon: 'image', label: 'Image' },
       { icon: 'account_circle', label: 'Avatar' },
       { icon: 'badge', label: 'Badge' },
-      { icon: 'crop_square', label: 'Box' },
       { icon: 'horizontal_rule', label: 'Divider' },
       { icon: 'widgets', label: 'Icon' },
     ]
@@ -43,8 +42,6 @@ const FAMILIES = [
       { icon: 'crop_square', label: 'Container' },
       { icon: 'view_agenda', label: 'Card' },
       { icon: 'grid_view', label: 'GridView' },
-      { icon: 'open_with', label: 'DraggBox' },
-      { icon: 'file_download', label: 'DroppBox' },
     ]
   },
   {
@@ -100,11 +97,7 @@ const FAMILIES = [
       { icon: 'view_carousel', label: 'Carousel' },
       { icon: 'map', label: 'Maps' },
       { icon: 'qr_code', label: 'QRCode' },
-      { icon: 'download', label: 'InstallButton' },
       { icon: 'blur_on', label: 'BlurContainer' },
-      { icon: 'animation', label: 'AnimatedBox' },
-      { icon: 'abc', label: 'AnimatedText' },
-      { icon: 'parallax', label: 'ParallaxBox' },
     ]
   },
   {
@@ -124,20 +117,9 @@ const FAMILIES = [
     // Utilidades, temas y visualizaciones circulares
     items: [
       { icon: 'expand_more', label: 'Accordion' },
-      { icon: 'visibility', label: 'Inspector' },
-      { icon: 'palette', label: 'ThemePicker' },
-      { icon: 'dark_mode', label: 'ThemeToggle' },
       { icon: 'donut_large', label: 'CircularBar' },
       { icon: 'pie_chart', label: 'CircularChart' },
       { icon: 'article', label: 'Markdown' },
-    ]
-  },
-  {
-    title: 'Ads',
-    // Monetización
-    items: [
-      { icon: 'ads_click', label: 'AdMob' },
-      { icon: 'monetization_on', label: 'AdSense' },
     ]
   },
 ];
