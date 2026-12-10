@@ -84,6 +84,7 @@ const FAMILIES = [
       { icon: 'equalizer', label: 'MiniBars' },
       { icon: 'speed', label: 'Gauge' },
       { icon: 'donut_small', label: 'Rings' },
+      { icon: 'calendar_today', label: 'Calendar' },
     ]
   },
   {
