@@ -115,7 +115,10 @@ export const DatasetScreen = () => {
     // Mientras se escribe no se repinta: el editor conserva su texto y el botón
     // de procesar es el que publica el borrador al estado (un repintado por
     // tecla movería el cursor, que es justo el bug que arreglamos en el inspector).
+    // Nombre y URL siguen la misma regla: borrador local, commit al salir/Enter.
     let draftText = draft;
+    let nameDraft = name;
+    let apiDraft = apiUrl;
     const editor = CodeEditor({
         value: draft,
         onChange: (value) => {
@@ -138,7 +141,7 @@ export const DatasetScreen = () => {
     // framework y cae en el mismo editor y el mismo procesamiento que pegar a
     // mano. Una API de otro dominio necesita CORS; el mensaje lo dice.
     const loadFromApi = async() => {
-        const url = String(apiUrl || '').trim();
+        const url = String(apiDraft || apiUrl || '').trim();
         if (!url) return;
         setStatus(t('dsLoading'));
         try {
@@ -150,7 +153,7 @@ export const DatasetScreen = () => {
         }
     };
     const save = () => {
-        if (saveProjectDataset({ name, keys: parsed.keys, rows: parsed.rows })) {
+        if (saveProjectDataset({ name: String(nameDraft || name || '').trim(), keys: parsed.keys, rows: parsed.rows })) {
             setDraft(draft);
         }
     };
@@ -208,7 +211,9 @@ export const DatasetScreen = () => {
                                         id: 'dataset-name',
                                         label: t('dsName'),
                                         value: name,
-                                        onChange: setName,
+                                        onChange: (value) => { nameDraft = value; },
+                                        onEnter: (value) => { nameDraft = value; setName(value); },
+                                        onBlur: () => setName(nameDraft),
                                         width: 240
                                     }),
                                     Button({ text: t('dsProcess'), iconLeft: 'play_arrow', onPress: process }),
@@ -250,7 +255,9 @@ export const DatasetScreen = () => {
                                         label: t('dsUrl'),
                                         placeholder: 'https://api.ejemplo.com/ventas',
                                         value: apiUrl,
-                                        onChange: setApiUrl,
+                                        onChange: (value) => { apiDraft = value; },
+                                        onEnter: (value) => { apiDraft = value; setApiUrl(value); },
+                                        onBlur: () => setApiUrl(apiDraft),
                                         flex: 1,
                                         minWidth: 260
                                     }),

@@ -119,6 +119,10 @@ export const EventScreen = () => {
     const quickUrl = urlHook.value;
     const quickSave = saveHook.value;
     const quickUnwrap = unwrapHook.value;
+    // Borradores locales de la petición rápida: commitean al salir/Enter, no
+    // por tecla (un repintado por carácter perdía el foco y el sitio).
+    let urlDraft = quickUrl;
+    let saveDraft = quickSave;
 
     const selected = getSelectedNode();
 
@@ -386,7 +390,7 @@ export const EventScreen = () => {
 
     const quickRequest = async() => {
         setStatus(t('evRequesting'));
-        await run([{ type: 'request', config: { url: quickUrl, saveAs: quickSave, ...(quickUnwrap === '1' ? { unwrapList: true } : {}) } }]);
+        await run([{ type: 'request', config: { url: urlDraft || quickUrl, saveAs: saveDraft || quickSave, ...(quickUnwrap === '1' ? { unwrapList: true } : {}) } }]);
     };
 
     return Container({
@@ -506,7 +510,9 @@ export const EventScreen = () => {
                                         id: 'events-quick-url',
                                         label: 'URL',
                                         value: quickUrl,
-                                        onChange: setUrl,
+                                        onChange: (value) => { urlDraft = value; },
+                                        onEnter: (value) => { urlDraft = value; setUrl(value); },
+                                        onBlur: () => setUrl(urlDraft),
                                         flex: 1,
                                         minWidth: 280
                                     }),
@@ -514,7 +520,9 @@ export const EventScreen = () => {
                                         id: 'events-quick-save',
                                         label: t('evSaveIn'),
                                         value: quickSave,
-                                        onChange: setSave,
+                                        onChange: (value) => { saveDraft = value; },
+                                        onEnter: (value) => { saveDraft = value; setSave(value); },
+                                        onBlur: () => setSave(saveDraft),
                                         width: 160
                                     }),
                                     Dropdown({

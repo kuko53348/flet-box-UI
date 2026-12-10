@@ -20,8 +20,11 @@ const BORDER_PROPS = new Set(['border', 'borderColor', 'borderWidth', 'borderRad
 // Todo widget tiene superficie: estos básicos se editan siempre,
 // aunque el framework los herede (own:false). Sin esto, un Text no
 // tenía backgroundColor en el inspector y una foto no tenía radio.
+// La familia de posición también: sin exponerla, la tarjeta Posición
+// (pos/offsets/z) nunca aparecía y los offsets solo se ajustaban arrastrando.
 const ALWAYS_BASICS = new Set([
-  'backgroundColor', 'bgColor', 'borderRadius', 'borderColor', 'borderWidth', 'opacity', 'padding', 'margin', 'color'
+  'backgroundColor', 'bgColor', 'borderRadius', 'borderColor', 'borderWidth', 'opacity', 'padding', 'margin', 'color',
+  'pos', 'inset', 'top', 'right', 'bottom', 'left', 'start', 'end', 'z'
 ]);
 
 // Props the API generator drops because their type mentions Widget

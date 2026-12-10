@@ -82,7 +82,7 @@ const PairedValueEditor = ({ stateKey, fields, onChange, tokens = [] }) => Row({
 const LIST_ARRAY_PROPS = new Set([
   'items', 'options', 'tabs', 'badges', 'data', 'labels', 'series', 'nodes',
   'actions', 'markers', 'polylines', 'marks', 'accents', 'defaultColors',
-  'expandedNodes', 'acceptGroups', 'animations', 'areaGradientColors'
+  'expandedNodes', 'acceptGroups', 'animations', 'areaGradientColors', 'styles'
 ]);
 
 export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairValue = null, onEdit, stateKey = null, tokens = [], allProps = {} }) => {
@@ -207,6 +207,10 @@ export const PropControl = ({ widgetName, prop, value, pairedProp = null, pairVa
       return (value === 'light' || value === 'dark')
         ? SegmentedEditor({ label: prop.name, options: ['light', 'dark'], value, onChange: editValue })
         : ValueEditor({ stateKey: controlKey, label: prop.name, kind: 'scalar', value, placeholder: 'light', onChange: editValue });
+    }
+    if (widgetName === 'CircularBar' && prop.name === 'gradient' && !Array.isArray(value)) {
+      // Escalar (un color/gradiente en texto): el JSON lo rechazaba sin comillas.
+      return ValueEditor({ stateKey: controlKey, label: prop.name, kind: 'scalar', value, placeholder: '', onChange: editValue });
     }
     if (LIST_ARRAY_PROPS.has(prop.name) || Array.isArray(value)) {
       return ListEditor({ stateKey: controlKey, label: prop.name, value, tokens, onChange: editValue });
