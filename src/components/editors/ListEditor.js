@@ -240,6 +240,18 @@ export const ListEditor = ({ stateKey, label, value, onChange, tokens = [] }) =>
                     variant: 'outlined',
                     fullWidth: true,
                     onPress: () => {
+                        // Lo escrito en el primer campo (sin {{}}) es la opción
+                        // nueva: Añadir la toma de ahí en vez de crear fila vacía
+                        // y dejar ese texto sin usar.
+                        const pending = String(tokenText.valueOf() || '').trim();
+                        const scalarList = !rows.some((row) => row && typeof row === 'object');
+                        if (scalarList && pending && !pending.includes('{{') && pending !== String(tokenDone.valueOf())) {
+                            setTokenDone(pending);
+                            commitRows([...rows, pending]);
+                            setTokenText('');
+                            focusRow(rows.length, null);
+                            return;
+                        }
                         const sample = rows[rows.length - 1];
                         commitRows([...rows, blankFor(sample)]);
                         const focusKey = sample && typeof sample === 'object' && !Array.isArray(sample) ? Object.keys(sample)[0] : null;
