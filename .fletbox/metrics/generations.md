@@ -711,3 +711,6 @@ findings back.
 | 2026-12-09T01:23:27.013Z | flet-box-UI | ✗ | types, ui | TYPE_ERROR, OFF_SCALE_SPACING |
 | 2026-12-09T01:23:43.292Z | flet-box-UI | ✓ | — | — |
 | 2026-12-10T19:28:58.445Z | flet-box-UI | ✓ | — | — |
+| 2026-12-10T19:33:05.157Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-10T19:33:16.271Z | flet-box-UI | ✗ | format | FORMAT_NEEDED |
+| 2026-12-10T19:33:23.668Z | flet-box-UI | ✓ | — | — |
