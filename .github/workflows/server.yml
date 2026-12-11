@@ -12,7 +12,7 @@ on:
     branches: [ main, fix-verify-errors ]
     paths:
       - 'tools/flet-box-ui-server/**'
-      - 'tools/flet-box-ui-server-py/**'
+      - 'flet-box-ui-server-python/**'
       - '.github/workflows/server.yml'
   workflow_dispatch:
 
@@ -81,11 +81,11 @@ jobs:
           python-version: '3.12'
 
       - name: Install Python dependencies
-        working-directory: app/flet-box-UI/tools/flet-box-ui-server-py
+        working-directory: app/flet-box-UI/flet-box-ui-server-python
         run: pip install -r requirements.txt
 
       - name: Boot the FastAPI server and probe its API
-        working-directory: app/flet-box-UI/tools/flet-box-ui-server-py
+        working-directory: app/flet-box-UI/flet-box-ui-server-python
         run: |
           set -euo pipefail
           uvicorn app:app --port 8787 > /tmp/pyserver.log 2>&1 &
