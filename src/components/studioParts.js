@@ -53,6 +53,17 @@ export const sectionLabel = (text) =>
 export const hint = (text) =>
     Text({ text: text, size: 12, color: colors.textSecondary });
 
+// Etiqueta flotante con la medición real durante un arrastre (redimensionar
+// o mover en Stack): píxeles del marco tal como se ven, sin salir del lienzo
+// a buscar el valor en el inspector.
+const makeMeasurementLabel = () => {
+    const label = document.createElement('div');
+    label.dataset.fbMeasure = '1';
+    label.style.cssText = `position:fixed;z-index:2147483647;pointer-events:none;background:${colors.primary};color:${colors.onPrimary};font:600 11px/1.4 sans-serif;padding:3px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 14px ${colors.shadow};display:none;`;
+    document.body.appendChild(label);
+    return label;
+};
+
 export const swatches = (list) =>
     Row({
         gap: 8,
@@ -470,6 +481,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             // al seleccionar otro widget). Se pinta el tamaño directo en el
             // DOM y la prop se confirma una sola vez al soltar.
             let pendingSize = null;
+            let measureLabel = null;
             const move = (event) => {
                 // Si el botón se soltó fuera de la ventana, el pointerup no
                 // llega: sin esta guarda el tirador se queda pegado al cursor
@@ -482,6 +494,11 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                     width: clampSize(startW + event.clientX - down.clientX, maxW),
                     height: clampSize(startH + event.clientY - down.clientY, maxH)
                 };
+                if (!measureLabel) measureLabel = makeMeasurementLabel();
+                measureLabel.textContent = `${pendingSize.width} × ${pendingSize.height}`;
+                measureLabel.style.display = 'block';
+                measureLabel.style.left = `${event.clientX + 14}px`;
+                measureLabel.style.top = `${event.clientY - 30}px`;
                 if ((item.type || item.name) === 'Icon' && widgetEl) {
                     widgetEl.style.fontSize = `${pendingSize.width}px`;
                 }
@@ -506,6 +523,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 }
             };
             const up = () => {
+                measureLabel?.remove();
                 window.removeEventListener('pointermove', move);
                 window.removeEventListener('pointerup', up);
                 window.removeEventListener('pointercancel', up);
@@ -650,6 +668,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 guideX.remove();
                 guideY.remove();
             };
+            let measureLabel = null;
             const snapAxis = (value, size, candidates, guide, horizontal) => {
                 for (const target of candidates) {
                     for (const edge of [value, value + size / 2, value + size]) {
@@ -682,11 +701,17 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 lastLeft = Math.min(maxLeft, Math.max(0, lastLeft));
                 lastTop = Math.min(maxTop, Math.max(0, lastTop));
                 element.style.transform = `translate(${lastLeft - relLeft0}px, ${lastTop - relTop0}px)`;
+                if (!measureLabel) measureLabel = makeMeasurementLabel();
+                measureLabel.textContent = `x ${Math.round(lastLeft)} · y ${Math.round(lastTop)} · ${Math.round(startRect.width)} × ${Math.round(startRect.height)}`;
+                measureLabel.style.display = 'block';
+                measureLabel.style.left = `${event.clientX + 14}px`;
+                measureLabel.style.top = `${event.clientY - 30}px`;
                 stackEl.style.minWidth = `${Math.max(siblingMaxW, lastLeft + startRect.width)}px`;
                 stackEl.style.minHeight = `${Math.max(siblingMaxH, lastTop + startRect.height)}px`;
             };
             const up = () => {
                 clearGuides();
+                measureLabel?.remove();
                 window.removeEventListener('pointermove', move);
                 window.removeEventListener('pointerup', up);
                 window.removeEventListener('pointercancel', up);
@@ -732,13 +757,15 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // empieza y termina cada widget sin confundir el visual. El
     // seleccionado va entero, y el feedback de arrastre (activeBorder)
     // ya marca fuerte la zona destino mientras arrastras.
-    const outlineColor = selected
-        ? `color-mix(in srgb, ${colors.primary} 16%, transparent)`
-        : usesChildren
-            ? `color-mix(in srgb, ${colors.info} 12%, transparent)`
-            : usesChild
-                ? `color-mix(in srgb, ${colors.success} 12%, transparent)`
-                : `color-mix(in srgb, ${colors.gray300} 15%, transparent)`;
+    const outlineColor = isPrimarySelected
+        ? colors.primary
+        : inSelection
+            ? `color-mix(in srgb, ${colors.primary} 55%, transparent)`
+            : usesChildren
+                ? `color-mix(in srgb, ${colors.info} 12%, transparent)`
+                : usesChild
+                    ? `color-mix(in srgb, ${colors.success} 12%, transparent)`
+                    : `color-mix(in srgb, ${colors.gray300} 15%, transparent)`;
 
     // Overlay/feedback (Modal, BottomSheet, AlertDialog, SnackBar): en el
     // lienzo principal no se dibujan — solo existen al ejecutarlos (preview).
@@ -878,9 +905,16 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         // en edición (Box, Text, Card, Checkbox…): sin esto el envoltorio se
         // encoge al contenido en columnas alineadas al inicio.
         width: dropWidth === '100%' || fillsWidth ? '100%' : undefined,
+        // El flex del nodo manda en su envoltorio, no solo dentro: sin
+        // reenviar flex/flexGrow/alignSelf, el DraggBox (hijo flex real)
+        // se encoge a su contenido y cada nivel anidado pierde ancho
+        // frente a la vista previa, donde el widget sí es el hijo flex.
+        ...(item.props?.flexGrow !== undefined ? { flexGrow: item.props.flexGrow } : {}),
+        ...(item.props?.flexShrink !== undefined ? { flexShrink: item.props.flexShrink } : {}),
+        ...(item.props?.alignSelf !== undefined ? { alignSelf: item.props.alignSelf } : {}),
         display: fillsHeight ? 'flex' : undefined,
         flexDirection: fillsHeight ? 'column' : undefined,
-        flex: fillsHeight ? 1 : undefined,
+        flex: fillsHeight ? 1 : item.props?.flex,
         height: fillsHeight ? '100%' : undefined,
         opacity: 0.4,
         dragBorderColor: colors.primary,
@@ -1456,6 +1490,7 @@ export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (
         height,
         borderRadius: 24,
         bgColor: colors.gray900,
+        boxShadow: `0 24px 60px ${colors.shadow}`,
         child: Container({
             width: '100%',
             height: '100%',

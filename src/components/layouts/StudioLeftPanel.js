@@ -673,6 +673,7 @@ export const StudioLeftPanel = () => {
                 ...MODES.map((entry) => railButton(entry.icon, entry.label, mode === entry.id, () => setMode(entry.id))),
                 railDivider(),
                 railButton('storefront', 'Marketplace', false, () => goTo('/marketplace')),
+                railButton('dashboard', t('tplTemplatesWord'), false, () => goTo('/templates')),
                 railButton('terminal', t('viewCode'), false, () => { getCodeModal(0); openStudioModal('code'); }),
                 railButton('info', t('about'), false, () => goTo('/about')),
                 railButton('settings', t('settings'), false, () => goTo('/settings')),

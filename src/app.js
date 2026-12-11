@@ -149,6 +149,25 @@ const routes = {
             ]
         })
     },
+    // Las plantillas tienen página propia: es la misma galería abriendo en la
+    // sección de pantallas completas (con previews reales), no un listado aparte.
+    '/templates': {
+        body: MarketplaceScreen,
+        appBar: false,
+        bottomBar: false,
+        leftNavBar: false,
+        rightNavBar: false,
+        fab: () => FloatingActionButton({
+            icon: 'grid_view',
+            label: t('marketplaceActions'),
+            actionLayout: 'menu',
+            actions: [
+                { icon: 'refresh', label: t('refresh'), onPress: () => appWindow.__refreshMarketplace?. () },
+                { icon: 'arrow_back', label: t('backToCanvas'), onPress: () => goTo('/home') },
+                { icon: 'category', label: t('openCategories'), onPress: () => appWindow.__openMarketplaceFilters?. () }
+            ]
+        })
+    },
 };
 
 // Drawers append themselves to document.body, so they are created once for the

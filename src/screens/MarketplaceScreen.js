@@ -48,6 +48,7 @@ let initialLoadStarted = false;
 let loadVersion = 0;
 let templateLoadVersion = 0;
 let refreshOnMarketplaceEntry = null;
+let enterTemplatesSection = null;
 let routeListenerInstalled = false;
 let lastRoutePath = '';
 let breakpointListenerInstalled = false;
@@ -64,7 +65,7 @@ export const MarketplaceScreen = () => {
     const [category, setCategory] = useState('market.category', 'all');
     const [itemsHook, setItems] = useState('market.items', []);
     const [status, setStatus] = useState('market.status', 'loading');
-    const [section, setSection] = useState('market.section', 'components');
+    const [section, setSection] = useState('market.section', getCurrentPath() === '/templates' ? 'templates' : 'components');
     const [templateCategory, setTemplateCategory] = useState('market.templateCategory', 'all');
     const [templateItemsHook, setTemplateItems] = useState('market.templates', []);
     const [templateStatus, setTemplateStatus] = useState('market.templatesStatus', 'loading');
@@ -147,12 +148,14 @@ export const MarketplaceScreen = () => {
     };
 
     refreshOnMarketplaceEntry = refresh;
+    enterTemplatesSection = () => setSection('templates');
     if (typeof window !== 'undefined') /** @type {any} */ (window).__refreshMarketplace = refresh;
     if (!routeListenerInstalled) {
         lastRoutePath = getCurrentPath();
         subscribe(() => {
             const nextPath = getCurrentPath();
-            if (nextPath === '/marketplace' && lastRoutePath !== nextPath) {
+            if ((nextPath === '/marketplace' || nextPath === '/templates') && lastRoutePath !== nextPath) {
+                if (nextPath === '/templates') enterTemplatesSection?. ();
                 refreshOnMarketplaceEntry?. ();
             }
             lastRoutePath = nextPath;
@@ -289,7 +292,7 @@ export const MarketplaceScreen = () => {
             });
         const previewFrame = Container({
             width: '100%',
-            height: 176,
+            height: 204,
             backgroundColor: colors.background,
             borderRadius: 12,
             overflow: 'hidden',
@@ -324,7 +327,7 @@ export const MarketplaceScreen = () => {
             padding: 12,
             borderRadius: 16,
             elevation: 2,
-            height: 304,
+            height: 332,
             backgroundColor: colors.surface,
             child: Column({
                 gap: 12,
@@ -417,7 +420,7 @@ export const MarketplaceScreen = () => {
                     width: isWide ? 'calc(50% - 6px)' : '100%',
                     child: Skeleton({
                         width: '100%',
-                        height: 304,
+                        height: 332,
                         borderRadius: 16,
                         bgColor: colors.surface,
                         highlightColor: colors.border
@@ -461,7 +464,7 @@ export const MarketplaceScreen = () => {
                     overflowY: 'auto',
                     data: filteredTemplates,
                     columns: isWide ? 2 : 1,
-                    itemHeight: 312,
+                    itemHeight: 340,
                     spacing: 8,
                     renderItem: (item) => templateCard(item)
                 })
