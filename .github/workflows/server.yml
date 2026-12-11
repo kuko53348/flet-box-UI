@@ -32,7 +32,7 @@ jobs:
         with:
           path: app/flet-box-UI
 
-      - name: Checkout flet-box-server (local file: dependency)
+      - name: Checkout flet-box-server (local file dependency)
         uses: actions/checkout@v5
         with:
           repository: kuko53348/flet-box-server
