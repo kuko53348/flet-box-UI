@@ -893,24 +893,19 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         // lo de atrás (su padre/pantalla), como en la app publicada —
         // con fondo opaco del envoltorio se pintaba negro.
         bgColor: 'transparent',
-        borderColor: isImageNode ? (selected ? colors.primary : 'transparent') : outlineColor,
-        borderWidth: selected ? 2 : 1,
-        // Sólido siempre: el dashed del seleccionado se veía picado/troceado,
-        // sobre todo con radios grandes. El dashed queda solo en el feedback
-        // de arrastre (activeBorderStyle), que es temporal.
+        // Marco por sombra interior: pinta el contorno sin consumir layout.
+        // El borde sí restaba 1-2px por nivel anidado y el lienzo de edición
+        // salía sistemáticamente más estrecho que la app publicada (preview
+        // y exportado no llevan envoltorio). La sombra se restaura sola al
+        // salir del arrastre (shadow es la sombra en reposo de DroppBox).
+        shadow: isImageNode && !selected ? 'none' : `inset 0 0 0 ${isPrimarySelected ? 2 : 1}px ${isImageNode ? colors.primary : outlineColor}`,
+        borderColor: outlineColor,
+        borderWidth: 0,
         borderStyle: 'solid',
-        // El borde se compensa con márgenes negativos del mismo tamaño: la
-        // caja exterior ocupa lo mismo que el widget pintado (como en la app
-        // publicada, sin envoltorio) y el contorno no encoge el contenido
-        // nivel a nivel.
-        marginTop: selected ? '-2px' : '-1px',
-        marginRight: selected ? '-2px' : '-1px',
-        marginBottom: selected ? '-2px' : '-1px',
-        marginLeft: selected ? '-2px' : '-1px',
         activeBgColor: colors.primaryBg,
         activeBorderColor: colors.primary,
         activeBorderStyle: 'dashed',
-        activeBorderWidth: 2,
+        activeBorderWidth: 0,
         showFeedback: true,
         cursor: 'pointer',
         onClick: (event) => {
@@ -1134,13 +1129,16 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         ...(!isolateOverlay && screenLayout.bgRepeat ? { bgRepeat: screenLayout.bgRepeat } : {}),
         ...(!isolateOverlay && screenLayout.bgBlur ? { bgBlur: screenLayout.bgBlur } : {}),
         borderColor: screenSelected && !preview ? colors.primary : colors.border,
-        borderWidth: screenSelected && !preview ? 2 : 1,
+        // Marco por sombra interior también en el cuerpo: el borde le
+        // quitaba 2px al ancho útil frente a la vista previa.
+        borderWidth: 0,
+        shadow: `inset 0 0 0 ${screenSelected && !preview ? 2 : 1}px ${screenSelected && !preview ? colors.primary : colors.border}`,
         // Sólido también en reposo: el dashed del cuerpo se veía picado.
         borderStyle: 'solid',
         activeBgColor: colors.primaryBg,
         activeBorderColor: colors.primary,
         activeBorderStyle: 'solid',
-        activeBorderWidth: 2,
+        activeBorderWidth: 0,
         showFeedback: true,
         onClick: preview ? undefined : onSelectScreen,
         child: stageChild

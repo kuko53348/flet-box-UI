@@ -16,14 +16,12 @@ import {
     Input,
     Row,
     SnackBar,
-    Stack,
     Switch,
     Text,
     atLeast,
     colors,
     goTo,
     onBreakpointChange,
-    stackPosition,
     useState
 } from 'flet-box';
 import { t } from '../database/i18n.js';
@@ -140,16 +138,17 @@ export const PiecesScreen = () => {
             padding: 4,
             borderRadius: 12,
             elevation: 2,
-            height: 142,
+            height: 120,
             backgroundColor: colors.surface,
-            child: Stack({
-                width: '100%',
+            // Vista y acciones en columna (sin overlay recortado por el Stack):
+            // la barra de vista previa arriba y los chips siempre visibles abajo.
+            child: Column({
+                gap: 4,
                 height: '100%',
-                overflow: 'hidden',
                 children: [
                     Container({
                         width: '100%',
-                        height: '100%',
+                        height: 72,
                         padding: 8,
                         borderRadius: 8,
                         backgroundColor: colors.background,
@@ -159,8 +158,8 @@ export const PiecesScreen = () => {
                         justifyContent: 'center',
                         child: previewOf(piece)
                     }),
-                    stackPosition(Row({
-                        width: 'auto',
+                    Row({
+                        width: '100%',
                         justifyContent: 'flex-end',
                         gap: 8,
                         children: [
@@ -177,7 +176,7 @@ export const PiecesScreen = () => {
                                 onPress: () => useInCanvas(piece)
                             })
                         ]
-                    }), { position: 'stack', top: 8, right: 8 })
+                    })
                 ]
             })
         });
@@ -310,7 +309,7 @@ export const PiecesScreen = () => {
                         overflowY: 'auto',
                         data: visible,
                         columns: isWide ? 2 : 1,
-                        itemHeight: 150,
+                        itemHeight: 128,
                         spacing: 8,
                         renderItem: (piece) => card(piece)
                     })

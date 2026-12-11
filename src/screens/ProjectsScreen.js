@@ -839,10 +839,12 @@ const projectThumb = (project, onOpen) => {
         onClick: onOpen,
         child: hasContent
             ? Container({
-                width: 400,
-                height: 800,
+                width: 360,
+                height: 740,
                 flexShrink: 0,
-                transform: 'scale(0.42)',
+                // Recorte legible: el teléfono casi a tamaño real y la tarjeta
+                // muestra su parte superior, sin huecos laterales vacíos.
+                transform: 'scale(0.85)',
                 transformOrigin: 'top center',
                 display: 'flex',
                 justifyContent: 'center',
