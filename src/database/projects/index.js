@@ -243,6 +243,24 @@ export const prepareProjectForExport = async(projectId) => {
 // Trae del servidor la estructura ya serializada. Si no hay servidor, mantiene
 // los proyectos por defecto en memoria y no rompe la UI.
 export const hydrate = async() => {
+    // En un host estático (GitHub Pages) no hay servidor detrás: ni se
+    // pide /api/state (404 en consola) ni se persiste nada; el Studio
+    // arranca con los proyectos por defecto, igual que sin conexión.
+    if (typeof location !== 'undefined' && location.hostname.endsWith('.github.io')) {
+        loading = true;
+        try {
+            getStore().projects[1](DEFAULT_PROJECTS);
+            getStore().active[1](DEFAULT_PROJECTS[0].id);
+            loadScreen(DEFAULT_PROJECTS[0].screens[0]);
+            hydrated = true;
+            return true;
+        } catch {
+            hydrated = false;
+            return false;
+        } finally {
+            loading = false;
+        }
+    }
     try {
         const response = await fetch(API_STATE);
         if (!response.ok) return false;
