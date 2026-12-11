@@ -797,10 +797,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         : inSelection
             ? `color-mix(in srgb, ${colors.primary} 55%, transparent)`
             : usesChildren
-                ? `color-mix(in srgb, ${colors.info} 12%, transparent)`
+                ? `color-mix(in srgb, ${colors.info} 7%, transparent)`
                 : usesChild
-                    ? `color-mix(in srgb, ${colors.success} 12%, transparent)`
-                    : `color-mix(in srgb, ${colors.gray300} 15%, transparent)`;
+                    ? `color-mix(in srgb, ${colors.success} 8%, transparent)`
+                    : `color-mix(in srgb, ${colors.gray300} 9%, transparent)`;
 
     // Overlay/feedback (Modal, BottomSheet, AlertDialog, SnackBar): en el
     // lienzo principal no se dibujan — solo existen al ejecutarlos (preview).
