@@ -116,6 +116,9 @@ const getStore = () => {
             // Contenido aislado: id del widget cuyos hijos ocupan el lienzo
             // entero (el editor de contenido de un Carousel, Tabs, Modal…).
             contentTarget: useState('builder.contentTarget', ''),
+            // Escenario de aviso/mensaje del tab Modales: también pertenece a
+            // la pantalla abierta y se limpia al cambiar de pantalla.
+            overlayStage: useState('builder.overlayStage', ''),
             dirty: useState('builder.dirty', false)
         };
         store.canvas[2](persistCanvasChanges);
@@ -183,7 +186,14 @@ const setDirty = (value) => {
 export const isDirty = () => Boolean(read(getStore().dirty));
 export const useDirty = () => getStore().dirty[0];
 
+// Revisión de cambios sin guardar: writeNow solo limpia el dirty si nadie
+// editó mientras el PUT estaba en vuelo. Sin esto, una edición durante el
+// guardado quedaba marcada como guardada (y el aviso de cierre no saltaba)
+// aunque nunca llegó al servidor.
+let saveRevision = 0;
+
 const writeNow = async() => {
+    const revisionAtSnapshot = saveRevision;
     try {
         const response = await fetch(API_STATE, {
             method: 'PUT',
@@ -191,7 +201,7 @@ const writeNow = async() => {
             body: JSON.stringify(snapshot())
         });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        setDirty(false);
+        if (revisionAtSnapshot === saveRevision) setDirty(false);
         return true;
     } catch (error) {
         // Sin servidor la app sigue funcionando en memoria: es el modo que
@@ -207,6 +217,9 @@ const writeNow = async() => {
 // proyecto, exportar o importar.
 export const persist = (immediate = false) => {
     if (!immediate) {
+        // Cada marca de cambio sube la revisión, aunque el dirty ya fuera
+        // true: es lo que permite a writeNow no borrar cambios posteriores.
+        saveRevision += 1;
         setDirty(true);
         return undefined;
     }
@@ -614,10 +627,13 @@ const saveCanvas = () => {
 };
 
 const loadScreen = (screen) => {
-    const { canvas, selected, screenLayout, showAppBar, showBottomNav, contentTarget, projects } = getStore();
+    const { canvas, selected, screenLayout, showAppBar, showBottomNav, contentTarget, overlayStage, projects } = getStore();
     // El contenido aislado pertenece a la pantalla abierta: al cambiar de
-    // pantalla o proyecto se vuelve al lienzo completo.
+    // pantalla o proyecto se vuelve al lienzo completo. El escenario de
+    // aviso/mensaje (tab Modales) se limpia igual: si quedaba, reaparecía
+    // al volver a la pantalla anterior o se aplicaba a un id de otra.
     contentTarget[1]('');
+    overlayStage[1]('');
     const activeProject = getActiveProject();
     if (screen?.id) rememberActiveScreen(activeProject.id, screen.id);
     const rawNodes = asArray(screen?.canvas, []);
@@ -896,6 +912,38 @@ export const addScreen = (rawName = '') => {
         : project));
     loadScreen(entry);
     return entry;
+};
+
+// Una plantilla del marketplace es una pantalla completa: se aplica creando un
+// screen nuevo (nunca pisando el actual) y soltando el árbol clonado en su
+// lienzo, con el chrome AppBar/Navbar del proyecto conservado fuera del cuerpo.
+export const applyTemplateToScreen = (tree, metadata = {}) => {
+    if (!tree || typeof tree !== 'object') return null;
+    const baseName = String(metadata.name || tree.name || 'Plantilla').trim() || 'Plantilla';
+    const taken = new Set(getScreens().map((screen) => String(screen?.name || '')));
+    let name = baseName;
+    for (let copy = 2; taken.has(name); copy += 1) name = `${baseName} ${copy}`;
+    const screen = addScreen(name);
+    if (!screen) return null;
+    const root = cloneTree(tree);
+    const { canvas, selected, screenLayout } = getStore();
+    const current = asArray(read(canvas), []);
+    const appBar = current.find((node) => (node?.type || node?.name) === 'AppBar') || null;
+    const bottomNav = current.find((node) => (node?.type || node?.name) === 'BottomNavigation') || null;
+    const isRootColumn = (root?.type || root?.name) === 'Column';
+    const body = (isRootColumn ? asArray(root.children, []) : [root])
+        .filter((node) => node && !['AppBar', 'BottomNavigation'].includes(node?.type || node?.name));
+    canvas[1]([
+        ...(appBar ? [appBar] : []),
+        ...body,
+        ...(bottomNav ? [bottomNav] : [])
+    ]);
+    if (isRootColumn) {
+        screenLayout[1](normalizeScreenLayout({ ...defaultScreenLayout(), ...(root.props || {}) }));
+    }
+    selected[1](body[0]?.id || SCREEN_SELECTION_ID);
+    persist();
+    return screen;
 };
 
 // Abrir un screen también navega al lienzo: es ahí donde se trabaja cada sección.

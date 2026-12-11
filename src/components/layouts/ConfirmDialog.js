@@ -20,10 +20,24 @@ export const confirmAction = ({
     onConfirm
 }) => {
     const dialogKey = String(key || 'default');
+    // Los textos son parte de la identidad del diálogo cacheado: sin esto,
+    // la segunda llamada con la misma clave (otro idioma tras cambiarlo en
+    // Ajustes, u otro mensaje para la misma acción) mostraba el texto de la
+    // primera, porque AlertDialog no tiene update de título/mensaje.
+    const signature = [title, message, confirmText, cancelText, variant].join('\u0000');
     pending.set(dialogKey, onConfirm);
-    let dialog = dialogs.get(dialogKey);
-    if (!dialog) {
-        dialog = AlertDialog({
+    let entry = dialogs.get(dialogKey);
+    if (entry && entry.signature !== signature) {
+        try {
+            const oldModal = /** @type {any} */ (entry.dialog.modal);
+            oldModal?.destroy?. ();
+            entry.dialog.close?. ();
+        } catch { /* el diálogo viejo ya no está */ }
+        dialogs.delete (dialogKey);
+        entry = null;
+    }
+    if (!entry) {
+        const dialog = AlertDialog({
             title,
             message,
             confirmText,
@@ -36,7 +50,8 @@ export const confirmAction = ({
             },
             onCancel: () => pending.delete (dialogKey)
         });
-        dialogs.set(dialogKey, dialog);
+        entry = { signature, dialog };
+        dialogs.set(dialogKey, entry);
     }
-    dialog.open();
+    entry.dialog.open();
 };

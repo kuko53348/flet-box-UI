@@ -581,7 +581,10 @@ const renderNode = (node, imports, routeByScreen = new Map(), context = {}, root
     // Un overlay devuelve un controlador, no un elemento: meterlo como hijo
     // reventaría en runtime. Se iza a constante del módulo (nace oculto; lo
     // abre una acción openOverlay) y en el árbol queda un placeholder vacío.
-    if ((requested === 'Modal' || requested === 'BottomSheet' || requested === 'AlertDialog' || requested === 'SnackBar') && level < 0 && Array.isArray(context.overlayDefs)) {
+    // En un módulo suelto (nodeModule) el overlay raíz se queda inline —devuelve
+    // el controlador como raíz del componente, como hasta ahora—; los anidados
+    // sí se izan: inline como hijo reventarían en runtime (no son elementos).
+    if ((requested === 'Modal' || requested === 'BottomSheet' || requested === 'AlertDialog' || requested === 'SnackBar') && level < 0 && Array.isArray(context.overlayDefs) && (nodePath !== '' || context.hoistRootOverlay === true)) {
         let varName = `overlay_${String(node.id || 'overlay').replace(/[^A-Za-z0-9_$]/g, '_')}`;
         if (context.overlays?.has(varName)) varName = `${varName}_${context.overlayDefs.length}`;
         context.overlays?.set(varName, String(node.id || varName));
@@ -898,17 +901,30 @@ export const projectModule = (project, { externalScreens = false, appName = proj
 export const nodeModule = (node, name = 'Componente') => {
     const imports = new Set();
     collectTypes([node], imports);
-    const body = renderNode(node, imports);
+    // Mismo izado de overlays que screenModule: un Modal anidado en el
+    // componente publicado salía inline como hijo y el código exportado
+    // reventaba al montarlo (un controlador no es un elemento).
+    const context = { overlays: new Map(), overlayDefs: [] };
+    const body = renderNode(node, imports, new Map(), context);
     const names = [...imports]
         .filter((item) => typeof fletbox[item] === 'function')
         .sort();
     if (hasColor(node?.props) || treeHasColor(node?.children)) names.push('colors');
+
+    const overlayDefs = context.overlayDefs || [];
+    const overlayEntries = [...(context.overlays?.entries() || [])]
+        .map(([varName, id]) => `${JSON.stringify(id)}: ${varName}`)
+        .join(', ');
+    const overlayConsts = (overlayDefs.length || imports.has('runActions'))
+        ? [...overlayDefs, `const overlays = {${overlayEntries ? ` ${overlayEntries} ` : ''}};`, '']
+        : [];
 
     return canonicalGenerated([
         `// ${name}`,
         '// Componente exportado desde FletBox Studio.',
         importStatement(names),
         '',
+        ...overlayConsts,
         `export default () => ${body};`,
         ''
     ].join('\n'));

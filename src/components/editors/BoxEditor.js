@@ -59,6 +59,9 @@ export const BoxEditor = ({ stateKey, label, sides, labels, values, displayOrder
             children: [
                 FieldHeader({ label: displayLabel, action: linkButton }),
                 Input({
+                    // Id estable: sin él el framework genera uno nuevo en cada
+                    // repintado y la restauración de foco no encuentra el campo.
+                    id: `box-${String(stateKey || 'field').replace(/[^A-Za-z0-9_-]/g, '-')}-uniform`,
                     type: 'text',
                     variant: 'filled',
                     validation: 'none',
@@ -104,6 +107,7 @@ export const BoxEditor = ({ stateKey, label, sides, labels, values, displayOrder
                 alignItems: 'stretch',
                 children: [
                     Input({
+                        id: `box-${String(stateKey || 'field').replace(/[^A-Za-z0-9_-]/g, '-')}-pair${pairIndex}`,
                         type: 'text',
                         variant: 'filled',
                         validation: 'none',
@@ -162,6 +166,7 @@ export const BoxEditor = ({ stateKey, label, sides, labels, values, displayOrder
             alignItems: 'stretch',
             children: [
                 Input({
+                    id: `box-${String(stateKey || 'field').replace(/[^A-Za-z0-9_-]/g, '-')}-${side}`,
                     type: 'text',
                     variant: 'filled',
                     validation: 'none',

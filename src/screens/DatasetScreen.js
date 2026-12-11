@@ -159,20 +159,29 @@ export const DatasetScreen = () => {
         }
         restoreInspector();
     };
+    // Guardar/insertar leen el borrador del editor, no el último estado
+    // procesado: teclear y pulsar Guardar sin pasar por «Procesar» guardaba
+    // los datos anteriores con el nombre nuevo.
     const save = () => withScrollKept(() => {
-        if (saveProjectDataset({ name: String(nameDraft || name || '').trim(), keys: parsed.keys, rows: parsed.rows })) {
-            setDraft(draft);
+        const next = parseDataset(draftText);
+        if (next.error || !next.rows.length) {
+            setDraft(draftText);
+            return;
+        }
+        if (saveProjectDataset({ name: String(nameDraft || name || '').trim(), keys: next.keys, rows: next.rows })) {
+            setDraft(draftText);
         }
     });
     const insertTable = () => {
-        if (!parsed.rows.length) return;
+        const next = parseDataset(draftText);
+        if (next.error || !next.rows.length) return;
         addComponentToCanvas({
             id: `datatable-${Date.now()}`,
             type: 'DataTable',
             name: 'DataTable',
             icon: 'table_chart',
             family: 'Data',
-            props: { columns: parsed.keys, rows: parsed.rows.slice(0, 200) },
+            props: { columns: next.keys, rows: next.rows.slice(0, 200) },
             children: []
         });
         goTo('/home');

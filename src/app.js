@@ -1,5 +1,5 @@
 // app.js - Adaptive template (mobile + desktop)
-import { runApp, Scaffold, Button, Column, Container, Row, Tabs, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo, getCurrentPath, ensureErrorReporter } from 'flet-box';
+import { runApp, Scaffold, Button, Column, Container, Row, Tabs, colors, useState, atLeast, onBreakpointChange, FloatingActionButton, goTo, getCurrentPath, ensureErrorReporter, saveRam } from 'flet-box';
 // Registers this app's design tokens. Without it every screen paints
 // with the framework's own palette, and the file that looks like the design
 // system is decoration.
@@ -123,7 +123,10 @@ const routes = {
                     label: entry.label,
                     onPress: () => appWindow.__setImageCategory?. (entry.id)
                 })),
-                { icon: 'arrow_back', label: t('backToCanvas'), onPress: () => goTo('/home') }
+                // Volver sin elegir cancela el destino: si quedaba marcado, la
+                // próxima visita a la galería (copia directa) pisaba el src
+                // del widget anterior y navegaba al lienzo sin pedirlo.
+                { icon: 'arrow_back', label: t('backToCanvas'), onPress: () => { saveRam('builder.imageGalleryTarget', null); goTo('/home'); } }
             ]
         })
     },

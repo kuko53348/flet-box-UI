@@ -76,6 +76,10 @@ export const TableEditor = ({ stateKey, columns: columnsProp, rows: rowsProp, to
     };
 
     const cellInput = (rowIndex, key, cellValue) => Input({
+        // Id estable por celda: sin él, el id generado cambia en cada repintado
+        // y el foco se pierde tras la primera tecla (el placeholder —la clave—
+        // se repite en todas las filas y no sirve para restaurar).
+        id: `value-${String(`${stateKey}.cell${rowIndex}.${key}`).replace(/[^A-Za-z0-9_-]/g, '-')}`,
         variant: 'filled',
         validation: 'none',
         showValidationIcon: false,
@@ -169,6 +173,7 @@ export const TableEditor = ({ stateKey, columns: columnsProp, rows: rowsProp, to
                                     alignItems: 'center',
                                     children: [
                                         Input({
+                                            id: `value-${String(`${stateKey}.col${colIndex}.label`).replace(/[^A-Za-z0-9_-]/g, '-')}`,
                                             placeholder: 'Columna',
                                             variant: 'filled',
                                             validation: 'none',
@@ -197,6 +202,7 @@ export const TableEditor = ({ stateKey, columns: columnsProp, rows: rowsProp, to
                                     ]
                                 }),
                                 Input({
+                                    id: `value-${String(`${stateKey}.col${colIndex}.key`).replace(/[^A-Za-z0-9_-]/g, '-')}`,
                                     variant: 'filled',
                                     validation: 'none',
                                     showValidationIcon: false,

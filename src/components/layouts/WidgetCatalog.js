@@ -195,6 +195,7 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
   const [, setItems] = useState('builder.canvas', []);
   const [, setSelected] = useState('builder.selected', null);
   const [, setDragging] = useState('builder.dragging', false);
+  const [, setOverlayStage] = useState('builder.overlayStage', '');
   // En el editor de contenido la raíz del lienzo es el widget aislado: un
   // clic en una pieza del catálogo la agrega DENTRO de ese widget, no a la
   // pantalla.
@@ -203,6 +204,9 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
 
   const addWidget = (item, family) => {
     const entry = createNode({ name: item.label, icon: item.icon, family: family || '' });
+    // Igual que soltar en el lienzo (HomeScreen.addWidget): guardar el scroll
+    // del panel antes del repintado y soltar un escenario de aviso abierto.
+    rememberInspector();
     setItems((previous) => {
       const current = /** @type {any[]} */ (previous || []);
       recordUndo(current);
@@ -212,6 +216,7 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
       return [...current, entry];
     });
     setSelected(entry.id);
+    setOverlayStage('');
     // Un overlay recién creado no se ve en el lienzo: el modal/hoja abre su
     // lienzo de contenido y el aviso/mensaje su inspector (mismo gesto que
     // soltarlo arrastrando, en HomeScreen.addWidget).
@@ -220,6 +225,7 @@ export const WidgetCatalog = ({ onPick = () => {}, query = '' } = {}) => {
     } else if (entry.type === 'AlertDialog' || entry.type === 'SnackBar') {
         requestAnimationFrame(() => setTimeout(() => { /** @type {any} */ (window).__openWidgetEditor?. (); }, 0));
     }
+    restoreInspector();
   };
 
   const term = String(query || '').trim().toLowerCase();

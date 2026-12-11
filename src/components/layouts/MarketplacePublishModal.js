@@ -154,7 +154,10 @@ const build = () => Container({
 });
 
 export const getPublishModal = (callback, source = null) => {
-    if (typeof callback === 'function') onPublished = callback;
+    // Sin callback también se sustituye: si no, el callback de una apertura
+    // anterior (p. ej. el del Studio, que navega al marketplace) se disparaba
+    // al publicar desde otro sitio que no pasó ninguno.
+    onPublished = typeof callback === 'function' ? callback : (() => {});
     publishSource = source;
     if (!publishModal) {
         publishModal = Modal({

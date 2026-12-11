@@ -4,6 +4,7 @@
 // document editor: typing never rebuilds the canvas mid-word.
 import { Column, Container, Text, colors, useState } from 'flet-box';
 import { FieldHeader } from './FieldHeader.js';
+import { rememberInspector, restoreInspector } from '../layouts/inspectorScroll.js';
 
 export const MultilineEditor = ({ stateKey, label, value, placeholder = '', onChange }) => {
     const initial = value == null ? '' : String(value);
@@ -14,6 +15,11 @@ export const MultilineEditor = ({ stateKey, label, value, placeholder = '', onCh
 
     if (typeof document !== 'undefined') {
         area = document.createElement('textarea');
+        // Id estable + etiqueta: sin ellos la restauración de foco no puede
+        // encontrar este campo tras un repintado (placeholder vacío y clave
+        // ambigua) y solo se tecleaba un carácter antes de perder el foco.
+        area.id = `multi-${String(stateKey || 'field').replace(/[^A-Za-z0-9_-]/g, '-')}`;
+        area.setAttribute('aria-label', label);
         area.value = String(current.valueOf());
         area.placeholder = placeholder;
         area.spellcheck = false;
@@ -28,7 +34,13 @@ export const MultilineEditor = ({ stateKey, label, value, placeholder = '', onCh
         area.style.color = colors.text;
         area.style.fontFamily = 'ui-monospace, SFMono-Regular, Menlo, monospace';
         area.style.fontSize = '12px';
-        area.addEventListener('input', () => setCurrent(area.value));
+        // setCurrent repinta el shell (la cabecera lee el estado): hay que
+        // guardar foco/scroll antes y devolverlos, como hace updateProps.
+        area.addEventListener('input', () => {
+            rememberInspector();
+            setCurrent(area.value);
+            restoreInspector();
+        });
         area.addEventListener('blur', commit);
     }
 

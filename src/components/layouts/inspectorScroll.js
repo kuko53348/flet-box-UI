@@ -144,7 +144,14 @@ const apply = ( /** @type {boolean} */force = false) => {
     return settled;
 };
 
+// Cada restore lleva una generación: teclear dispara un remember/restore por
+// tecla y los bucles de frames anteriores seguían aplicando objetivos viejos
+// (y su timeout apagaba `restoring` a mitad del restore vigente). Solo la
+// generación actual manda; las anteriores se retiran en silencio.
+let restoreGeneration = 0;
+
 export const restoreInspector = () => {
+    const generation = ++restoreGeneration;
     restoring = true;
     // El repintado llega en un timeout y tarda varios frames en tener su
     // altura final: si restauramos en el primero, el scroll se clampa contra
@@ -155,11 +162,14 @@ export const restoreInspector = () => {
     apply();
     let observer = null;
     if (typeof MutationObserver !== 'undefined' && document.body) {
-        observer = new MutationObserver(() => { apply(); });
+        observer = new MutationObserver(() => {
+            if (generation === restoreGeneration) apply();
+        });
         observer.observe(document.body, { childList: true, subtree: true });
     }
     const deadline = Date.now() + 700;
     const attempt = () => {
+        if (generation !== restoreGeneration) return;
         const settled = apply(true);
         if (settled || Date.now() > deadline) {
             restoring = false;
@@ -169,5 +179,9 @@ export const restoreInspector = () => {
         requestAnimationFrame(attempt);
     };
     requestAnimationFrame(attempt);
-    setTimeout(() => { observer?.disconnect(); restoring = false; }, 750);
+    setTimeout(() => {
+        if (generation !== restoreGeneration) return;
+        observer?.disconnect();
+        restoring = false;
+    }, 750);
 };

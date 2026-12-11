@@ -37,6 +37,7 @@ export const LatLngEditor = ({ stateKey, label, value, onChange }) => {
                         children: [
                             Text({ text: 'Latitud', size: 12, color: colors.textSecondary }),
                             Input({
+                                id: `value-${String(`${stateKey}.lat`).replace(/[^A-Za-z0-9_-]/g, '-')}`,
                                 variant: 'filled',
                                 validation: 'none',
                                 showValidationIcon: false,
@@ -59,6 +60,7 @@ export const LatLngEditor = ({ stateKey, label, value, onChange }) => {
                         children: [
                             Text({ text: 'Longitud', size: 12, color: colors.textSecondary }),
                             Input({
+                                id: `value-${String(`${stateKey}.lng`).replace(/[^A-Za-z0-9_-]/g, '-')}`,
                                 variant: 'filled',
                                 validation: 'none',
                                 showValidationIcon: false,

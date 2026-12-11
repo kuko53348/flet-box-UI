@@ -107,7 +107,11 @@ const ErrorReportCard = () => {
 export const SettingsScreen = () => {
     const [items, setItems] = useState('builder.canvas', []);
     const [, setSelected] = useState('builder.selected', null);
-    const list = Array.isArray(items) ? items : [];
+    // `items` es el valor reactivo (una función), no el array: sin valueOf()
+    // la lista era siempre [] y la plantilla pisaba la pantalla actual en
+    // vez de abrir una nueva conservando la que había.
+    const storedItems = items.valueOf();
+    const list = Array.isArray(storedItems) ? storedItems : [];
 
     const createMobileTemplate = () => {
         const existingTemplate = list[0]?.type === 'AppBar' && list[list.length - 1]?.type === 'BottomNavigation';

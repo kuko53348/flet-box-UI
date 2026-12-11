@@ -100,8 +100,10 @@ export const ListEditor = ({ stateKey, label, value, onChange, tokens = [] }) =>
         return Input({
             // Id estable por fila: sin él, el repintado tras cada tecla crea un
             // id nuevo, la restauración de foco no encuentra el campo y lo
-            // tecleado se pierde a mitad de palabra.
-            id: `value-${String(`${stateKey}.row${rowIndex}.${key || 'value'}`).replace(/[^A-Za-z0-9_-]/g, '-')}-input`,
+            // tecleado se pierde a mitad de palabra. Sin sufijo -input: el
+            // framework se lo añade al <input> real (focusRow lo busca así);
+            // con él, el foco caía en el <div> raíz y no enfocaba nada.
+            id: `value-${String(`${stateKey}.row${rowIndex}.${key || 'value'}`).replace(/[^A-Za-z0-9_-]/g, '-')}`,
             variant: 'filled',
             validation: 'none',
             showValidationIcon: false,

@@ -17,6 +17,9 @@ const OffsetField = ({ stateKey, label, value, onCommit }) => {
     const initial = String(value ?? '');
     const [current, setCurrent] = useState(`${stateKey}.${initial}`, initial);
     return Input({
+        // Id estable por lado: sin él, el repintado genera otro id y el foco
+        // no vuelve a este offset tras la primera tecla.
+        id: `offset-${String(stateKey || 'field').replace(/[^A-Za-z0-9_-]/g, '-')}`,
         type: 'text',
         variant: 'filled',
         validation: 'none',
