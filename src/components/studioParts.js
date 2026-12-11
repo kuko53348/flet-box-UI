@@ -897,12 +897,11 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         // lo de atrás (su padre/pantalla), como en la app publicada —
         // con fondo opaco del envoltorio se pintaba negro.
         bgColor: 'transparent',
-        // Marco por sombra interior: pinta el contorno sin consumir layout.
-        // El borde sí restaba 1-2px por nivel anidado y el lienzo de edición
-        // salía sistemáticamente más estrecho que la app publicada (preview
-        // y exportado no llevan envoltorio). La sombra se restaura sola al
-        // salir del arrastre (shadow es la sombra en reposo de DroppBox).
-        shadow: isImageNode && !selected ? 'none' : `inset 0 0 0 ${isPrimarySelected ? 2 : 1}px ${isImageNode ? colors.primary : outlineColor}`,
+        // Marco por sombra interior y solo en selección: en reposo el
+        // lienzo no dibuja nada alrededor de los widgets, para que la
+        // edición sea visualmente la app (la simulación del teléfono).
+        // El feedback de arrastre sigue pintando el fondo activo.
+        shadow: inSelection ? `inset 0 0 0 2px ${isImageNode ? colors.primary : outlineColor}` : 'none',
         borderColor: outlineColor,
         borderWidth: 0,
         borderStyle: 'solid',
@@ -1012,8 +1011,10 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
             boxSizing: 'border-box',
             // El cuerpo scrollea como en un teléfono real: sin esto, el
             // contenido más alto que el marco se recortaba sin acceso.
+            // Sin scrollbar visible: el teléfono la superpone y la oculta.
             overflowY: 'auto',
             overflowX: 'hidden',
+            scrollbarWidth: 'none',
             padding: screenLayout.padding ?? 8,
             backgroundColor: screenLayout.backgroundColor || colors.card,
             ...(screenLayout.bgImage ? { bgImage: screenLayout.bgImage } : {}),
@@ -1138,9 +1139,12 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
         ...(!isolateOverlay && screenLayout.bgBlur ? { bgBlur: screenLayout.bgBlur } : {}),
         borderColor: screenSelected && !preview ? colors.primary : colors.border,
         // Marco por sombra interior también en el cuerpo: el borde le
-        // quitaba 2px al ancho útil frente a la vista previa.
+        // quitaba 2px al ancho útil frente a la vista previa. En reposo no
+        // se dibuja (el lienzo es la simulación del teléfono); solo aparece
+        // con la pantalla seleccionada.
         borderWidth: 0,
-        shadow: `inset 0 0 0 ${screenSelected && !preview ? 2 : 1}px ${screenSelected && !preview ? colors.primary : colors.border}`,
+        shadow: screenSelected && !preview ? `inset 0 0 0 2px ${colors.primary}` : 'none',
+        scrollbarWidth: 'none',
         // Sólido también en reposo: el dashed del cuerpo se veía picado.
         borderStyle: 'solid',
         activeBgColor: colors.primaryBg,
