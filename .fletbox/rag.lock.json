@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-12-11T01:25:40.941Z",
+  "builtAt": "2026-12-11T01:27:26.027Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "9be676a5509c4e7bfcc488692e22abc9a708abae7c5656e3af8917571496c89f",
+  "indexHash": "b275310b663a59e52d43c728e52f14cdcc49f498ab184db6e4390c8e29de57f8",
   "chunkCount": 903,
   "framework": {
     "version": "1.1.3",
@@ -56,7 +56,7 @@
     "src/components/layouts/WidgetEditor.js": "07766e5b29d81941bd0d8abe01a478ae9ac811d5d455ab5a9db6addbf5b75a60",
     "src/components/PropControl.js": "99e894806d6334778294239d4ff69f924aa8c4a57b61c2c46151342b7da157dd",
     "src/components/studioPanels.js": "7c6ebfe37d006b1c10479bd35e93c8534a3d82d72429a02fa3419da779859d95",
-    "src/components/studioParts.js": "ea59e0e23141df9ba1f1f182648ead418460d563af6019dd5933fda8273272dc",
+    "src/components/studioParts.js": "27b5e06a08a93a57b7bdd18e40bc5ea8d367f645d5e24e7e259d120d650048e2",
     "src/components/studioStylePane.js": "8bedef4c5ec306bb6e594049230f2e861e98b468cf45530f0bc535dbfeb2b3c9",
     "src/components/WidgetPlayground.js": "3bc336efae2d69a36b4bee44c53d3113f2694185c48f352a817586daa2ab1c7c",
     "src/database/i18n.js": "6d53414a702904cd7359381add286a82a0b3ef96a5c4549302c630f87d5a68b6",
