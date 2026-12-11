@@ -2,7 +2,7 @@
 # Despliega el servidor del Studio (FastAPI) en PythonAnywhere.
 #
 # Deja en tu cuenta los tres repos con el mismo layout que en local:
-#   ~/flet-box-UI            (este repo: la app + tools/flet-box-ui-server-py)
+#   ~/flet-box-UI            (este repo: la app + flet-box-ui-server-python)
 #   ~/framework/flet-box-server
 #   ~/framework/flet-box     (solo para /api/export-scaffold)
 # crea/actualiza el virtualenv, guarda la configuración privada en .env
@@ -14,7 +14,7 @@
 set -Eeuo pipefail
 
 readonly APP_DIR="${FLETBOX_APP_DIR:-$HOME/flet-box-UI}"
-readonly SERVER_DIR="$APP_DIR/tools/flet-box-ui-server-py"
+readonly SERVER_DIR="$APP_DIR/flet-box-ui-server-python"
 readonly FRAMEWORK_SERVER_DIR="${FLETBOX_FRAMEWORK_SERVER_DIR:-$HOME/framework/flet-box-server}"
 readonly FRAMEWORK_DIR="${FLETBOX_FRAMEWORK_DIR:-$HOME/framework/flet-box}"
 readonly VENV_DIR="${FLETBOX_VENV_DIR:-$HOME/.virtualenvs/fletbox-studio}"

@@ -9,7 +9,7 @@ el Studio funcione igual contra cualquiera de los dos servidores.
 ## En local
 
 ```bash
-cd tools/flet-box-ui-server-py
+cd flet-box-ui-server-python
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app:app --port 8787
