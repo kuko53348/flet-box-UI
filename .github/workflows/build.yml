@@ -36,10 +36,7 @@ name: Deploy flet-box-UI
 
 on:
   push:
-    # La rama por defecto de este repo es fix-verify-errors (así quedó al
-    # crearlo); sin ella aquí, ningún push disparaba el workflow y Actions
-    # mostraba cero runs. main se conserva por si se promueve a estable.
-    branches: [ main, fix-verify-errors ]
+    branches: [ main ]
     # Deliberately NO tags: trigger. The github-pages environment only accepts
     # deployments from the default branch, so a run that starts from a tag fails
     # at the deploy job with "Tag v1.0.0 is not allowed to deploy to github-pages
@@ -77,9 +74,7 @@ jobs:
         with:
           # The release decision below reads the tags pointing at this commit, and
           # a shallow checkout of one commit does not fetch them by itself.
-          # fetch-depth: 0 (full history + tags): fetch-tags no longer exists
-          # as a checkout v5 input and broke workflow startup entirely.
-          fetch-depth: 0
+          fetch-tags: true
 
       # Registers the Pages integration for this run and reports the site's base
       # path, which is /<repo>/ for a project site and empty on a custom domain.
