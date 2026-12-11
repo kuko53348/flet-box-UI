@@ -658,13 +658,14 @@ export const StudioLeftPanel = () => {
                     child: Button({
                         icon: 'widgets',
                         'aria-label': t('canvas'),
-                        variant: 'text',
+                        variant: 'filled',
                         width: 40,
                         height: 40,
                         minWidth: 40,
                         padding: 0,
                         borderRadius: 12,
-                        color: colors.primary,
+                        bgColor: colors.primary,
+                        color: colors.onPrimary,
                         onPress: () => goTo('/home')
                     })
                 }),

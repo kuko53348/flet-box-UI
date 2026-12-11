@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-12-11T01:51:45.777Z",
+  "builtAt": "2026-12-11T01:53:16.014Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "f0aeeb861ec67f8c9628d394581dc56d3459f5bbc6d4126dbcda181e66375d8d",
+  "indexHash": "0c5c18d2620f9ac1b0c5093dcec6e1e7b7bc1807ecce5f968cda11012e7eedf0",
   "chunkCount": 907,
   "framework": {
     "version": "1.1.3",
@@ -50,7 +50,7 @@
     "src/components/layouts/Sidebar.js": "622a265b494acf5cedde14f193328943e7983cf29bb88af4fae248ebb794c5a0",
     "src/components/layouts/SideDrawer.js": "d10e988f327fd4bab04d91eec8e108a09e2356ebc352f487cc954aba90483670",
     "src/components/layouts/SidePanel.js": "50f2a6f1da27280bb74cf1b3e78a44e38c37371c86834705275b73e17df5e34d",
-    "src/components/layouts/StudioLeftPanel.js": "5d72b8d58f13cabf4e1c83bd6b0fcf00139b2be3cddf15e473e8283ce1942de9",
+    "src/components/layouts/StudioLeftPanel.js": "ce005547880597eb44393f7f3a634852c87ecbffce37528e8d3408c8d244da58",
     "src/components/layouts/studioModals.js": "eb7c9b2c03a5b3f981d901f6a540f20daa1161fbb3c4e98924d1193bdfd4764f",
     "src/components/layouts/WidgetCatalog.js": "4d0555e311032d64cd91e0b0a242e20646dd7f8be792cf54b3e881959fea55f4",
     "src/components/layouts/WidgetEditor.js": "07766e5b29d81941bd0d8abe01a478ae9ac811d5d455ab5a9db6addbf5b75a60",
