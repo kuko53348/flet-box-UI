@@ -1,0 +1,6 @@
+# Runtime data (created on first boot, same layout as the Node server).
+__pycache__/
+*.log
+projects/
+components/
+templates/
