@@ -547,6 +547,9 @@ export const MarketplaceScreen = () => {
                             text: t('tplComponentsWord'),
                             iconLeft: 'widgets',
                             variant: selectedSection === 'components' ? 'filled' : 'outlined',
+                            bgColor: selectedSection === 'components' ? colors.primary : colors.surface,
+                            color: selectedSection === 'components' ? colors.onPrimary : colors.text,
+                            borderColor: colors.border,
                             height: 40,
                             flex: 1,
                             onPress: () => setSection('components')
@@ -555,6 +558,9 @@ export const MarketplaceScreen = () => {
                             text: t('tplTemplatesWord'),
                             iconLeft: 'dashboard',
                             variant: selectedSection === 'templates' ? 'filled' : 'outlined',
+                            bgColor: selectedSection === 'templates' ? colors.primary : colors.surface,
+                            color: selectedSection === 'templates' ? colors.onPrimary : colors.text,
+                            borderColor: colors.border,
                             height: 40,
                             flex: 1,
                             onPress: () => setSection('templates')

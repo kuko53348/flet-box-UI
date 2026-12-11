@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "builtAt": "2026-12-11T01:27:26.027Z",
+  "builtAt": "2026-12-11T01:30:41.654Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "b275310b663a59e52d43c728e52f14cdcc49f498ab184db6e4390c8e29de57f8",
-  "chunkCount": 903,
+  "indexHash": "6addf8394953a5e0f30272d23c1f92506004c238a9d2a0af08597db857a5148f",
+  "chunkCount": 904,
   "framework": {
     "version": "1.1.3",
     "apiHash": "sha256:61c07d95b567613c8fde370df52dbe786573e01ced901fbd61e275ea608441ed"
@@ -56,7 +56,7 @@
     "src/components/layouts/WidgetEditor.js": "07766e5b29d81941bd0d8abe01a478ae9ac811d5d455ab5a9db6addbf5b75a60",
     "src/components/PropControl.js": "99e894806d6334778294239d4ff69f924aa8c4a57b61c2c46151342b7da157dd",
     "src/components/studioPanels.js": "7c6ebfe37d006b1c10479bd35e93c8534a3d82d72429a02fa3419da779859d95",
-    "src/components/studioParts.js": "27b5e06a08a93a57b7bdd18e40bc5ea8d367f645d5e24e7e259d120d650048e2",
+    "src/components/studioParts.js": "4e49d1702ea66868f889531c1b95a31c711a4dff69e562d5f4f84eb02181c71c",
     "src/components/studioStylePane.js": "8bedef4c5ec306bb6e594049230f2e861e98b468cf45530f0bc535dbfeb2b3c9",
     "src/components/WidgetPlayground.js": "3bc336efae2d69a36b4bee44c53d3113f2694185c48f352a817586daa2ab1c7c",
     "src/database/i18n.js": "6d53414a702904cd7359381add286a82a0b3ef96a5c4549302c630f87d5a68b6",
@@ -84,7 +84,7 @@
     "src/screens/HomeScreen.js": "c6081fd054cf908a3dddbcd2ad831ca17d48afc04a9628c72c19837797f419d7",
     "src/screens/ImagesScreen.js": "c2160a7f3a9c247e4ccb0852c7c489eeb31095b96d849afb95dccc90f5e31567",
     "src/screens/index.js": "853b6d022e639fef3f08ff0ddbd10150addf4bd6a3071df1730fda8fedb06601",
-    "src/screens/MarketplaceScreen.js": "4e1f0dba02edf929622c825ab99572e0682a75bd23baa15fabb3ac1fc5076e9a",
+    "src/screens/MarketplaceScreen.js": "67887f5b91841a2bfa71759d479eb6022082f20423b6225742221d7986eb5a30",
     "src/screens/PiecesScreen.js": "16f72a5c26d8bf7cecc6d64e159dce7474f785146a62f1c4565f0ba391dbb909",
     "src/screens/ProfileScreen.js": "4a241eeba18867fb1f1876725a1d07217fc29bc420d073dba6d66f941360c3ec",
     "src/screens/ProjectsScreen.js": "687e7a2fad6af57871068cb87082d182861108bd3510ea325ad35aa00c772b5a",

@@ -25,7 +25,7 @@ import {
     SnackBar
 } from 'flet-box';
 import { t } from '../database/i18n.js';
-import { CHILD_TYPES, CHILDREN_TYPES, CONTENT_SLOTS, childPropsFor, closeOverlayById, countNodes, createRealWidget, isPlaceholderImageNode, openOverlayById, registerOverlay, renderNodeWidget } from '../database/widgetPreview.js';
+import { CHILD_TYPES, CHILDREN_TYPES, CONTENT_SLOTS, childPropsFor, closeOverlayById, countNodes, createRealWidget, findNode, isPlaceholderImageNode, openOverlayById, registerOverlay, renderNodeWidget, resolveWidgetName } from '../database/widgetPreview.js';
 import { getProjectDatasets } from '../database/projects/index.js';
 import { clearActiveScreenCanvas, getScreens, openScreen } from '../database/projects/index.js';
 import { confirmAction } from './layouts/ConfirmDialog.js';
@@ -641,6 +641,26 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 siblingMaxW = Math.max(siblingMaxW, sibling.offsetLeft + sibling.offsetWidth + (parseFloat(siblingStyle.marginRight) || 0));
                 siblingMaxH = Math.max(siblingMaxH, sibling.offsetTop + sibling.offsetHeight + (parseFloat(siblingStyle.marginBottom) || 0));
             }
+            // Arrastrar un miembro de la multiselección mueve al grupo
+            // entero dentro del Stack (mismo delta); al soltar se confirma
+            // la posición de cada hermano, no solo la del agarrado.
+            const groupSiblings = [];
+            const selectedGroup = Array.isArray(handlers.selectedIds) ? handlers.selectedIds : [];
+            if (selectedGroup.includes(item.id) && selectedGroup.length > 1) {
+                for (const sibling of stackEl.children) {
+                    const siblingId = sibling.dataset?.fbNodeId;
+                    if (sibling === element || !siblingId || siblingId === item.id || !selectedGroup.includes(siblingId)) continue;
+                    const siblingRect = sibling.getBoundingClientRect();
+                    groupSiblings.push({
+                        el: sibling,
+                        id: siblingId,
+                        relLeft: siblingRect.left - stackRect.left,
+                        relTop: siblingRect.top - stackRect.top,
+                        width: siblingRect.width,
+                        height: siblingRect.height
+                    });
+                }
+            }
             // Guías inteligentes: al arrastrar, el widget se ajusta a los
             // bordes y centros de sus hermanos y del propio Stack (con una
             // línea visible en el punto de ajuste), además del tope de 4px
@@ -701,6 +721,9 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 lastLeft = Math.min(maxLeft, Math.max(0, lastLeft));
                 lastTop = Math.min(maxTop, Math.max(0, lastTop));
                 element.style.transform = `translate(${lastLeft - relLeft0}px, ${lastTop - relTop0}px)`;
+                for (const sibling of groupSiblings) {
+                    sibling.el.style.transform = `translate(${lastLeft - relLeft0}px, ${lastTop - relTop0}px)`;
+                }
                 if (!measureLabel) measureLabel = makeMeasurementLabel();
                 measureLabel.textContent = `x ${Math.round(lastLeft)} · y ${Math.round(lastTop)} · ${Math.round(startRect.width)} × ${Math.round(startRect.height)}`;
                 measureLabel.style.display = 'block';
@@ -720,6 +743,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 for (const ancestor of disabledAncestors) ancestor.draggable = true;
                 if (!movedFar || lastLeft === null) {
                     element.style.transform = '';
+                    for (const sibling of groupSiblings) sibling.el.style.transform = '';
                     return;
                 }
                 element.dataset.fbFreeDragged = '1';
@@ -735,6 +759,16 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                     _measureHeight: Math.round(startRect.height)
                 };
                 handlers.onSetProps?. (item.id, patch);
+                // El resto del grupo confirmado con el mismo delta.
+                for (const sibling of groupSiblings) {
+                    handlers.onSetProps?. (sibling.id, {
+                        top: Math.round(sibling.relTop + (lastTop - relTop0)),
+                        left: Math.round(sibling.relLeft + (lastLeft - relLeft0)),
+                        pos: 'absolute',
+                        _measureWidth: Math.round(sibling.width),
+                        _measureHeight: Math.round(sibling.height)
+                    });
+                }
                 // El transform se limpia DESPUÉS del commit: quitarlo antes
                 // dejaba ver el widget en su posición anterior durante el
                 // frame que tarda el repintado (un fantasma parpadeante en
@@ -742,6 +776,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
                 // salió del árbol o ya repintó en su nuevo sitio.
                 requestAnimationFrame(() => requestAnimationFrame(() => {
                     element.style.transform = '';
+                    for (const sibling of groupSiblings) sibling.el.style.transform = '';
                 }));
             };
             window.addEventListener('pointermove', move);
@@ -809,10 +844,29 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             : hugWidget ? 'fit-content' : inline ? 'auto' : '100%';
 
     const dropBox = DroppBox({
-        acceptGroups: canNest ? ['studio-widgets', 'studio.canvas'] : ['studio.canvas'],
+        // Dentro de una banda de chrome la zona interna acepta también el
+        // catálogo: si lo soltado es la pieza de la banda, onDrop delega en
+        // ella (sustituir); si no, anida/reordena como siempre. Sin esto la
+        // zona interna rechazaba el grupo y el drop se perdía en silencio.
+        acceptGroups: canNest || handlers.inChromeBand ? ['studio-widgets', 'studio.canvas'] : ['studio.canvas'],
         onDrop: (data, group, event) => {
             // DroppBox ya consume el evento en la zona más interna.
             if (!data) return;
+            // Dentro de una banda de chrome ocupada, la zona interna suele
+            // ganar al punto y se quedaba el drop (anidar en el AppBar).
+            // Si lo soltado ES la pieza de la banda, se delega en la banda
+            // para que sustituya, como manda el slot; el resto anida igual.
+            if (!preview && handlers.inChromeBand && handlers.onChromeDrop) {
+                const expected = handlers.inChromeBand === 'appBar' ? 'AppBar' : 'BottomNavigation';
+                const found = data.id ? findNode(handlers.canvasItems || [], data.id) : null;
+                const sourceType = found
+                    ? String(found.type || found.name || '')
+                    : resolveWidgetName(data.name || data.type);
+                if (sourceType === expected) {
+                    handlers.onChromeDrop(handlers.inChromeBand, data);
+                    return;
+                }
+            }
             if (data.id) {
                 if (data.id === item.id) return;
                 // Soltar sobre un contenedor lo mete dentro; soltar sobre un
@@ -834,7 +888,11 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         boxSizing: 'border-box',
         minWidth: inline && !hugWidget ? 96 : undefined,
         minHeight: canNest ? 48 : undefined,
-        padding: canNest ? 4 : 0,
+        // Sin padding interior: cada nivel de envoltorio encogía el widget
+        // frente a la vista previa (donde no hay envoltorio). El borde de
+        // edición sigue marcando la zona; el feedback de arrastre pinta
+        // el fondo activo, así que el aire interior no hace falta.
+        padding: 0,
         gap: canNest ? 4 : undefined,
         borderRadius: wrapRadius,
         // Fondo transparente: si el widget no trae bgColor, debe verse
@@ -890,7 +948,7 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
     // interno; ese envoltorio lleva el mismo minHeight que el drop (48 en
     // contenedores) para que en un widget vacío los tiradores inferiores no
     // caigan arriba solapados con los superiores.
-    return DraggBox({
+    const dragBoxEl = DraggBox({
         group: 'studio.canvas',
         data: { id: item.id, name: item.name, icon: item.icon },
         // En táctil, agarrar al mover (sin long-press) y sin ceder el
@@ -929,6 +987,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         },
         child: dropBox
     });
+    // El arrastre libre en grupo (multiselección) reconoce a los hermanos
+    // por este id en el DOM al moverlos juntos dentro de un Stack.
+    if (dragBoxEl) dragBoxEl.dataset.fbNodeId = item.id;
+    return dragBoxEl;
 };
 
 const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onEditText = null, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, fill = false, fillHeight = undefined, selectedId = '', selectedIds = [], preview = false, screenSelected = false, screenLayout = /** @type {any} */ ({}), isolateOverlay = null }) => {
@@ -1140,7 +1202,7 @@ const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, en
             activeBorderStyle: 'dashed',
             activeBorderWidth: 2,
             showFeedback: true,
-            child: droppedWidgetRow(item, { ...handlers, preview }, preview ? '' : selectedId, false, 0, false)
+            child: droppedWidgetRow(item, { ...handlers, preview, inChromeBand: slot }, preview ? '' : selectedId, false, 0, false)
         });
     }
     if (preview) return null;
@@ -1431,7 +1493,7 @@ const phoneStack = ({ items, handlers, selectedId = '', preview = false, showApp
 };
 
 export const phoneScreen = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) => {}, onEditText = null, onSelectScreen = () => {}, onMove = (...args) => {}, onReorder = (...args) => {}, onResize = (...args) => {}, onSetProps = (...args) => {}, onChromeDrop = null, selectedIds = [], device = 'Móvil', zoom = 100, selectedId = '', preview = false, fullscreen = false, showAppBar = false, showBottomNav = false, fab = null, showFab = false, drawer = null, showDrawer = false, screenLayout = {}, isolateOverlay = null, overlayStage = null } = {}) => {
-    const handlers = { onDrop, onSelect, onEditText, onSelectScreen, onMove, onReorder, onResize, onSetProps, onChromeDrop, selectedIds, drawerOpen: false };
+    const handlers = { onDrop, onSelect, onEditText, onSelectScreen, onMove, onReorder, onResize, onSetProps, onChromeDrop, selectedIds, canvasItems: items, drawerOpen: false };
     const stackHolder = Stack({ width: '100%', height: '100%', flex: 1, minHeight: 0, overflow: 'hidden' });
     const renderStack = () => {
         const drawerOpen = !!(handlers.drawerOpen && showDrawer && drawer);
