@@ -532,6 +532,33 @@ export const reorderNode = (nodes = [], sourceId = '', targetId = '') => {
     return current.map((item) => ({ ...item, children: reorderNode(item.children || [], sourceId, targetId) }));
 };
 
+// Reordena un grupo entero (multiselección) conservando su orden interno:
+// los ids deben ser hermanos; el bloque se inserta donde caería el primero
+// si se moviera solo (antes del destino una vez retirado el grupo). Devuelve
+// null si el grupo no comparte padre o el destino está dentro del grupo.
+export const reorderGroup = (nodes = [], ids = [], targetId = '') => {
+    const groupIds = (Array.isArray(ids) ? ids : []).filter(Boolean);
+    if (groupIds.length < 2 || !targetId || groupIds.includes(targetId)) return null;
+    let done = false;
+    const tryList = (list) => {
+        if (!groupIds.every((id) => list.some((item) => item.id === id))) return null;
+        const group = groupIds.map((id) => list.find((item) => item.id === id));
+        const rest = list.filter((item) => !groupIds.includes(item.id));
+        const to = rest.findIndex((item) => item.id === targetId);
+        if (to < 0) return null;
+        rest.splice(to, 0, ...group);
+        done = true;
+        return rest;
+    };
+    const walk = (list) => {
+        const direct = tryList(list);
+        if (direct) return direct;
+        return list.map((item) => ({ ...item, children: walk(item.children || []) }));
+    };
+    const next = walk(Array.isArray(nodes) ? nodes : []);
+    return done ? next : null;
+};
+
 // Una prop puede leer el diccionario de variables del gestor de eventos:
 // rows: "{{vars.pokemones.results}}" llega al widget como el array real. Un
 // placeholder de cadena entera conserva el tipo (array, objeto, número) y uno

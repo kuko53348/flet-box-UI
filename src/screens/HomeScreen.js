@@ -11,7 +11,7 @@ import { openScreenCode } from '../components/layouts/CodeModal.js';
 import { openStudioModal } from '../components/layouts/studioModals.js';
 import { getPublishModal } from '../components/layouts/MarketplacePublishModal.js';
 import { activeScreenChrome, getActiveScreenLayout, SCREEN_SELECTION_ID, setActiveChromeVisibility } from '../database/projects/index.js';
-import { ENTER_CONTENT_ON_DROP, appendNode, createNode, duplicateNode, findNode, isPlaceholderImageNode, moveNode, removeNode, reorderNode } from '../database/widgetPreview.js';
+import { ENTER_CONTENT_ON_DROP, appendNode, createNode, duplicateNode, findNode, isPlaceholderImageNode, moveNode, removeNode, reorderGroup, reorderNode } from '../database/widgetPreview.js';
 import { recordUndo, undo as historyUndo, redo as historyRedo } from '../database/projects/history.js';
 import { rememberInspector, restoreInspector } from '../components/layouts/inspectorScroll.js';
 import { confirmAction } from '../components/layouts/ConfirmDialog.js';
@@ -307,7 +307,14 @@ export const HomeScreen = () => {
         rememberInspector();
         setItems((previous) => {
             recordUndo(previous || []);
-            return reorderNode(previous || [], sourceId, targetId);
+            const current = previous || [];
+            // Con multiselección, el arrastre mueve el grupo entero en su
+            // orden interno en vez de solo el nodo agarrado.
+            if (effectiveMany.length > 1 && effectiveMany.includes(sourceId)) {
+                const grouped = reorderGroup(current, effectiveMany, targetId);
+                if (grouped) return grouped;
+            }
+            return reorderNode(current, sourceId, targetId);
         });
         restoreInspector();
     };

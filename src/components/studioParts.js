@@ -856,16 +856,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
             // ganar al punto y se quedaba el drop (anidar en el AppBar).
             // Si lo soltado ES la pieza de la banda, se delega en la banda
             // para que sustituya, como manda el slot; el resto anida igual.
-            if (!preview && handlers.inChromeBand && handlers.onChromeDrop) {
-                const expected = handlers.inChromeBand === 'appBar' ? 'AppBar' : 'BottomNavigation';
-                const found = data.id ? findNode(handlers.canvasItems || [], data.id) : null;
-                const sourceType = found
-                    ? String(found.type || found.name || '')
-                    : resolveWidgetName(data.name || data.type);
-                if (sourceType === expected) {
-                    handlers.onChromeDrop(handlers.inChromeBand, data);
-                    return;
-                }
+            if (!preview && handlers.inChromeBand && handlers.onChromeDrop
+                && chromeAccepts(handlers.inChromeBand, data, handlers)) {
+                handlers.onChromeDrop(handlers.inChromeBand, data);
+                return;
             }
             if (data.id) {
                 if (data.id === item.id) return;
@@ -905,6 +899,14 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         // sobre todo con radios grandes. El dashed queda solo en el feedback
         // de arrastre (activeBorderStyle), que es temporal.
         borderStyle: 'solid',
+        // El borde se compensa con márgenes negativos del mismo tamaño: la
+        // caja exterior ocupa lo mismo que el widget pintado (como en la app
+        // publicada, sin envoltorio) y el contorno no encoge el contenido
+        // nivel a nivel.
+        marginTop: selected ? '-2px' : '-1px',
+        marginRight: selected ? '-2px' : '-1px',
+        marginBottom: selected ? '-2px' : '-1px',
+        marginLeft: selected ? '-2px' : '-1px',
         activeBgColor: colors.primaryBg,
         activeBorderColor: colors.primary,
         activeBorderStyle: 'dashed',
@@ -1150,6 +1152,22 @@ const dropZone = ({ items = [], onDrop = (...args) => {}, onSelect = (...args) =
 // cuerpo queda entre las dos, así que lo que se arma es lo que se exporta.
 export const CHROME_SLOT_TYPES = { appBar: 'AppBar', bottomNav: 'BottomNavigation' };
 
+// Tipo de widget que trae un arrastre (catálogo por nombre, lienzo por id) y
+// si cabe en la banda dada. Lo usan el predicado `accept` de las bandas (sin
+// resaltar ni aceptar lo que no cabe) y la delegación de la zona interna.
+function chromeTypeOf(data, handlers) {
+    if (!data) return '';
+    if (data.id) {
+        const found = findNode(handlers?.canvasItems || [], data.id);
+        return String(found?.type || found?.name || '');
+    }
+    return resolveWidgetName(data.name || data.type);
+}
+
+function chromeAccepts(slot, data, handlers) {
+    return chromeTypeOf(data, handlers) === CHROME_SLOT_TYPES[slot];
+}
+
 // Separa el chrome del cuerpo. Un AppBar o una navbar nunca son contenido:
 // aunque el nodo viva en el mismo array del lienzo, se dibujan en su banda.
 export const splitChrome = (items = []) => {
@@ -1178,6 +1196,8 @@ const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, en
     if (item) {
         return DroppBox({
             acceptGroups: ['studio-widgets', 'studio.canvas'],
+            // Resaltado honesto: la banda solo se enciende con su propia pieza.
+            accept: (data) => chromeAccepts(slot, data, handlers),
             onDrop: (data) => {
                 if (!data) return;
                 // La banda solo admite su pieza: lo demás se rechaza con
@@ -1209,6 +1229,8 @@ const chromeBand = ({ slot, item, handlers, selectedId = '', preview = false, en
     const copy = CHROME_SLOT_COPY[slot];
     return DroppBox( /** @type {any} */ ({
         acceptGroups: ['studio-widgets', 'studio.canvas'],
+        // Resaltado honesto: la banda solo se enciende con su propia pieza.
+        accept: (data) => chromeAccepts(slot, data, handlers),
         onDrop: (data) => {
             if (!data) return;
             // La banda solo admite su pieza: lo demás se rechaza con
