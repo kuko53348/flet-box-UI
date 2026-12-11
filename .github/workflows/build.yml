@@ -136,6 +136,13 @@ jobs:
             echo "  ota:     web-only: no v* tag on $(git rev-parse --short HEAD), manifest left out"
           fi
 
+      # Static API fallback: Pages has no server, so the published site
+      # carries a snapshot of the catalog (components/templates JSON
+      # committed under tools/flet-box-ui-server/api-data, regenerated
+      # with snapshot-data.mjs). The app reads it when /api/* is absent.
+      - name: Copy catalog snapshot (static API fallback)
+        run: cp -r tools/flet-box-ui-server/api-data www/api-data
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:

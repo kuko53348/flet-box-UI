@@ -65,6 +65,18 @@ export const listComponents = async() => {
         if (!Array.isArray(data?.items)) throw new Error('Respuesta del marketplace no válida');
         return { items: data.items, offline: false };
     } catch (error) {
+        // Sin servidor (p. ej. el sitio estático en GitHub Pages) el
+        // catálogo se sirve como snapshot estático en api-data/, generado
+        // en el build desde los mismos datos que lee el servidor Node.
+        try {
+            const res = await fetch('./api-data/components.json');
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data?.items)) return { items: data.items, offline: true };
+            }
+        } catch {
+            // Sin snapshot tampoco: ejemplos locales de abajo.
+        }
         if (error?.response && error.response.status !== 404) throw error;
         return { items: FALLBACK, offline: true };
     }
@@ -91,6 +103,17 @@ export const listTemplates = async() => {
         if (!Array.isArray(data?.items)) throw new Error('Respuesta de plantillas no válida');
         return { items: data.items, offline: false };
     } catch (error) {
+        // Igual que el marketplace: sin servidor, el snapshot estático
+        // publicado en api-data/ (build de Pages) alimenta la sección.
+        try {
+            const res = await fetch('./api-data/templates.json');
+            if (res.ok) {
+                const data = await res.json();
+                if (Array.isArray(data?.items)) return { items: data.items, offline: true };
+            }
+        } catch {
+            // Sin snapshot tampoco: lista vacía.
+        }
         if (error?.response && error.response.status !== 404) throw error;
         return { items: [], offline: true };
     }
