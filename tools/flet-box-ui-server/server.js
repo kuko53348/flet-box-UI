@@ -19,7 +19,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 // actually contains an index.html; FLETBOX_APP_ROOT overrides both.
 const APP_ROOT = process.env.FLETBOX_APP_ROOT || [
   path.resolve(HERE, '../flet-box-UI'),
-  path.resolve(HERE, '..')
+  path.resolve(HERE, '..'),
+  path.resolve(HERE, '../..')
 ].find((candidate) => existsSync(path.join(candidate, 'index.html'))) || path.resolve(HERE, '..');
 const PROJECTS_ROOT = path.join(HERE, 'projects');
 const COMPONENTS_ROOT = path.join(HERE, 'components');
@@ -943,7 +944,7 @@ const SEED_COMPONENTS = [
   }
 ];
 
-const readJson = async (file, fallback) => {
+const readJson = async(file, fallback) => {
   try {
     return JSON.parse(await readFile(file, 'utf8'));
   } catch {
@@ -1055,7 +1056,7 @@ const safeExportName = (value) => String(value || 'mi-app')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'mi-app';
 
-const collectScaffoldFiles = async (root, relative = '') => {
+const collectScaffoldFiles = async(root, relative = '') => {
   const output = [];
   for (const entry of await readdir(path.join(root, relative), { withFileTypes: true })) {
     const filePath = path.posix.join(relative, entry.name);
@@ -1079,7 +1080,7 @@ const collectScaffoldFiles = async (root, relative = '') => {
   return output;
 };
 
-const createExportScaffold = async ({ appName, developer, domain, repository, version }) => {
+const createExportScaffold = async({ appName, developer, domain, repository, version }) => {
   const name = String(appName || 'Mi aplicación').replace(/[\r\n]+/g, ' ').trim().slice(0, 100);
   const slug = safeExportName(name);
   const repo = String(repository || '').trim();
@@ -1145,7 +1146,7 @@ const createExportScaffold = async ({ appName, developer, domain, repository, ve
   }
 };
 
-const writeState = async (state) => {
+const writeState = async(state) => {
   const projects = (Array.isArray(state?.projects) ? state.projects : []).map(cleanProject);
   await mkdir(PROJECTS_ROOT, { recursive: true });
 
@@ -1188,11 +1189,11 @@ const writeState = async (state) => {
   }
 };
 
-const readState = async () => {
+const readState = async() => {
   const index = await readJson(path.join(PROJECTS_ROOT, 'index.json'), null);
   const ids = Array.isArray(index?.projects)
     ? index.projects.map((item) => item.id)
-    : (await readdir(PROJECTS_ROOT, { withFileTypes: true }).catch(() => []))
+    : (await readdir(PROJECTS_ROOT, { withFileTypes: true }).catch (() => []))
         .filter((entry) => entry.isDirectory())
         .map((entry) => entry.name);
 
@@ -1212,7 +1213,7 @@ const readState = async () => {
 // .js para que se pueda copiar tal cual a una app real.
 const componentMeta = ({ code, ...meta }) => meta;
 
-const writeComponentIndex = async (items) => {
+const writeComponentIndex = async(items) => {
   await mkdir(COMPONENTS_ROOT, { recursive: true });
   await writeFile(
     COMPONENT_INDEX,
@@ -1220,7 +1221,7 @@ const writeComponentIndex = async (items) => {
   );
 };
 
-const readComponents = async () => {
+const readComponents = async() => {
   await mkdir(COMPONENTS_ROOT, { recursive: true });
   let meta = await readJson(COMPONENT_INDEX, null);
   if (!Array.isArray(meta)) {
@@ -1235,7 +1236,7 @@ const readComponents = async () => {
     const code = await readFile(
       path.join(COMPONENTS_ROOT, `${safeId(entry.id)}.js`),
       'utf8'
-    ).catch(() => '');
+    ).catch (() => '');
     items.push({ ...entry, downloads: Number(entry.downloads || 0), code });
   }
   return items.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
@@ -1244,13 +1245,13 @@ const readComponents = async () => {
 let componentQueue = Promise.resolve();
 const queueComponent = (task) => {
   const run = componentQueue.then(task, task);
-  componentQueue = run.catch((error) => {
+  componentQueue = run.catch ((error) => {
     console.error('No se pudo actualizar el marketplace:', error);
   });
   return run;
 };
 
-const saveComponent = async (payload = {}) => {
+const saveComponent = async(payload = {}) => {
   const items = await readComponents();
   const id = safeId(payload.id || `component-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
   const code = String(payload.code || '').slice(0, 20000);
@@ -1283,7 +1284,7 @@ const saveComponent = async (payload = {}) => {
   return { ...meta, code };
 };
 
-const touchComponent = async (id) => {
+const touchComponent = async(id) => {
   const target = safeId(id);
   const items = await readComponents();
   const found = items.find((item) => item.id === target);
@@ -1293,7 +1294,7 @@ const touchComponent = async (id) => {
   return found;
 };
 
-const removeComponent = async (id) => {
+const removeComponent = async(id) => {
   const target = safeId(id);
   const items = await readComponents();
   if (!items.some((item) => item.id === target)) return false;
@@ -1308,7 +1309,7 @@ const removeComponent = async (id) => {
 // pero su árbol es la composición entera de una screen, no una pieza suelta.
 const templateMeta = ({ code, ...meta }) => meta;
 
-const writeTemplateIndex = async (items) => {
+const writeTemplateIndex = async(items) => {
   await mkdir(TEMPLATES_ROOT, { recursive: true });
   await writeFile(
     TEMPLATE_INDEX,
@@ -1316,7 +1317,7 @@ const writeTemplateIndex = async (items) => {
   );
 };
 
-const readTemplates = async () => {
+const readTemplates = async() => {
   await mkdir(TEMPLATES_ROOT, { recursive: true });
   let meta = await readJson(TEMPLATE_INDEX, null);
   if (!Array.isArray(meta)) {
@@ -1328,7 +1329,7 @@ const readTemplates = async () => {
     const code = await readFile(
       path.join(TEMPLATES_ROOT, `${safeId(entry.id)}.js`),
       'utf8'
-    ).catch(() => '');
+    ).catch (() => '');
     items.push({ ...entry, downloads: Number(entry.downloads || 0), code });
   }
   return items.sort((a, b) =>
@@ -1340,7 +1341,7 @@ const cleanTemplateList = (value, transform) => (Array.isArray(value) ? value : 
   .map((entry) => transform(String(entry || '').trim()))
   .filter(Boolean);
 
-const saveTemplate = async (payload = {}) => {
+const saveTemplate = async(payload = {}) => {
   const items = await readTemplates();
   const id = safeId(payload.id || `template-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
   const code = String(payload.code || '').slice(0, 80000);
@@ -1373,7 +1374,7 @@ const saveTemplate = async (payload = {}) => {
   return { ...meta, code };
 };
 
-const touchTemplate = async (id) => {
+const touchTemplate = async(id) => {
   const target = safeId(id);
   const items = await readTemplates();
   const found = items.find((item) => item.id === target);
@@ -1383,7 +1384,7 @@ const touchTemplate = async (id) => {
   return found;
 };
 
-const removeTemplate = async (id) => {
+const removeTemplate = async(id) => {
   const target = safeId(id);
   const items = await readTemplates();
   if (!items.some((item) => item.id === target)) return false;
@@ -1394,7 +1395,7 @@ const removeTemplate = async (id) => {
 
 let writeQueue = Promise.resolve();
 const queueWrite = (state) => {
-  writeQueue = writeQueue.then(() => writeState(state)).catch((error) => {
+  writeQueue = writeQueue.then(() => writeState(state)).catch ((error) => {
     console.error('No se pudo guardar el estado:', error);
     throw error;
   });
@@ -1414,7 +1415,7 @@ const resolveAppFile = (urlPath) => {
   return resolved;
 };
 
-const serveApp = async (req, res) => {
+const serveApp = async(req, res) => {
   const requested = resolveAppFile(new URL(req.url, 'http://localhost').pathname);
   if (!requested) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -1463,7 +1464,7 @@ const routes = Api({
   },
   '/api/export-scaffold': {
     POST: {
-      handler: async ({ appName, developer, domain, repository, version }) => {
+      handler: async({ appName, developer, domain, repository, version }) => {
         try {
           return await createExportScaffold({ appName, developer, domain, repository, version });
         } catch (error) {
@@ -1476,7 +1477,7 @@ const routes = Api({
   },
   '/api/components': {
     GET: {
-      handler: async () => ({ items: await readComponents() }),
+      handler: async() => ({ items: await readComponents() }),
       tag: 'marketplace',
       description: 'Lista los componentes publicados con su código'
     },
@@ -1508,7 +1509,7 @@ const routes = Api({
   },
   '/api/components/:id': {
     GET: {
-      handler: async ({ id }) => {
+      handler: async({ id }) => {
         const items = await readComponents();
         const item = items.find((entry) => entry.id === safeId(id));
         return item ? { item, code: item.code } : { error: 'Componente no encontrado' };
@@ -1525,7 +1526,7 @@ const routes = Api({
   },
   '/api/templates': {
     GET: {
-      handler: async () => ({ items: await readTemplates() }),
+      handler: async() => ({ items: await readTemplates() }),
       tag: 'marketplace',
       description: 'Lista las plantillas de pantalla completa con su código'
     },
@@ -1561,7 +1562,7 @@ const routes = Api({
   },
   '/api/templates/:id': {
     GET: {
-      handler: async ({ id }) => {
+      handler: async({ id }) => {
         const items = await readTemplates();
         const item = items.find((entry) => entry.id === safeId(id));
         return item ? { item, code: item.code } : { error: 'Plantilla no encontrada' };

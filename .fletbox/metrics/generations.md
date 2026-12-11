@@ -765,3 +765,6 @@ findings back.
 | 2026-12-11T02:01:30.324Z | flet-box-UI | ✓ | — | — |
 | 2026-12-11T20:24:10.997Z | flet-box-UI | ✓ | — | — |
 | 2026-12-11T20:25:02.955Z | flet-box-UI | ✓ | — | — |
+| 2026-12-11T20:55:20.146Z | flet-box-UI | ✗ | format, structure | FORMAT_NEEDED, SOURCE_OUTSIDE_ROOT |
+| 2026-12-11T20:55:45.494Z | flet-box-UI | ✗ | structure | SOURCE_OUTSIDE_ROOT |
+| 2026-12-11T20:57:03.009Z | flet-box-UI | ✓ | — | — |

@@ -1,0 +1,886 @@
+[
+ {
+  "id": "component-starter-aurelia-profile",
+  "name": "Aurelia · Perfil creativo",
+  "description": "Tarjeta editorial de perfil para portfolios, estudios y páginas de autor.",
+  "tags": [
+   "perfil",
+   "portfolio",
+   "editorial"
+  ],
+  "category": "component",
+  "author": "FletBox Studio",
+  "createdAt": 1796331631241,
+  "updatedAt": 1796331631241,
+  "downloads": 0,
+  "code": "import { Container, Column, Row, Text, Icon, colors } from 'flet-box';\n\nexport default () => Container({\n  width: '100%', padding: 20, borderRadius: 18, backgroundColor: colors.surface,\n  child: Column({ gap: 14, children: [\n    Row({ gap: 12, alignItems: 'center', children: [\n      Container({ width: 48, height: 48, borderRadius: 16, backgroundColor: colors.primaryBg, child: Icon({ name: 'person', size: 24, color: colors.primary }) }),\n      Column({ gap: 2, children: [\n        Text({ text: 'AURELIA VANCE', size: 18, weight: 700, color: colors.text }),\n        Text({ text: 'Jewelry Designer & Goldsmith', size: 13, color: colors.info })\n      ] })\n    ] }),\n    Text({ text: 'Diseño piezas con carácter, hechas para acompañar historias.', size: 13, color: colors.textSecondary }),\n    Row({ gap: 8, children: [\n      Text({ text: 'atelier@aureliavance.co', size: 12, color: colors.textSecondary }),\n      Text({ text: '· Paris', size: 12, color: colors.textSecondary })\n    ] })\n  ] })\n});\n",
+  "tree": {
+   "id": "aurelia-root",
+   "name": "Container",
+   "type": "Container",
+   "icon": "crop_square",
+   "family": "Layout",
+   "props": {
+    "width": "100%",
+    "padding": 20,
+    "borderRadius": 18,
+    "backgroundColor": "#18181b"
+   },
+   "children": [
+    {
+     "id": "aurelia-content",
+     "name": "Column",
+     "type": "Column",
+     "icon": "view_column",
+     "family": "Layout",
+     "props": {
+      "gap": 14
+     },
+     "children": [
+      {
+       "id": "aurelia-heading",
+       "name": "Row",
+       "type": "Row",
+       "icon": "view_stream",
+       "family": "Layout",
+       "props": {
+        "gap": 12,
+        "alignItems": "center"
+       },
+       "children": [
+        {
+         "id": "aurelia-avatar",
+         "name": "Container",
+         "type": "Container",
+         "icon": "crop_square",
+         "family": "Layout",
+         "props": {
+          "width": 48,
+          "height": 48,
+          "borderRadius": 16,
+          "backgroundColor": "#27272a"
+         },
+         "children": [
+          {
+           "id": "aurelia-person",
+           "name": "Icon",
+           "type": "Icon",
+           "icon": "emoji_objects",
+           "family": "Basic",
+           "props": {
+            "name": "person",
+            "size": 24,
+            "color": "#fafafa"
+           },
+           "children": []
+          }
+         ]
+        },
+        {
+         "id": "aurelia-names",
+         "name": "Column",
+         "type": "Column",
+         "icon": "view_column",
+         "family": "Layout",
+         "props": {
+          "gap": 2
+         },
+         "children": [
+          {
+           "id": "aurelia-name",
+           "name": "Text",
+           "type": "Text",
+           "icon": "text_fields",
+           "family": "Basic",
+           "props": {
+            "text": "AURELIA VANCE",
+            "size": 18,
+            "weight": 700,
+            "color": "#fafafa"
+           },
+           "children": []
+          },
+          {
+           "id": "aurelia-role",
+           "name": "Text",
+           "type": "Text",
+           "icon": "text_fields",
+           "family": "Basic",
+           "props": {
+            "text": "Jewelry Designer & Goldsmith",
+            "size": 13,
+            "weight": 500,
+            "color": "#60a5fa"
+           },
+           "children": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "aurelia-bio",
+       "name": "Text",
+       "type": "Text",
+       "icon": "text_fields",
+       "family": "Basic",
+       "props": {
+        "text": "Diseño piezas con carácter, hechas para acompañar historias.",
+        "size": 13,
+        "weight": 400,
+        "color": "#a1a1aa"
+       },
+       "children": []
+      },
+      {
+       "id": "aurelia-contact",
+       "name": "Row",
+       "type": "Row",
+       "icon": "view_stream",
+       "family": "Layout",
+       "props": {
+        "gap": 8
+       },
+       "children": [
+        {
+         "id": "aurelia-email",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "atelier@aureliavance.co",
+          "size": 12,
+          "weight": 400,
+          "color": "#a1a1aa"
+         },
+         "children": []
+        },
+        {
+         "id": "aurelia-location",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "· Paris",
+          "size": 12,
+          "weight": 400,
+          "color": "#a1a1aa"
+         },
+         "children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "component-starter-noir-product",
+  "name": "Noir · Producto boutique",
+  "description": "Tarjeta de producto con jerarquía de precio y acción de compra.",
+  "tags": [
+   "tienda",
+   "producto",
+   "commerce"
+  ],
+  "category": "component",
+  "author": "FletBox Studio",
+  "createdAt": 1796331631240,
+  "updatedAt": 1796331631240,
+  "downloads": 0,
+  "code": "import { Container, Column, Row, Text, Button, colors } from 'flet-box';\n\nexport default () => Container({\n  width: '100%', padding: 18, borderRadius: 18, backgroundColor: colors.surface,\n  child: Column({ gap: 12, children: [\n    Container({ height: 116, borderRadius: 14, backgroundColor: colors.primaryBg, alignItems: 'center', justifyContent: 'center', child: Text({ text: 'ATELIER  /  Nº 04', size: 13, weight: 700, color: colors.textSecondary }) }),\n    Text({ text: 'Lámpara Sora', size: 19, weight: 700, color: colors.text }),\n    Text({ text: 'Cerámica artesanal · edición limitada', size: 13, color: colors.textSecondary }),\n    Row({ alignItems: 'center', justifyContent: 'space-between', children: [\n      Text({ text: '$ 84.900', size: 20, weight: 700, color: colors.text }),\n      Button({ text: 'Agregar', iconLeft: 'shopping_bag', bgColor: colors.primary, color: colors.onPrimary, height: 44 })\n    ] })\n  ] })\n});\n",
+  "tree": {
+   "id": "noir-root",
+   "name": "Container",
+   "type": "Container",
+   "icon": "crop_square",
+   "family": "Layout",
+   "props": {
+    "width": "100%",
+    "padding": 18,
+    "borderRadius": 18,
+    "backgroundColor": "#18181b"
+   },
+   "children": [
+    {
+     "id": "noir-content",
+     "name": "Column",
+     "type": "Column",
+     "icon": "view_column",
+     "family": "Layout",
+     "props": {
+      "gap": 12
+     },
+     "children": [
+      {
+       "id": "noir-artwork",
+       "name": "Container",
+       "type": "Container",
+       "icon": "crop_square",
+       "family": "Layout",
+       "props": {
+        "height": 116,
+        "borderRadius": 14,
+        "backgroundColor": "#27272a",
+        "alignItems": "center",
+        "justifyContent": "center"
+       },
+       "children": [
+        {
+         "id": "noir-edition",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "ATELIER  /  Nº 04",
+          "size": 13,
+          "weight": 700,
+          "color": "#a1a1aa"
+         },
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "noir-name",
+       "name": "Text",
+       "type": "Text",
+       "icon": "text_fields",
+       "family": "Basic",
+       "props": {
+        "text": "Lámpara Sora",
+        "size": 19,
+        "weight": 700,
+        "color": "#fafafa"
+       },
+       "children": []
+      },
+      {
+       "id": "noir-description",
+       "name": "Text",
+       "type": "Text",
+       "icon": "text_fields",
+       "family": "Basic",
+       "props": {
+        "text": "Cerámica artesanal · edición limitada",
+        "size": 13,
+        "weight": 400,
+        "color": "#a1a1aa"
+       },
+       "children": []
+      },
+      {
+       "id": "noir-buy-row",
+       "name": "Row",
+       "type": "Row",
+       "icon": "view_stream",
+       "family": "Layout",
+       "props": {
+        "gap": 12,
+        "alignItems": "center",
+        "justifyContent": "space-between"
+       },
+       "children": [
+        {
+         "id": "noir-price",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "$ 84.900",
+          "size": 20,
+          "weight": 700,
+          "color": "#fafafa"
+         },
+         "children": []
+        },
+        {
+         "id": "noir-add",
+         "name": "Button",
+         "type": "Button",
+         "icon": "smart_button",
+         "family": "Input",
+         "props": {
+          "text": "Agregar",
+          "iconLeft": "shopping_bag",
+          "bgColor": "#fafafa",
+          "color": "#09090b",
+          "height": 44
+         },
+         "children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "component-starter-orbit-metric",
+  "name": "Orbit · Métrica de ingresos",
+  "description": "Tarjeta de dashboard con cifra principal, variación y gráfico compacto.",
+  "tags": [
+   "dashboard",
+   "métrica",
+   "finanzas"
+  ],
+  "category": "component",
+  "author": "FletBox Studio",
+  "createdAt": 1796331631239,
+  "updatedAt": 1796331631239,
+  "downloads": 0,
+  "code": "import { Container, Column, Row, Text, Icon, colors } from 'flet-box';\n\nexport default () => Container({\n  width: '100%', padding: 18, borderRadius: 18, backgroundColor: colors.surface,\n  child: Column({ gap: 14, children: [\n    Row({ alignItems: 'center', justifyContent: 'space-between', children: [\n      Text({ text: 'INGRESOS TOTALES', size: 11, weight: 700, color: colors.textSecondary }),\n      Icon({ name: 'trending_up', size: 18, color: colors.success })\n    ] }),\n    Text({ text: '$24.680', size: 30, weight: 700, color: colors.text }),\n    Row({ gap: 6, alignItems: 'center', children: [\n      Text({ text: '+12,8%', size: 12, weight: 700, color: colors.success }),\n      Text({ text: 'respecto al mes pasado', size: 12, color: colors.textSecondary })\n    ] }),\n    Row({ gap: 6, alignItems: 'end', children: [24, 38, 30, 54, 42, 68, 58].map((height, index) => Container({ flex: 1, height, borderRadius: 4, backgroundColor: index === 5 ? colors.success : colors.primaryBg })) })\n  ] })\n});\n",
+  "tree": {
+   "id": "orbit-root",
+   "name": "Container",
+   "type": "Container",
+   "icon": "crop_square",
+   "family": "Layout",
+   "props": {
+    "width": "100%",
+    "padding": 18,
+    "borderRadius": 18,
+    "backgroundColor": "#18181b"
+   },
+   "children": [
+    {
+     "id": "orbit-content",
+     "name": "Column",
+     "type": "Column",
+     "icon": "view_column",
+     "family": "Layout",
+     "props": {
+      "gap": 14
+     },
+     "children": [
+      {
+       "id": "orbit-heading",
+       "name": "Row",
+       "type": "Row",
+       "icon": "view_stream",
+       "family": "Layout",
+       "props": {
+        "gap": 8,
+        "alignItems": "center",
+        "justifyContent": "space-between"
+       },
+       "children": [
+        {
+         "id": "orbit-label",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "INGRESOS TOTALES",
+          "size": 11,
+          "weight": 700,
+          "color": "#a1a1aa"
+         },
+         "children": []
+        },
+        {
+         "id": "orbit-trend-icon",
+         "name": "Icon",
+         "type": "Icon",
+         "icon": "emoji_objects",
+         "family": "Basic",
+         "props": {
+          "name": "trending_up",
+          "size": 18,
+          "color": "#10b981"
+         },
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "orbit-value",
+       "name": "Text",
+       "type": "Text",
+       "icon": "text_fields",
+       "family": "Basic",
+       "props": {
+        "text": "$24.680",
+        "size": 30,
+        "weight": 700,
+        "color": "#fafafa"
+       },
+       "children": []
+      },
+      {
+       "id": "orbit-growth",
+       "name": "Row",
+       "type": "Row",
+       "icon": "view_stream",
+       "family": "Layout",
+       "props": {
+        "gap": 6,
+        "alignItems": "center"
+       },
+       "children": [
+        {
+         "id": "orbit-growth-value",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "+12,8%",
+          "size": 12,
+          "weight": 700,
+          "color": "#10b981"
+         },
+         "children": []
+        },
+        {
+         "id": "orbit-growth-copy",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "respecto al mes pasado",
+          "size": 12,
+          "weight": 400,
+          "color": "#a1a1aa"
+         },
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "orbit-bars",
+       "name": "Row",
+       "type": "Row",
+       "icon": "view_stream",
+       "family": "Layout",
+       "props": {
+        "gap": 6,
+        "alignItems": "end"
+       },
+       "children": [
+        {
+         "id": "orbit-bar-0",
+         "name": "Container",
+         "type": "Container",
+         "icon": "crop_square",
+         "family": "Layout",
+         "props": {
+          "flex": 1,
+          "height": 24,
+          "borderRadius": 4,
+          "backgroundColor": "#27272a"
+         },
+         "children": []
+        },
+        {
+         "id": "orbit-bar-1",
+         "name": "Container",
+         "type": "Container",
+         "icon": "crop_square",
+         "family": "Layout",
+         "props": {
+          "flex": 1,
+          "height": 38,
+          "borderRadius": 4,
+          "backgroundColor": "#27272a"
+         },
+         "children": []
+        },
+        {
+         "id": "orbit-bar-2",
+         "name": "Container",
+         "type": "Container",
+         "icon": "crop_square",
+         "family": "Layout",
+         "props": {
+          "flex": 1,
+          "height": 30,
+          "borderRadius": 4,
+          "backgroundColor": "#27272a"
+         },
+         "children": []
+        },
+        {
+         "id": "orbit-bar-3",
+         "name": "Container",
+         "type": "Container",
+         "icon": "crop_square",
+         "family": "Layout",
+         "props": {
+          "flex": 1,
+          "height": 54,
+          "borderRadius": 4,
+          "backgroundColor": "#27272a"
+         },
+         "children": []
+        },
+        {
+         "id": "orbit-bar-4",
+         "name": "Container",
+         "type": "Container",
+         "icon": "crop_square",
+         "family": "Layout",
+         "props": {
+          "flex": 1,
+          "height": 42,
+          "borderRadius": 4,
+          "backgroundColor": "#27272a"
+         },
+         "children": []
+        },
+        {
+         "id": "orbit-bar-5",
+         "name": "Container",
+         "type": "Container",
+         "icon": "crop_square",
+         "family": "Layout",
+         "props": {
+          "flex": 1,
+          "height": 68,
+          "borderRadius": 4,
+          "backgroundColor": "#10b981"
+         },
+         "children": []
+        },
+        {
+         "id": "orbit-bar-6",
+         "name": "Container",
+         "type": "Container",
+         "icon": "crop_square",
+         "family": "Layout",
+         "props": {
+          "flex": 1,
+          "height": 58,
+          "borderRadius": 4,
+          "backgroundColor": "#27272a"
+         },
+         "children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "component-starter-nocturne-event",
+  "name": "Nocturne · Entrada de evento",
+  "description": "Pieza promocional para conciertos, lanzamientos y eventos nocturnos.",
+  "tags": [
+   "evento",
+   "música",
+   "ticket"
+  ],
+  "category": "component",
+  "author": "FletBox Studio",
+  "createdAt": 1796331631238,
+  "updatedAt": 1796331631238,
+  "downloads": 0,
+  "code": "import { Container, Column, Row, Text, Button, colors } from 'flet-box';\n\nexport default () => Container({\n  width: '100%', padding: 20, borderRadius: 18, backgroundColor: colors.infoBg,\n  child: Column({ gap: 14, children: [\n    Row({ justifyContent: 'space-between', children: [\n      Text({ text: 'SÁBADO · 21:30', size: 11, weight: 700, color: colors.infoStrong }),\n      Text({ text: 'SANTIAGO', size: 11, weight: 700, color: colors.textSecondary })\n    ] }),\n    Text({ text: 'MIDNIGHT SESSIONS', size: 28, weight: 700, color: colors.text }),\n    Text({ text: 'Una noche de música, visuales y nuevos sonidos.', size: 13, color: colors.textSecondary }),\n    Button({ text: 'Ver entradas', iconLeft: 'confirmation_number', bgColor: colors.primary, color: colors.onPrimary, height: 44 })\n  ] })\n});\n",
+  "tree": {
+   "id": "nocturne-root",
+   "name": "Container",
+   "type": "Container",
+   "icon": "crop_square",
+   "family": "Layout",
+   "props": {
+    "width": "100%",
+    "padding": 20,
+    "borderRadius": 18,
+    "backgroundColor": "#12263c"
+   },
+   "children": [
+    {
+     "id": "nocturne-content",
+     "name": "Column",
+     "type": "Column",
+     "icon": "view_column",
+     "family": "Layout",
+     "props": {
+      "gap": 14
+     },
+     "children": [
+      {
+       "id": "nocturne-meta",
+       "name": "Row",
+       "type": "Row",
+       "icon": "view_stream",
+       "family": "Layout",
+       "props": {
+        "gap": 8,
+        "justifyContent": "space-between"
+       },
+       "children": [
+        {
+         "id": "nocturne-date",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "SÁBADO · 21:30",
+          "size": 11,
+          "weight": 700,
+          "color": "#93c5fd"
+         },
+         "children": []
+        },
+        {
+         "id": "nocturne-city",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "SANTIAGO",
+          "size": 11,
+          "weight": 700,
+          "color": "#a1a1aa"
+         },
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "nocturne-title",
+       "name": "Text",
+       "type": "Text",
+       "icon": "text_fields",
+       "family": "Basic",
+       "props": {
+        "text": "MIDNIGHT SESSIONS",
+        "size": 28,
+        "weight": 700,
+        "color": "#fafafa"
+       },
+       "children": []
+      },
+      {
+       "id": "nocturne-copy",
+       "name": "Text",
+       "type": "Text",
+       "icon": "text_fields",
+       "family": "Basic",
+       "props": {
+        "text": "Una noche de música, visuales y nuevos sonidos.",
+        "size": 13,
+        "weight": 400,
+        "color": "#a1a1aa"
+       },
+       "children": []
+      },
+      {
+       "id": "nocturne-ticket",
+       "name": "Button",
+       "type": "Button",
+       "icon": "smart_button",
+       "family": "Input",
+       "props": {
+        "text": "Ver entradas",
+        "iconLeft": "confirmation_number",
+        "bgColor": "#fafafa",
+        "color": "#09090b",
+        "height": 44
+       },
+       "children": []
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "component-starter-sol-reservation",
+  "name": "Casa Sol · Reserva destacada",
+  "description": "Tarjeta editorial de alojamiento con ubicación, valoración y llamada a reservar.",
+  "tags": [
+   "viajes",
+   "reserva",
+   "hospitality"
+  ],
+  "category": "component",
+  "author": "FletBox Studio",
+  "createdAt": 1796331631237,
+  "updatedAt": 1796331631237,
+  "downloads": 0,
+  "code": "import { Container, Column, Row, Text, Icon, Button, colors } from 'flet-box';\n\nexport default () => Container({\n  width: '100%', padding: 18, borderRadius: 18, backgroundColor: colors.surface,\n  child: Column({ gap: 12, children: [\n    Container({ height: 104, borderRadius: 14, backgroundColor: colors.successBg, alignItems: 'center', justifyContent: 'center', child: Icon({ name: 'landscape', size: 34, color: colors.successStrong }) }),\n    Row({ alignItems: 'center', justifyContent: 'space-between', children: [\n      Text({ text: 'VALLE DEL ELQUI', size: 11, weight: 700, color: colors.textSecondary }),\n      Text({ text: '★ 4,96', size: 12, weight: 700, color: colors.warningStrong })\n    ] }),\n    Text({ text: 'Casa Sol', size: 20, weight: 700, color: colors.text }),\n    Text({ text: '2 huéspedes · 1 dormitorio · piscina privada', size: 12, color: colors.textSecondary }),\n    Row({ alignItems: 'center', justifyContent: 'space-between', children: [\n      Text({ text: '$ 92.000 / noche', size: 14, weight: 700, color: colors.text }),\n      Button({ text: 'Reservar', iconLeft: 'arrow_forward', bgColor: colors.primary, color: colors.onPrimary, height: 44 })\n    ] })\n  ] })\n});\n",
+  "tree": {
+   "id": "sol-root",
+   "name": "Container",
+   "type": "Container",
+   "icon": "crop_square",
+   "family": "Layout",
+   "props": {
+    "width": "100%",
+    "padding": 18,
+    "borderRadius": 18,
+    "backgroundColor": "#18181b"
+   },
+   "children": [
+    {
+     "id": "sol-content",
+     "name": "Column",
+     "type": "Column",
+     "icon": "view_column",
+     "family": "Layout",
+     "props": {
+      "gap": 12
+     },
+     "children": [
+      {
+       "id": "sol-landscape",
+       "name": "Container",
+       "type": "Container",
+       "icon": "crop_square",
+       "family": "Layout",
+       "props": {
+        "height": 104,
+        "borderRadius": 14,
+        "backgroundColor": "#0c2f22",
+        "alignItems": "center",
+        "justifyContent": "center"
+       },
+       "children": [
+        {
+         "id": "sol-icon",
+         "name": "Icon",
+         "type": "Icon",
+         "icon": "emoji_objects",
+         "family": "Basic",
+         "props": {
+          "name": "landscape",
+          "size": 34,
+          "color": "#34d399"
+         },
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "sol-meta",
+       "name": "Row",
+       "type": "Row",
+       "icon": "view_stream",
+       "family": "Layout",
+       "props": {
+        "gap": 8,
+        "alignItems": "center",
+        "justifyContent": "space-between"
+       },
+       "children": [
+        {
+         "id": "sol-place",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "VALLE DEL ELQUI",
+          "size": 11,
+          "weight": 700,
+          "color": "#a1a1aa"
+         },
+         "children": []
+        },
+        {
+         "id": "sol-rating",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "★ 4,96",
+          "size": 12,
+          "weight": 700,
+          "color": "#fcd34d"
+         },
+         "children": []
+        }
+       ]
+      },
+      {
+       "id": "sol-name",
+       "name": "Text",
+       "type": "Text",
+       "icon": "text_fields",
+       "family": "Basic",
+       "props": {
+        "text": "Casa Sol",
+        "size": 20,
+        "weight": 700,
+        "color": "#fafafa"
+       },
+       "children": []
+      },
+      {
+       "id": "sol-details",
+       "name": "Text",
+       "type": "Text",
+       "icon": "text_fields",
+       "family": "Basic",
+       "props": {
+        "text": "2 huéspedes · 1 dormitorio · piscina privada",
+        "size": 12,
+        "weight": 400,
+        "color": "#a1a1aa"
+       },
+       "children": []
+      },
+      {
+       "id": "sol-book",
+       "name": "Row",
+       "type": "Row",
+       "icon": "view_stream",
+       "family": "Layout",
+       "props": {
+        "gap": 8,
+        "alignItems": "center",
+        "justifyContent": "space-between"
+       },
+       "children": [
+        {
+         "id": "sol-price",
+         "name": "Text",
+         "type": "Text",
+         "icon": "text_fields",
+         "family": "Basic",
+         "props": {
+          "text": "$ 92.000 / noche",
+          "size": 14,
+          "weight": 700,
+          "color": "#fafafa"
+         },
+         "children": []
+        },
+        {
+         "id": "sol-reserve",
+         "name": "Button",
+         "type": "Button",
+         "icon": "smart_button",
+         "family": "Input",
+         "props": {
+          "text": "Reservar",
+          "iconLeft": "arrow_forward",
+          "bgColor": "#fafafa",
+          "color": "#09090b",
+          "height": 44
+         },
+         "children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+]

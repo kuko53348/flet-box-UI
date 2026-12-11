@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-12-11T20:24:58.862Z",
+  "builtAt": "2026-12-11T20:56:59.160Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "a1018c4815fe48c78b2af7cbbb0f8bbe4f857d6be9314264eaebc7bd70e346de",
+  "indexHash": "15fe0df970ddd32dcaf73834b236207c860b7e76fe0d53c1ad02da16c09910a0",
   "chunkCount": 907,
   "framework": {
     "version": "1.1.3",
