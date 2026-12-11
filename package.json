@@ -35,10 +35,11 @@
     "@capacitor/android": "^7.0.0",
     "@capacitor/core": "^7.0.0",
     "@capacitor/ios": "^7.0.0",
-    "flet-box": "1.1.3"
+    "flet-box": "^1.1.5"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.0.0",
+    "esbuild": "^0.28.2",
     "sharp": "^0.35.5"
   },
   "engines": {

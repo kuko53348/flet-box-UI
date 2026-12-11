@@ -172,10 +172,15 @@ export const useActionHandler = (action) => {
                     // setState global no expuesto directamente, usar el hook del builder
                     console.warn('setState requiere integración con el store del builder');
                     break;
-                case 'custom':
-                    // eslint-disable-next-line no-eval
-                    eval(cfg.code);
+                case 'custom': {
+                    // Sin eval directo (esbuild lo marca y el bundler puede
+                    // romperlo): el código del usuario corre en un ámbito
+                    // explícito con las utilidades del builder, no en el
+                    // del módulo. Lo que no esté en `scope` cae al global.
+                    const runCustom = new Function('scope', `with (scope) {\n${cfg.code || ''}\n}`);
+                    runCustom({ cfg, config: cfg, action, type, goTo, openScreen, getScreens, SnackBar, openDrawer, closeDrawer, window, console });
                     break;
+                }
             }
         } catch (error) {
             console.error('Error ejecutando acción:', error);
