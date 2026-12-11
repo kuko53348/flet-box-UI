@@ -1,0 +1,66 @@
+name: Studio server (smoke)
+
+# Runs the real flet-box-ui-server the way local development does: the
+# Studio repo checked out next to the framework repo, `npm install`
+# resolving flet-box-server from the sibling checkout (it is not on npm),
+# then the server booted and probed over HTTP. GitHub-hosted runners are
+# ephemeral, so this proves the server starts and serves; it is not a
+# 24/7 host (that needs a process host such as Fly.io or Render).
+
+on:
+  push:
+    branches: [ main, fix-verify-errors ]
+    paths:
+      - 'flet-box-ui-server/**'
+      - '.github/workflows/server.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Boot and probe the server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Studio (app + server)
+        uses: actions/checkout@v5
+        with:
+          path: app/flet-box-UI
+
+      - name: Checkout flet-box-server (local file: dependency)
+        uses: actions/checkout@v5
+        with:
+          repository: kuko53348/flet-box-server
+          path: framework/flet-box-server
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install server dependencies
+        working-directory: app/flet-box-UI/flet-box-ui-server
+        run: npm install
+
+      - name: Boot the server and probe its API
+        working-directory: app/flet-box-UI/flet-box-ui-server
+        run: |
+          set -euo pipefail
+          PORT=8787 node server.js > /tmp/server.log 2>&1 &
+          echo $! > /tmp/server.pid
+          trap 'kill $(cat /tmp/server.pid) 2>/dev/null || true; echo "--- server log ---"; cat /tmp/server.log' EXIT
+          for i in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:8787/api/health > /tmp/health.json 2>/dev/null; then break; fi
+            sleep 1
+          done
+          grep -q '"ok":true' /tmp/health.json
+          curl -fs http://127.0.0.1:8787/api/components | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s); if(!Array.isArray(j.items)) process.exit(1); console.log("components:", j.items.length)})'
+          curl -fs http://127.0.0.1:8787/api/templates | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s); if(!Array.isArray(j.items)) process.exit(1); console.log("templates:", j.items.length)})'
+          curl -fs http://127.0.0.1:8787/ | grep -q "flet-box-UI"
+          curl -fs http://127.0.0.1:8787/service-worker.js | grep -q "PRECACHE"
+          echo "smoke OK: server boots and serves API + SPA"

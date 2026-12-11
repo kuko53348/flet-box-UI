@@ -1,0 +1,17 @@
+{
+  "name": "flet-box-ui-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Servidor del Studio construido con flet-box-server: sirve la SPA y guarda proyectos en projects/.",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "flet-box-server": "github:kuko53348/flet-box-server"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

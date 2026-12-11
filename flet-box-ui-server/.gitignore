@@ -1,0 +1,7 @@
+# Runtime state and installed deps: the live data lives in the sibling
+# flet-box-ui-server/ folder next to this repo (symlinked in dev).
+node_modules/
+projects/
+components/
+templates/
+*.log
