@@ -510,7 +510,7 @@ export const MarketplaceScreen = () => {
             gap: 8,
             height: '100%',
             children: [
-                ...(statusValue === 'offline' || statusValue === 'static'
+                ...(statusValue === 'offline'
                     ? [Container({
                         width: '100%',
                         direction: isWide ? 'row' : 'column',
@@ -518,12 +518,12 @@ export const MarketplaceScreen = () => {
                         alignItems: isWide ? 'center' : 'stretch',
                         padding: 12,
                         borderRadius: 12,
-                        backgroundColor: statusValue === 'static' ? colors.infoBg : colors.warningBg,
-                        border: `1px solid ${statusValue === 'static' ? colors.info : colors.warning}`,
+                        backgroundColor: colors.warningBg,
+                        border: `1px solid ${colors.warning}`,
                         children: [
-                            Icon({ name: statusValue === 'static' ? 'cloud' : 'cloud_off', size: 20, color: statusValue === 'static' ? colors.infoStrong : colors.warningStrong }),
+                            Icon({ name: 'cloud_off', size: 20, color: colors.warningStrong }),
                             Text({
-                                text: statusValue === 'static' ? t('mkStaticSnapshot') : t('mkLocalExamples'),
+                                text: t('mkLocalExamples'),
                                 size: 12,
                                 color: colors.text,
                                 flex: isWide ? 1 : undefined
