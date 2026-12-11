@@ -66,3 +66,40 @@ jobs:
           curl -fs http://127.0.0.1:8787/service-worker.js | grep -q "PRECACHE"
           echo "smoke OK: server boots and serves API + SPA"
 
+  python-smoke:
+    name: Boot and probe the FastAPI server
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Studio (app + Python server)
+        uses: actions/checkout@v5
+        with:
+          path: app/flet-box-UI
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        working-directory: app/flet-box-UI/tools/flet-box-ui-server-py
+        run: pip install -r requirements.txt
+
+      - name: Boot the FastAPI server and probe its API
+        working-directory: app/flet-box-UI/tools/flet-box-ui-server-py
+        run: |
+          set -euo pipefail
+          uvicorn app:app --port 8787 > /tmp/pyserver.log 2>&1 &
+          echo $! > /tmp/pyserver.pid
+          trap 'kill $(cat /tmp/pyserver.pid) 2>/dev/null || true; echo "--- server log ---"; cat /tmp/pyserver.log' EXIT
+          for i in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:8787/api/health > /tmp/py-health.json 2>/dev/null; then break; fi
+            sleep 1
+          done
+          grep -q '"ok":true' /tmp/py-health.json
+          curl -fs http://127.0.0.1:8787/api/state | grep -q '"projects"'
+          curl -fs http://127.0.0.1:8787/api/components | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s); if(!Array.isArray(j.items)) process.exit(1); console.log("components:", j.items.length)})'
+          curl -fs http://127.0.0.1:8787/api/templates | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s); if(!Array.isArray(j.items)) process.exit(1); console.log("templates:", j.items.length)})'
+          curl -fs http://127.0.0.1:8787/ | grep -q "flet-box-UI"
+          curl -fs http://127.0.0.1:8787/service-worker.js | grep -q "PRECACHE"
+          echo "python smoke OK: FastAPI server boots and serves API + SPA"
+
