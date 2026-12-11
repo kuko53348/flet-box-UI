@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-12-11T21:10:23.018Z",
+  "builtAt": "2026-12-11T21:13:22.111Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "e117410bd9d7c8c51140a2a3541be8ba5bab65b66ae63fec85d7b1b5fdad939d",
+  "indexHash": "e5a04643cce4150d5f3c279943b77223a175b8337882a633c34297a2e438318f",
   "chunkCount": 909,
   "framework": {
     "version": "1.1.3",
@@ -84,7 +84,7 @@
     "src/screens/HomeScreen.js": "b435713fc04d4dc972afbf5ff6710de2c7df6fe6ebd8b4b3216197f137686116",
     "src/screens/ImagesScreen.js": "c2160a7f3a9c247e4ccb0852c7c489eeb31095b96d849afb95dccc90f5e31567",
     "src/screens/index.js": "853b6d022e639fef3f08ff0ddbd10150addf4bd6a3071df1730fda8fedb06601",
-    "src/screens/MarketplaceScreen.js": "cd6d0f906ca07b7f89da05293bc70a8f31b26ab1fc9a9f85c53f349d1787e904",
+    "src/screens/MarketplaceScreen.js": "3198b58bf3954e4ee84062540f25f3ffaa5b3bebd65af76f1604c566fa5df7e4",
     "src/screens/PiecesScreen.js": "0981b9fd5d9caed30bbda111f00cf993157b11d2017c866f777586aeb9be1662",
     "src/screens/ProfileScreen.js": "4a241eeba18867fb1f1876725a1d07217fc29bc420d073dba6d66f941360c3ec",
     "src/screens/ProjectsScreen.js": "aa409fd9f4aac66e6c30fee603543cc5f60b148c7ad3723ebfd7cc73fcb40b35",
