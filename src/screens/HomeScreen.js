@@ -2,7 +2,7 @@
 // Lienzo principal: el catálogo de la izquierda arrastra widgets al teléfono
 // centrado. Cada widget soltado es un nodo con hijos, así que se pueden soltar
 // widgets dentro de otros widgets. El inspector sigue la selección.
-import { Button, Card, Chip, Column, Container, FloatingActionButton, Icon, Row, Stack, Text, atLeast, colors, goTo, onBreakpointChange, saveRam, stackPosition, useState } from 'flet-box';
+import { Button, Card, Chip, Column, Container, FloatingActionButton, Icon, Row, SnackBar, Stack, Text, atLeast, colors, goTo, onBreakpointChange, saveRam, stackPosition, useState } from 'flet-box';
 import { phoneScreen } from '../components/studioParts.js';
 import { t } from '../database/i18n.js';
 import { openLeftDrawer } from '../components/layouts/LeftDrawerController.js';
@@ -30,6 +30,9 @@ import { nodeModule } from '../database/projects/serialize.js';
 export const HomeScreen = () => {
     const [items, setItems] = useState('builder.canvas', []);
     const [selected, setSelected] = useState('builder.selected', null);
+    // Selección múltiple (Shift+clic): ids sumados al primario. El inspector
+    // sigue al primario; el grupo sirve para borrar, duplicar y alinear.
+    const [selectedMany, setSelectedMany] = useState('builder.selectedMany', []);
     const [screenLayout] = useState('builder.screenLayout', {});
     const [device] = useState('builder.device', 'Móvil');
     const [zoom] = useState('builder.zoom', 100);
@@ -56,6 +59,13 @@ export const HomeScreen = () => {
     // En movil no hay chrome: el lienzo ocupa la pantalla y no se simula un
     // telefono centrado, porque el propio viewport ya es el telefono.
     const isMobile = !wide.valueOf();
+
+    /**
+     * @param {string} message
+     * @param {'normal' | 'success' | 'error' | 'warning' | 'info'} [type]
+     */
+    const notify = (message, type = 'success') =>
+        SnackBar({ message, type, duration: 2600 }).show();
 
     const stored = /** @type {any} */ (items.valueOf() || []);
     const list = /** @type {any[]} */ (Array.isArray(stored) ? stored : []);
@@ -104,6 +114,7 @@ export const HomeScreen = () => {
         // inspector: se abre al volver a presionar el widget en el
         // lienzo (selectItem), no por defecto tras cada drop.
         setSelected(entry.id);
+        setSelectedMany([entry.id]);
         if (String(overlayStage.valueOf() || '')) setOverlayStage('');
         // Un overlay recién creado no se ve en el lienzo: el modal/hoja abre
         // su lienzo de contenido y el aviso/mensaje su inspector, para que
@@ -127,13 +138,30 @@ export const HomeScreen = () => {
     const exitContent = () => {
         const id = String(contentTarget.valueOf() || '');
         setContentTarget('');
-        if (id) setSelected(id);
+        if (id) {
+            setSelected(id);
+            setSelectedMany([id]);
+        }
         requestAnimationFrame(() => setTimeout(() => {
             /** @type {any} */ (window).__openWidgetEditor?. ();
         }, 0));
     };
-    const selectItem = (item) => {
+    const selectItem = (item, event) => {
         if (String(overlayStage.valueOf() || '')) setOverlayStage('');
+        // Shift+clic: suma o quita de la selección múltiple. El tocado pasa a
+        // ser el primario (el inspector lo sigue al soltar el Shift), pero
+        // en el gesto no se abre inspector ni se salta a la galería: el
+        // grupo se está componiendo, no editando un widget.
+        if (event?.shiftKey) {
+            const id = String(item.id || '');
+            setSelectedMany((previous) => {
+                const current = Array.isArray(previous) ? previous : [];
+                return current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id];
+            });
+            setSelected(item.id);
+            return;
+        }
+        setSelectedMany([item.id]);
         // Primer toque: seleccionar (se ve el puntico de redimensionar y se
         // abre el inspector). Segundo toque sobre una imagen placeholder
         // (sin src real): cambiarla en la galería, como desde su botón del
@@ -259,6 +287,7 @@ export const HomeScreen = () => {
     const selectScreen = () => {
         // Editar el fondo del lienzo en modo contenido edita el contenedor
         // dueño del contenido, no la pantalla.
+        setSelectedMany([]);
         setSelected(isolating ? targetNode.id : SCREEN_SELECTION_ID);
         /** @type {any} */ (window).__openWidgetEditor?. ();
     };
@@ -271,6 +300,7 @@ export const HomeScreen = () => {
             return moveNode(previous || [], sourceId, effectiveTarget);
         });
         setSelected(sourceId);
+        setSelectedMany([sourceId]);
         restoreInspector();
     };
     const reorderWidgets = (sourceId, targetId) => {
@@ -278,6 +308,83 @@ export const HomeScreen = () => {
         setItems((previous) => {
             recordUndo(previous || []);
             return reorderNode(previous || [], sourceId, targetId);
+        });
+        restoreInspector();
+    };
+
+    // Grupo vigente: primario + multiselección, solo ids que aún existen
+    // (la lista guardada puede arrastrar ids de widgets ya borrados).
+    const effectiveMany = /** @type {string[]} */ ([...new Set([
+        String(selected.valueOf() || ''),
+        ...(( /** @type {any[]} */ (selectedMany.valueOf())) || [])
+    ])].filter((id) => id && id !== SCREEN_SELECTION_ID && findNode(list, id)));
+
+    // Soltar sobre una banda del chrome: solo entra su propia pieza (y
+    // sustituye a la que haya). Lo demás se rechaza con aviso en vez de
+    // caer en silencio al final del cuerpo, que era lo que la banda insinuaba.
+    const dropOnChrome = (slot, data) => {
+        if (!data) return;
+        const expected = slot === 'appBar' ? 'AppBar' : 'BottomNavigation';
+        const node = data.id ? findNode(list, data.id) : null;
+        const type = node
+            ? String(node.type || node.name || '')
+            : createNode(data).type;
+        if (type !== expected) {
+            notify(t(slot === 'appBar' ? 'cvRejectTop' : 'cvRejectBottom'), 'error');
+            return;
+        }
+        if (data.id) {
+            moveWidget(data.id, null);
+            setActiveChromeVisibility(slot, true);
+        } else {
+            addWidget(data);
+        }
+    };
+
+    // Alinear la selección múltiple dentro de su Stack: izquierda, centro o
+    // derecha comunes, escribiendo `left` de cada hermano con su ancho.
+    const alignSelected = (mode) => {
+        const ids = effectiveMany;
+        if (ids.length < 2) return;
+        const findParent = (nodes, id, parent = null) => {
+            for (const node of nodes || []) {
+                if (node.id === id) return parent;
+                const hit = findParent(node.children, id, node);
+                if (hit) return hit;
+            }
+            return null;
+        };
+        const parents = new Set(ids.map((id) => findParent(list, id)?.id || '__root__'));
+        const parent = parents.size === 1 ? findParent(list, ids[0]) : null;
+        const parentType = String(parent?.type || parent?.name || '');
+        if (!parent || parentType !== 'Stack') {
+            notify(t('cvAlignNeedsStack'), 'warning');
+            return;
+        }
+        const geometry = (parent.children || [])
+            .filter((child) => ids.includes(child.id))
+            .map((child) => ({
+                id: child.id,
+                left: Number(child.props?.left) || 0,
+                width: Number(child.props?.width) || 0
+            }))
+            .filter((entry) => entry.width > 0);
+        if (geometry.length < 2) {
+            notify(t('cvAlignNeedsStack'), 'warning');
+            return;
+        }
+        const minLeft = Math.min(...geometry.map((entry) => entry.left));
+        const maxRight = Math.max(...geometry.map((entry) => entry.left + entry.width));
+        const center = (minLeft + maxRight) / 2;
+        const patchById = new Map(geometry.map((entry) => [entry.id,
+            mode === 'left' ? minLeft : mode === 'right' ? maxRight - entry.width : center - entry.width / 2]));
+        rememberInspector();
+        setItems((previous) => {
+            recordUndo(previous || []);
+            const update = (nodes) => (nodes || []).map((node) => patchById.has(node.id)
+                ? { ...node, props: { ...node.props, left: Math.round(patchById.get(node.id)), pos: 'absolute' } }
+                : { ...node, children: update(node.children) });
+            return update(previous || []);
         });
         restoreInspector();
     };
@@ -323,6 +430,11 @@ export const HomeScreen = () => {
             { icon: 'navigation', label: t('customizeNav'), onPress: () => /** @type {any} */ (window).__openNavigationEditor?. () },
             { icon: 'widgets', label: t('navGallery'), onPress: () => goTo('/pieces') },
             ...(selectedNodeForPublish ? [{ icon: 'publish', label: t('publishComponent'), onPress: publishSelectedComponent }] : []),
+            ...(effectiveMany.length > 1 ? [
+                { icon: 'format_align_left', label: t('cvAlignLeft'), onPress: () => alignSelected('left') },
+                { icon: 'format_align_center', label: t('cvAlignCenter'), onPress: () => alignSelected('center') },
+                { icon: 'format_align_right', label: t('cvAlignRight'), onPress: () => alignSelected('right') },
+            ] : []),
             { icon: 'storefront', label: 'Marketplace', onPress: () => goTo('/marketplace') },
             { icon: 'folder_open', label: t('projects'), onPress: () => goTo('/projects') }
         ]
@@ -354,6 +466,8 @@ export const HomeScreen = () => {
                 onReorder: reorderWidgets,
                 onResize: resizeWidget,
                 onSetProps: resizeWidget,
+                onChromeDrop: dropOnChrome,
+                selectedIds: effectiveMany,
                 selectedId: String(selected.valueOf() || ''),
                 device: String(device.valueOf() || 'Móvil'),
                 zoom: Number(zoom.valueOf() || 100),
@@ -565,10 +679,36 @@ export const HomeScreen = () => {
         }
         const selectedIdNow = String(selected.valueOf() || '');
         if (!selectedIdNow || selectedIdNow === SCREEN_SELECTION_ID) return;
+        const groupIds = effectiveMany.length ? effectiveMany : [selectedIdNow];
         if (mod && key.toLowerCase() === 'd') {
             event.preventDefault();
             recordUndo(currentCanvas);
-            setItems(duplicateNode(currentCanvas, selectedIdNow));
+            const collectIds = (nodes, into = new Set()) => {
+                for (const node of nodes || []) {
+                    into.add(node.id);
+                    collectIds(node.children, into);
+                }
+                return into;
+            };
+            let next = currentCanvas;
+            const addedRoots = [];
+            for (const id of groupIds) {
+                const before = collectIds(next);
+                next = duplicateNode(next, id);
+                const walk = (nodes, parentAdded = false) => {
+                    for (const node of nodes || []) {
+                        const added = !before.has(node.id);
+                        if (added && !parentAdded) addedRoots.push(node.id);
+                        walk(node.children, added);
+                    }
+                };
+                walk(next);
+            }
+            setItems(next);
+            if (addedRoots.length) {
+                setSelected(addedRoots[0]);
+                setSelectedMany(addedRoots);
+            }
             return;
         }
         if (key === 'Delete' || key === 'Backspace') {
@@ -583,8 +723,11 @@ export const HomeScreen = () => {
                 onConfirm: () => {
                     const now = /** @type {any[]} */ (items.valueOf() || []);
                     recordUndo(now);
-                    setItems(removeNode(now, selectedIdNow));
+                    let next = now;
+                    for (const id of groupIds) next = removeNode(next, id);
+                    setItems(next);
                     setSelected(null);
+                    setSelectedMany([]);
                 }
             });
         }

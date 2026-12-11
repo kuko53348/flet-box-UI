@@ -739,3 +739,7 @@ findings back.
 | 2026-12-11T00:51:00.727Z | flet-box-UI | ✗ | format | FORMAT_NEEDED |
 | 2026-12-11T00:51:11.609Z | flet-box-UI | ✓ | — | — |
 | 2026-12-11T00:51:19.199Z | flet-box-UI | ✓ | — | — |
+| 2026-12-11T01:11:39.983Z | flet-box-UI | ✗ | types | TYPE_ERROR |
+| 2026-12-11T01:12:06.353Z | flet-box-UI | ✗ | syntax, format, types | SYNTAX_ERROR, FORMAT_NEEDED, TYPE_ERROR |
+| 2026-12-11T01:12:22.429Z | flet-box-UI | ✓ | — | — |
+| 2026-12-11T01:12:29.007Z | flet-box-UI | ✓ | — | — |
