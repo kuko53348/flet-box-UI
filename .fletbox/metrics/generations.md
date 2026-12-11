@@ -736,3 +736,6 @@ findings back.
 | 2026-12-10T23:55:09.877Z | flet-box-UI | ✓ | — | — |
 | 2026-12-10T23:55:20.186Z | flet-box-UI | ✓ | — | — |
 | 2026-12-11T00:27:24.967Z | flet-box-UI | ✓ | — | — |
+| 2026-12-11T00:51:00.727Z | flet-box-UI | ✗ | format | FORMAT_NEEDED |
+| 2026-12-11T00:51:11.609Z | flet-box-UI | ✓ | — | — |
+| 2026-12-11T00:51:19.199Z | flet-box-UI | ✓ | — | — |

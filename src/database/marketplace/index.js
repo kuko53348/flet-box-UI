@@ -6,6 +6,7 @@
 import { httpDelete, httpGet, httpPost } from 'flet-box';
 
 const API = '/api/components';
+const TEMPLATES_API = '/api/templates';
 
 const FALLBACK = [
     {
@@ -81,5 +82,31 @@ export const registerCopy = (id) =>
 
 export const deleteComponent = (id) =>
     httpDelete(`${API}/${encodeURIComponent(id)}`, { timeout: 4000 });
+
+// Las plantillas viven en su propia ruta: son pantallas completas (árbol + código),
+// no piezas sueltas, y aplicarlas crea un screen nuevo en vez de soltar un nodo.
+export const listTemplates = async() => {
+    try {
+        const data = await httpGet(TEMPLATES_API, { timeout: 4000 });
+        if (!Array.isArray(data?.items)) throw new Error('Respuesta de plantillas no válida');
+        return { items: data.items, offline: false };
+    } catch (error) {
+        if (error?.response && error.response.status !== 404) throw error;
+        return { items: [], offline: true };
+    }
+};
+
+export const publishTemplate = (payload) =>
+    httpPost(TEMPLATES_API, {
+        body: payload,
+        headers: { 'Content-Type': 'application/json' },
+        timeout: 8000
+    });
+
+export const registerTemplateUse = (id) =>
+    httpPost(`${TEMPLATES_API}/${encodeURIComponent(id)}/copy`, { timeout: 4000 });
+
+export const deleteTemplate = (id) =>
+    httpDelete(`${TEMPLATES_API}/${encodeURIComponent(id)}`, { timeout: 4000 });
 
 export default listComponents;

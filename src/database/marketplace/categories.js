@@ -16,6 +16,28 @@ export const CATEGORY_OPTIONS = CATEGORIES
     .filter((category) => category.id !== 'all')
     .map(({ id, label }) => ({ value: id, label }));
 
+// Las plantillas son pantallas completas: se agrupan por tipo de app, no por
+// el widget protagonista. `labelKey` apunta al diccionario de la app para que
+// la sección se traduzca con el resto del Studio.
+export const TEMPLATE_CATEGORIES = [
+    { id: 'all', labelKey: 'tplCatAll', icon: 'apps' },
+    { id: 'finanzas', labelKey: 'tplCatFinance', icon: 'account_balance_wallet' },
+    { id: 'salud', labelKey: 'tplCatHealth', icon: 'favorite' },
+    { id: 'viajes', labelKey: 'tplCatTravel', icon: 'flight' },
+    { id: 'comercio', labelKey: 'tplCatCommerce', icon: 'storefront' },
+    { id: 'social', labelKey: 'tplCatSocial', icon: 'people' },
+    { id: 'trabajo', labelKey: 'tplCatWork', icon: 'work' },
+    { id: 'multimedia', labelKey: 'tplCatMedia', icon: 'play_circle' },
+    { id: 'acceso', labelKey: 'tplCatAccess', icon: 'login' }
+];
+
+export const templateCategoryOf = (item) => {
+    const declared = String(item?.category || '').toLowerCase();
+    return TEMPLATE_CATEGORIES.some((category) => category.id === declared)
+        ? declared
+        : 'all';
+};
+
 const RULES = [
     { id: 'layout', pattern: /(layout|row|column|grid|stack|container|card|divider|panel)/ },
     { id: 'input', pattern: /(input|field|form|select|checkbox|switch|search|text)/ },
