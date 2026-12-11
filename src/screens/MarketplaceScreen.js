@@ -128,7 +128,7 @@ export const MarketplaceScreen = () => {
             const result = await listTemplates();
             if (version !== templateLoadVersion) return;
             setTemplateItems(result.items);
-            setTemplateStatus(result.offline ? 'offline' : 'ready');
+            setTemplateStatus(result.offline === 'static' ? 'static' : result.offline ? 'offline' : 'ready');
         } catch {
             if (version === templateLoadVersion) setTemplateStatus('error');
         }
@@ -140,7 +140,7 @@ export const MarketplaceScreen = () => {
             const result = await listComponents();
             if (version !== loadVersion) return;
             setItems(result.items);
-            setStatus(result.offline ? 'offline' : 'ready');
+            setStatus(result.offline === 'static' ? 'static' : result.offline ? 'offline' : 'ready');
         } catch {
             if (version === loadVersion) setStatus('error');
         }
@@ -510,7 +510,7 @@ export const MarketplaceScreen = () => {
             gap: 8,
             height: '100%',
             children: [
-                ...(statusValue === 'offline'
+                ...(statusValue === 'offline' || statusValue === 'static'
                     ? [Container({
                         width: '100%',
                         direction: isWide ? 'row' : 'column',
@@ -518,12 +518,12 @@ export const MarketplaceScreen = () => {
                         alignItems: isWide ? 'center' : 'stretch',
                         padding: 12,
                         borderRadius: 12,
-                        backgroundColor: colors.warningBg,
-                        border: `1px solid ${colors.warning}`,
+                        backgroundColor: statusValue === 'static' ? colors.infoBg : colors.warningBg,
+                        border: `1px solid ${statusValue === 'static' ? colors.info : colors.warning}`,
                         children: [
-                            Icon({ name: 'cloud_off', size: 20, color: colors.warningStrong }),
+                            Icon({ name: statusValue === 'static' ? 'cloud' : 'cloud_off', size: 20, color: statusValue === 'static' ? colors.infoStrong : colors.warningStrong }),
                             Text({
-                                text: t('mkLocalExamples'),
+                                text: statusValue === 'static' ? t('mkStaticSnapshot') : t('mkLocalExamples'),
                                 size: 12,
                                 color: colors.text,
                                 flex: isWide ? 1 : undefined

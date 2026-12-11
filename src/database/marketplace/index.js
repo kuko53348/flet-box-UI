@@ -59,27 +59,37 @@ const FALLBACK = [
     }
 ];
 
-export const listComponents = async() => {
+// En un host estático (GitHub Pages) no hay ningún /api/* detrás: se lee
+// directamente el snapshot publicado en api-data/ y ni se intenta la API
+// (cada intento 404 ensuciaba la consola sin aportar nada).
+const isStaticHost = () =>
+    typeof location !== 'undefined' && location.hostname.endsWith('.github.io');
+
+const fetchStaticItems = async(file) => {
     try {
-        const data = await httpGet(API, { timeout: 4000 });
-        if (!Array.isArray(data?.items)) throw new Error('Respuesta del marketplace no válida');
-        return { items: data.items, offline: false };
-    } catch (error) {
-        // Sin servidor (p. ej. el sitio estático en GitHub Pages) el
-        // catálogo se sirve como snapshot estático en api-data/, generado
-        // en el build desde los mismos datos que lee el servidor Node.
-        try {
-            const res = await fetch('./api-data/components.json');
-            if (res.ok) {
-                const data = await res.json();
-                if (Array.isArray(data?.items)) return { items: data.items, offline: true };
-            }
-        } catch {
-            // Sin snapshot tampoco: ejemplos locales de abajo.
-        }
-        if (error?.response && error.response.status !== 404) throw error;
-        return { items: FALLBACK, offline: true };
+        const res = await fetch(`./api-data/${file}`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return Array.isArray(data?.items) ? data.items : null;
+    } catch {
+        return null;
     }
+};
+
+export const listComponents = async() => {
+    if (!isStaticHost()) {
+        try {
+            const data = await httpGet(API, { timeout: 4000 });
+            if (!Array.isArray(data?.items)) throw new Error('Respuesta del marketplace no válida');
+            return { items: data.items, offline: false };
+        } catch (error) {
+            if (error?.response && error.response.status !== 404) throw error;
+        }
+    }
+    // Sin servidor (p. ej. Pages): snapshot estático del catálogo.
+    const items = await fetchStaticItems('components.json');
+    if (items) return { items, offline: 'static' };
+    return { items: FALLBACK, offline: true };
 };
 
 export const publishComponent = (payload) =>
@@ -98,25 +108,19 @@ export const deleteComponent = (id) =>
 // Las plantillas viven en su propia ruta: son pantallas completas (árbol + código),
 // no piezas sueltas, y aplicarlas crea un screen nuevo en vez de soltar un nodo.
 export const listTemplates = async() => {
-    try {
-        const data = await httpGet(TEMPLATES_API, { timeout: 4000 });
-        if (!Array.isArray(data?.items)) throw new Error('Respuesta de plantillas no válida');
-        return { items: data.items, offline: false };
-    } catch (error) {
-        // Igual que el marketplace: sin servidor, el snapshot estático
-        // publicado en api-data/ (build de Pages) alimenta la sección.
+    if (!isStaticHost()) {
         try {
-            const res = await fetch('./api-data/templates.json');
-            if (res.ok) {
-                const data = await res.json();
-                if (Array.isArray(data?.items)) return { items: data.items, offline: true };
-            }
-        } catch {
-            // Sin snapshot tampoco: lista vacía.
+            const data = await httpGet(TEMPLATES_API, { timeout: 4000 });
+            if (!Array.isArray(data?.items)) throw new Error('Respuesta de plantillas no válida');
+            return { items: data.items, offline: false };
+        } catch (error) {
+            if (error?.response && error.response.status !== 404) throw error;
         }
-        if (error?.response && error.response.status !== 404) throw error;
-        return { items: [], offline: true };
     }
+    // Sin servidor (p. ej. Pages): snapshot estático de las plantillas.
+    const items = await fetchStaticItems('templates.json');
+    if (items) return { items, offline: 'static' };
+    return { items: [], offline: true };
 };
 
 export const publishTemplate = (payload) =>
