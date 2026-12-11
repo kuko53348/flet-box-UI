@@ -414,6 +414,8 @@ export const HomeScreen = () => {
         icon: 'grid_view',
         label: t('canvasActions'),
         actionRadius: 88,
+        iconSize: 20,
+        actionIconSize: 14,
         actions: [
             ...(isolating ? [{
                 icon: 'check_circle',
