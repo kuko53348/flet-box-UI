@@ -880,7 +880,11 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         // fila: media 338 dentro de un telefono de 336 y el recorte la
         // pegaba a la derecha.
         boxSizing: 'border-box',
-        minWidth: inline && !hugWidget ? 96 : undefined,
+        // Sin suelo de ancho: el mínimo de 96 en hijos de fila y el
+        // min-content del DraggBox impedían encoger como en la vista
+        // previa (donde el widget es el hijo flex con minWidth 0), y la
+        // fila desbordaba su ancho real en edición.
+        minWidth: 0,
         minHeight: canNest ? 48 : undefined,
         // Sin padding interior: cada nivel de envoltorio encogía el widget
         // frente a la vista previa (donde no hay envoltorio). El borde de
@@ -960,6 +964,10 @@ const droppedWidgetRow = (item, handlers, selectedId = '', inline = false, depth
         // en edición (Box, Text, Card, Checkbox…): sin esto el envoltorio se
         // encoge al contenido en columnas alineadas al inicio.
         width: dropWidth === '100%' || fillsWidth ? '100%' : undefined,
+        // Sin suelo min-content: como hijo flex debe poder encoger igual
+        // que el widget en vista previa (minWidth 0 del framework).
+        minWidth: 0,
+        minHeight: 0,
         // El flex del nodo manda en su envoltorio, no solo dentro: sin
         // reenviar flex/flexGrow/alignSelf, el DraggBox (hijo flex real)
         // se encoge a su contenido y cada nivel anidado pierde ancho

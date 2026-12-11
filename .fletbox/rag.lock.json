@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "builtAt": "2026-12-11T01:49:37.407Z",
+  "builtAt": "2026-12-11T01:51:45.777Z",
   "configHash": "d95d3238d6b61f1f8e7c03e16b0e6372ba7dddba206a7368a246fe0567bcb831",
-  "indexHash": "00dff96cfc4b8d63975fcda0bb6a7fcd84836fb77dd7b38a31887a46c9544d14",
+  "indexHash": "f0aeeb861ec67f8c9628d394581dc56d3459f5bbc6d4126dbcda181e66375d8d",
   "chunkCount": 907,
   "framework": {
     "version": "1.1.3",
@@ -56,7 +56,7 @@
     "src/components/layouts/WidgetEditor.js": "07766e5b29d81941bd0d8abe01a478ae9ac811d5d455ab5a9db6addbf5b75a60",
     "src/components/PropControl.js": "99e894806d6334778294239d4ff69f924aa8c4a57b61c2c46151342b7da157dd",
     "src/components/studioPanels.js": "7c6ebfe37d006b1c10479bd35e93c8534a3d82d72429a02fa3419da779859d95",
-    "src/components/studioParts.js": "63dd3fee14a7e63de9eada5605256b4be94b08b83b7854662e185dc04a60ea9a",
+    "src/components/studioParts.js": "21e3be4f5c8cbb027d98093ad0d4db79423af41a2978e463455d9217d8bf5ee2",
     "src/components/studioStylePane.js": "8bedef4c5ec306bb6e594049230f2e861e98b468cf45530f0bc535dbfeb2b3c9",
     "src/components/WidgetPlayground.js": "3bc336efae2d69a36b4bee44c53d3113f2694185c48f352a817586daa2ab1c7c",
     "src/database/i18n.js": "6d53414a702904cd7359381add286a82a0b3ef96a5c4549302c630f87d5a68b6",
@@ -87,7 +87,7 @@
     "src/screens/MarketplaceScreen.js": "67887f5b91841a2bfa71759d479eb6022082f20423b6225742221d7986eb5a30",
     "src/screens/PiecesScreen.js": "0981b9fd5d9caed30bbda111f00cf993157b11d2017c866f777586aeb9be1662",
     "src/screens/ProfileScreen.js": "4a241eeba18867fb1f1876725a1d07217fc29bc420d073dba6d66f941360c3ec",
-    "src/screens/ProjectsScreen.js": "f159a81462c975f13bf878258b262beeb8af9be24c1f8c4ea527896b4269198d",
+    "src/screens/ProjectsScreen.js": "aa409fd9f4aac66e6c30fee603543cc5f60b148c7ad3723ebfd7cc73fcb40b35",
     "src/screens/RootScreen.js": "336ddff7c5cf054e14b4648d08a4b0cb6d5edbe20bd0781a9f9c64a7e7629c50",
     "src/screens/SettingsScreen.js": "5932f11fcd435da2249bd02b74daf26831d024010fcd2f1f90fd74861ee6542c",
     "src/screens/StudioScreen.js": "dd35ed4ac2d1d8d253e05ef79c44e2066d5739107e3a4db0542a7c5eb0b25466",

@@ -824,7 +824,7 @@ const projectThumb = (project, onOpen) => {
         ]
         : [];
 
-    return Container({
+    const frame = Container({
         width: '100%',
         height: 220,
         borderRadius: 12,
@@ -868,6 +868,25 @@ const projectThumb = (project, onOpen) => {
                 child: Icon({ name: 'smartphone', size: 40, color: colors.textSecondary })
             })
     });
+    // La miniatura llena el ancho de su tarjeta: la escala se calcula con el
+    // ancho real del marco (la rejilla cambia de columnas con el viewport) en
+    // vez de un fijo que dejaba huecos laterales en pantallas anchas.
+    frame.onMount((el) => {
+        const inner = /** @type {HTMLElement} */ (el.firstElementChild);
+        if (!inner) return;
+        const apply = () => {
+            const w = el.clientWidth || 360;
+            const scale = Math.min(1.3, Math.max(0.7, (w - 32) / 360));
+            inner.style.transform = `scale(${scale})`;
+        };
+        apply();
+        if (typeof ResizeObserver !== 'undefined') {
+            const observer = new ResizeObserver(apply);
+            observer.observe(el);
+            el.onUnmount(() => observer.disconnect());
+        }
+    });
+    return frame;
 };
 
 const projectCard = (project, activeId, total) => {
